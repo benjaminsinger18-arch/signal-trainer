@@ -1,12 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
-import { gradeSchema, requestSchema, targetSchema } from "@/lib/schema";
+import { gradeSchema, requestSchema, targetSchema, type Grade } from "@/lib/schema";
 import { buildRevisionPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { findBanned } from "@/lib/voice";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 // Gemini rejects the "$schema" meta key, so drop it.
 function jsonSchemaFor(schema: z.ZodType) {
@@ -15,7 +15,9 @@ function jsonSchemaFor(schema: z.ZodType) {
   return json;
 }
 
-const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-flash-latest"];
+// Tried in order. Overloaded or retired models are skipped fast.
+const FALLBACK_MODELS = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"];
+const BUDGET_MS = 110_000;
 
 // Best-effort per-instance rate limit: 8 requests / minute / IP.
 const hits = new Map<string, number[]>();
@@ -51,7 +53,7 @@ export async function POST(req: Request) {
   if (body.pdfBase64) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
   parts.push({ text: buildUserPrompt(body.target, body.text) });
 
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
 
   const config = {
@@ -61,32 +63,46 @@ export async function POST(req: Request) {
     temperature: 0.6,
   };
 
+  const started = Date.now();
+  const left = () => BUDGET_MS - (Date.now() - started);
+
   let lastErr: unknown;
   for (const model of [...new Set(models)]) {
+    if (left() < 15_000) break;
     try {
-      const res = await ai.models.generateContent({ model, contents: [{ role: "user", parts }], config });
+      const res = await ai.models.generateContent({
+        model,
+        contents: [{ role: "user", parts }],
+        config: { ...config, abortSignal: AbortSignal.timeout(Math.min(45_000, left())) },
+      });
       let parsed = schema.parse(JSON.parse(res.text ?? ""));
 
       // One voice-cleanup pass if the model slipped into banned phrasing.
       const hits = findBanned(JSON.stringify(parsed));
-      if (hits.length) {
+      if (hits.length && left() > 30_000) {
         try {
           const fix = await ai.models.generateContent({
             model,
             contents: [{ role: "user", parts: [{ text: buildRevisionPrompt(JSON.stringify(parsed), hits) }] }],
-            config,
+            config: { ...config, abortSignal: AbortSignal.timeout(Math.min(40_000, left() - 5_000)) },
           });
           parsed = schema.parse(JSON.parse(fix.text ?? ""));
         } catch {
           // Keep the first answer; a voice slip beats an error.
         }
       }
+      if ("benBenchmark" in parsed) {
+        // Facts about Ben stay exact: drop embellishments the model likes to add.
+        const g = parsed as Grade;
+        g.benBenchmark.hype = g.benBenchmark.hype.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "");
+      }
       return NextResponse.json(parsed);
     } catch (e) {
       lastErr = e;
       const msg = String((e as Error)?.message ?? e);
-      // Only fall through to the next model when this one isn't available.
-      if (!/not found|404|not supported/i.test(msg)) break;
+      console.warn(`model ${model} failed:`, msg.slice(0, 200));
+      // A malformed request fails on every model, so stop. Anything else, try the next one.
+      if (/"code":\s*400|INVALID_ARGUMENT/.test(msg)) break;
     }
   }
 

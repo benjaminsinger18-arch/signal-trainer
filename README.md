@@ -23,7 +23,7 @@ npm run dev
 ## How it works
 
 - Next.js 15 App Router, Tailwind v4, shadcn/ui, and components from [Watermelon UI](https://ui.watermelon.sh).
-- `app/api/grade/route.ts` calls Gemini (`gemini-2.5-flash` by default, override with `GEMINI_MODEL`) with a JSON schema, so the response always has the same shape. The key stays on the server.
+- `app/api/grade/route.ts` calls Gemini (it tries `gemini-3.5-flash`, then falls back through other flash models when one is overloaded; set `GEMINI_MODEL` to force one) with a JSON schema, so the response always has the same shape. The key stays on the server.
 - `lib/prompts.ts` holds the rubric. `lib/voice.ts` holds the writing rules, taken from Ben's own style guide. If Gemini uses a banned word or construction, the route asks it for one rewrite.
 - PDFs go to Gemini as files. Word files turn into text in the browser with mammoth.
 - Nothing is stored. There's a basic rate limit of 8 runs per minute per IP.

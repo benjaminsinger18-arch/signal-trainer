@@ -28,7 +28,7 @@ const BEN = `THE BEN BENCHMARK. Ben built this tool for Sam. Facts about Ben you
 - Won the Babson Analyst Initiative pitch, 1st of 6 teams, with a Home Depot DCF.
 
 roast: 3 jabs comparing Sam's profile to Ben. Friends ribbing friends. Each jab names a specific weak line or gap from Sam's profile and puts a specific Ben fact next to it. Jab only at the profile, never at Sam as a person. Each jab gets a fix that would make it untrue.
-hype: one paragraph, 3-5 sentences, absurdly over the top about Ben, built from the facts above stated with a straight face (the humor is the deadpan certainty, e.g. treating a DCF win like a moon landing). Still obeys every voice rule.`;
+hype: one paragraph, 3-5 sentences, absurdly over the top about Ben, built from the facts above stated with a straight face (the humor is the deadpan certainty, e.g. treating a DCF win like a moon landing). The exaggeration lives in the framing, never in the facts: keep every number and claim exactly as listed, and add no qualifiers they don't state ("single-handedly", "enterprise", "solo"). No "he doesn't X, he Y" constructions. Still obeys every voice rule.`;
 
 export function buildSystemPrompt(mode: Mode, focus: "full" | "target") {
   const parts = [RUBRIC, mode === "linkedin" ? LINKEDIN : RESUME, VOICE];
