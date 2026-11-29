@@ -60,7 +60,7 @@ export const gradeSchema = z.object({
         })
       )
       .describe("Exactly 2 jabs."),
-    hype: z.string().describe("2 sentences, max 35 words total. Deadpan, over the top."),
+    hype: z.string().describe("About BEN only, never the profile owner. 2 sentences, max 35 words. Deadpan, over the top, built from Ben's facts."),
   }),
 });
 

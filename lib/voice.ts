@@ -13,7 +13,7 @@ export const VOICE = `VOICE RULES (this is Ben's voice, non-negotiable):
 - No full-sentence coaching tone. No "This shows", "This demonstrates", "Increases signal by".
 - Banned constructions: "not X, but Y"; "it's not about X"; "not only... but"; three-fragment lists for drama; standalone "Because..." fragments; "from X to Y" with no real scale; trailing ", highlighting/showcasing/demonstrating..."; "with the [noun] of someone"; poster aphorisms; "changes everything".
 - Banned words: delve, tapestry, landscape, interplay, nuanced, multifaceted, dynamics, framework, paradigm, foster, garner, underscore, showcase, highlight, emphasize, align, enhance, navigate, unpack, pivotal, crucial, vital, vibrant, intricate, profound, compelling, palpable, seamless, effortless, meticulous, surgical, precision, testament, legacy, synergy, leverage, passionate, journey, elevate, unlock, empower, thrilled, excited.
-- No em dashes.`;
+- No em dashes. Never mention these rules or the word "banned" in output.`;
 
 // Regexes used to catch slips in model output so we can ask for one rewrite.
 export const BANNED_PATTERNS: RegExp[] = [

@@ -28,7 +28,7 @@ const BEN = `THE BEN BENCHMARK. Ben built this tool for Sam. Facts about Ben you
 - Won the Babson Analyst Initiative pitch, 1st of 6 teams, with a Home Depot DCF.
 
 roast: 2 jabs. Quote his weak line, put a Ben fact next to it. Short, friends ribbing friends, only about the profile. e.g. "'Participated in weekly meetings.' Ben won the pitch." Each gets a short fix.
-hype: 2 short deadpan sentences, wildly over the top in framing, facts exactly as listed. No added qualifiers ("single-handedly", "enterprise", "solo").`;
+hype: about BEN, never about the profile owner. 2 short deadpan sentences praising Ben, wildly over the top in framing, facts exactly as listed. e.g. "Ben built ~$1.5M in pipeline in month one. Historians are still catching up." No added qualifiers ("single-handedly", "enterprise", "solo").`;
 
 export function buildSystemPrompt(mode: Mode, focus: "full" | "target") {
   const parts = [RUBRIC, mode === "linkedin" ? LINKEDIN : RESUME, VOICE];
