@@ -7,9 +7,9 @@ import type { Grade } from "@/lib/schema";
 import { ScoreBar, ScoreGauge, scoreColor } from "./score-gauge";
 
 const PILLARS = [
-  { key: "signal", name: "Signal", blurb: "Would a recruiter stop on this line?" },
-  { key: "agency", name: "Agency", blurb: "Things you started that nobody assigned." },
-  { key: "ownership", name: "Ownership", blurb: "Outcomes you answered for." },
+  { key: "signal", name: "Signal", blurb: "Numbers. Wins." },
+  { key: "agency", name: "Agency", blurb: "What you started." },
+  { key: "ownership", name: "Ownership", blurb: "What you owned." },
 ] as const;
 
 function Section({ title, kicker, children, delay = 0 }: { title: string; kicker?: string; children: React.ReactNode; delay?: number }) {
@@ -59,7 +59,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
   return (
     <div className="space-y-14">
       {/* Verdict */}
-      <Section title={grade.overall.verdict} kicker="What a recruiter thinks in six seconds">
+      <Section title={grade.overall.verdict} kicker="6-second read">
         <Card className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-5">
             <div
@@ -83,7 +83,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
       </Section>
 
       {/* Pillars */}
-      <Section title="Signal, agency, ownership" kicker="The three scores" delay={0.05}>
+      <Section title="Scores" delay={0.05}>
         <div className="grid gap-4 md:grid-cols-3">
           {PILLARS.map((p) => {
             const g = grade[p.key];
@@ -115,12 +115,12 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
       <div className={retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity"}>
         <div className="space-y-14">
           {/* Target fit */}
-          <Section title={`Aimed at: ${target}`} kicker={`Target fit ${grade.targetFit.score}/100`} delay={0.1}>
+          <Section title={`Aimed at: ${target}`} kicker={`Fit ${grade.targetFit.score}/100`} delay={0.1}>
             <Card className="space-y-4">
               <ScoreBar score={grade.targetFit.score} />
               <p className="leading-relaxed">{grade.targetFit.summary}</p>
               <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">Missing proof</p>
+                <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">Missing</p>
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {grade.targetFit.gaps.map((g, i) => (
                     <li key={i} className="rounded-lg bg-secondary px-3 py-2 text-sm">
@@ -133,7 +133,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
           </Section>
 
           {/* Rewrites */}
-          <Section title="Rewrite these lines" kicker="Copy, fill in the brackets, paste" delay={0.15}>
+          <Section title="Rewrites" kicker="Fill the brackets" delay={0.15}>
             <div className="space-y-3">
               {grade.rewrites.map((r, i) => (
                 <Card key={i} className="space-y-3">
@@ -150,7 +150,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
           </Section>
 
           {/* Roadmap */}
-          <Section title="Go do these" kicker="New proof for this target" delay={0.2}>
+          <Section title="Do next" delay={0.2}>
             <ol className="space-y-3">
               {grade.roadmap.map((r, i) => (
                 <Card key={i} className="flex gap-4">
@@ -170,7 +170,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
 
       {/* Cut + sections */}
       <div className="grid gap-8 md:grid-cols-2">
-        <Section title="Delete these" kicker="Free space" delay={0.25}>
+        <Section title="Cut" delay={0.25}>
           <Card>
             <ul className="space-y-2">
               {grade.cut.map((c, i) => (
@@ -182,7 +182,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
             </ul>
           </Card>
         </Section>
-        <Section title="Section by section" kicker="One fix each" delay={0.3}>
+        <Section title="By section" delay={0.3}>
           <Card className="space-y-4">
             {grade.sections.map((s, i) => (
               <div key={i} className="space-y-1.5">
@@ -199,7 +199,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
       </div>
 
       {/* Ben Benchmark */}
-      <Section title="The Ben Benchmark" kicker="Every profile gets compared to the guy who built this" delay={0.35}>
+      <Section title="Ben Benchmark" delay={0.35}>
         <Card className="space-y-6 border-flesh/30 bg-gradient-to-br from-flesh/10 via-card/70 to-rind/10">
           <div className="grid gap-3 text-sm">
             <div className="grid grid-cols-[60px_1fr_36px] items-center gap-3">
@@ -220,13 +220,13 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
                   <Flame className="mt-0.5 size-4 shrink-0 text-flesh" />
                   {r.jab}
                 </p>
-                <p className="pl-6 text-sm text-muted-foreground">Fix: {r.fix}</p>
+                <p className="pl-6 text-sm text-muted-foreground">→ {r.fix}</p>
               </li>
             ))}
           </ul>
           <div className="rounded-xl border border-rind/30 bg-rind/5 p-4">
             <p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-rind">
-              <Crown className="size-4" /> On Ben
+              <Crown className="size-4" /> Ben
             </p>
             <p className="leading-relaxed">{grade.benBenchmark.hype}</p>
           </div>

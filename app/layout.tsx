@@ -9,7 +9,7 @@ const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["lat
 export const metadata: Metadata = {
   title: "Signal Check",
   description:
-    "Grades a resume or LinkedIn profile on signal, agency and ownership, then rewrites the weak lines for the job you want. Built by Ben.",
+    "Grade your resume on signal, agency, ownership. Then fix it.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

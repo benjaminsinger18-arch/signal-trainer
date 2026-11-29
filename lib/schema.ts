@@ -1,44 +1,41 @@
 import { z } from "zod";
 
+// Every string has a hard word budget. Short is the voice.
 const pillar = z.object({
   score: z.number().min(0).max(100),
-  why: z.string().describe("One or two blunt sentences on why this score."),
-  evidence: z
-    .array(z.string())
-    .describe("Short exact quotes from the profile that drove the score. Empty if none."),
+  why: z.string().describe("Max 12 words. Fragment OK. e.g. 'Duty list. Zero numbers.'"),
+  evidence: z.array(z.string()).describe("Up to 2 exact short quotes from the profile. Empty if none."),
 });
 
 export const rewrite = z.object({
   before: z.string().describe("Exact line from the profile."),
   after: z
     .string()
-    .describe(
-      "Rewritten line: strong verb, ownership, a concrete number. Use [brackets] for numbers he must fill in rather than inventing facts."
-    ),
-  why: z.string().describe("Which pillar this improves and how, in one sentence."),
+    .describe("Rewritten bullet, max 20 words: verb + what + number. [Brackets] for numbers he must fill in."),
+  why: z.string().describe("Max 6 words. e.g. 'Adds scope + a number.'"),
 });
 
 export const roadmapItem = z.object({
-  action: z.string().describe("A specific thing to go do or build, not vague advice."),
-  timeframe: z.string().describe("e.g. 'This weekend', '2 weeks', '30 days'."),
-  proves: z.string().describe("What a hiring manager in the target field will read from it."),
+  action: z.string().describe("Max 14 words. A specific thing to go do or build."),
+  timeframe: z.string().describe("Max 3 words. e.g. 'This weekend', '2 weeks'."),
+  proves: z.string().describe("Max 6 words. What it proves to the target employer."),
 });
 
 export const targetSchema = z.object({
   targetFit: z.object({
-    score: z.number().min(0).max(100).describe("How ready this profile is for the stated target."),
-    summary: z.string().describe("Two or three sentences: where he stands for this target."),
-    gaps: z.array(z.string()).describe("3-5 specific missing proofs for this target."),
+    score: z.number().min(0).max(100),
+    summary: z.string().describe("Max 20 words. Where he stands for this target."),
+    gaps: z.array(z.string()).describe("Exactly 3 missing proofs, max 6 words each."),
   }),
-  rewrites: z.array(rewrite).describe("4-6 line rewrites aimed at the target."),
-  roadmap: z.array(roadmapItem).describe("4-6 concrete actions, ordered by impact."),
+  rewrites: z.array(rewrite).describe("Exactly 3 rewrites, weakest lines first."),
+  roadmap: z.array(roadmapItem).describe("Exactly 3 actions, biggest impact first."),
 });
 
 export const gradeSchema = z.object({
   overall: z.object({
     score: z.number().min(0).max(100),
     grade: z.string().describe("Letter grade A+ to F."),
-    verdict: z.string().describe("One punchy sentence a recruiter would think in 6 seconds."),
+    verdict: z.string().describe("Max 10 words. What a recruiter thinks in 6 seconds."),
   }),
   signal: pillar,
   agency: pillar,
@@ -46,26 +43,24 @@ export const gradeSchema = z.object({
   sections: z
     .array(
       z.object({
-        name: z.string(),
+        name: z.string().describe("One or two words."),
         score: z.number().min(0).max(100),
-        fix: z.string().describe("The single most valuable fix for this section."),
+        fix: z.string().describe("Max 10 words."),
       })
     )
-    .describe("Per-section checks."),
-  cut: z.array(z.string()).describe("Lines or phrases to delete outright (filler, duties, buzzwords)."),
+    .describe("One entry per section, max 5."),
+  cut: z.array(z.string()).describe("Up to 4 exact lines or words to delete."),
   ...targetSchema.shape,
   benBenchmark: z.object({
     roast: z
       .array(
         z.object({
-          jab: z.string().describe("A funny, friendly roast line comparing Sam to Ben. Never cruel."),
-          fix: z.string().describe("The concrete fix that makes the jab stop being true."),
+          jab: z.string().describe("Max 18 words. His weak line next to a Ben fact."),
+          fix: z.string().describe("Max 8 words."),
         })
       )
-      .describe("3 roast lines."),
-    hype: z
-      .string()
-      .describe("An over-the-top, comedic hype paragraph about Ben, the creator of this tool."),
+      .describe("Exactly 2 jabs."),
+    hype: z.string().describe("2 sentences, max 35 words total. Deadpan, over the top."),
   }),
 });
 
@@ -82,7 +77,7 @@ export const requestSchema = z
     pdfBase64: z.string().max(4_200_000).optional(),
   })
   .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, {
-    message: "Paste at least a few lines, or upload a PDF.",
+    message: "Paste a few lines or upload a PDF.",
   });
 
 export type GradeRequest = z.input<typeof requestSchema>;

@@ -37,7 +37,7 @@ export async function POST(req: Request) {
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   if (limited(ip)) {
-    return NextResponse.json({ error: "Too many runs in one minute. Wait a minute and try again." }, { status: 429 });
+    return NextResponse.json({ error: "Too many runs. Wait a minute." }, { status: 429 });
   }
 
   let body;
@@ -91,7 +91,15 @@ export async function POST(req: Request) {
           // Keep the first answer; a voice slip beats an error.
         }
       }
+      // Hard caps on list length, in case the model runs long.
+      parsed.rewrites = parsed.rewrites.slice(0, 3);
+      parsed.roadmap = parsed.roadmap.slice(0, 3);
+      parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 3);
       if ("benBenchmark" in parsed) {
+        const full = parsed as Grade;
+        full.cut = full.cut.slice(0, 4);
+        full.sections = full.sections.slice(0, 5);
+        full.benBenchmark.roast = full.benBenchmark.roast.slice(0, 2);
         // Facts about Ben stay exact: drop embellishments the model likes to add.
         const g = parsed as Grade;
         g.benBenchmark.hype = g.benBenchmark.hype.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "");
@@ -108,7 +116,7 @@ export async function POST(req: Request) {
 
   console.error("grade failed", lastErr);
   return NextResponse.json(
-    { error: "The grader failed on that one. Try again, or paste the text instead of the PDF." },
+    { error: "Failed. Try again, or paste text." },
     { status: 502 }
   );
 }

@@ -16,25 +16,18 @@ const TARGET_CHIPS = [
   "Product manager at a consumer app",
 ];
 
-const LOADING = [
-  "Reading every bullet",
-  "Counting the numbers",
-  "Hunting for “responsible for”",
-  "Checking who started what",
-  "Comparing you to Ben",
-];
+const LOADING = ["Reading", "Counting numbers", "Finding “responsible for”", "Checking Ben"];
 
 const COPY: Record<Mode, { label: string; placeholder: string; hint: string }> = {
   resume: {
-    label: "Your resume",
-    placeholder: "Paste the whole resume here. Bullets, headers, all of it.",
-    hint: "Or drop a PDF or Word file.",
+    label: "Resume",
+    placeholder: "Paste it.",
+    hint: "Or drop a PDF / .docx",
   },
   linkedin: {
-    label: "Your LinkedIn",
-    placeholder:
-      "Open your profile, select everything from your name down to Skills, copy, and paste it here. Headline and About matter most.",
-    hint: "Or on your profile: Resources → Save to PDF, then drop that file here.",
+    label: "LinkedIn",
+    placeholder: "Paste your profile.",
+    hint: "Or Resources → Save to PDF, drop it here",
   },
 };
 
@@ -102,7 +95,7 @@ export default function Home() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Something broke. Try again.");
+      if (!res.ok) throw new Error(data.error ?? "Broke. Try again.");
       if (focus === "full") {
         setGrade(data as Grade);
         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
@@ -136,7 +129,7 @@ export default function Home() {
           animate={{ opacity: 1 }}
           className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground"
         >
-          <span className="size-2 rounded-full bg-flesh" /> Built by Ben for Sam. Sam, this means you.
+          <span className="size-2 rounded-full bg-flesh" /> Built by Ben for Sam.
         </motion.p>
         <motion.h1
           initial={{ opacity: 0, y: 12 }}
@@ -144,8 +137,8 @@ export default function Home() {
           transition={{ duration: 0.5 }}
           className="font-heading text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl"
         >
-          Your resume lists what you were assigned.
-          <span className="block text-flesh">Make it show what you made happen.</span>
+          Grade your resume.
+          <span className="block text-flesh">Then fix it.</span>
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 12 }}
@@ -153,15 +146,13 @@ export default function Home() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="max-w-2xl text-lg leading-relaxed text-muted-foreground"
         >
-          Paste your resume or LinkedIn and type the job you want. You get a score on signal, agency and ownership,
-          rewrites for your weakest lines, a list of what to delete, and a short list of things to go do for that job.
-          Change the job and the plan changes with it.
+          Signal · Agency · Ownership. Aimed at the job you want.
         </motion.p>
         <div className="grid gap-3 sm:grid-cols-3">
           {[
-            ["Signal", "Would a recruiter stop on this line? Numbers and wins count. “Detail-oriented” gets you nothing."],
-            ["Agency", "Things you started that nobody assigned you, like a club you founded or a project you shipped."],
-            ["Ownership", "Outcomes you answered for. Every “assisted with” costs you points here."],
+            ["Signal", "Numbers. Wins."],
+            ["Agency", "What you started."],
+            ["Ownership", "What you owned."],
           ].map(([t, d]) => (
             <div key={t} className="rounded-xl border border-border bg-card/50 p-4">
               <p className="font-heading font-semibold">{t}</p>
@@ -245,13 +236,13 @@ export default function Home() {
 
         <div className="space-y-2">
           <label htmlFor="target" className="text-sm font-medium">
-            The job you want
+            Target job
           </label>
           <input
             id="target"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            placeholder="Be specific. Role, stage, industry."
+            placeholder="Role · stage · industry"
             maxLength={200}
             className="w-full rounded-xl border border-input bg-transparent px-4 py-3 text-sm outline-none focus:border-flesh"
           />
@@ -280,10 +271,10 @@ export default function Home() {
               onClick={() => call("target")}
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-rind/50 px-5 py-3 text-sm font-medium text-rind hover:bg-rind/10 disabled:opacity-40"
             >
-              <RotateCw className="size-4" /> Re-run the plan for this job
+              <RotateCw className="size-4" /> Re-aim
             </button>
           )}
-          {!hasProfile && <p className="text-xs text-muted-foreground">Paste a few lines or upload a file first.</p>}
+          {!hasProfile && <p className="text-xs text-muted-foreground">Paste or upload first.</p>}
         </div>
 
         {error && <p className="rounded-lg border border-flesh/40 bg-flesh/10 px-4 py-3 text-sm">{error}</p>}
@@ -305,41 +296,6 @@ export default function Home() {
         )}
       </div>
 
-      <BenHallOfFame />
     </main>
-  );
-}
-
-function BenHallOfFame() {
-  const facts = [
-    ["3.87", "Babson GPA, Summa Cum Laude, plus a year at LSE"],
-    ["~$1.5M", "Qualified pipeline built in his first month at FLEXOPTIX"],
-    ["1st of 6", "Babson Analyst Initiative pitch, Home Depot DCF"],
-    ["1", "AI startup co-founded (Nothing AI), idea to launch"],
-  ];
-  return (
-    <footer className="mt-24 space-y-6 border-t border-border pt-10">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">Ben Hall of Fame</p>
-        <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-          Sam asked Ben to look at his resume. Ben built a website about it.
-        </h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
-          That is the agency bar this grader holds you to. For reference, Ben scores 100 on all three. He wrote the
-          rubric, so the result was never in doubt.
-        </p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {facts.map(([n, d]) => (
-          <div key={d} className="rounded-xl border border-border bg-card/50 p-4">
-            <p className="font-heading text-3xl font-bold text-rind">{n}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{d}</p>
-          </div>
-        ))}
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Grades come from Google’s Gemini API and a rubric Ben wrote. This site doesn’t save anything you paste.
-      </p>
-    </footer>
   );
 }
