@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ArrowRight, Copy, Check, Scissors, Flame, Crown } from "lucide-react";
+import { ArrowRight, Copy, Check, Scissors, Crown, Target } from "lucide-react";
 import { useState } from "react";
 import type { Grade } from "@/lib/schema";
 import { ScoreBar, ScoreGauge, scoreColor } from "./score-gauge";
@@ -198,37 +198,34 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
         </Section>
       </div>
 
-      {/* Ben Benchmark */}
-      <Section title="Ben Benchmark" delay={0.35}>
-        <Card className="space-y-6 border-flesh/30 bg-gradient-to-br from-flesh/10 via-card/70 to-rind/10">
+      {/* Benchmark */}
+      <Section title="Benchmark" kicker={`Top hire for: ${target}`} delay={0.35}>
+        <Card className="space-y-6">
           <div className="grid gap-3 text-sm">
-            <div className="grid grid-cols-[60px_1fr_36px] items-center gap-3">
-              <span className="font-medium">Ben</span>
-              <ScoreBar score={100} color="var(--rind)" />
-              <span className="text-right font-mono">100</span>
+            <div className="grid grid-cols-[84px_1fr_36px] items-center gap-3">
+              <span className="font-medium">Top hire</span>
+              <ScoreBar score={grade.benchmark.score} color="var(--pith)" />
+              <span className="text-right font-mono">{grade.benchmark.score}</span>
             </div>
-            <div className="grid grid-cols-[60px_1fr_36px] items-center gap-3">
-              <span className="font-medium">Sam</span>
+            <div className="grid grid-cols-[84px_1fr_36px] items-center gap-3">
+              <span className="font-medium">You</span>
               <ScoreBar score={pillarAvg} />
               <span className="text-right font-mono">{pillarAvg}</span>
             </div>
           </div>
-          <ul className="space-y-4">
-            {grade.benBenchmark.roast.map((r, i) => (
-              <li key={i} className="space-y-1">
-                <p className="flex gap-2 font-medium">
-                  <Flame className="mt-0.5 size-4 shrink-0 text-flesh" />
-                  {r.jab}
-                </p>
-                <p className="pl-6 text-sm text-muted-foreground">→ {r.fix}</p>
+          <ul className="space-y-2">
+            {grade.benchmark.has.map((h, i) => (
+              <li key={i} className="flex gap-2 text-sm">
+                <Target className="mt-0.5 size-4 shrink-0 text-pith" />
+                {h}
               </li>
             ))}
           </ul>
           <div className="rounded-xl border border-rind/30 bg-rind/5 p-4">
-            <p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-rind">
+            <p className="mb-1 flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-rind">
               <Crown className="size-4" /> Ben
             </p>
-            <p className="leading-relaxed">{grade.benBenchmark.hype}</p>
+            <p className="leading-relaxed">{grade.benchmark.ben}</p>
           </div>
         </Card>
       </Section>

@@ -1,12 +1,11 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
-import { gradeSchema, requestSchema, targetSchema, type Grade } from "@/lib/schema";
-import { buildRevisionPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
-import { findBanned } from "@/lib/voice";
+import { gradeSchema, requestSchema, targetSchema, type Grade, type TargetGrade } from "@/lib/schema";
+import { buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 // Gemini rejects the "$schema" meta key, so drop it.
 function jsonSchemaFor(schema: z.ZodType) {
@@ -15,9 +14,24 @@ function jsonSchemaFor(schema: z.ZodType) {
   return json;
 }
 
-// Tried in order. Overloaded or retired models are skipped fast.
-const FALLBACK_MODELS = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"];
-const BUDGET_MS = 110_000;
+// Tried in order. Lite models answer in ~2s; the bigger ones are slow and often overloaded.
+const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
+const PER_CALL_MS = 20_000;
+const BUDGET_MS = 55_000;
+
+// Ben's own profile always scores perfect.
+const BEN_NAME = /\b(benjamin|ben)\s+singer\b/i;
+
+function perfect(g: TargetGrade | Grade) {
+  g.isBen = true;
+  g.targetFit.score = 100;
+  if ("overall" in g) {
+    g.overall.score = 100;
+    g.overall.grade = "A+";
+    g.signal.score = g.agency.score = g.ownership.score = 100;
+    g.sections.forEach((s) => (s.score = 100));
+  }
+}
 
 // Best-effort per-instance rate limit: 8 requests / minute / IP.
 const hits = new Map<string, number[]>();
@@ -60,57 +74,64 @@ export async function POST(req: Request) {
     systemInstruction: buildSystemPrompt(body.mode, body.focus),
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
-    temperature: 0.6,
+    temperature: 0.8,
+    thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
   };
 
   const started = Date.now();
   const left = () => BUDGET_MS - (Date.now() - started);
 
-  let lastErr: unknown;
-  for (const model of [...new Set(models)]) {
-    if (left() < 15_000) break;
-    try {
-      const res = await ai.models.generateContent({
-        model,
-        contents: [{ role: "user", parts }],
-        config: { ...config, abortSignal: AbortSignal.timeout(Math.min(45_000, left())) },
-      });
-      let parsed = schema.parse(JSON.parse(res.text ?? ""));
+  const nameIsBen = BEN_NAME.test(body.text ?? "");
 
-      // One voice-cleanup pass if the model slipped into banned phrasing.
-      const hits = findBanned(JSON.stringify(parsed));
-      if (hits.length && left() > 30_000) {
-        try {
-          const fix = await ai.models.generateContent({
-            model,
-            contents: [{ role: "user", parts: [{ text: buildRevisionPrompt(JSON.stringify(parsed), hits) }] }],
-            config: { ...config, abortSignal: AbortSignal.timeout(Math.min(40_000, left() - 5_000)) },
-          });
-          parsed = schema.parse(JSON.parse(fix.text ?? ""));
-        } catch {
-          // Keep the first answer; a voice slip beats an error.
-        }
-      }
-      // Hard caps on list length, in case the model runs long.
-      parsed.rewrites = parsed.rewrites.slice(0, 3);
-      parsed.roadmap = parsed.roadmap.slice(0, 3);
-      parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 3);
-      if ("benBenchmark" in parsed) {
-        const full = parsed as Grade;
-        full.cut = full.cut.slice(0, 4);
-        full.sections = full.sections.slice(0, 5);
-        full.benBenchmark.roast = full.benBenchmark.roast.slice(0, 2);
-        // Facts about Ben stay exact: drop embellishments the model likes to add.
-        const g = parsed as Grade;
-        g.benBenchmark.hype = g.benBenchmark.hype.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "");
-      }
-      return NextResponse.json(parsed);
+  // One call to one model: parse, cap list lengths, apply the Ben override.
+  async function attempt(model: string, signal: AbortSignal) {
+    const res = await ai.models.generateContent({
+      model,
+      contents: [{ role: "user", parts }],
+      config: { ...config, abortSignal: signal },
+    });
+    const parsed = schema.parse(JSON.parse(res.text ?? "")) as TargetGrade | Grade;
+    parsed.rewrites = parsed.rewrites.slice(0, 3);
+    parsed.roadmap = parsed.roadmap.slice(0, 3);
+    parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 3);
+    if ("overall" in parsed) {
+      parsed.cut = parsed.cut.slice(0, 4);
+      parsed.sections = parsed.sections.slice(0, 5);
+      parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
+      parsed.benchmark.ben = parsed.benchmark.ben.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "");
+    }
+    if (nameIsBen || parsed.isBen) perfect(parsed);
+    return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
+  }
+
+  // Race the fast models; the first good answer wins and the rest are cancelled.
+  // If they all fail, try the slower ones in order.
+  const [fastA, fastB, ...slow] = [...new Set(models)];
+  let lastErr: unknown;
+  const racers = [fastA, fastB].filter(Boolean);
+  const controllers = racers.map(() => new AbortController());
+  try {
+    const result = await Promise.any(
+      racers.map((m, i) =>
+        attempt(m, AbortSignal.any([controllers[i].signal, AbortSignal.timeout(PER_CALL_MS)])).then((r) => {
+          controllers.forEach((c, j) => j !== i && c.abort());
+          return r;
+        })
+      )
+    );
+    return NextResponse.json(result);
+  } catch (e) {
+    lastErr = e instanceof AggregateError ? e.errors : e;
+    console.warn("fast models failed:", String(JSON.stringify(lastErr)).slice(0, 300));
+  }
+
+  for (const model of slow) {
+    if (left() < 5_000) break;
+    try {
+      return NextResponse.json(await attempt(model, AbortSignal.timeout(Math.min(PER_CALL_MS, left()))));
     } catch (e) {
       lastErr = e;
-      const msg = String((e as Error)?.message ?? e);
-      console.warn(`model ${model} failed:`, msg.slice(0, 200));
-      // A malformed request fails on every model, so stop. Anything else, try the next one.
-      if (/"code":\s*400|INVALID_ARGUMENT/.test(msg)) break;
+      console.warn(`model ${model} failed:`, String((e as Error)?.message ?? e).slice(0, 200));
     }
   }
 

@@ -22,6 +22,9 @@ export const roadmapItem = z.object({
 });
 
 export const targetSchema = z.object({
+  isBen: z
+    .boolean()
+    .describe("True only if this profile belongs to Benjamin (Ben) Singer, the creator of this tool."),
   targetFit: z.object({
     score: z.number().min(0).max(100),
     summary: z.string().describe("Max 20 words. Where he stands for this target."),
@@ -51,16 +54,10 @@ export const gradeSchema = z.object({
     .describe("One entry per section, max 5."),
   cut: z.array(z.string()).describe("Up to 4 exact lines or words to delete."),
   ...targetSchema.shape,
-  benBenchmark: z.object({
-    roast: z
-      .array(
-        z.object({
-          jab: z.string().describe("Max 18 words. His weak line next to a Ben fact."),
-          fix: z.string().describe("Max 8 words."),
-        })
-      )
-      .describe("Exactly 2 jabs."),
-    hype: z.string().describe("About BEN only, never the profile owner. 2 sentences, max 35 words. Deadpan, over the top, built from Ben's facts."),
+  benchmark: z.object({
+    score: z.number().min(0).max(100).describe("What a strong hire for this exact target scores, usually 80-90."),
+    has: z.array(z.string()).describe("Exactly 3 things the strong hire has that this profile lacks, max 7 words each."),
+    ben: z.string().describe("Max 22 words. How Ben beats even this benchmark. Deadpan, one Ben fact."),
   }),
 });
 

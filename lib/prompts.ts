@@ -19,35 +19,61 @@ const LINKEDIN = `This is a LINKEDIN PROFILE. Check: Headline, About, Experience
 
 const RESUME = `This is a RESUME. Check: Header, Education, Experience, Projects/Leadership, Skills. One page for students. Each bullet: strong verb, what he did, the result in numbers.`;
 
-const BEN = `THE BEN BENCHMARK. Ben built this tool for Sam. Facts about Ben you may use (use only these, do not invent others):
-- Saw Sam's resume and built this AI grader instead of sending a text that said "looks good man".
-- Graduated Babson Summa Cum Laude with a 3.87, after a study-abroad year at the London School of Economics.
-- Co-founded Nothing AI, an AI widget that automates tasks from screenshots, and took it from idea to launch.
-- In his first month at FLEXOPTIX, an optical transceiver company, built about $1.5M in qualified pipeline across 40+ accounts.
-- Builds his own AI agents to do his research, reporting, and outreach drafting.
-- Won the Babson Analyst Initiative pitch, 1st of 6 teams, with a Home Depot DCF.
+const BEN_FACTS = `BEN FACTS (Ben built this tool for his friend Sam). Use only these, stated exactly, no added qualifiers like "single-handedly":
+- Mindset: sees a problem and builds the fix. Saw Sam's resume and shipped this site instead of texting "looks good man".
+- Actions: co-founded Nothing AI (idea to launch). ~$1.5M qualified pipeline across 40+ accounts in his first month at FLEXOPTIX. Builds his own AI agents for research, reporting and outreach.
+- Babson Summa Cum Laude, 3.87, plus a year at LSE. Won the Babson Analyst Initiative pitch, 1st of 6, Home Depot DCF.
+- Gym: lifts, shows up.
+- Board games: good at them, especially deckbuilders and engine builders.
+- Skiing: skis.
+Never invent numbers, weights, ranks, trail names or wins for the gym, board games or skiing. Joke about them without stats. No "doesn't just X, he Y".`;
 
-roast: 2 jabs. Quote his weak line, put a Ben fact next to it. Short, friends ribbing friends, only about the profile. e.g. "'Participated in weekly meetings.' Ben won the pitch." Each gets a short fix.
-hype: about BEN, never about the profile owner. 2 short deadpan sentences praising Ben, wildly over the top in framing, facts exactly as listed. Pattern: one plain fact, then one absurd deadpan consequence. Pick a different fact and write a fresh line every time; never reuse a stock phrase. No added qualifiers ("single-handedly", "enterprise", "solo").`;
+const BENCHMARK = `benchmark: a normal benchmark. Describe the strong hire for this exact target: their score and 3 things they have that this profile lacks. Then "ben": one deadpan line on how Ben beats even that strong hire, using ONE Ben fact. Rotate across mindset, actions, gym, board games, skiing; don't default to the pipeline number. Over the top in framing, exact in facts.`;
+
+const IS_BEN = `IF THIS IS BEN'S OWN PROFILE (isBen = true: the name is Benjamin or Ben Singer, or it matches the Ben facts: Babson accounting, FLEXOPTIX, Nothing AI): it is perfect. Every score is 100, grade A+, targetFit 100, every section 100. Each "why" gives a DIFFERENT clever, deadpan reason it's perfect, quoting his real lines; never repeat a reason, invent a fresh angle every run. Rewrites: keep "after" identical to "before" and make "why" a short joke about why it can't be improved. cut: one item, a joke (e.g. nothing to cut). roadmap: 3 tongue-in-cheek "keep doing this" actions. benchmark: the strong hire still exists; "has" lists 3 things they wish they had from Ben's profile; "ben" says he is the benchmark. Otherwise isBen = false.`;
 
 export function buildSystemPrompt(mode: Mode, focus: "full" | "target") {
-  const parts = [RUBRIC, mode === "linkedin" ? LINKEDIN : RESUME, VOICE];
-  if (focus === "full") parts.push(BEN);
+  const parts = [RUBRIC, mode === "linkedin" ? LINKEDIN : RESUME, VOICE, BEN_FACTS, IS_BEN];
+  if (focus === "full") parts.push(BENCHMARK);
   else
     parts.push(
-      "Return only the target-specific parts (targetFit, rewrites, roadmap). The pillar scores are already done."
+      "Return only isBen and the target-specific parts (targetFit, rewrites, roadmap). The pillar scores are already done."
     );
   return parts.join("\n\n");
 }
 
+const ANGLES = [
+  "a ski trail rating",
+  "a gym PR log entry",
+  "a board game rulebook",
+  "a court ruling",
+  "a museum placard",
+  "a stock analyst upgrade",
+  "a weather forecast",
+  "a nature documentary narrator",
+  "a Michelin inspector",
+  "a sports play-by-play call",
+  "a 5-star Yelp review",
+  "a scientific abstract",
+];
+const BEN_TOPICS = ["mindset", "actions", "the gym", "board games", "skiing"];
+
+function pick<T>(list: T[], n: number) {
+  return [...list].sort(() => Math.random() - 0.5).slice(0, n);
+}
+
+// Random per request so every run reads differently.
+function runStyle() {
+  const [a, b, c] = pick(ANGLES, 3);
+  const [topic] = pick(BEN_TOPICS, 1);
+  return `THIS RUN: benchmark.ben must be about Ben's ${topic}. If isBen, write signal.why as ${a}, agency.why as ${b}, ownership.why as ${c} (still max 12 words each), and benchmark.has as 3 things the top hire would have to steal from Ben's profile.`;
+}
+
 export function buildUserPrompt(target: string, text?: string) {
   return [
+    runStyle(),
     `TARGET DIRECTION: ${target}`,
     text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.",
     "Grade it. Return only JSON that matches the schema.",
   ].join("\n\n");
-}
-
-export function buildRevisionPrompt(json: string, hits: string[]) {
-  return `Your JSON below breaks the voice rules. It uses: ${hits.join(", ")}. Return the same JSON with those lines rewritten to follow every voice rule. Keep all scores and structure identical.\n\n${json}`;
 }
