@@ -50,7 +50,10 @@ function perfect(g: TargetGrade | Grade) {
     g.sections.forEach((s) => (s.score = 100));
     if (g.craft) {
       g.craft.score = 100;
-      g.craft.checks.forEach((c) => (c.status = "good"));
+      g.craft.checks.forEach((c) => {
+        c.status = "good";
+        c.examples = [];
+      });
     }
   }
 }
@@ -107,7 +110,9 @@ export async function POST(req: Request) {
 
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
   if (body.pdfBase64) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
-  parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary) });
+  // Tells the model how many lines need rewriting, so it doesn't stop at 3.
+  const weakLines = plain.length > 40 ? (craft ?? craftReport(plain, body.mode, null)).weakBullets : undefined;
+  parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined) });
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
@@ -131,12 +136,12 @@ export async function POST(req: Request) {
       config: { ...config, abortSignal: signal },
     });
     const parsed = { ...schema.parse(JSON.parse(res.text ?? "")), isBen } as TargetGrade | Grade;
-    parsed.rewrites = parsed.rewrites.slice(0, 3);
-    parsed.roadmap = parsed.roadmap.slice(0, 3);
-    parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 3);
+    parsed.rewrites = parsed.rewrites.slice(0, 8);
+    parsed.roadmap = parsed.roadmap.slice(0, 5);
+    parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
     if ("overall" in parsed) {
-      parsed.cut = parsed.cut.slice(0, 4);
-      parsed.sections = parsed.sections.slice(0, 5);
+      parsed.cut = parsed.cut.slice(0, 6);
+      parsed.sections = parsed.sections.slice(0, 6);
       parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
       parsed.benchmark.ben = parsed.benchmark.ben.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "");
       // Evidence must be his real words. Drop anything the model paraphrased or invented.

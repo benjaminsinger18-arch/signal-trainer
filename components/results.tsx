@@ -82,21 +82,29 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
 
       {/* Pillars */}
       <Section title="Why">
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="divide-y divide-border">
           {PILLARS.map((p) => {
             const g = grade[p.key];
             return (
-              <div key={p.key} className="space-y-2">
-                <p className="flex items-baseline justify-between text-sm">
+              <div key={p.key} className="grid gap-2 py-5 first:pt-0 md:grid-cols-[140px_1fr] md:gap-6">
+                <p className="flex items-baseline justify-between text-sm md:flex-col md:justify-start md:gap-1">
                   <span className="font-semibold">{p.name}</span>
                   <Score value={g.score} />
                 </p>
-                <p className="text-[15px] leading-relaxed">{g.why}</p>
-                {g.evidence.slice(0, 2).map((e, i) => (
-                  <p key={i} className="border-l-2 border-pen/40 pl-3 text-sm text-muted-foreground">
-                    &ldquo;{e}&rdquo;
-                  </p>
-                ))}
+                <div className="space-y-2">
+                  <p className="text-[15px] leading-relaxed">{g.why}</p>
+                  {g.evidence.slice(0, 2).map((e, i) => (
+                    <p key={i} className="border-l-2 border-pen/40 pl-3 text-sm text-muted-foreground">
+                      &ldquo;{e}&rdquo;
+                    </p>
+                  ))}
+                  {g.fix && (
+                    <p className="flex items-start gap-2 text-sm font-medium">
+                      <ArrowRight className="mt-0.5 size-4 shrink-0 text-pass" aria-hidden />
+                      {g.fix}
+                    </p>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -113,6 +121,15 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
                 <span className="font-medium">{c.label}</span>
                 <span className="col-start-2 tabular-nums text-muted-foreground sm:col-start-auto">{c.value}</span>
                 <span className="col-start-2 sm:col-start-auto">{c.tip}</span>
+                {c.examples && c.examples.length > 0 && c.status !== "good" && (
+                  <ul className="col-start-2 mt-2 space-y-1 sm:col-span-3">
+                    {c.examples.map((e, i) => (
+                      <li key={i} className="border-l-2 border-pen/40 pl-3 text-muted-foreground">
+                        {e}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
@@ -124,9 +141,9 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
         <Section title={target} note={`Fit ${grade.targetFit.score}/100`}>
           <ScoreBar score={grade.targetFit.score} />
           <p className="leading-relaxed">{grade.targetFit.summary}</p>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="space-y-2">
             {grade.targetFit.gaps.map((g, i) => (
-              <li key={i} className="rounded-md bg-secondary px-3 py-1.5 text-sm">
+              <li key={i} className="rounded-md bg-secondary px-3 py-2 text-sm">
                 {g}
               </li>
             ))}
@@ -139,12 +156,12 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
             {grade.rewrites.map((r, i) => (
               <li key={i} className="space-y-2">
                 <p className="text-sm text-muted-foreground line-through decoration-pen/70">{r.before}</p>
+                <p className="text-sm text-pen">{r.problem}</p>
                 <div className="flex items-start gap-3">
                   <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
                   <p className="flex-1 font-medium leading-relaxed">{r.after}</p>
                   <CopyButton text={r.after} />
                 </div>
-                <p className="pl-7 text-sm text-muted-foreground">{r.why}</p>
               </li>
             ))}
           </ul>
@@ -158,7 +175,8 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
                 <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
                 <div>
                   <p className="font-medium">{r.action}</p>
-                  <p className="text-sm text-muted-foreground">
+                  {r.how && <p className="mt-1 text-[15px] leading-relaxed">{r.how}</p>}
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {r.timeframe}. {r.proves}
                   </p>
                 </div>
@@ -173,8 +191,9 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
         <Section title="Cut">
           <ul className="space-y-2">
             {grade.cut.map((c, i) => (
-              <li key={i} className="text-sm line-through decoration-pen decoration-2">
-                {c}
+              <li key={i} className="text-sm">
+                <span className="line-through decoration-pen decoration-2">{c.text}</span>
+                <span className="block text-muted-foreground">{c.reason}</span>
               </li>
             ))}
           </ul>

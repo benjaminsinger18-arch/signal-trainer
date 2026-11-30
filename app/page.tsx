@@ -7,9 +7,11 @@ import { ContinuousTabs } from "@/components/continuous-tabs";
 import { ShimmerButton } from "@/components/shimmer-button";
 import { LabeledProgressIndicator } from "@/components/labeled-progress-indicator";
 import { Results } from "@/components/results";
+import { HowGraded } from "@/components/how-graded";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
 
-const TARGET_CHIPS = [
+const BROAD = ["Finance", "Consulting", "Startups", "Sales", "Tech", "Marketing", "Real estate", "Operations"];
+const SPECIFIC = [
   "Founding ops at a seed-stage AI startup",
   "Middle-market investment banking analyst",
   "Enterprise sales at a B2B SaaS company",
@@ -135,7 +137,7 @@ export default function Home() {
               ["Signal", "Numbers. Wins."],
               ["Agency", "What you started."],
               ["Ownership", "What you owned."],
-              ["Intelligence", "GPA. Rigor. Wins."],
+              ["Intelligence", "GPA. Rigor. Skills."],
               ["Presentation", "Scans in 6 seconds."],
             ].map(([t, d]) => (
               <div key={t}>
@@ -144,6 +146,9 @@ export default function Home() {
               </div>
             ))}
           </dl>
+          <a href="#how" className="inline-block text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-foreground">
+            How it&apos;s graded
+          </a>
         </header>
 
         <section className="mt-12 space-y-6 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-8">
@@ -229,22 +234,28 @@ export default function Home() {
               maxLength={200}
               className="min-h-12 w-full rounded-lg border border-input bg-transparent px-4 text-base outline-none focus:border-foreground"
             />
-            <div className="flex flex-wrap gap-2">
-              {TARGET_CHIPS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setTarget(c)}
-                  className={`min-h-9 cursor-pointer rounded-md border px-3 text-sm transition-colors ${
-                    target === c
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border text-muted-foreground hover:border-input hover:text-foreground"
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
+            {[
+              ["Broad", BROAD],
+              ["Specific", SPECIFIC],
+            ].map(([label, chips]) => (
+              <div key={label as string} className="flex flex-wrap items-center gap-2">
+                <span className="w-16 shrink-0 text-xs text-muted-foreground">{label}</span>
+                {(chips as string[]).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setTarget(c)}
+                    className={`min-h-9 cursor-pointer rounded-md border px-3 text-sm transition-colors ${
+                      target === c
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-border text-muted-foreground hover:border-input hover:text-foreground"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            ))}
           </div>
 
           <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
@@ -296,6 +307,8 @@ export default function Home() {
             </div>
           )}
         </div>
+
+        <HowGraded />
       </main>
     </MotionConfig>
   );

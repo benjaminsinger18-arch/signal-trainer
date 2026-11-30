@@ -38,6 +38,11 @@ function firstWord(l: string) {
   return (l.match(/^[A-Za-z-]+/)?.[0] ?? "").toLowerCase();
 }
 
+// Up to 3 offending lines, trimmed, so the UI can point at them.
+function show(lines: string[]) {
+  return lines.slice(0, 3).map((l) => (l.length > 90 ? l.slice(0, 87).trimEnd() + "…" : l));
+}
+
 function ratio(n: number, d: number) {
   return d ? n / d : 0;
 }
@@ -49,8 +54,13 @@ function grade(v: number, good: number, ok: number): Check["status"] {
 export function craftReport(text: string, mode: Mode, pages: number | null): CraftReport {
   const bullets = bulletLines(text);
   const n = bullets.length;
-  const verbHits = bullets.filter((b) => VERBS.has(firstWord(b))).length;
-  const numHits = bullets.filter((b) => NUMBER.test(b.replace(YEAR, ""))).length;
+  const noVerb = bullets.filter((b) => !VERBS.has(firstWord(b)));
+  const noNum = bullets.filter((b) => !NUMBER.test(b.replace(YEAR, "")));
+  const verbHits = n - noVerb.length;
+  const numHits = n - noNum.length;
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const weakLines = lines.filter((l) => new RegExp(WEAK.source, "i").test(l));
+  const buzzLines = lines.filter((l) => new RegExp(BUZZ.source, "i").test(l));
   const weak = [...new Set((text.match(WEAK) ?? []).map((w) => w.toLowerCase()))];
   const weakCount = (text.match(WEAK) ?? []).length;
   const buzz = [...new Set((text.match(BUZZ) ?? []).map((w) => w.toLowerCase()))];
@@ -69,6 +79,7 @@ export function craftReport(text: string, mode: Mode, pages: number | null): Cra
     value: `${verbHits}/${n} lines`,
     status: grade(verbR, 0.75, 0.45),
     tip: verbR >= 0.75 ? "Strong openers." : "Open every bullet with a verb. Built. Led. Sold.",
+    examples: verbR < 1 ? show(noVerb) : [],
   });
   pts.push(25 * Math.min(1, verbR / 0.8));
 
@@ -77,6 +88,7 @@ export function craftReport(text: string, mode: Mode, pages: number | null): Cra
     value: `${numHits}/${n} lines`,
     status: grade(numR, 0.6, 0.3),
     tip: numR >= 0.6 ? "Proof on most lines." : "Half your bullets need a number. %, $, count.",
+    examples: numR < 1 ? show(noNum) : [],
   });
   pts.push(25 * Math.min(1, numR / 0.6));
 
@@ -85,6 +97,7 @@ export function craftReport(text: string, mode: Mode, pages: number | null): Cra
     value: weakCount ? weak.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
     status: weakCount === 0 ? "good" : weakCount <= 2 ? "ok" : "bad",
     tip: weakCount ? "Helped = didn't own it. Say what you did." : "Clean.",
+    examples: show(weakLines),
   });
   pts.push(15 * Math.max(0, 1 - weakCount / 5));
 
@@ -93,6 +106,7 @@ export function craftReport(text: string, mode: Mode, pages: number | null): Cra
     value: buzz.length ? buzz.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
     status: buzz.length === 0 ? "good" : buzz.length === 1 ? "ok" : "bad",
     tip: buzz.length ? "Show it, don't claim it." : "Clean.",
+    examples: show(buzzLines),
   });
   pts.push(10 * Math.max(0, 1 - buzz.length / 3));
 
@@ -145,17 +159,25 @@ export function craftReport(text: string, mode: Mode, pages: number | null): Cra
     value: `${avgLen} words avg`,
     status: lenOk ? "good" : avgLen && avgLen <= 35 ? "ok" : "bad",
     tip: avgLen > 28 ? "Too long. One line each." : avgLen < 10 ? "Too short. Add the result." : "Tight.",
+    examples: show(bullets.filter((b) => { const w = b.split(/\s+/).length; return w > 30 || w < 8; })),
   });
   pts.push(lenOk ? 5 : 2);
 
   if (pronouns > 0) {
-    checks.push({ label: "First person", value: `${pronouns}×`, status: "bad", tip: "Drop I, me, my." });
+    checks.push({
+      label: "First person",
+      value: `${pronouns}×`,
+      status: "bad",
+      tip: "Drop I, me, my.",
+      examples: show(lines.filter((l) => /\b(I|me|my)\b/.test(l))),
+    });
     pts.push(-3);
   }
 
   const max = mode === "resume" ? 120 : 110;
   const score = Math.round(Math.max(0, Math.min(100, (pts.reduce((a, b) => a + b, 0) / max) * 100)));
-  return { score: n === 0 ? Math.min(score, 30) : score, checks, pages };
+  const weakBullets = bullets.filter((b) => !VERBS.has(firstWord(b)) || !NUMBER.test(b.replace(YEAR, ""))).length;
+  return { score: n === 0 ? Math.min(score, 30) : score, checks, pages, weakBullets };
 }
 
 // Ben gate: his name in the header AND something only his resume has.

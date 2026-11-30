@@ -64,10 +64,18 @@ export const ContinuousTabs: FC<ContinuousTabsProps> = ({
                     const isActive = active === tab.id;
 
                     return (
-                        <button
+                        <motion.button
                             key={tab.id}
+                            type="button"
                             onClick={() => handleChange(tab.id)}
-                            className="relative px-4 py-2 sm:px-6 sm:py-3 rounded-full outline-none"
+                            whileHover={{ scale: 1.06 }}
+                            whileTap={{ scale: 0.97 }}
+                            transition={{ type: "spring", stiffness: 400, damping: 22 }}
+                            className={`relative px-4 py-2 sm:px-6 sm:py-3 rounded-full outline-none cursor-pointer transition-[background-color,box-shadow] duration-200 ${
+                                isActive
+                                    ? "hover:shadow-[0_0_0_4px_rgba(16,24,40,0.08),0_6px_16px_rgba(16,24,40,0.18)]"
+                                    : "hover:bg-white hover:shadow-[0_0_0_1px_rgba(16,24,40,0.06),0_6px_16px_rgba(16,24,40,0.12)]"
+                            }`}
                         >
                             {/* Active pill */}
                             {isActive && (
@@ -93,13 +101,13 @@ export const ContinuousTabs: FC<ContinuousTabsProps> = ({
                                 className={`relative z-10 text-sm sm:text-base font-semibold transition-colors duration-200
                     ${isActive
                                         ? "text-[#EDEDEC] dark:text-zinc-950"
-                                        : "text-[#343437] dark:text-zinc-500 hover:text-[#62625D] dark:hover:text-zinc-300"
+                                        : "text-[#343437]"
                                     }
                   `}
                             >
                                 {tab.label}
                             </motion.span>
-                        </button>
+                        </motion.button>
                     );
                 })}
             </nav>
