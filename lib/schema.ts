@@ -22,9 +22,6 @@ export const roadmapItem = z.object({
 });
 
 export const targetSchema = z.object({
-  isBen: z
-    .boolean()
-    .describe("True only if this profile belongs to Benjamin (Ben) Singer, the creator of this tool."),
   targetFit: z.object({
     score: z.number().min(0).max(100),
     summary: z.string().describe("Max 20 words. Where he stands for this target."),
@@ -37,12 +34,14 @@ export const targetSchema = z.object({
 export const gradeSchema = z.object({
   overall: z.object({
     score: z.number().min(0).max(100),
-    grade: z.string().describe("Letter grade A+ to F."),
+    grade: z.string().describe("Letter grade A+ to F. The server recomputes score and grade."),
     verdict: z.string().describe("Max 10 words. What a recruiter thinks in 6 seconds."),
   }),
   signal: pillar,
   agency: pillar,
   ownership: pillar,
+  intelligence: pillar,
+  presentation: pillar,
   sections: z
     .array(
       z.object({
@@ -61,8 +60,11 @@ export const gradeSchema = z.object({
   }),
 });
 
-export type Grade = z.infer<typeof gradeSchema>;
-export type TargetGrade = z.infer<typeof targetSchema>;
+export type Check = { label: string; value: string; status: "good" | "ok" | "bad"; tip: string };
+export type CraftReport = { score: number; checks: Check[]; pages: number | null };
+// What the API returns: the model's grade plus server-computed fields.
+export type Grade = z.infer<typeof gradeSchema> & { isBen: boolean; craft: CraftReport | null };
+export type TargetGrade = z.infer<typeof targetSchema> & { isBen: boolean };
 export type Mode = "resume" | "linkedin";
 
 export const requestSchema = z

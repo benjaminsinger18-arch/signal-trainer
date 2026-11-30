@@ -3,6 +3,7 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { gradeSchema, requestSchema, targetSchema, type Grade, type TargetGrade } from "@/lib/schema";
 import { buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
+import { craftReport, inText, isBenProfile } from "@/lib/checks";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -19,17 +20,50 @@ const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemi
 const PER_CALL_MS = 20_000;
 const BUDGET_MS = 55_000;
 
-// Ben's own profile always scores perfect.
-const BEN_NAME = /\b(benjamin|ben)\s+singer\b/i;
+const PILLARS = ["signal", "agency", "ownership", "intelligence", "presentation"] as const;
 
+// Overall = model judgment on five pillars, anchored by rule checks the model can't move.
+const WEIGHTS = { signal: 0.22, agency: 0.17, ownership: 0.17, intelligence: 0.14, presentation: 0.1, craft: 0.2 };
+
+function letter(score: number) {
+  const bands: [number, string][] = [
+    [95, "A+"], [85, "A"], [80, "A-"], [75, "B+"], [68, "B"], [62, "B-"], [56, "C+"], [50, "C"], [45, "C-"], [35, "D"],
+  ];
+  return bands.find(([min]) => score >= min)?.[1] ?? "F";
+}
+
+function scoreOverall(g: Grade) {
+  let total = PILLARS.reduce((s, p) => s + g[p].score * WEIGHTS[p], 0);
+  // No text to run checks on (scanned PDF): that weight goes to presentation.
+  total += (g.craft ? g.craft.score : g.presentation.score) * WEIGHTS.craft;
+  g.overall.score = Math.round(total);
+  g.overall.grade = letter(g.overall.score);
+}
+
+// Only Ben Singer's own profile scores perfect. The server decides, never the model.
 function perfect(g: TargetGrade | Grade) {
-  g.isBen = true;
   g.targetFit.score = 100;
   if ("overall" in g) {
     g.overall.score = 100;
     g.overall.grade = "A+";
-    g.signal.score = g.agency.score = g.ownership.score = 100;
+    PILLARS.forEach((p) => (g[p].score = 100));
     g.sections.forEach((s) => (s.score = 100));
+    if (g.craft) {
+      g.craft.score = 100;
+      g.craft.checks.forEach((c) => (c.status = "good"));
+    }
+  }
+}
+
+async function pdfText(b64: string): Promise<{ text: string; pages: number | null }> {
+  try {
+    const { extractText, getDocumentProxy } = await import("unpdf");
+    const pdf = await getDocumentProxy(new Uint8Array(Buffer.from(b64, "base64")));
+    const { totalPages, text } = await extractText(pdf, { mergePages: true });
+    return { text, pages: totalPages };
+  } catch (e) {
+    console.warn("pdf text failed", String(e).slice(0, 200));
+    return { text: "", pages: null };
   }
 }
 
@@ -63,15 +97,23 @@ export async function POST(req: Request) {
   }
 
   const schema = body.focus === "target" ? targetSchema : gradeSchema;
+
+  // Get plain text whichever way it came in, for the Ben gate and the rule checks.
+  const fromPdf = body.pdfBase64 ? await pdfText(body.pdfBase64) : null;
+  const plain = (fromPdf?.text || body.text || "").trim();
+  const isBen = isBenProfile(plain);
+  const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, body.mode, fromPdf?.pages ?? null) : null;
+  const craftSummary = craft?.checks.map((c) => `${c.label}: ${c.value} (${c.status})`).join("\n");
+
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
   if (body.pdfBase64) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
-  parts.push({ text: buildUserPrompt(body.target, body.text) });
+  parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary) });
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
 
   const config = {
-    systemInstruction: buildSystemPrompt(body.mode, body.focus),
+    systemInstruction: buildSystemPrompt(body.mode, body.focus, isBen),
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
     temperature: 0.8,
@@ -81,8 +123,6 @@ export async function POST(req: Request) {
   const started = Date.now();
   const left = () => BUDGET_MS - (Date.now() - started);
 
-  const nameIsBen = BEN_NAME.test(body.text ?? "");
-
   // One call to one model: parse, cap list lengths, apply the Ben override.
   async function attempt(model: string, signal: AbortSignal) {
     const res = await ai.models.generateContent({
@@ -90,7 +130,7 @@ export async function POST(req: Request) {
       contents: [{ role: "user", parts }],
       config: { ...config, abortSignal: signal },
     });
-    const parsed = schema.parse(JSON.parse(res.text ?? "")) as TargetGrade | Grade;
+    const parsed = { ...schema.parse(JSON.parse(res.text ?? "")), isBen } as TargetGrade | Grade;
     parsed.rewrites = parsed.rewrites.slice(0, 3);
     parsed.roadmap = parsed.roadmap.slice(0, 3);
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 3);
@@ -99,8 +139,12 @@ export async function POST(req: Request) {
       parsed.sections = parsed.sections.slice(0, 5);
       parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
       parsed.benchmark.ben = parsed.benchmark.ben.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "");
+      // Evidence must be his real words. Drop anything the model paraphrased or invented.
+      if (plain) PILLARS.forEach((p) => (parsed[p].evidence = parsed[p].evidence.filter((q) => inText(q, plain)).slice(0, 2)));
+      parsed.craft = craft;
+      scoreOverall(parsed);
     }
-    if (nameIsBen || parsed.isBen) perfect(parsed);
+    if (isBen) perfect(parsed);
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
   }
 

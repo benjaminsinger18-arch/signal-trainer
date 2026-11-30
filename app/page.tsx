@@ -129,12 +129,14 @@ export default function Home() {
             <br />
             Then fix it.
           </h1>
-          <p className="max-w-xl text-lg text-muted-foreground">Scores signal, agency and ownership for the job you want.</p>
-          <dl className="grid gap-x-8 gap-y-2 pt-2 text-sm sm:grid-cols-3">
+          <p className="max-w-xl text-lg text-muted-foreground">Scored like a recruiter would, for the job you want.</p>
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-3 pt-2 text-sm sm:grid-cols-5 sm:gap-x-6">
             {[
               ["Signal", "Numbers. Wins."],
               ["Agency", "What you started."],
               ["Ownership", "What you owned."],
+              ["Intelligence", "GPA. Rigor. Wins."],
+              ["Presentation", "Scans in 6 seconds."],
             ].map(([t, d]) => (
               <div key={t}>
                 <dt className="font-semibold">{t}</dt>

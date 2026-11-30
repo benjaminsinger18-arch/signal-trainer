@@ -9,7 +9,11 @@ const PILLARS = [
   { key: "signal", name: "Signal" },
   { key: "agency", name: "Agency" },
   { key: "ownership", name: "Ownership" },
+  { key: "intelligence", name: "Intelligence" },
+  { key: "presentation", name: "Presentation" },
 ] as const;
+
+const DOT = { good: "var(--pass)", ok: "var(--warn)", bad: "var(--pen)" } as const;
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
@@ -51,7 +55,7 @@ function Score({ value }: { value: number }) {
 }
 
 export function Results({ grade, target, retargeting }: { grade: Grade; target: string; retargeting: boolean }) {
-  const pillarAvg = Math.round((grade.signal.score + grade.agency.score + grade.ownership.score) / 3);
+  const you = grade.overall.score;
 
   return (
     <article className="space-y-10 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
@@ -62,7 +66,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
           <p className="text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
             {PILLARS.map((p) => (
-              <div key={p.key} className="grid grid-cols-[88px_1fr_32px] items-center gap-3 text-sm">
+              <div key={p.key} className="grid grid-cols-[96px_1fr_32px] items-center gap-3 text-sm">
                 <dt className="text-muted-foreground">{p.name}</dt>
                 <dd>
                   <ScoreBar score={grade[p.key].score} />
@@ -98,6 +102,22 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
           })}
         </div>
       </Section>
+
+      {/* Rule checks: counted, not guessed */}
+      {grade.craft && (
+        <Section title="Checks" note={`Craft ${grade.craft.score}/100`}>
+          <ul className="divide-y divide-border">
+            {grade.craft.checks.map((c) => (
+              <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_120px_1fr_1fr] sm:items-baseline">
+                <span className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center" style={{ background: DOT[c.status] }} aria-label={c.status} />
+                <span className="font-medium">{c.label}</span>
+                <span className="col-start-2 tabular-nums text-muted-foreground sm:col-start-auto">{c.value}</span>
+                <span className="col-start-2 sm:col-start-auto">{c.tip}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       <div className={retargeting ? "pointer-events-none space-y-10 opacity-40 transition-opacity" : "space-y-10 transition-opacity"}>
         {/* Target fit */}
@@ -178,20 +198,20 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
       {/* Benchmark */}
       <Section title="Benchmark" note={`Top hire for ${target}`}>
         <dl className="grid gap-2.5 text-sm">
-          <div className="grid grid-cols-[88px_1fr_32px] items-center gap-3">
+          <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
             <dt className="text-muted-foreground">Top hire</dt>
             <dd>
               <ScoreBar score={grade.benchmark.score} color="var(--foreground)" />
             </dd>
             <dd className="text-right font-semibold tabular-nums">{grade.benchmark.score}</dd>
           </div>
-          <div className="grid grid-cols-[88px_1fr_32px] items-center gap-3">
+          <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
             <dt className="text-muted-foreground">You</dt>
             <dd>
-              <ScoreBar score={pillarAvg} />
+              <ScoreBar score={you} />
             </dd>
             <dd className="text-right">
-              <Score value={pillarAvg} />
+              <Score value={you} />
             </dd>
           </div>
         </dl>
