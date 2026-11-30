@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const sans = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
+// One family for everything, plus a red-pen hand for the grade marks only.
+const sans = Schibsted_Grotesk({ variable: "--font-geist", subsets: ["latin"] });
+const hand = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
   title: "Signal Check",
-  description:
-    "Grade your resume on signal, agency, ownership. Then fix it.",
+  description: "Grade your resume on signal, agency, ownership. Then fix it.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`dark ${sans.variable} ${mono.variable} ${display.variable}`}>
+    <html lang="en" className={`${sans.variable} ${hand.variable}`}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

@@ -1,36 +1,26 @@
 "use client";
 
-import { motion } from "motion/react";
-import { ArrowRight, Copy, Check, Scissors, Crown, Target } from "lucide-react";
+import { ArrowRight, Copy, Check } from "lucide-react";
 import { useState } from "react";
 import type { Grade } from "@/lib/schema";
-import { ScoreBar, ScoreGauge, scoreColor } from "./score-gauge";
+import { GradeMark, ScoreBar, scoreColor } from "./score-gauge";
 
 const PILLARS = [
-  { key: "signal", name: "Signal", blurb: "Numbers. Wins." },
-  { key: "agency", name: "Agency", blurb: "What you started." },
-  { key: "ownership", name: "Ownership", blurb: "What you owned." },
+  { key: "signal", name: "Signal" },
+  { key: "agency", name: "Agency" },
+  { key: "ownership", name: "Ownership" },
 ] as const;
 
-function Section({ title, kicker, children, delay = 0 }: { title: string; kicker?: string; children: React.ReactNode; delay?: number }) {
+function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay }}
-      className="space-y-4"
-    >
-      <div>
-        {kicker && <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">{kicker}</p>}
-        <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
+    <section className="space-y-4 border-t border-border pt-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        {note && <p className="text-sm text-muted-foreground">{note}</p>}
       </div>
       {children}
-    </motion.section>
+    </section>
   );
-}
-
-function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-border bg-card/70 p-5 backdrop-blur ${className}`}>{children}</div>;
 }
 
 function CopyButton({ text }: { text: string }) {
@@ -44,12 +34,19 @@ function CopyButton({ text }: { text: string }) {
           setTimeout(() => setDone(false), 1500);
         });
       }}
-      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
-      aria-label="Copy rewrite"
+      className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted-foreground transition-colors hover:border-input hover:text-foreground"
     >
-      {done ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+      {done ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
       {done ? "Copied" : "Copy"}
     </button>
+  );
+}
+
+function Score({ value }: { value: number }) {
+  return (
+    <span className="font-semibold tabular-nums" style={{ color: scoreColor(value) }}>
+      {value}
+    </span>
   );
 }
 
@@ -57,178 +54,156 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
   const pillarAvg = Math.round((grade.signal.score + grade.agency.score + grade.ownership.score) / 3);
 
   return (
-    <div className="space-y-14">
+    <article className="space-y-10 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
       {/* Verdict */}
-      <Section title={grade.overall.verdict} kicker="6-second read">
-        <Card className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-5">
-            <div
-              className="font-heading text-6xl font-bold leading-none sm:text-7xl"
-              style={{ color: scoreColor(grade.overall.score) }}
-            >
-              {grade.overall.grade}
-            </div>
-            <ScoreGauge score={grade.overall.score} label="overall" />
-          </div>
-          <div className="grid w-full flex-1 gap-3">
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
+        <GradeMark grade={grade.overall.grade} score={grade.overall.score} />
+        <div className="space-y-5">
+          <p className="text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">{grade.overall.verdict}</p>
+          <dl className="grid gap-2.5">
             {PILLARS.map((p) => (
-              <div key={p.key} className="grid grid-cols-[90px_1fr_36px] items-center gap-3 text-sm">
-                <span className="font-medium">{p.name}</span>
-                <ScoreBar score={grade[p.key].score} />
-                <span className="text-right font-mono tabular-nums">{grade[p.key].score}</span>
+              <div key={p.key} className="grid grid-cols-[88px_1fr_32px] items-center gap-3 text-sm">
+                <dt className="text-muted-foreground">{p.name}</dt>
+                <dd>
+                  <ScoreBar score={grade[p.key].score} />
+                </dd>
+                <dd className="text-right">
+                  <Score value={grade[p.key].score} />
+                </dd>
               </div>
             ))}
-          </div>
-        </Card>
-      </Section>
+          </dl>
+        </div>
+      </header>
 
       {/* Pillars */}
-      <Section title="Scores" delay={0.05}>
-        <div className="grid gap-4 md:grid-cols-3">
+      <Section title="Why">
+        <div className="grid gap-6 md:grid-cols-3">
           {PILLARS.map((p) => {
             const g = grade[p.key];
             return (
-              <Card key={p.key} className="space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-heading text-xl font-semibold">{p.name}</h3>
-                    <p className="text-xs text-muted-foreground">{p.blurb}</p>
-                  </div>
-                  <ScoreGauge score={g.score} size={72} />
-                </div>
-                <p className="text-sm leading-relaxed">{g.why}</p>
-                {g.evidence.length > 0 && (
-                  <ul className="space-y-1.5">
-                    {g.evidence.slice(0, 3).map((e, i) => (
-                      <li key={i} className="border-l-2 border-border pl-3 text-xs italic text-muted-foreground">
-                        &ldquo;{e}&rdquo;
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Card>
+              <div key={p.key} className="space-y-2">
+                <p className="flex items-baseline justify-between text-sm">
+                  <span className="font-semibold">{p.name}</span>
+                  <Score value={g.score} />
+                </p>
+                <p className="text-[15px] leading-relaxed">{g.why}</p>
+                {g.evidence.slice(0, 2).map((e, i) => (
+                  <p key={i} className="border-l-2 border-pen/40 pl-3 text-sm text-muted-foreground">
+                    &ldquo;{e}&rdquo;
+                  </p>
+                ))}
+              </div>
             );
           })}
         </div>
       </Section>
 
-      <div className={retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity"}>
-        <div className="space-y-14">
-          {/* Target fit */}
-          <Section title={`Aimed at: ${target}`} kicker={`Fit ${grade.targetFit.score}/100`} delay={0.1}>
-            <Card className="space-y-4">
-              <ScoreBar score={grade.targetFit.score} />
-              <p className="leading-relaxed">{grade.targetFit.summary}</p>
-              <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">Missing</p>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {grade.targetFit.gaps.map((g, i) => (
-                    <li key={i} className="rounded-lg bg-secondary px-3 py-2 text-sm">
-                      {g}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Card>
-          </Section>
+      <div className={retargeting ? "pointer-events-none space-y-10 opacity-40 transition-opacity" : "space-y-10 transition-opacity"}>
+        {/* Target fit */}
+        <Section title={target} note={`Fit ${grade.targetFit.score}/100`}>
+          <ScoreBar score={grade.targetFit.score} />
+          <p className="leading-relaxed">{grade.targetFit.summary}</p>
+          <ul className="flex flex-wrap gap-2">
+            {grade.targetFit.gaps.map((g, i) => (
+              <li key={i} className="rounded-md bg-secondary px-3 py-1.5 text-sm">
+                {g}
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-          {/* Rewrites */}
-          <Section title="Rewrites" kicker="Fill the brackets" delay={0.15}>
-            <div className="space-y-3">
-              {grade.rewrites.map((r, i) => (
-                <Card key={i} className="space-y-3">
-                  <p className="text-sm text-muted-foreground line-through decoration-flesh/70">{r.before}</p>
-                  <div className="flex items-start gap-3">
-                    <ArrowRight className="mt-1 size-4 shrink-0 text-rind" />
-                    <p className="flex-1 font-medium leading-relaxed">{r.after}</p>
-                    <CopyButton text={r.after} />
-                  </div>
-                  <p className="text-xs text-muted-foreground">{r.why}</p>
-                </Card>
-              ))}
-            </div>
-          </Section>
+        {/* Rewrites */}
+        <Section title="Rewrites" note="Fill the brackets">
+          <ul className="space-y-6">
+            {grade.rewrites.map((r, i) => (
+              <li key={i} className="space-y-2">
+                <p className="text-sm text-muted-foreground line-through decoration-pen/70">{r.before}</p>
+                <div className="flex items-start gap-3">
+                  <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+                  <p className="flex-1 font-medium leading-relaxed">{r.after}</p>
+                  <CopyButton text={r.after} />
+                </div>
+                <p className="pl-7 text-sm text-muted-foreground">{r.why}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-          {/* Roadmap */}
-          <Section title="Do next" delay={0.2}>
-            <ol className="space-y-3">
-              {grade.roadmap.map((r, i) => (
-                <Card key={i} className="flex gap-4">
-                  <span className="font-heading text-3xl font-bold leading-none text-flesh">{i + 1}</span>
-                  <div className="space-y-1">
-                    <p className="font-medium">{r.action}</p>
-                    <p className="text-sm text-muted-foreground">
-                      <span className="font-mono text-pith">{r.timeframe}</span> · {r.proves}
-                    </p>
-                  </div>
-                </Card>
-              ))}
-            </ol>
-          </Section>
-        </div>
+        {/* Roadmap: a real sequence, so it's numbered */}
+        <Section title="Do next">
+          <ol className="space-y-4">
+            {grade.roadmap.map((r, i) => (
+              <li key={i} className="grid grid-cols-[28px_1fr] gap-3">
+                <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
+                <div>
+                  <p className="font-medium">{r.action}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {r.timeframe}. {r.proves}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Section>
       </div>
 
       {/* Cut + sections */}
-      <div className="grid gap-8 md:grid-cols-2">
-        <Section title="Cut" delay={0.25}>
-          <Card>
-            <ul className="space-y-2">
-              {grade.cut.map((c, i) => (
-                <li key={i} className="flex gap-2 text-sm">
-                  <Scissors className="mt-0.5 size-4 shrink-0 text-flesh" />
-                  <span>{c}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </Section>
-        <Section title="By section" delay={0.3}>
-          <Card className="space-y-4">
-            {grade.sections.map((s, i) => (
-              <div key={i} className="space-y-1.5">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">{s.name}</span>
-                  <span className="font-mono tabular-nums text-muted-foreground">{s.score}</span>
-                </div>
-                <ScoreBar score={s.score} />
-                <p className="text-xs text-muted-foreground">{s.fix}</p>
-              </div>
+      <div className="grid gap-10 md:grid-cols-2">
+        <Section title="Cut">
+          <ul className="space-y-2">
+            {grade.cut.map((c, i) => (
+              <li key={i} className="text-sm line-through decoration-pen decoration-2">
+                {c}
+              </li>
             ))}
-          </Card>
+          </ul>
+        </Section>
+        <Section title="By section">
+          <ul className="space-y-4">
+            {grade.sections.map((s, i) => (
+              <li key={i} className="space-y-1.5">
+                <p className="flex items-baseline justify-between text-sm">
+                  <span className="font-medium">{s.name}</span>
+                  <Score value={s.score} />
+                </p>
+                <ScoreBar score={s.score} />
+                <p className="text-sm text-muted-foreground">{s.fix}</p>
+              </li>
+            ))}
+          </ul>
         </Section>
       </div>
 
       {/* Benchmark */}
-      <Section title="Benchmark" kicker={`Top hire for: ${target}`} delay={0.35}>
-        <Card className="space-y-6">
-          <div className="grid gap-3 text-sm">
-            <div className="grid grid-cols-[84px_1fr_36px] items-center gap-3">
-              <span className="font-medium">Top hire</span>
-              <ScoreBar score={grade.benchmark.score} color="var(--pith)" />
-              <span className="text-right font-mono">{grade.benchmark.score}</span>
-            </div>
-            <div className="grid grid-cols-[84px_1fr_36px] items-center gap-3">
-              <span className="font-medium">You</span>
+      <Section title="Benchmark" note={`Top hire for ${target}`}>
+        <dl className="grid gap-2.5 text-sm">
+          <div className="grid grid-cols-[88px_1fr_32px] items-center gap-3">
+            <dt className="text-muted-foreground">Top hire</dt>
+            <dd>
+              <ScoreBar score={grade.benchmark.score} color="var(--foreground)" />
+            </dd>
+            <dd className="text-right font-semibold tabular-nums">{grade.benchmark.score}</dd>
+          </div>
+          <div className="grid grid-cols-[88px_1fr_32px] items-center gap-3">
+            <dt className="text-muted-foreground">You</dt>
+            <dd>
               <ScoreBar score={pillarAvg} />
-              <span className="text-right font-mono">{pillarAvg}</span>
-            </div>
+            </dd>
+            <dd className="text-right">
+              <Score value={pillarAvg} />
+            </dd>
           </div>
-          <ul className="space-y-2">
-            {grade.benchmark.has.map((h, i) => (
-              <li key={i} className="flex gap-2 text-sm">
-                <Target className="mt-0.5 size-4 shrink-0 text-pith" />
-                {h}
-              </li>
-            ))}
-          </ul>
-          <div className="rounded-xl border border-rind/30 bg-rind/5 p-4">
-            <p className="mb-1 flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-rind">
-              <Crown className="size-4" /> Ben
-            </p>
-            <p className="leading-relaxed">{grade.benchmark.ben}</p>
-          </div>
-        </Card>
+        </dl>
+        <ul className="list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
+          {grade.benchmark.has.map((h, i) => (
+            <li key={i}>{h}</li>
+          ))}
+        </ul>
+        <p className="rounded-lg bg-secondary px-4 py-3 text-[15px] leading-relaxed">
+          <span className="font-hand text-xl font-bold text-pen">Meanwhile,</span> {grade.benchmark.ben}
+        </p>
       </Section>
-    </div>
+    </article>
   );
 }

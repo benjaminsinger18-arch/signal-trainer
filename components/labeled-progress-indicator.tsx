@@ -58,7 +58,7 @@ export const LabeledProgressIndicator: FC<LabeledProgressIndicatorProps> = ({
               damping: 100,
               mass: 10,
             }}
-            className="origin-bottom flex w-full items-center justify-center text-2xl sm:text-3xl font-bold text-center text-[#B5B5B5] will-change-transform transform-3d dark:text-zinc-400"
+            className="origin-bottom flex w-full items-center justify-center text-xl sm:text-2xl font-semibold text-center text-muted-foreground will-change-transform transform-3d dark:text-zinc-400"
           >
             {labels[labelIndex]}
           </motion.span>
@@ -70,7 +70,7 @@ export const LabeledProgressIndicator: FC<LabeledProgressIndicatorProps> = ({
           initial={{ width: '0%' }}
           animate={{ width: progress }}
           transition={{ duration: 1, ease: 'easeOut' }}
-          className="relative h-full overflow-hidden rounded-full bg-flesh"
+          className="relative h-full overflow-hidden rounded-full bg-pen"
         >
           <motion.div
             initial={{ x: '-100%' }}
