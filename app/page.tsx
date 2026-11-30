@@ -124,7 +124,6 @@ export default function Home() {
     <MotionConfig reducedMotion="user">
       <main className="mx-auto max-w-3xl px-4 pb-24 pt-12 sm:px-6 sm:pt-20">
         <header className="space-y-5">
-          <p className="text-sm text-muted-foreground">Built by Ben for Sam.</p>
           <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
             Grade your resume.
             <br />
