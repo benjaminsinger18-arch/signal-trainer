@@ -1,6 +1,6 @@
 # Signal Check
 
-A resume and LinkedIn grader Ben built for his friend Sam.
+
 
 Paste a resume or LinkedIn profile (or drop a PDF or .docx), type the job you want, and it scores you 0-100 on three things:
 
