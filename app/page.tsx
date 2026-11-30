@@ -238,8 +238,9 @@ export default function Home() {
               ["Broad", BROAD],
               ["Specific", SPECIFIC],
             ].map(([label, chips]) => (
-              <div key={label as string} className="flex flex-wrap items-center gap-2">
-                <span className="w-16 shrink-0 text-xs text-muted-foreground">{label}</span>
+              <div key={label as string} className="grid gap-2 sm:grid-cols-[64px_1fr] sm:items-start">
+                <span className="text-xs text-muted-foreground sm:pt-2.5">{label}</span>
+                <div className="flex flex-wrap gap-2">
                 {(chips as string[]).map((c) => (
                   <button
                     key={c}
@@ -254,6 +255,7 @@ export default function Home() {
                     {c}
                   </button>
                 ))}
+                </div>
               </div>
             ))}
           </div>
