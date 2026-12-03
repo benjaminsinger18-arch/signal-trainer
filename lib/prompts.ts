@@ -45,8 +45,8 @@ Rules:
 - Be specific. Every point names the exact line, section, number or employer it is about.
 - Every fix is one of three things: a rewritten line, a deletion, or an action with a deadline.
 - Aim everything at his TARGET DIRECTION. If the target is broad ("Finance", "Tech"), grade against the most common entry-level path in it, and name 2 sharper targets in targetFit.summary.
-- headline: copy his current headline exactly, then write 3 options that put the target role first and add proof. No emojis, no "aspiring", no "passionate".
-- aboutOpening: copy his first ~265 characters of About exactly, then write a first-person opening that stands alone above the fold.
+- headline: copy his current headline exactly, then write 3 options, each 100-220 characters, that put the target first and add proof. Never give him a title, offer or employer he doesn't hold: no "Incoming", no "Analyst" if he isn't one. A student leads with the target field and his best proof (e.g. "Finance @ [School] | Investment banking recruiting | Built a $40M DCF for a live sell-side pitch"). No emojis, no "aspiring", no "passionate".
+- aboutOpening: copy his first ~265 characters of About exactly, then write a first-person opening that stands alone above the fold. Use only facts on his profile; brackets are for missing numbers, never for invented roles or activities.
 - keywords: the words a recruiter types for this target, not words already on his profile. The server checks where each one appears.
 - rewrites: the weakest experience lines and job titles, aimed at the target. Do not repeat the headline here.
 - sections: grade the LinkedIn sections he has (Headline, About, Experience, Education, Skills, Honors, Projects...).

@@ -150,11 +150,23 @@ export function customUrl(slug: string) {
 export type Place = "headline" | "about" | "experience" | "skills";
 export type KeywordHit = { term: string; in: Place[] };
 
+const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Loose stem so "DCF Modeling" finds "DCF model" and "Pitch Book" finds "pitch books".
+function stem(w: string) {
+  return w.length > 5 ? w.slice(0, w.length - 3) : w;
+}
+
 function has(hay: string, term: string) {
-  const t = term.toLowerCase().trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const t = term.toLowerCase().trim();
   if (!t) return false;
-  // Whole word, with an optional plural "s".
-  return new RegExp(`(^|[^a-z0-9])${t}s?([^a-z0-9]|$)`, "i").test(hay);
+  // Whole phrase, with an optional plural "s".
+  if (new RegExp(`(^|[^a-z0-9])${esc(t)}s?([^a-z0-9]|$)`, "i").test(hay)) return true;
+  // Or every word of it, stemmed, on one line.
+  const words = t.split(/[\s/-]+/).filter((w) => w.length > 1);
+  if (words.length < 2) return false;
+  const res = words.map((w) => new RegExp(`(^|[^a-z0-9])${esc(stem(w))}`, "i"));
+  return hay.split("\n").some((line) => res.every((r) => r.test(line)));
 }
 
 // Where each search term shows up. Server-side, so it can't be made up.
