@@ -6,6 +6,9 @@
 // the profile photo and banner (&photo=...&banner=...), so the server can rate them.
 
 export const HASH_KEY = "linkedin";
+// Bumped whenever the bookmarklet's code changes. A saved bookmark keeps the code from the
+// day it was dragged, so the page checks this and asks old bookmarks to be replaced.
+export const BOOKMARKLET_VERSION = 2;
 export const MAX_CHARS = 58_000;
 
 const SOURCE = (origin: string) => `(async()=>{
@@ -33,7 +36,7 @@ let x="";
 if(ph)x="&photo="+encodeURIComponent(ph)+"&banner="+(bn?encodeURIComponent(bn):"none");
 else if(ghost)x="&photo=none"+(bn?"&banner="+encodeURIComponent(bn):"");
 d.textContent="Signal Check: opening...";
-location.href=O+"/#${HASH_KEY}="+encodeURIComponent(t)+x;
+location.href=O+"/#${HASH_KEY}="+encodeURIComponent(t)+x+"&v=${BOOKMARKLET_VERSION}";
 })();`;
 
 export function bookmarkletHref(origin: string) {
@@ -43,9 +46,10 @@ export function bookmarkletHref(origin: string) {
 // What the bookmarklet found for each image: an address, "none" (it can tell there isn't
 // one), or nothing (it couldn't tell, so the check is skipped).
 export type ProfileImages = { photo?: string; banner?: string };
+export type FromBookmarklet = { text: string; images: ProfileImages; outdated: boolean };
 
 // Read and clear #linkedin=...&photo=...&banner=... so a reload doesn't regrade.
-export function takeProfileFromHash(): { text: string; images: ProfileImages } | null {
+export function takeProfileFromHash(): FromBookmarklet | null {
   if (typeof window === "undefined") return null;
   const prefix = `#${HASH_KEY}=`;
   const hash = window.location.hash;
@@ -55,14 +59,16 @@ export function takeProfileFromHash(): { text: string; images: ProfileImages } |
   const [rawText, ...fields] = hash.slice(prefix.length).split("&");
   const images: ProfileImages = {};
   let text = "";
+  let version = 1; // the first bookmarklet sent no version
   try {
     text = decodeURIComponent(rawText);
     for (const f of fields) {
       const [k, v] = f.split("=");
       if ((k === "photo" || k === "banner") && v) images[k] = v === "none" ? "none" : decodeURIComponent(v);
+      if (k === "v") version = Number(v) || 1;
     }
   } catch {
     return null;
   }
-  return text.trim().length > 40 ? { text: text.slice(0, MAX_CHARS), images } : null;
+  return text.trim().length > 40 ? { text: text.slice(0, MAX_CHARS), images, outdated: version < BOOKMARKLET_VERSION } : null;
 }

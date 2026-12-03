@@ -101,9 +101,6 @@ export default function Home() {
     setErrorFix(null);
     setRun({ id: Date.now(), mode: m, focus, pdf: !o && Boolean(file?.pdfBase64), done: false });
     try {
-      localStorage.setItem("sc-target", t);
-    } catch {}
-    try {
       const res = await fetch("/api/grade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -148,25 +145,22 @@ export default function Home() {
     // React won't render a javascript: href, so set it on the element directly.
     bookmarkRef.current?.setAttribute("href", bookmarkletHref(window.location.origin));
     if (!profile) return;
-    let saved = "";
-    try {
-      saved = localStorage.getItem("sc-target") ?? "";
-    } catch {}
     setMode("linkedin");
     setFile(null);
     setText(profile.text);
     setImages(profile.images);
     setScreenshot(null);
     setGrade(null);
-    if (saved.length > 1) {
-      setTarget(saved);
-      setNote("Profile loaded from LinkedIn. Grading it for your last target job.");
-      call("full", { mode: "linkedin", text: profile.text, target: saved, images: profile.images });
-    } else {
-      setNote("Profile loaded from LinkedIn. Pick a target job, then press Grade it.");
-    }
+    // Never fill the target in: it's the job he wants, which may not be what his profile says
+    // (a finance profile aiming at accounting). He types it, then grades.
+    setTarget("");
+    setNote(
+      profile.outdated
+        ? "Profile loaded. Your Grade my LinkedIn bookmark is an old copy, so your photo and banner weren't included. Drag the Grade my LinkedIn button under the paste box to your bookmarks bar again to replace it. Now type the job you want and press Grade it."
+        : "Profile loaded from LinkedIn. Now type the job you want (it can differ from your current role) and press Grade it."
+    );
+    setTimeout(() => document.getElementById("target")?.focus(), 50);
     // Runs once, on arrival.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -303,7 +297,7 @@ export default function Home() {
               <div className="flex flex-col gap-3 rounded-lg border border-dashed border-input px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-muted-foreground">
                   <span className="font-medium text-foreground">Skip the copy-paste.</span> Drag this to your bookmarks bar, then click it on your
-                  own LinkedIn profile.
+                  own LinkedIn profile. It grades your photo and banner too. Added it before? Drag it again to update.
                 </p>
                 <a
                   ref={bookmarkRef}
