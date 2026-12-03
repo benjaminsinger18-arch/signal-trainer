@@ -16,7 +16,7 @@ That's the resume tab. The **LinkedIn tab is graded differently**, because recru
 - **Credibility**: proof from other people. Employers, schools, honors, recommendations.
 - **Story**: everything points at one target, and About sounds like you.
 
-LinkedIn rule checks look at the headline, the top of About, first-person voice, a call to action, numbers, skills and your URL. Paste the whole profile page (Cmd+A, Cmd+C) and the server also reads connections, Featured, recommendations, how recently you posted, and Open to Work (which counts against you). Nothing to fill in. Photo and banner never show up in text, so they aren't graded. LinkedIn reports also give 3 headline options, a new About opening, and a grid of search terms showing where each one appears on your profile.
+LinkedIn rule checks look at the headline, the top of About, first-person voice, numbers, skills and your URL. Paste the whole profile page (Cmd+A, Cmd+C) and the server also reads connections, Featured, recommendations, how recently you posted, and Open to Work (which counts against you). Nothing to fill in. Photo and banner never show up in text, so they aren't graded. LinkedIn reports also give 3 headline options, a new About opening, and a grid of search terms showing where each one appears on your profile.
 
 You get rewrites for your weakest lines (with `[blanks]` for numbers only you know), a list of lines to delete, a section-by-section fix, and a short list of things to go do for that job. Change the job and press "Re-run the plan for this job" to get a new plan without regrading everything.
 

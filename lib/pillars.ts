@@ -65,7 +65,7 @@ export const LINKEDIN_PILLARS = [
     name: "Story",
     weight: 8,
     short: "One clear direction.",
-    what: "Headline, About, experience and skills point the same way. About sounds like you and says what you want next.",
+    what: "Headline, About, experience and skills point the same way. About sounds like you.",
   },
 ] as const satisfies readonly PillarDef[];
 
@@ -114,7 +114,6 @@ export const LINKEDIN_CHECKS: CheckDef[] = [
   { label: "Above the fold", what: "First ~265 characters of About: no “Hi, I'm” opener, a role or a number.", points: 12 },
   { label: "About length", what: "1,000 to 2,600 characters.", points: 5 },
   { label: "Voice", what: "About written in first person.", points: 5 },
-  { label: "Call to action", what: "About ends with how to reach you.", points: 3 },
   { label: "Numbers", what: "Experience lines with a number: %, $, a count.", points: 12 },
   { label: "Weak phrases", what: "“Responsible for”, “helped”, “assisted” and the like.", points: 8 },
   { label: "Buzzwords", what: "“Passionate”, “guru”, “aspiring” and the like.", points: 8 },

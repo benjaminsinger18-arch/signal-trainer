@@ -242,7 +242,6 @@ const ROLE_TERMS =
   /\b(analyst|associate|engineer|developer|designer|scientist|consultant|banker|banking|investment|equity|finance|financial|accounting|accountant|trader|trading|sales|account executive|sdr|bdr|business development|marketing|marketer|growth|product|operations|ops|strategy|founder|co-founder|cofounder|manager|lead|director|head of|researcher|writer|data|software|ai|ml|sql|python|excel|valuation|dcf|modeling|m&a|private equity|venture|real estate|supply chain|recruiter|recruiting|customer success|economics|cfa|cpa)\b/i;
 const PROOF = /(\d|\$|%|\bex-[A-Z]|\b(cfa|cpa|mba|phd|summa|magna|dean'?s list|award|winner|won|1st|first place|founder|co-founder|cofounder)\b|\s(at|@)\s?[A-Z])/i;
 const BAD_OPEN = /^(hi|hello|hey|welcome|thanks for|thank you for|my name is)\b/i;
-const CTA = /(@[\w-]+\.|reach out|reach me|contact me|message me|\bdm\b|let'?s (talk|connect|chat)|get in touch|e-?mail me|feel free|open to (talk|chat|connect|conversations)|happy to (chat|talk|connect))/i;
 const GENERIC_SKILL =
   /^(leadership|communication|communications|teamwork|team work|team leadership|microsoft office|microsoft word|microsoft powerpoint|powerpoint|public speaking|time management|problem solving|customer service|management|research|social media|interpersonal skills|critical thinking|organization|hard working)$/i;
 
@@ -295,10 +294,10 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
     checks.push({ label: "Headline", value: "Not found", status: "ok", tip: "Paste from the top of your profile so the headline comes along.", info: true });
   }
 
-  // About: above the fold 12, length 5, voice 5, call to action 3
+  // About: above the fold, length, voice
   const about = p.about;
   if (!about) {
-    const aboutMax = ["Above the fold", "About length", "Voice", "Call to action"].reduce((s, l) => s + P("linkedin", l), 0);
+    const aboutMax = ["Above the fold", "About length", "Voice"].reduce((s, l) => s + P("linkedin", l), 0);
     add({ label: "About", value: "Missing", status: "bad", tip: "Write one. The top 3 lines are prime space." }, 0, aboutMax);
   } else {
     const fold = about.replace(/\s+/g, " ").slice(0, 265);
@@ -343,13 +342,6 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       },
       P("linkedin", "Voice") * (voice === "good" ? 1 : voice === "ok" ? 0.4 : 0),
       P("linkedin", "Voice")
-    );
-
-    const cta = CTA.test(about.slice(-300));
-    add(
-      { label: "Call to action", value: cta ? "Yes" : "None", status: cta ? "good" : "bad", tip: cta ? "Tells them what to do next." : "End About with how to reach you." },
-      cta ? P("linkedin", "Call to action") : 0,
-      P("linkedin", "Call to action")
     );
   }
 
