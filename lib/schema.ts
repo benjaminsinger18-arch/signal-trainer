@@ -119,7 +119,7 @@ export const requestSchema = z
     mode: z.enum(["resume", "linkedin"]),
     focus: z.enum(["full", "target"]).default("full"),
     target: z.string().trim().min(2).max(200),
-    text: z.string().max(30000).optional(),
+    text: z.string().max(60000).optional(),
     pdfBase64: z.string().max(4_200_000).optional(),
   })
   .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, {

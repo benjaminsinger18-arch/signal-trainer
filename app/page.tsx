@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { FileUp, X, RotateCw } from "lucide-react";
 import { ContinuousTabs } from "@/components/continuous-tabs";
@@ -10,6 +10,7 @@ import { Results } from "@/components/results";
 import { HowGraded } from "@/components/how-graded";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
 import { PILLARS } from "@/lib/pillars";
+import { bookmarkletHref, takeProfileFromHash } from "@/lib/bookmarklet";
 
 const BROAD = ["Finance", "Consulting", "Startups", "Sales", "Tech", "Marketing", "Real estate", "Operations"];
 const SPECIFIC = [
@@ -74,6 +75,8 @@ export default function Home() {
   const [loading, setLoading] = useState<"full" | "target" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const bookmarkRef = useRef<HTMLAnchorElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -91,19 +94,25 @@ export default function Home() {
     }
   }
 
-  async function call(focus: "full" | "target") {
+  // Overrides let the bookmarklet grade before React state has caught up.
+  async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string }) {
+    const m = o?.mode ?? mode;
+    const t = (o?.target ?? target).trim();
     setLoading(focus);
     setError(null);
+    try {
+      localStorage.setItem("sc-target", t);
+    } catch {}
     try {
       const res = await fetch("/api/grade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mode,
+          mode: m,
           focus,
-          target: target.trim(),
-          text: file?.pdfBase64 ? undefined : profileText,
-          pdfBase64: file?.pdfBase64,
+          target: t,
+          text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
+          pdfBase64: o ? undefined : file?.pdfBase64,
         }),
       });
       const data = await res.json();
@@ -114,7 +123,7 @@ export default function Home() {
       } else {
         setGrade((g) => (g ? { ...g, ...(data as TargetGrade) } : g));
       }
-      setGradedTarget(target.trim());
+      setGradedTarget(t);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -122,8 +131,38 @@ export default function Home() {
     }
   }
 
+  // Arrived from the "Grade my LinkedIn" bookmarklet: load the profile, grade it if we know the target.
+  useEffect(() => {
+    const profile = takeProfileFromHash();
+    // React won't render a javascript: href, so set it on the element directly.
+    bookmarkRef.current?.setAttribute("href", bookmarkletHref(window.location.origin));
+    if (!profile) return;
+    let saved = "";
+    try {
+      saved = localStorage.getItem("sc-target") ?? "";
+    } catch {}
+    setMode("linkedin");
+    setFile(null);
+    setText(profile);
+    setGrade(null);
+    if (saved.length > 1) {
+      setTarget(saved);
+      setNote("Profile loaded from LinkedIn. Grading it for your last target job.");
+      call("full", { mode: "linkedin", text: profile, target: saved });
+    } else {
+      setNote("Profile loaded from LinkedIn. Pick a target job, then press Grade it.");
+    }
+    // Runs once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (mode === "linkedin") bookmarkRef.current?.setAttribute("href", bookmarkletHref(window.location.origin));
+  }, [mode]);
+
   function switchMode(id: string) {
     setMode(id as Mode);
+    setNote(null);
     setGrade(null);
     setFile(null);
     setText("");
@@ -163,6 +202,7 @@ export default function Home() {
                 { id: "linkedin", label: "LinkedIn" },
               ]}
               defaultActiveId="resume"
+              activeId={mode}
               onChange={switchMode}
             />
           </div>
@@ -225,6 +265,28 @@ export default function Home() {
               </div>
             )}
           </div>
+
+          {mode === "linkedin" && (
+            <div className="flex flex-col gap-3 rounded-lg border border-dashed border-input px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-muted-foreground">
+                <span className="font-medium text-foreground">Skip the copy-paste.</span> Drag this to your bookmarks bar, then click it on your own
+                LinkedIn profile.
+              </p>
+              <a
+                ref={bookmarkRef}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setNote("Drag the button to your bookmarks bar, then click it on your LinkedIn profile.");
+                }}
+                className="inline-flex min-h-10 shrink-0 cursor-grab items-center justify-center rounded-md bg-foreground px-4 font-medium text-background"
+              >
+                Grade my LinkedIn
+              </a>
+            </div>
+          )}
+
+          {note && <p className="rounded-lg bg-secondary px-4 py-3 text-sm">{note}</p>}
 
           <div className="space-y-2">
             <label htmlFor="target" className="text-sm font-medium">
