@@ -19,7 +19,8 @@ function jsonSchemaFor(schema: z.ZodType) {
 
 // Tried in order. Lite models answer in ~2s; the bigger ones are slow and often overloaded.
 const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
-const PER_CALL_MS = 20_000;
+// LinkedIn answers are longer (headline options, About opening, search terms): ~12-18s.
+const PER_CALL_MS: Record<Mode, number> = { resume: 20_000, linkedin: 30_000 };
 const BUDGET_MS = 55_000;
 
 
@@ -160,7 +161,7 @@ export async function POST(req: Request) {
     }
     if (mode === "linkedin" && "headline" in parsed && parsed.headline && parsed.keywords) {
       const h = parsed.headline;
-      h.options = h.options.slice(0, 3);
+      h.options = [...new Set(h.options.map((o) => o.trim()))].slice(0, 3);
       parsed.keywords = parsed.keywords.slice(0, 12);
       // The model's copy of his headline only counts if it's really in the text.
       const quoted = plain && h.current && inText(h.current, plain) ? h.current : null;
@@ -185,7 +186,7 @@ export async function POST(req: Request) {
   try {
     const result = await Promise.any(
       racers.map((m, i) =>
-        attempt(m, AbortSignal.any([controllers[i].signal, AbortSignal.timeout(PER_CALL_MS)])).then((r) => {
+        attempt(m, AbortSignal.any([controllers[i].signal, AbortSignal.timeout(PER_CALL_MS[mode])])).then((r) => {
           controllers.forEach((c, j) => j !== i && c.abort());
           return r;
         })
@@ -200,7 +201,7 @@ export async function POST(req: Request) {
   for (const model of slow) {
     if (left() < 5_000) break;
     try {
-      return NextResponse.json(await attempt(model, AbortSignal.timeout(Math.min(PER_CALL_MS, left()))));
+      return NextResponse.json(await attempt(model, AbortSignal.timeout(Math.min(PER_CALL_MS[mode], left()))));
     } catch (e) {
       lastErr = e;
       console.warn(`model ${model} failed:`, String((e as Error)?.message ?? e).slice(0, 200));
