@@ -123,6 +123,7 @@ const gradeBase = z.object({
     school: z.string().optional().describe("Leave empty."),
     experience: z.string().optional().describe("Leave empty."),
     missing: z.array(z.string()).optional().describe("Leave empty."),
+    location: z.string().optional().describe("Leave empty."),
   }),
 });
 
@@ -144,7 +145,12 @@ const linkedinPlan = linkedinTargetSchema.extend({ aboutOpening: aboutFix });
 export type Part = "scores" | "plan" | "benchmark" | "visuals";
 
 export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; schema: z.ZodType }[] {
-  if (focus === "target") return [{ part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : targetSchema }];
+  // A new target or location also gets a new benchmark.
+  if (focus === "target")
+    return [
+      { part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : targetSchema },
+      { part: "benchmark", schema: benchmarkPart },
+    ];
   return [
     { part: "scores", schema: mode === "linkedin" ? linkedinScores : resumeScores },
     { part: "plan", schema: mode === "linkedin" ? linkedinPlan : targetSchema },
@@ -183,7 +189,7 @@ type LinkedInServer = { keywordMap: KeywordHit[] };
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };
 export type Grade = ResumeGrade | LinkedInGrade;
-export type TargetGrade = z.infer<typeof targetSchema> & { isBen: boolean } & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer>;
+export type TargetGrade = z.infer<typeof targetSchema> & { isBen: boolean } & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>>;
 export type PillarKey = ResumePillar | LinkedInPillar;
 
 export const requestSchema = z
@@ -191,6 +197,8 @@ export const requestSchema = z
     mode: z.enum(["resume", "linkedin"]),
     focus: z.enum(["full", "target"]).default("full"),
     target: z.string().trim().min(2).max(200),
+    // Optional. Only the benchmark reads it: a more competitive market raises the peer bar.
+    location: z.string().trim().max(80).optional(),
     text: z.string().max(60000).optional(),
     pdfBase64: z.string().max(4_200_000).optional(),
     force: z.boolean().optional(), // "Grade anyway": skip the is-this-a-profile check

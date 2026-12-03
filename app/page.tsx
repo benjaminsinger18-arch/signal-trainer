@@ -11,9 +11,9 @@ import { HowGraded } from "@/components/how-graded";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
 import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
+import { INDUSTRIES, LOCATIONS, targetText } from "@/lib/targets";
 import { lastGrade, saveGrade, type HistoryEntry } from "@/lib/history";
 
-const BROAD = ["Finance", "Consulting", "Startups", "Sales", "Tech", "Marketing", "Real estate", "Operations"];
 
 const TITLE: Record<Mode, string> = { resume: "Grade your resume.", linkedin: "Grade your LinkedIn." };
 const SUB: Record<Mode, string> = {
@@ -62,8 +62,13 @@ export default function Home() {
   // LinkedIn only: image addresses from the bookmarklet, or a screenshot the user added.
   const [images, setImages] = useState<ProfileImages>({});
   const [screenshot, setScreenshot] = useState<Screenshot>(null);
-  const [target, setTarget] = useState("");
+  // The target is picked in steps: industry, then job, then (optional) location.
+  const [industry, setIndustry] = useState("");
+  const [job, setJob] = useState("");
+  const [location, setLocation] = useState("");
+  const target = targetText(industry, job);
   const [gradedTarget, setGradedTarget] = useState("");
+  const [gradedLocation, setGradedLocation] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
   const [loading, setLoading] = useState<"full" | "target" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +113,7 @@ export default function Home() {
           mode: m,
           focus,
           target: t,
+          location: location.trim() || undefined,
           text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
           pdfBase64: o ? undefined : file?.pdfBase64,
           force: opts?.force || undefined,
@@ -129,6 +135,7 @@ export default function Home() {
         setGrade((g) => (g ? { ...g, ...(data as TargetGrade) } : g));
       }
       setGradedTarget(t);
+      setGradedLocation(location.trim());
       setRun((r) => (r ? { ...r, done: true } : r));
       setTimeout(() => setRun(null), 700);
     } catch (e) {
@@ -153,13 +160,15 @@ export default function Home() {
     setGrade(null);
     // Never fill the target in: it's the job he wants, which may not be what his profile says
     // (a finance profile aiming at accounting). He types it, then grades.
-    setTarget("");
+    setIndustry("");
+    setJob("");
+    setLocation("");
     setNote(
       profile.outdated
-        ? "Profile loaded. Your Grade my LinkedIn bookmark is an old copy, so your photo and banner weren't included. Drag the Grade my LinkedIn button under the paste box to your bookmarks bar again to replace it. Now type the job you want and press Grade it."
-        : "Profile loaded from LinkedIn. Now type the job you want (it can differ from your current role) and press Grade it."
+        ? "Profile loaded. Your Grade my LinkedIn bookmark is an old copy, so your photo and banner weren't included. Drag the Grade my LinkedIn button under the paste box to your bookmarks bar again to replace it. Now pick the industry and job you want and press Grade it."
+        : "Profile loaded from LinkedIn. Now pick the industry and job you want (it can differ from your current role) and press Grade it."
     );
-    setTimeout(() => document.getElementById("target")?.focus(), 50);
+    setTimeout(() => document.querySelector<HTMLButtonElement>("#target-industry button")?.focus(), 50);
     // Runs once, on arrival.
   }, []);
 
@@ -187,20 +196,22 @@ export default function Home() {
     call("full", undefined, { mode: m });
   }
 
-  const targetChanged = grade && target.trim() && target.trim() !== gradedTarget;
+  const targetChanged = grade && target && (target !== gradedTarget || location.trim() !== gradedLocation);
 
-  const chip = (c: string) => (
+  const pill = (label: string, active: boolean, onClick: () => void) => (
     <button
-      key={c}
+      key={label}
       type="button"
-      onClick={() => setTarget(c)}
-      className={`min-h-9 cursor-pointer rounded-md border px-3 text-sm transition-colors ${
-        target === c ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-input hover:text-foreground"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`min-h-8 cursor-pointer rounded-md border px-2.5 text-[13px] transition-colors ${
+        active ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-input hover:text-foreground"
       }`}
     >
-      {c}
+      {label}
     </button>
   );
+  const industryJobs = INDUSTRIES.find((i) => i.id === industry)?.jobs ?? [];
 
   return (
     <MotionConfig reducedMotion="user">
@@ -318,19 +329,43 @@ export default function Home() {
           <div className="space-y-5 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-border lg:pl-10">
             {note && <p className="rounded-lg bg-secondary px-4 py-3 text-sm">{note}</p>}
 
-            <div className="space-y-2">
-              <label htmlFor="target" className="text-sm font-medium">
-                Target job
-              </label>
-              <input
-                id="target"
-                value={target}
-                onChange={(e) => setTarget(e.target.value)}
-                placeholder="e.g. Investment banking analyst at a middle-market bank"
-                maxLength={200}
-                className="min-h-12 w-full rounded-lg border border-input bg-transparent px-4 text-base outline-none focus:border-foreground"
-              />
-              <div className="flex flex-wrap gap-2 pt-1">{BROAD.map(chip)}</div>
+            {/* Target: industry, then job, then an optional location. Each step opens the next. */}
+            <div className="space-y-4">
+              <fieldset className="space-y-2">
+                <legend className="pb-2 text-sm font-medium">Target industry</legend>
+                <div id="target-industry" className="flex flex-wrap gap-1.5">
+                  {INDUSTRIES.map((i) =>
+                    pill(i.label, industry === i.id, () => {
+                      if (industry !== i.id) setJob("");
+                      setIndustry(i.id);
+                    })
+                  )}
+                </div>
+              </fieldset>
+              {industry && (
+                <fieldset className="space-y-2">
+                  <legend className="pb-2 text-sm font-medium">Target job</legend>
+                  <div className="flex flex-wrap gap-1.5">{industryJobs.map((j) => pill(j, job === j, () => setJob(j)))}</div>
+                </fieldset>
+              )}
+              {job && (
+                <fieldset className="space-y-2">
+                  <legend className="pb-2 text-sm font-medium">
+                    Location <span className="font-normal text-muted-foreground">(optional, sets how tough the benchmark is)</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-1.5">
+                    {LOCATIONS.map((l) => pill(l, location === l, () => setLocation(location === l ? "" : l)))}
+                    <input
+                      aria-label="Other location"
+                      value={LOCATIONS.includes(location) ? "" : location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      placeholder="Other city"
+                      maxLength={60}
+                      className="min-h-8 w-32 rounded-md border border-border bg-transparent px-2.5 text-[13px] outline-none focus:border-foreground"
+                    />
+                  </div>
+                </fieldset>
+              )}
             </div>
 
             {mode === "linkedin" && <PhotoInput images={images} screenshot={screenshot} onScreenshot={setScreenshot} />}

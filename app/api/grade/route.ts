@@ -165,6 +165,7 @@ export async function POST(req: Request) {
   // means the bookmarklet saw there isn't one, which needs no model to score.
   const wantVisuals = mode === "linkedin" && body.focus === "full";
   const sent: { photo?: string; banner?: string } = body.images ?? {};
+  const location: string | undefined = body.location || undefined;
   const shot = wantVisuals && body.screenshotBase64 ? { mimeType: "image/jpeg", data: body.screenshotBase64 } : null;
   const [photoImg, bannerImg] = wantVisuals && !shot ? await Promise.all([loadImage(body.images?.photo), loadImage(body.images?.banner)]) : [null, null];
   const visualParts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
@@ -218,7 +219,7 @@ export async function POST(req: Request) {
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
   parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined, mode) });
-  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, body.text, peer ? peerBlock(peer) : "Nothing could be read; all not listed.") }];
+  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, body.text, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", body.location) }];
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
@@ -338,19 +339,6 @@ export async function POST(req: Request) {
     if ("overall" in parsed) {
       parsed.cut = parsed.cut.slice(0, 6);
       parsed.sections = parsed.sections.slice(0, 6);
-      if (parsed.benchmark) {
-        parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
-        // The stage comes from his dates, not the model.
-        const b = parsed.benchmark;
-        for (const k of ["stage", "major", "school", "experience", "missing"] as const) delete b[k];
-        if (peer) {
-          b.stage = isBen ? "Ahead of schedule" : peer.stage.label;
-          if (peer.major) b.major = peer.major;
-          if (peer.school) b.school = peer.school;
-          if (peer.experience) b.experience = peer.experience;
-          if (peer.missing.length && !isBen) b.missing = peer.missing;
-        }
-      }
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)
         PILLARS[mode].forEach((p) => {
@@ -402,6 +390,21 @@ export async function POST(req: Request) {
     parsed.rewrites = parsed.rewrites.map((r) => ({ ...r, after: bracketGuesses(r.after, plain) }));
     if ("headline" in parsed && parsed.headline) parsed.headline.options = parsed.headline.options.map((o) => bracketGuesses(o, plain));
     if ("aboutOpening" in parsed && parsed.aboutOpening) parsed.aboutOpening.after = bracketGuesses(parsed.aboutOpening.after, plain);
+    // Full grades and re-aims both carry a benchmark.
+    if ("benchmark" in parsed && parsed.benchmark) {
+      parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
+      // The stage comes from his dates, not the model.
+      const b = parsed.benchmark;
+      for (const k of ["stage", "major", "school", "experience", "missing", "location"] as const) delete b[k];
+      if (peer) {
+        b.stage = isBen ? "Ahead of schedule" : peer.stage.label;
+        if (peer.major) b.major = peer.major;
+        if (peer.school) b.school = peer.school;
+        if (peer.experience) b.experience = peer.experience;
+        if (peer.missing.length && !isBen) b.missing = peer.missing;
+      }
+      if (location) b.location = location;
+    }
     // No photo or banner to look at: say how to get them graded.
     if ("overall" in parsed && parsed.craft && wantVisuals && !visuals?.photo && !visuals?.banner)
       parsed.craft.checks.push({

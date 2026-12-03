@@ -445,7 +445,8 @@ export function Results({
                 <>Compared with everyone else aiming for {target}. Ahead of schedule.</>
               ) : (
                 <>
-                  Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark)}</span> aiming for {target}. Your grade is against an extremely
+                  Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark)}</span> aiming for {target}
+                  {grade.benchmark.location ? (grade.benchmark.location === "Remote" ? ", remote" : ` in ${grade.benchmark.location}`) : ""}. Your grade is against an extremely
                   strong but realistic candidate for the job, whatever your year. The peer score is where the top 10% at your point are.
                   {grade.benchmark.missing?.length ? (
                     <span className="mt-1 block">

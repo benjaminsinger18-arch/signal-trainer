@@ -22,6 +22,8 @@ You get rewrites for your weakest lines (with `[blanks]` for numbers only you kn
 
 Grades are on an absolute scale: 100 is an extremely strong but realistic real-life candidate for the job. Every report ends with a separate benchmark: a top-10% peer at the same point as the person graded (year in school or years out, major, school and dated experience, all read from their text) going for the same job, and what that peer has done by now. The grade never moves with the benchmark. Ben Singer's own resume always scores 100.
 
+The target is picked in three steps: industry (10 broad ones, with big tech and venture-backed startups split by company stage), then a job function within it, then an optional location. Location only changes the benchmark: a more competitive market (New York for banking, the Bay Area for startups) sets a higher bar. The lists live in `lib/targets.ts`.
+
 ## Run it
 
 ```bash
