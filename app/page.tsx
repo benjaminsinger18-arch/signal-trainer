@@ -115,6 +115,7 @@ export default function Home() {
           target: t,
           location: location.trim() || undefined,
           industry: industry || undefined,
+          job: job.trim() || undefined,
           text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
           pdfBase64: o ? undefined : file?.pdfBase64,
           force: opts?.force || undefined,

@@ -119,7 +119,14 @@ function KeywordsSection({ g }: { g: LinkedInGrade }) {
           <tbody className="divide-y divide-border">
             {g.keywordMap.map((k) => (
               <tr key={k.term}>
-                <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`}>{k.term}</td>
+                <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`}>
+                  {k.term}
+                  {k.onet && (
+                    <sup className="ml-0.5 text-muted-foreground" aria-label="from O*NET">
+                      †
+                    </sup>
+                  )}
+                </td>
                 {PLACES.map((p) => {
                   const hit = k.in.includes(p.key);
                   return (
@@ -137,6 +144,15 @@ function KeywordsSection({ g }: { g: LinkedInGrade }) {
           </tbody>
         </table>
       </div>
+      {g.keywordMap.some((k) => k.onet) && (
+        <p className="text-xs text-muted-foreground">
+          † A real title or in-demand tool for this job from{" "}
+          <a href="https://www.onetonline.org/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+            O*NET
+          </a>
+          , the U.S. Department of Labor&apos;s job database.
+        </p>
+      )}
     </Section>
   );
 }
@@ -463,6 +479,24 @@ export function Results({
               <li key={i}>{h}</li>
             ))}
           </ul>
+          {/* Real data behind the bar, with where it came from. */}
+          {(grade.benchmark.source || grade.benchmark.marketWhy) && !grade.isBen && (
+            <div className="space-y-1 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+              {grade.benchmark.source && (
+                <p>
+                  {grade.benchmark.source.text}{" "}
+                  <a href={grade.benchmark.source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                    {grade.benchmark.source.source}, {grade.benchmark.source.n} profiles, 2024–26
+                  </a>
+                </p>
+              )}
+              {grade.benchmark.marketWhy && grade.benchmark.location && (
+                <p>
+                  {grade.benchmark.location}, {grade.benchmark.marketWhy}.
+                </p>
+              )}
+            </div>
+          )}
         </Section>
       )}
     </article>

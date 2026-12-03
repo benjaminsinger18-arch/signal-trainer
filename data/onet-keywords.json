@@ -1,0 +1,591 @@
+{
+ "source": "O*NET 31.0 Database, U.S. Department of Labor, CC BY 4.0",
+ "soc": {
+  "113021": {
+   "occupation": "Computer and Information Systems Managers",
+   "titles": [
+    "Information Systems Director (IS Director)",
+    "Information Systems Manager (IS Manager)",
+    "Information Technology Director (IT Director)",
+    "Information Technology Manager (IT Manager)",
+    "Application Development Director",
+    "Computing Services Director"
+   ],
+   "tools": [
+    "AWS",
+    "Azure",
+    "Apache Cassandra",
+    "Apache Hadoop",
+    "Apache Maven",
+    "Apache Tomcat",
+    "Apple macOS",
+    "Jira"
+   ]
+  },
+  "119111": {
+   "occupation": "Medical and Health Services Managers",
+   "titles": [
+    "Clinical Director",
+    "Health Information Management Director (HIM Director)",
+    "Health Information Manager (HIM Manager)",
+    "Nursing Director",
+    "Cancer Center Director",
+    "Healthcare System Director"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Adobe Acrobat",
+    "Apache Hadoop",
+    "Apache Maven",
+    "Autodesk Revit",
+    "Cisco Webex",
+    "eClinicalWorks EHR"
+   ]
+  },
+  "119141": {
+   "occupation": "Property, Real Estate, and Community Association Managers",
+   "titles": [
+    "Community Manager",
+    "Property Manager",
+    "Real Estate Manager",
+    "Resident Manager",
+    "Apartment Manager",
+    "Commercial Property Manager"
+   ],
+   "tools": [
+    "Excel",
+    "Yardi",
+    "Facebook",
+    "Google Analytics",
+    "Google Docs",
+    "HTML",
+    "QuickBooks",
+    "Microsoft Access"
+   ]
+  },
+  "131020": {
+   "occupation": "Wholesale and Retail Buyers, Except Farm Products",
+   "titles": [
+    "Bakery Buyer",
+    "Buyer",
+    "Frozen Food Buyer",
+    "Grocery Buyer",
+    "Deli Buyer",
+    "Gourmet Food Buyer"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "SAP",
+    "Eclipse IDE",
+    "Facebook",
+    "QuickBooks",
+    "Microsoft Access",
+    "Microsoft Project"
+   ]
+  },
+  "131041": {
+   "occupation": "Compliance Officers",
+   "titles": [
+    "Driver License Examiner",
+    "License Examiner",
+    "Motor Vehicle Clerk",
+    "Public Service Representative (PSR)",
+    "Driver Examiner",
+    "Driver License Agent"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Microsoft Access"
+   ]
+  },
+  "131081": {
+   "occupation": "Logisticians",
+   "titles": [
+    "Client Services Administrator",
+    "Logistician",
+    "Production Planner",
+    "Supply Management Specialist"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "SAP",
+    "Autodesk AutoCAD",
+    "QuickBooks",
+    "Microsoft Access",
+    "Microsoft Project",
+    "Microsoft SQL Server"
+   ]
+  },
+  "131082": {
+   "occupation": "Project Management Specialists",
+   "titles": [
+    "Fiber Project Manager",
+    "Implementation Project Manager",
+    "Project Management Consultant"
+   ],
+   "tools": [
+    "Jira",
+    "Excel",
+    "PowerPoint",
+    "Microsoft Project",
+    "Adobe Acrobat",
+    "Adobe InDesign",
+    "Adobe Photoshop",
+    "Apple macOS"
+   ]
+  },
+  "131111": {
+   "occupation": "Management Analysts",
+   "titles": [
+    "Business Analyst",
+    "Business Consultant",
+    "Management Analyst",
+    "Management Consultant",
+    "Administrative Analyst",
+    "Employment Programs Analyst"
+   ],
+   "tools": [
+    "Jira",
+    "Excel",
+    "Power BI",
+    "PowerPoint",
+    "Visio",
+    "Python",
+    "Salesforce",
+    "SQL",
+    "Tableau"
+   ]
+  },
+  "131131": {
+   "occupation": "Fundraisers",
+   "titles": [
+    "Contract Grant Writer",
+    "Development Officer",
+    "Fundraising Consultant",
+    "Philanthropy Officer",
+    "Development Associate",
+    "Direct Response Consultant"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Salesforce",
+    "Facebook",
+    "SQL"
+   ]
+  },
+  "131161": {
+   "occupation": "Market Research Analysts and Marketing Specialists",
+   "titles": [
+    "Market Analyst",
+    "Market Research Analyst",
+    "Market Research Consultant",
+    "Market Researcher",
+    "Business Development Specialist",
+    "Communications Consultant"
+   ],
+   "tools": [
+    "Adobe Creative Cloud",
+    "Canva",
+    "Google Analytics",
+    "Excel",
+    "PowerPoint",
+    "Salesforce",
+    "TikTok"
+   ]
+  },
+  "132011": {
+   "occupation": "Accountants and Auditors",
+   "titles": [
+    "Accountant",
+    "Auditor",
+    "CPA (Certified Public Accountant)",
+    "Internal Auditor",
+    "Accounting Officer",
+    "Audit Partner"
+   ],
+   "tools": [
+    "QuickBooks",
+    "Excel",
+    "PowerPoint",
+    "SAP",
+    "Adobe Acrobat",
+    "Alteryx",
+    "Epic Systems",
+    "Google Docs"
+   ]
+  },
+  "132041": {
+   "occupation": "Credit Analysts",
+   "titles": [
+    "Credit Administrator",
+    "Credit Analyst",
+    "Credit Officer",
+    "Credit Representative",
+    "Credit and Collections Analyst",
+    "Credit Risk Analyst"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Microsoft SQL Server",
+    "Microsoft Visual Basic",
+    "Microsoft Visual Basic for Applications VBA",
+    "Python",
+    "SAP",
+    "SAS"
+   ]
+  },
+  "132051": {
+   "occupation": "Financial and Investment Analysts",
+   "titles": [
+    "Analyst",
+    "Financial Analyst",
+    "Investment Analyst",
+    "Securities Analyst",
+    "Credit Products Officer",
+    "Equity Research Analyst"
+   ],
+   "tools": [
+    "Excel",
+    "Power BI",
+    "PowerPoint",
+    "SAP",
+    "SQL",
+    "Tableau"
+   ]
+  },
+  "132052": {
+   "occupation": "Personal Financial Advisors",
+   "titles": [
+    "Certified Financial Planner (CFP)",
+    "Financial Advisor",
+    "Financial Planner",
+    "Portfolio Manager",
+    "Financial Consultant",
+    "Financial Counselor"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Microsoft Access",
+    "Microsoft Project",
+    "Microsoft SQL Server",
+    "Microsoft Visual Basic",
+    "Salesforce",
+    "SQL"
+   ]
+  },
+  "151211": {
+   "occupation": "Computer Systems Analysts",
+   "titles": [
+    "Business Systems Analyst",
+    "Computer Systems Analyst",
+    "Programmer Analyst",
+    "Systems Analyst",
+    "Applications Analyst",
+    "Computer Analyst"
+   ],
+   "tools": [
+    "Jira",
+    "Excel",
+    "Power BI",
+    "PowerPoint",
+    "Python",
+    "SAP",
+    "ServiceNow",
+    "SQL"
+   ]
+  },
+  "151252": {
+   "occupation": "Software Developers",
+   "titles": [
+    "Developer",
+    "Software Architect",
+    "Software Developer",
+    "Software Engineer",
+    "Application Developer",
+    "Application Integration Engineer"
+   ],
+   "tools": [
+    "AWS",
+    "Apache Kafka",
+    "Jira",
+    "C",
+    "C#",
+    "C++",
+    "CSS",
+    "Docker",
+    "Git",
+    "GitHub",
+    "Go",
+    "Angular",
+    "HTML",
+    "Terraform",
+    "JavaScript",
+    "Jenkins",
+    "Kubernetes",
+    "Linux",
+    "Azure",
+    "Node.js",
+    "NoSQL",
+    "Java",
+    "PostgreSQL",
+    "Python",
+    "React",
+    "Spring Boot",
+    "Spring Framework",
+    "SQL",
+    "TypeScript"
+   ]
+  },
+  "151254": {
+   "occupation": "Web Developers",
+   "titles": [
+    "Web Architect",
+    "Web Design Specialist",
+    "Web Developer",
+    "Webmaster",
+    "Technology Applications Engineer"
+   ],
+   "tools": [
+    "AWS",
+    "Apache Kafka",
+    "Jira",
+    "C#",
+    "CSS",
+    "Docker",
+    "Git",
+    "GitHub",
+    "Go",
+    "Angular",
+    "GraphQL",
+    "HTML",
+    "JavaScript",
+    "JSON",
+    "Jenkins",
+    "jQuery",
+    "Kubernetes",
+    "Linux",
+    "Azure",
+    "MongoDB",
+    "MySQL",
+    "Node.js",
+    "NoSQL",
+    "Java",
+    "PHP",
+    "PostgreSQL",
+    "Python",
+    "React",
+    "Spring Boot",
+    "Spring Framework"
+   ]
+  },
+  "151255": {
+   "occupation": "Web and Digital Interface Designers",
+   "titles": [
+    "Web Architect",
+    "Web Design Specialist",
+    "Web Designer",
+    "Webmaster",
+    "UI Developer (User Interface Developer)",
+    "UX Developer (User Experience Developer)"
+   ],
+   "tools": [
+    "Adobe Creative Cloud",
+    "Adobe Illustrator",
+    "Adobe Photoshop",
+    "Jira",
+    "CSS",
+    "Figma",
+    "Angular",
+    "HTML",
+    "JavaScript",
+    "React",
+    "TypeScript"
+   ]
+  },
+  "152051": {
+   "occupation": "Data Scientists",
+   "titles": [],
+   "tools": [
+    "AWS",
+    "Apache Hadoop",
+    "Apache Spark",
+    "C++",
+    "Git",
+    "Azure",
+    "Excel",
+    "Power BI",
+    "PowerPoint",
+    "Python",
+    "PyTorch",
+    "R",
+    "SAS",
+    "Snowflake",
+    "SQL",
+    "Tableau",
+    "TensorFlow",
+    "MATLAB"
+   ]
+  },
+  "172141": {
+   "occupation": "Mechanical Engineers",
+   "titles": [
+    "Design Engineer",
+    "Mechanical Engineer",
+    "Product Engineer",
+    "Project Engineer",
+    "Application Engineer",
+    "Equipment Engineer"
+   ],
+   "tools": [
+    "Autodesk AutoCAD",
+    "Autodesk Revit",
+    "Dassault Systemes SolidWorks",
+    "Excel",
+    "PowerPoint",
+    "Python"
+   ]
+  },
+  "191042": {
+   "occupation": "Medical Scientists, Except Epidemiologists",
+   "titles": [
+    "Clinical Research Scientist",
+    "Research Scientist",
+    "Scientist",
+    "Study Director",
+    "Clinical Laboratory Scientist (Clinical Lab Scientist)",
+    "Clinical Pharmacologist"
+   ],
+   "tools": [
+    "Excel",
+    "R",
+    "Adobe Photoshop",
+    "ESRI ArcGIS",
+    "IBM SPSS Statistics",
+    "Linux",
+    "PowerPoint",
+    "Microsoft Project"
+   ]
+  },
+  "272012": {
+   "occupation": "Producers and Directors",
+   "titles": [
+    "Artistic Director",
+    "Director",
+    "News Producer",
+    "Producer",
+    "Executive Producer",
+    "Multimedia Producer"
+   ],
+   "tools": [
+    "Adobe After Effects",
+    "Adobe Creative Cloud",
+    "Adobe Photoshop",
+    "Excel",
+    "PowerPoint"
+   ]
+  },
+  "273031": {
+   "occupation": "Public Relations Specialists",
+   "titles": [
+    "Communications Specialist",
+    "Public Affairs Specialist",
+    "Public Information Officer",
+    "Public Relations Specialist (PR Specialist)",
+    "Community Relations Coordinator",
+    "Corporate Communications Specialist"
+   ],
+   "tools": [
+    "Adobe Creative Cloud",
+    "Adobe InDesign",
+    "Adobe Photoshop",
+    "Canva",
+    "Excel",
+    "PowerPoint",
+    "WordPress"
+   ]
+  },
+  "413011": {
+   "occupation": "Advertising Sales Agents",
+   "titles": [
+    "Advertising Account Executive",
+    "Advertising Representative",
+    "Advertising Sales Representative (Ad Sales Representative)",
+    "Media Consultant",
+    "Advertising Account Representative",
+    "Advertising Consultant"
+   ],
+   "tools": [
+    "Adobe Creative Cloud",
+    "Adobe InDesign",
+    "Adobe Photoshop",
+    "Canva",
+    "Excel",
+    "PowerPoint",
+    "Salesforce"
+   ]
+  },
+  "413031": {
+   "occupation": "Securities, Commodities, and Financial Services Sales Agents",
+   "titles": [
+    "Broker",
+    "Equity Trader",
+    "Financial Advisor",
+    "Financial Consultant",
+    "Commodities Broker",
+    "Investment Representative"
+   ],
+   "tools": [
+    "Excel",
+    "C++",
+    "Linux",
+    "Microsoft Access",
+    "PowerPoint",
+    "Microsoft Visual Basic",
+    "Java",
+    "Oracle PeopleSoft"
+   ]
+  },
+  "413091": {
+   "occupation": "Sales Representatives of Services, Except Advertising, Insurance, Financial Services, and Travel",
+   "titles": [
+    "National Sales Executive",
+    "Sales Representative (Sales Rep)"
+   ],
+   "tools": [
+    "Excel",
+    "Salesforce",
+    "Apple macOS",
+    "HubSpot",
+    "IBM SPSS Statistics",
+    "PowerPoint",
+    "Microsoft Project"
+   ]
+  },
+  "419022": {
+   "occupation": "Real Estate Sales Agents",
+   "titles": [
+    "Real Estate Agent",
+    "Real Estate Salesperson",
+    "Realtor",
+    "Realtor Associate"
+   ],
+   "tools": [
+    "Excel",
+    "Yardi",
+    "Adobe Acrobat",
+    "Canva",
+    "Facebook",
+    "Google Docs",
+    "QuickBooks",
+    "PowerPoint"
+   ]
+  }
+ }
+}

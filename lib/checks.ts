@@ -164,14 +164,18 @@ export function craftReport(
       const bottomPts = b <= 1 ? 6 : b <= 2 ? 3 : 0;
       const marginPts = widest <= 1.05 ? 2.5 : widest <= 1.5 ? 1 : 0;
       const gapPts = layout.gaps <= 1 ? 1.5 : layout.gaps <= 3 ? 0.75 : 0;
-      const got = ((bottomPts + marginPts + gapPts) / 10) * P("resume", "Space use");
+      // Two columns cost 3 of the 10: recruiters scan one column top to bottom (Ladders
+      // eye-tracking study, 2018), and many applicant systems read columns out of order.
+      const colPts = layout.columns === 2 ? 3 : 0;
+      const got = (Math.max(0, bottomPts + marginPts + gapPts - colPts) / 10) * P("resume", "Space use");
       const status: Check["status"] = got >= 8 ? "good" : got >= 5 ? "ok" : "bad";
       checks.push({
         label: "Space use",
-        value: b > 1 ? `${b.toFixed(1)} in empty at bottom` : `${Math.round(layout.fill * 100)}% of page used`,
+        value: layout.columns === 2 ? "Two columns" : b > 1 ? `${b.toFixed(1)} in empty at bottom` : `${Math.round(layout.fill * 100)}% of page used`,
         status,
-        tip:
-          b > 1
+        tip: layout.columns === 2
+          ? "Two columns. Recruiters read one column top to bottom in a 7-second scan, and many applicant systems scramble columns. Move to one column."
+          : b > 1
             ? `Bottom ${b.toFixed(1)} in is blank. Add a project, or widen bullets to fill it.`
             : widest > 1.05
               ? `Margins up to ${widest.toFixed(1)} in. Use 0.5 to 0.75 in and fit more proof.`
@@ -447,7 +451,10 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
     const of = P("linkedin", label);
     const score = v.present ? Math.max(0, Math.min(100, v.score)) : 0;
     const status: Check["status"] = !v.present ? "bad" : score >= 75 ? "good" : score >= 45 ? "ok" : "bad";
-    const fallback = key === "photo" ? "Add a clear headshot: face filling most of the frame, good light, plain background." : "Add a custom banner tied to your target field.";
+    const fallback =
+      key === "photo"
+        ? "Add a clear headshot: face filling most of the frame, good light, plain background. LinkedIn reports profiles with a photo get 21× more views and 36× more messages."
+        : "Add a custom banner tied to your target field.";
     add({ label, value: v.present ? v.verdict || `${score}/100` : none, status, tip: status === "good" ? v.fix || "Counts." : v.fix || fallback }, Math.round(((of * score) / 100) * 10) / 10, of);
   }
 

@@ -50,6 +50,11 @@ export function HowGraded({ mode }: { mode: Mode }) {
       <div className="space-y-8 border-t border-border px-5 pb-6 pt-5 sm:px-6 lg:absolute lg:right-0 lg:top-full lg:z-30 lg:mt-2 lg:max-h-[75vh] lg:w-[min(760px,80vw)] lg:overflow-y-auto lg:rounded-2xl lg:border lg:bg-card lg:shadow-[0_12px_40px_rgba(16,24,40,0.14)]">
         <p className="text-muted-foreground">{INTRO[mode]}</p>
 
+        <p className="text-xs text-muted-foreground">
+          Benchmark and search terms use public data: who got the job (Extern intern profile studies), how competitive each city is (U.S. Bureau of Labor
+          Statistics, May 2025), and real titles and tools (O*NET 31.0 by USDOL/ETA, CC BY 4.0).
+        </p>
+
         <table className="w-full text-sm">
           <caption className="pb-2 text-left font-semibold">Judged by AI · {100 - CHECKS_WEIGHT}%</caption>
           <tbody className="divide-y divide-border">

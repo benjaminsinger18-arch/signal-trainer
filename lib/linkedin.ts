@@ -152,7 +152,7 @@ export function customUrl(slug: string) {
 }
 
 export type Place = "headline" | "about" | "experience" | "skills";
-export type KeywordHit = { term: string; in: Place[] };
+export type KeywordHit = { term: string; in: Place[]; onet?: boolean };
 
 const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

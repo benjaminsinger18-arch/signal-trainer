@@ -3,7 +3,9 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
 import { peerBlock, peerProfile } from "@/lib/stage";
-import { marketFor } from "@/lib/targets";
+import { marketFor, socFor } from "@/lib/targets";
+import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
+import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText, isBenProfile } from "@/lib/checks";
@@ -167,7 +169,11 @@ export async function POST(req: Request) {
   const wantVisuals = mode === "linkedin" && body.focus === "full";
   const sent: { photo?: string; banner?: string } = body.images ?? {};
   const location: string | undefined = body.location || undefined;
-  const market = marketFor(body.industry, location);
+  const market = marketFor(body.industry, body.job, location);
+  // Real numbers on who got this job, when a study covers it (lib/benchmarks.ts).
+  const cohort = cohortFor(body.industry, body.job);
+  // The job's real titles and in-demand tools from O*NET, for the LinkedIn search terms.
+  const onet = mode === "linkedin" ? onetTerms(socFor(body.industry, body.job), body.job) : null;
   const shot = wantVisuals && body.screenshotBase64 ? { mimeType: "image/jpeg", data: body.screenshotBase64 } : null;
   const [photoImg, bannerImg] = wantVisuals && !shot ? await Promise.all([loadImage(body.images?.photo), loadImage(body.images?.banner)]) : [null, null];
   const visualParts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
@@ -221,7 +227,9 @@ export async function POST(req: Request) {
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
   parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined, mode) });
-  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, body.text, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : undefined) }];
+  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, body.text, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
+  // Only the plan pass writes search terms, so only it sees the O*NET list.
+  const planParts = onet ? [...parts, { text: onet.prompt }] : parts;
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
@@ -242,7 +250,7 @@ export async function POST(req: Request) {
   async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal) {
     const res = await ai.models.generateContent({
       model,
-      contents: [{ role: "user", parts: part === "benchmark" ? benchParts : part === "visuals" ? visualParts : parts }],
+      contents: [{ role: "user", parts: part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : parts }],
       config: { ...configFor(part, schema), abortSignal: signal },
     });
     return schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
@@ -362,7 +370,7 @@ export async function POST(req: Request) {
       const quoted = plain && h.current && inText(h.current, plain) ? h.current : null;
       if (li) {
         const headline = li.headline ?? quoted;
-        parsed.keywordMap = keywordCoverage(parsed.keywords, li, headline);
+        parsed.keywordMap = keywordCoverage(parsed.keywords, li, headline).map((k) => (onet?.has(k.term) ? { ...k, onet: true } : k));
         // The parser missed the headline: rerun the headline check on the model's verified copy.
         if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, quoted, null, visuals);
       } else parsed.keywordMap = [];
@@ -397,7 +405,7 @@ export async function POST(req: Request) {
       parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
       // The stage comes from his dates, not the model.
       const b = parsed.benchmark;
-      for (const k of ["stage", "major", "school", "experience", "missing", "location"] as const) delete b[k];
+      for (const k of ["stage", "major", "school", "experience", "missing", "location", "marketWhy", "source"] as const) delete b[k];
       if (peer) {
         b.stage = isBen ? "Ahead of schedule" : peer.stage.label;
         if (peer.major) b.major = peer.major;
@@ -406,8 +414,11 @@ export async function POST(req: Request) {
         if (peer.missing.length && !isBen) b.missing = peer.missing;
       }
       if (location) b.location = location;
-      // The market moves the bar by a fixed amount, so New York banking always sits above Dallas.
-      if (market && !isBen) b.score = Math.max(0, Math.min(98, Math.round(b.score + market.shift)));
+      if (market?.why) b.marketWhy = `${market.label}: ${market.why}`;
+      if (cohort && !isBen) b.source = citation(cohort, stageKey(peer?.stage.label));
+      // The field and the market move the bar by fixed amounts: consulting sits above Big 4
+      // (hires had more internships), New York banking above Dallas banking (BLS data).
+      if (!isBen) b.score = Math.max(0, Math.min(98, Math.round(b.score + (cohort ? fieldShift(cohort) : 0) + (market?.shift ?? 0))));
     }
     // No photo or banner to look at: say how to get them graded.
     if ("overall" in parsed && parsed.craft && wantVisuals && !visuals?.photo && !visuals?.banner)
