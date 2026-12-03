@@ -19,13 +19,20 @@ const PLACES: { key: Place; label: string }[] = [
 const DOT = { good: "var(--pass)", ok: "var(--warn)", bad: "var(--pen)" } as const;
 
 // "strong junior Finance major (graduating May 2028)", "strong Finance major, 3 years out of school".
-function peerPhrase(stage: string, major?: string) {
-  const m = major ? `${major} major` : "candidate";
-  const school = stage.match(/^College (senior|junior|sophomore|freshman), (graduating .+)$/);
-  if (school) return `strong ${school[1]} ${m} (${school[2]})`;
-  if (stage === "Recent graduate") return `strong recent ${major ? `${major} graduate` : "graduate"}`;
-  if (/out of school$/.test(stage)) return `strong ${m}, ${stage}`;
-  return `strong early-career ${m}`;
+// "top-10% sophomore Finance major at State University (graduating May 2029), with 2 internships".
+function peerPhrase(b: { stage?: string; major?: string; school?: string; experience?: string }) {
+  const m = b.major ? `${b.major} major` : "candidate";
+  const at = b.school ? ` at ${b.school}` : "";
+  const st = b.stage ?? "";
+  const inSchool = st.match(/^College (senior|junior|sophomore|freshman), (graduating .+)$/);
+  const who = inSchool
+    ? `${inSchool[1]} ${m}${at} (${inSchool[2]})`
+    : st === "Recent graduate"
+    ? `recent ${b.major ? `${b.major} graduate` : "graduate"}${at}`
+    : /out of school$/.test(st)
+    ? `${m}${at}, ${st}`
+    : `early-career ${m}${at}`;
+  return `top-10% ${who}${b.experience ? `, with ${b.experience.replace(/, one current$/, "")}` : ""}`;
 }
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
@@ -411,10 +418,10 @@ export function Results({
       </div>
 
       {/* Benchmark */}
-      <Section title="Benchmark" note="Same stage, same major, same target">
+      <Section title="Benchmark" note="Top 10% of people like you, same target">
         <dl className="grid gap-2.5 text-sm">
           <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
-            <dt className="text-muted-foreground">Strong peer</dt>
+            <dt className="text-muted-foreground">Top 10% peer</dt>
             <dd>
               <ScoreBar score={grade.benchmark.score} color="var(--foreground)" />
             </dd>
@@ -436,8 +443,13 @@ export function Results({
               <>Compared with everyone else aiming for {target}. Ahead of schedule.</>
             ) : (
               <>
-                Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark.stage, grade.benchmark.major)}</span> aiming for {target}.
-                {grade.benchmark.stage === UNKNOWN_STAGE && " Add your graduation date (e.g. “Expected May 2027”) so you're compared with your year."}
+                Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark)}</span> aiming for {target}. Your grade is against
+                the bar for the job; the peer score is where the best of your cohort is.
+                {grade.benchmark.missing?.length ? (
+                  <span className="mt-1 block">
+                    Add {grade.benchmark.missing.join(", ")} for a closer match{grade.benchmark.stage === UNKNOWN_STAGE ? " (e.g. “Expected May 2027”)" : ""}.
+                  </span>
+                ) : null}
               </>
             )}
           </p>

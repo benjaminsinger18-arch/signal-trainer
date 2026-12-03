@@ -84,3 +84,98 @@ export function readMajor(text: string): string | null {
   if (/\b(BBA|BSBA)\b/.test(text)) return "Business";
   return null;
 }
+
+// ---- Experience: roles with date ranges ----------------------------------------------
+
+const MON = String.raw`(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?`;
+const WHEN = String.raw`(?:${MON}\s+)?(?:19|20)\d\d`;
+const RANGE = new RegExp(String.raw`(${WHEN})\s*(?:-|–|—|to)\s*(${WHEN}|Present|Current|Now)`, "i");
+const INTERN = /\b(intern(ship)?|summer (analyst|associate|consultant)|co-?op|externship)\b/i;
+const CAMPUS = /\b(club|society|association|fraternity|sorority|council|team captain|captain|president|vice president|treasurer|chair|student government|varsity|tutor|teaching assistant|resident assistant)\b/i;
+
+export type Experience = { roles: number; internships: number; campus: number; jobs: number; months: number; current: boolean }; // months: internships and jobs only
+
+function toMonth(s: string, end: boolean, now: Date) {
+  if (/present|current|now/i.test(s)) return now.getFullYear() * 12 + now.getMonth();
+  const y = Number(s.match(/(19|20)\d\d/)![0]);
+  const m = s.match(/^[A-Za-z]{3}/);
+  const mi = m ? MONTHS.indexOf(m[0].toLowerCase()) : end ? 4 : 8; // a bare year: Sep start, May end
+  return y * 12 + Math.max(0, mi);
+}
+
+export function readExperience(text: string, now = new Date()): Experience {
+  const lines = text.split("\n");
+  const out: Experience = { roles: 0, internships: 0, campus: 0, jobs: 0, months: 0, current: false };
+  lines.forEach((l, i) => {
+    const r = l.match(RANGE);
+    if (!r) return;
+    // The role is the range line plus the two above it (title / employer above dates).
+    const ctx = [lines[i - 2] ?? "", lines[i - 1] ?? "", l].join(" ");
+    if (SCHOOL.test(ctx) && !/\b(Analyst|Associate|Intern|Assistant|Manager|Engineer|Consultant)\b/.test(ctx)) return; // a degree, not a role
+    const start = toMonth(r[1], false, now);
+    const end = toMonth(r[2], true, now);
+    if (end < start) return;
+    out.roles++;
+    if (/present|current|now/i.test(r[2])) out.current = true;
+    // Months count work only: a club role that's been running for two years isn't experience.
+    if (INTERN.test(ctx)) out.internships++;
+    else if (CAMPUS.test(ctx)) return void out.campus++;
+    else out.jobs++;
+    out.months += end - start + 1;
+  });
+  return out;
+}
+
+export function describeExperience(e: Experience) {
+  if (!e.roles) return null;
+  const n = (k: number, w: string) => (k ? `${k} ${w}${k === 1 ? "" : "s"}` : "");
+  const kinds = [n(e.internships, "internship"), n(e.jobs, "job"), n(e.campus, "campus role")].filter(Boolean).join(", ");
+  const work = e.months ? `, ${e.months} month${e.months === 1 ? "" : "s"} of work` : "";
+  return `${kinds}${work}${e.current ? ", one current" : ""}`;
+}
+
+// ---- School and age -----------------------------------------------------------------
+
+const SCHOOL_NAME =
+  /\b((?:University|College) of (?:[A-Z][\w.'&-]*)(?:\s+(?:at\s+)?[A-Z][\w.'&-]*){0,3}|(?:[A-Z][\w.'&-]*\s+){1,4}(?:University|College|Institute of Technology|Institute)\b(?:\s+of\s+[A-Z]\w+(?:\s+[A-Z]\w+)?)?)/;
+
+export function readSchool(text: string): string | null {
+  for (const l of text.split("\n")) {
+    if (/High School/i.test(l)) continue;
+    const m = l.match(SCHOOL_NAME);
+    if (!m) continue;
+    // Trim words that sit before a school name on the same line ("Finance @ State University").
+    const name = m[1].replace(/^(?:(?:Student|Studying|Finance|Economics|Senior|Junior|at|@)\s+)+/i, "").trim();
+    if (name.split(/\s+/).length >= 2) return name;
+  }
+  return null;
+}
+
+export function readAge(text: string): number | null {
+  const m = text.match(/\bAge:?\s*(1[6-9]|[2-6]\d)\b|\b(1[6-9]|[2-6]\d)\s*(?:years old|y\/o|yo)\b/i);
+  return m ? Number(m[1] ?? m[2]) : null;
+}
+
+// ---- Everything the benchmark is built from -------------------------------------------
+
+export type PeerProfile = { stage: Stage; major: string | null; school: string | null; age: number | null; experience: string | null; missing: string[] };
+
+export function peerProfile(text: string, now = new Date()): PeerProfile {
+  const stage = readStage(text, now);
+  const major = readMajor(text);
+  const school = readSchool(text);
+  const experience = describeExperience(readExperience(text, now));
+  const missing = [!stage.known && "graduation date", !major && "major", !experience && "dates on your roles"].filter(Boolean) as string[];
+  return { stage, major, school, age: readAge(text), experience, missing };
+}
+
+// The block the benchmark pass reads. "not listed" is said out loud so the model doesn't fill gaps.
+export function peerBlock(p: PeerProfile) {
+  return [
+    `STAGE: ${p.stage.label}`,
+    `MAJOR: ${p.major ?? "not listed"}`,
+    `SCHOOL: ${p.school ?? "not listed"}`,
+    `AGE: ${p.age ?? "not stated (never guess)"}`,
+    `EXPERIENCE (dated roles): ${p.experience ?? "no dated roles"}`,
+  ].join("\n");
+}

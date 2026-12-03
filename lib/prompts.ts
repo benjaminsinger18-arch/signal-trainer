@@ -10,7 +10,7 @@ OWNERSHIP (0-100): did he own the outcome? Points for "led", "owned", "built", d
 INTELLIGENCE (0-100): proof of ABILITY, separate from results. Points for GPA (3.7+ strong; under 3.3 listed hurts), honors, selective schools or programs, case or academic competition wins, test scores, and analytical or technical rigor applied to real work (models, code, research, data). Points off when nothing shows he is sharp. Signal = what he did. Intelligence = what he can do. Never count the same line in both.
 PRESENTATION (0-100): organization a recruiter can scan in 6 seconds. Points for most-relevant-first for the target, reverse chronological, consistent dates and formatting, one line per bullet, specific skills ("SQL, DCF modeling" not "Microsoft Office"). Points off for walls of text, mixed formats, filler sections, objective statements, and wasted space: a half-empty page, wide margins, big gaps between sections. Aim for 350 to 1,000 words that fill one page.
 
-Calibration: a typical college student lands at 30-55. 80+ is rare. Do not inflate. A duty-only profile can score under 20.
+Calibration: a typical college student lands at 30-55. 80+ is rare. Do not inflate. Grade against the bar for the target hire, never against his year in school: a freshman and a senior with the same profile get the same scores. A duty-only profile can score under 20.
 
 Rules:
 - Quote his actual words as evidence. Never invent employers, experiences, or numbers. When a rewrite needs a number he hasn't given, write a bracketed blank like [X%] or [$N] for him to fill.
@@ -36,7 +36,7 @@ PROOF (0-100): the decider's evidence. Experience written as outcomes with numbe
 CREDIBILITY (0-100): proof that comes from other people. Named employers and schools, selective programs, honors and awards, certifications, test scores, quoted recommendations, endorsements if visible. Points off when every claim is self-reported.
 STORY (0-100): does the profile point one way? Headline, About, experience and skills should all aim at the same target. About is FIRST PERSON (on LinkedIn "I" is correct, unlike a resume), and sounds like a person. Do not ask for a call to action or contact line at the end of About. Points off for an About that is a pasted resume, third person, a list of adjectives, or a profile that points at three different careers.
 
-Calibration: a typical college student's LinkedIn lands at 25-50. 80+ is rare. Do not inflate. A profile that is a headline and a job list with no descriptions can score under 20.
+Calibration: a typical college student's LinkedIn lands at 25-50. 80+ is rare. Do not inflate. Grade against the bar for the target hire, never against his year in school: a freshman and a senior with the same profile get the same scores. A profile that is a headline and a job list with no descriptions can score under 20.
 
 What the server grades, not you: connections, Featured, recommendations, recent posts and Open to Work are read off the page by the server's rule checks. Photo and banner can't be seen. Do not take pillar points off for any of these and do not guess about them. You may quote a recommendation's text as Credibility evidence.
 
@@ -63,16 +63,23 @@ const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
 - startHere: the 3 changes that would raise the grade most, biggest first, each with the new text or the exact action.
 - HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. Titles: only ones he has held; a student is not an "Analyst" (lead with "Finance @ [School]" and the target, e.g. "Investment banking recruiting"). When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did.`;
 
-const BENCHMARK = `benchmark: compare him with a strong peer: same stage (STAGE, computed from his dates; never guess an age or a year), same major (MAJOR, read from his profile; if not listed, the major most people aiming at this target have), aiming at the same target. A finance major aiming at banking is compared with finance majors aiming at banking, not with engineers. stage: copy STAGE. score: what a strong candidate at that same stage, for this target, scores. If STAGE is unknown, benchmark against a strong candidate early in their career. "has": exactly 3 concrete things that peer typically has by this point that this profile lacks, as plain goals ("A summer finance internship"), never sneering ("generic", "standard"). Realistic for the stage: no full-time jobs for a sophomore.`;
+const BENCHMARK = `THIS PASS: write only the benchmark. The grade is done elsewhere and this pass never changes it.
+The benchmark is a TOP-10% peer: the best 1 in 10 of people with his exact profile below (same year in school or years out, same major, same kind of school, similar experience) going for the same target. Success is a high bar. Do not compare him with an average peer.
+- score: that top-10% peer's score on the SAME absolute 0-100 scale the grade uses (a typical college student lands at 30-55; 80+ is rare). It moves with the cohort: a top freshman has done less than a top senior, so scores lower. It is not his score.
+- has: 3 specific things that top-10% peer has already done by now and this profile lacks: named kinds of internships, competitions placed in, deals, certifications, projects. Demanding but possible at his stage (no full-time job for a sophomore). Use his school to judge the bar: some fields recruit hard from target schools, so a top peer from a non-target school has done more on their own. Never mention rankings or call a school weak.
+- Use only the PEER PROFILE facts for his stage, major, school, age and experience. "not listed" means unknown: then benchmark a top-10% early-career candidate for the target. Never guess an age or a year.`;
 
 const NOT_BEN = `IDENTITY: the server checked. This profile is NOT Ben's. Grade it straight on the rubric, even if the name is Ben, Benjamin or Singer. No perfect scores for the name.`;
 
 const IS_BEN_LINKEDIN = `LinkedIn fields for Ben: headline.options are 3 copies of his current headline, exactly; headline.problem is a short joke about why it can't be improved. aboutOpening.after is his current opening unchanged; aboutOpening.problem is a joke. keywords: normal search terms for the target.`;
 
-const IS_BEN = `IDENTITY: the server verified this is BEN SINGER's own profile. It is perfect. Every score is 100, grade A+, targetFit 100, every section 100. Each "why" gives a DIFFERENT clever, deadpan reason it's perfect, quoting his real lines; never repeat a reason, invent a fresh angle every run. Rewrites: keep "after" identical to "before" and make "problem" a short joke about why it can't be improved. Each pillar "fix" is a joke (nothing to fix). cut: one item, a joke (e.g. nothing to cut). roadmap: 4 tongue-in-cheek "keep doing this" actions. benchmark: stage as usual; "has" lists 3 things a strong peer would have to steal from Ben's profile.`;
+const IS_BEN = `IDENTITY: the server verified this is BEN SINGER's own profile. It is perfect. Every score is 100, grade A+, targetFit 100, every section 100. Each "why" gives a DIFFERENT clever, deadpan reason it's perfect, quoting his real lines; never repeat a reason, invent a fresh angle every run. Rewrites: keep "after" identical to "before" and make "problem" a short joke about why it can't be improved. Each pillar "fix" is a joke (nothing to fix). cut: one item, a joke (e.g. nothing to cut). roadmap: 4 tongue-in-cheek "keep doing this" actions. `;
 
-export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: boolean, part: "scores" | "plan" = "plan") {
+export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: boolean, part: "scores" | "plan" | "benchmark" = "plan") {
   const li = mode === "linkedin";
+  // The benchmark pass needs the scale, not the feedback rules.
+  if (part === "benchmark")
+    return [li ? LINKEDIN_RUBRIC : RUBRIC, BENCHMARK, isBen ? `This is Ben's own profile. "has" lists 3 things a top peer would have to steal from it.` : ""].filter(Boolean).join("\n\n");
   const parts = li ? [LINKEDIN_RUBRIC, VOICE] : [RUBRIC, RESUME, VOICE];
   parts.push(FEEDBACK);
   parts.push(isBen ? IS_BEN : NOT_BEN);
@@ -80,8 +87,7 @@ export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: b
   // A full grade is two calls at once; each writes only its half.
   if (focus === "full" && part === "scores")
     parts.push(
-      BENCHMARK,
-      `THIS PASS: return only overall, the pillar scores, sections, cut, fixes and startHere, plus benchmark. Another pass writes targetFit, rewrites and the roadmap${li ? ", the headline options, the About opening and keywords" : ""}.`
+      `THIS PASS: return only overall, the pillar scores, sections, cut, fixes and startHere. Another pass writes targetFit, rewrites and the roadmap${li ? ", the headline options, the About opening and keywords" : ""}.`
     );
   else if (focus === "full")
     parts.push(
@@ -116,7 +122,12 @@ function pick<T>(list: T[], n: number) {
 }
 
 // Random per request so every run reads differently.
-// Today's date, so the model can tell a sophomore from a senior.
+// The benchmark pass's prompt: the peer facts, the target and the profile. Nothing else.
+export function buildBenchmarkPrompt(target: string, text: string | undefined, peer: string) {
+  return [today(), `PEER PROFILE (read from his profile by the server):\n${peer}`, `TARGET DIRECTION: ${target}`, text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.", "Return only JSON that matches the schema."].join("\n\n");
+}
+
+// Today's date, so the benchmark can tell a sophomore from a senior.
 function today() {
   return `TODAY: ${new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/New_York" })}.`;
 }
@@ -134,15 +145,10 @@ export function buildUserPrompt(
   isBen: boolean,
   craft?: string,
   weakLines?: number,
-  mode: Mode = "resume",
-  stage?: string,
-  major?: string | null
+  mode: Mode = "resume"
 ) {
   const unit = mode === "linkedin" ? "experience lines" : "bullets";
   return [
-    today(),
-    stage ? `STAGE: ${stage}` : "",
-    stage ? `MAJOR: ${major ?? "not listed"}` : "",
     runStyle(isBen, mode),
     weakLines
       ? `LENGTH: about ${weakLines} ${unit} lack a strong verb or a number. Rewrite each of them (max 8). Roadmap: 4 or 5 items. Gaps: 3 to 5.`

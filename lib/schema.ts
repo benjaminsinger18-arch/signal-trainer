@@ -109,14 +109,20 @@ const gradeBase = z.object({
     .describe("The 3 changes that would raise the grade most, across everything, biggest first."),
   ...targetSchema.shape,
   benchmark: z.object({
-    stage: z
-      .string()
-      .describe('His stage, read from the profile\'s dates: "College junior", "2 years out of school". "Stage unclear" if the dates aren\'t there. Max 8 words.'),
-    major: z.string().optional().describe("Leave empty. The server fills it from the profile."),
-    score: z.number().min(0).max(100).describe("What a strong candidate at his same stage and major, for this target, scores. Usually 75-90."),
+    score: z
+      .number()
+      .min(0)
+      .max(100)
+      .describe("What a TOP-10% peer (same stage, major, school and experience level, same target) scores on the same absolute scale as the grade. Not this person's score."),
     has: z
       .array(z.string())
-      .describe('Exactly 3 concrete things a strong peer at his stage has that this profile lacks, max 7 words each, as plain goals (e.g. "A summer finance internship"). Realistic for the stage. No put-downs like "generic" or "standard".'),
+      .describe('Exactly 3 specific things that top-10% peer has already done by this point and this profile lacks, max 8 words each, as plain goals (e.g. "A summer finance internship"). Demanding but realistic for the stage. No put-downs.'),
+    // Filled by the server from the profile's own text, never by the model.
+    stage: z.string().optional().describe("Leave empty."),
+    major: z.string().optional().describe("Leave empty."),
+    school: z.string().optional().describe("Leave empty."),
+    experience: z.string().optional().describe("Leave empty."),
+    missing: z.array(z.string()).optional().describe("Leave empty."),
   }),
 });
 
@@ -128,18 +134,21 @@ export const linkedinGradeSchema = gradeBase
 // A full grade is written in two halves at once, then merged into the shapes above:
 // "scores" (judgment and fixes) and "plan" (what to rewrite and do next for the target).
 // Half the output each, so each answer comes back about twice as fast.
-const scoresBase = gradeBase.omit({ targetFit: true, rewrites: true, roadmap: true });
+const scoresBase = gradeBase.omit({ targetFit: true, rewrites: true, roadmap: true, benchmark: true });
+// The benchmark is its own pass, so the stage it reads can't move the grade.
+const benchmarkPart = gradeBase.pick({ benchmark: true });
 const resumeScores = scoresBase.extend(pillarsShape(RESUME_PILLARS));
 const linkedinScores = scoresBase.extend(pillarsShape(LINKEDIN_PILLARS));
 const linkedinPlan = linkedinTargetSchema.extend({ aboutOpening: aboutFix });
 
-export type Part = "scores" | "plan";
+export type Part = "scores" | "plan" | "benchmark";
 
 export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; schema: z.ZodType }[] {
   if (focus === "target") return [{ part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : targetSchema }];
   return [
     { part: "scores", schema: mode === "linkedin" ? linkedinScores : resumeScores },
     { part: "plan", schema: mode === "linkedin" ? linkedinPlan : targetSchema },
+    { part: "benchmark", schema: benchmarkPart },
   ];
 }
 

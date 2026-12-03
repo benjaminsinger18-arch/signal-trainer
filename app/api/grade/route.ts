@@ -2,9 +2,9 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
-import { readMajor, readStage } from "@/lib/stage";
+import { peerBlock, peerProfile } from "@/lib/stage";
 import { partsFor, pillarOf, requestSchema, type Grade, type Mode, type Part, type TargetGrade } from "@/lib/schema";
-import { buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
+import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText, isBenProfile } from "@/lib/checks";
 import { CHECKS_WEIGHT, PILLARS } from "@/lib/pillars";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
@@ -162,9 +162,12 @@ export async function POST(req: Request) {
   if (body.pdfBase64) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
   // Tells the model how many lines need rewriting, so it doesn't stop at 3.
   const weakLines = plain.length > 40 ? (craft ?? craftReport(plain, mode, null)).weakBullets : undefined;
-  const stage = plain ? readStage(plain) : null;
-  const major = plain ? readMajor(plain) : null;
-  parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined, mode, stage?.label, major) });
+  // The benchmark pass gets its own prompt with the peer facts. The grading passes never
+  // see his year or school, so those can't move the grade.
+  const peer = plain ? peerProfile(plain) : null;
+  const pdfPart = parts.slice();
+  parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined, mode) });
+  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, body.text, peer ? peerBlock(peer) : "Nothing could be read; all not listed.") }];
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
@@ -173,7 +176,8 @@ export async function POST(req: Request) {
     systemInstruction: buildSystemPrompt(mode, body.focus, isBen, part),
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
-    temperature: 0.8,
+    // Scores stay steady run to run; the writing passes vary.
+    temperature: part === "scores" ? 0.3 : 0.8,
     thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
   });
 
@@ -184,7 +188,7 @@ export async function POST(req: Request) {
   async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal) {
     const res = await ai.models.generateContent({
       model,
-      contents: [{ role: "user", parts }],
+      contents: [{ role: "user", parts: part === "benchmark" ? benchParts : parts }],
       config: { ...configFor(part, schema), abortSignal: signal },
     });
     return schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
@@ -236,9 +240,15 @@ export async function POST(req: Request) {
       parsed.sections = parsed.sections.slice(0, 6);
       parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
       // The stage comes from his dates, not the model.
-      if (stage) parsed.benchmark.stage = isBen ? "Ahead of schedule" : stage.label;
-      if (major) parsed.benchmark.major = major;
-      else delete parsed.benchmark.major;
+      const b = parsed.benchmark;
+      for (const k of ["stage", "major", "school", "experience", "missing"] as const) delete b[k];
+      if (peer) {
+        b.stage = isBen ? "Ahead of schedule" : peer.stage.label;
+        if (peer.major) b.major = peer.major;
+        if (peer.school) b.school = peer.school;
+        if (peer.experience) b.experience = peer.experience;
+        if (peer.missing.length && !isBen) b.missing = peer.missing;
+      }
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)
         PILLARS[mode].forEach((p) => {
