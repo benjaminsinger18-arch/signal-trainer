@@ -110,8 +110,12 @@ const gradeBase = z.object({
   ...targetSchema.shape,
   benchmark: z.object({
     score: z.number().min(0).max(100).describe("What a strong hire for this exact target scores, usually 80-90."),
-    has: z.array(z.string()).describe("Exactly 3 things the strong hire has that this profile lacks, max 7 words each."),
-    ben: z.string().describe("Max 22 words. How Ben beats even this benchmark. Deadpan, one Ben fact."),
+    has: z
+      .array(z.string())
+      .describe('Exactly 3 concrete things the strong hire has that this profile lacks, max 7 words each, stated plainly as things to get (e.g. "A bulge-bracket IB internship"). No put-downs like "generic", "standard" or "traditional".'),
+    ben: z
+      .string()
+      .describe('Max 22 words. One full sentence that starts with "Ben" and says how Ben beats even this benchmark. Deadpan, one Ben fact, no invented numbers or speeds.'),
   }),
 });
 

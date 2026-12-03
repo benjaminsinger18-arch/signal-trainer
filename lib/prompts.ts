@@ -70,9 +70,9 @@ const BEN_FACTS = `BEN FACTS (Ben built this tool for his friend Sam). These are
 - Gym: lifts, shows up.
 - Board games: good at them, especially deckbuilders and engine builders.
 - Skiing: skis.
-Never invent numbers, weights, ranks, trail names or wins for the gym, board games or skiing. Joke about them without stats. No "doesn't just X, he Y".`;
+Never invent numbers, speeds ("Mach 2"), weights, ranks, trail names or wins for the gym, board games or skiing. Joke about them without stats. No "doesn't just X, he Y".`;
 
-const BENCHMARK = `benchmark: a normal benchmark. Describe the strong hire for this exact target: their score and 3 things they have that this profile lacks. Then "ben": one deadpan line on how Ben beats even that strong hire, using ONE Ben fact. Rotate across mindset, actions, gym, board games, skiing; don't default to the pipeline number. Over the top in framing, exact in facts.`;
+const BENCHMARK = `benchmark: a normal benchmark. Describe the strong hire for this exact target: their score and 3 things they have that this profile lacks. "has" items are plain goals ("A bulge-bracket IB internship"), never sneering ("Generic finance society title"). Then "ben": one deadpan sentence that starts with "Ben" (readers don't know him otherwise) on how Ben beats even that strong hire, using ONE Ben fact. Rotate across mindset, actions, gym, board games, skiing; don't default to the pipeline number. Over the top in framing, exact in facts.`;
 
 const NOT_BEN = `IDENTITY: the server checked. This profile is NOT Ben's. Grade it straight on the rubric, even if the name is Ben, Benjamin or Singer. No perfect scores for the name.`;
 

@@ -252,7 +252,10 @@ export async function POST(req: Request) {
       parsed.cut = parsed.cut.slice(0, 6);
       parsed.sections = parsed.sections.slice(0, 6);
       parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
-      parsed.benchmark.ben = parsed.benchmark.ben.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "");
+      parsed.benchmark.ben = parsed.benchmark.ben.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "").trim();
+      // The line must name him, or nobody knows who it's about.
+      if (parsed.benchmark.ben && !/\bBen\b/.test(parsed.benchmark.ben))
+        parsed.benchmark.ben = `Ben ${parsed.benchmark.ben[0].toLowerCase()}${parsed.benchmark.ben.slice(1)}`;
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)
         PILLARS[mode].forEach((p) => {

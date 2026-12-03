@@ -419,13 +419,15 @@ export function Results({
             </dd>
           </div>
         </dl>
-        <ul className="list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
+        <p className="text-sm font-medium">{grade.isBen ? "What they'd steal from you" : "What they have that you don't yet"}</p>
+        <ul className="-mt-2 list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
           {grade.benchmark.has.map((h, i) => (
             <li key={i}>{h}</li>
           ))}
         </ul>
         <p className="rounded-lg bg-secondary px-4 py-3 text-[15px] leading-relaxed">
           <span className="font-hand text-xl font-bold text-pen">Meanwhile,</span> {grade.benchmark.ben}
+          <span className="mt-1 block text-xs text-muted-foreground">Ben built this site for his friend Sam.</span>
         </p>
       </Section>
     </article>
