@@ -20,7 +20,7 @@ LinkedIn rule checks look at the headline, the top of About, first-person voice,
 
 You get rewrites for your weakest lines (with `[blanks]` for numbers only you know), a list of lines to delete, a section-by-section fix, and a short list of things to go do for that job. Change the job and press "Re-run the plan for this job" to get a new plan without regrading everything.
 
-Every report ends with a benchmark: a top-10% peer with your profile (year in school or years out, major, school, dated experience, all read from your text) going for the same job, and what they've done by now that you haven't. It's a separate number: your grade is always against the bar for the job, whatever your year. Ben's own resume always scores 100.
+Every report ends with a benchmark: a top-10% peer with your profile (year in school or years out, major, school, dated experience, all read from your text) going for the same job, and what they've done by now that you haven't. It's a separate number: your grade is always against the bar for the job, whatever your year. Ben Singer's own resume always scores 100.
 
 ## Run it
 
@@ -34,6 +34,6 @@ npm run dev
 
 - Next.js 15 App Router, Tailwind v4, shadcn/ui, components from [Watermelon UI](https://ui.watermelon.sh), and Text Shimmer from [Motion Primitives](https://github.com/ibelick/motion-primitives) (MIT). Copy button (motion.dev) and score count-up (unlumen) adapted from [21st.dev](https://21st.dev). Visual design follows a "graded paper" concept.
 - `app/api/grade/route.ts` calls Gemini (it tries the two lite models at once and keeps the faster answer, then falls back to `gemini-3.5-flash` when one is overloaded; set `GEMINI_MODEL` to force one) with a JSON schema, so the response always has the same shape. The key stays on the server.
-- `lib/pillars.ts` holds each tab's pillars and weights. `lib/prompts.ts` holds the two rubrics (resume and LinkedIn). `lib/checks.ts` runs the rule checks, and `lib/linkedin.ts` splits LinkedIn text (copied page or Save-to-PDF) into headline, About, experience and skills. `lib/voice.ts` holds the writing rules, taken from Ben's own style guide. Each run picks a random angle so no two reports read the same.
+- `lib/pillars.ts` holds each tab's pillars and weights. `lib/prompts.ts` holds the two rubrics (resume and LinkedIn). `lib/checks.ts` runs the rule checks, and `lib/linkedin.ts` splits LinkedIn text (copied page or Save-to-PDF) into headline, About, experience and skills. `lib/voice.ts` holds the writing rules, taken from Ben Singer's own style guide. Each run picks a random angle so no two reports read the same.
 - PDFs go to Gemini as files. Word files turn into text in the browser with mammoth.
 - Nothing is stored. There's a basic rate limit of 8 runs per minute per IP.

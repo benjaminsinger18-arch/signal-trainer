@@ -1,9 +1,9 @@
-// Ben's voice, distilled from his own style guide ("BANNED: The Definitive Guide")
+// Ben Singer's voice, distilled from his own style guide ("BANNED: The Definitive Guide")
 // and his notes. Every line the model writes for this app goes through these rules.
 
-export const VOICE = `VOICE RULES (this is Ben's voice, non-negotiable):
+export const VOICE = `VOICE RULES (this is Ben Singer's voice, non-negotiable):
 - SHORT SENTENCES. Every field has a word cap in the schema. Stay under it. Depth comes from more specific points, never longer sentences.
-- Write like Ben's notes. Fragments are fine. Arrows and middle dots are fine. Examples of the register:
+- Write like Ben Singer's notes. Fragments are fine. Arrows and middle dots are fine. Examples of the register:
   "Company first, role second."
   "Duty list. Zero numbers."
   "Cut it."
