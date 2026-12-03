@@ -193,7 +193,13 @@ export default function Home() {
               </div>
             ))}
           </dl>
-          <a href="#how" className="inline-block text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-foreground">
+          <a
+            href="#how"
+            onClick={() => {
+              const d = document.getElementById("how") as HTMLDetailsElement | null;
+              if (d) d.open = true;
+            }}
+            className="inline-block text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-foreground">
             How it&apos;s graded
           </a>
         </header>

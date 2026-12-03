@@ -77,22 +77,61 @@ export const PILLARS: Record<Mode, readonly PillarDef[]> = { resume: RESUME_PILL
 // The rule checks' share of the grade. Same for both modes.
 export const CHECKS_WEIGHT = 20;
 
-export const CHECKS_WHAT: Record<Mode, string> = {
-  resume:
-    "Counted by rules, not AI. Action verbs, numbers per bullet, weak phrases, buzzwords, length, sections, contact. Same resume, same count, every time.",
-  linkedin:
-    "Counted by rules, not AI. Headline, the top of About, first-person voice, a call to action, numbers in experience, skills, custom URL. From a copied profile page it also reads connections, Featured, recommendations and how recently you posted. Open to Work counts against you.",
-};
 
 // Profile signals the server reads off the copied page (lib/linkedin.ts: detectSignals).
 // Not found = not counted either way. Photo and banner never show up in text, so they aren't graded.
 export const SIGNALS = [
-  { key: "featured", label: "Featured", points: 6, tip: "Nothing pinned. Pin one thing a stranger can judge in 60 seconds." },
-  { key: "recommendation", label: "Recommendations", points: 5, tip: "None yet. Ask a manager, name the project, offer a draft." },
-  { key: "connections", label: "Connections", points: 3, tip: "Under 500. Connect with everyone you've worked with." },
-  { key: "posted", label: "Recent posts", points: 5, tip: "Nothing in 30 days. Post about one thing you built." },
-  { key: "openToWork", label: "Open to Work", points: 5, tip: "The green frame reads as desperate. Turn it off.", negative: true },
+  { key: "featured", label: "Featured", points: 6, what: "Something pinned in Featured.", tip: "Nothing pinned. Pin one thing a stranger can judge in 60 seconds." },
+  { key: "recommendation", label: "Recommendations", points: 5, what: "At least one recommendation received.", tip: "None yet. Ask a manager, name the project, offer a draft." },
+  { key: "connections", label: "Connections", points: 3, what: "500+ connections.", tip: "Under 500. Connect with everyone you've worked with." },
+  { key: "posted", label: "Recent posts", points: 5, what: "Posted or shared in the last 30 days.", tip: "Nothing in 30 days. Post about one thing you built." },
+  { key: "openToWork", label: "Open to Work", points: 5, what: "The Open to Work frame or card is on. Costs points.", tip: "The green frame reads as desperate. Turn it off.", negative: true },
 ] as const;
+
+// Every rule check, what it looks at, and its points. checks.ts scores with these
+// numbers and "How it's graded" shows them, so the two can't drift apart.
+export type CheckDef = { label: string; what: string; points: number; penalty?: boolean };
+
+export const RESUME_CHECKS: CheckDef[] = [
+  { label: "Action verbs", what: "Bullets that open with a strong verb: Built, Led, Sold.", points: 25 },
+  { label: "Numbers", what: "Bullets with a number: %, $, a count.", points: 25 },
+  { label: "Weak phrases", what: "“Responsible for”, “helped”, “assisted” and the like.", points: 15 },
+  { label: "Buzzwords", what: "“Hardworking”, “team player”, “passionate” and the like.", points: 10 },
+  { label: "Length", what: "One page, about 300 to 800 words.", points: 10 },
+  { label: "Sections", what: "Education, Experience, Projects or Leadership, Skills.", points: 5 },
+  { label: "Contact", what: "Email, phone and LinkedIn URL.", points: 5 },
+  { label: "Bullet length", what: "Bullets average 10 to 28 words.", points: 5 },
+  { label: "First person", what: "Any I, me or my. Costs points.", points: 3, penalty: true },
+];
+
+export const LINKEDIN_CHECKS: CheckDef[] = [
+  { label: "Headline", what: "Not generic (“Student at”), 60 to 220 characters, a role recruiters search, one proof.", points: 15 },
+  { label: "Above the fold", what: "First ~265 characters of About: no “Hi, I'm” opener, a role or a number.", points: 12 },
+  { label: "About length", what: "1,000 to 2,600 characters.", points: 5 },
+  { label: "Voice", what: "About written in first person.", points: 5 },
+  { label: "Call to action", what: "About ends with how to reach you.", points: 3 },
+  { label: "Numbers", what: "Experience lines with a number: %, $, a count.", points: 12 },
+  { label: "Weak phrases", what: "“Responsible for”, “helped”, “assisted” and the like.", points: 8 },
+  { label: "Buzzwords", what: "“Passionate”, “guru”, “aspiring” and the like.", points: 8 },
+  { label: "Skills", what: "Skills listed, mostly tools and methods, not soft skills.", points: 5 },
+  { label: "Custom URL", what: "linkedin.com/in/yourname, without LinkedIn's random digits.", points: 2 },
+  ...SIGNALS.map((s) => ({ label: s.label, what: s.what, points: s.points, penalty: "negative" in s && s.negative })),
+];
+
+export const CHECKS: Record<Mode, CheckDef[]> = { resume: RESUME_CHECKS, linkedin: LINKEDIN_CHECKS };
+
+// Points for a check by label. Throws on a typo so scoring can't silently use 0.
+export function pts(mode: Mode, label: string) {
+  const c = CHECKS[mode].find((x) => x.label === label);
+  if (!c) throw new Error(`No check named ${label}`);
+  return c.points;
+}
+
+// A check's share of the overall grade, in %, when every check applies.
+export function checkShare(mode: Mode, c: CheckDef) {
+  const total = CHECKS[mode].filter((x) => !x.penalty).reduce((s, x) => s + x.points, 0);
+  return (c.points / total) * CHECKS_WEIGHT;
+}
 
 export type SignalKey = (typeof SIGNALS)[number]["key"];
 export type Signals = Partial<Record<SignalKey, boolean>>;

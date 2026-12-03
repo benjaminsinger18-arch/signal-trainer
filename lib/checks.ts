@@ -2,7 +2,7 @@
 // Weights borrowed from open-source ATS scorers (action verbs, quantified impact,
 // weak phrases, length, sections, contact), tuned for students.
 import type { Check, CraftReport, Mode } from "./schema";
-import { CHECKS_WEIGHT, SIGNALS } from "./pillars";
+import { CHECKS, CHECKS_WEIGHT, SIGNALS, pts as P } from "./pillars";
 import { customUrl, DATE_LINE, detectSignals, parseLinkedIn, type LinkedInParts } from "./linkedin";
 
 const VERBS = new Set(
@@ -94,7 +94,7 @@ export function craftReport(
     tip: verbR >= 0.75 ? "Strong openers." : "Open every bullet with a verb. Built. Led. Sold.",
     examples: verbR < 1 ? show(noVerb) : [],
   });
-  pts.push(25 * Math.min(1, verbR / 0.8));
+  pts.push(P("resume", "Action verbs") * Math.min(1, verbR / 0.8));
 
   checks.push({
     label: "Numbers",
@@ -103,7 +103,7 @@ export function craftReport(
     tip: numR >= 0.6 ? "Proof on most lines." : "Half your bullets need a number. %, $, count.",
     examples: numR < 1 ? show(noNum) : [],
   });
-  pts.push(25 * Math.min(1, numR / 0.6));
+  pts.push(P("resume", "Numbers") * Math.min(1, numR / 0.6));
 
   checks.push({
     label: "Weak phrases",
@@ -112,7 +112,7 @@ export function craftReport(
     tip: weakCount ? "Helped = didn't own it. Say what you did." : "Clean.",
     examples: show(weakLines),
   });
-  pts.push(15 * Math.max(0, 1 - weakCount / 5));
+  pts.push(P("resume", "Weak phrases") * Math.max(0, 1 - weakCount / 5));
 
   checks.push({
     label: "Buzzwords",
@@ -121,7 +121,7 @@ export function craftReport(
     tip: buzz.length ? "Show it, don't claim it." : "Clean.",
     examples: show(buzzLines),
   });
-  pts.push(10 * Math.max(0, 1 - buzz.length / 3));
+  pts.push(P("resume", "Buzzwords") * Math.max(0, 1 - buzz.length / 3));
 
   if (mode === "resume") {
     const pageOk = pages === null ? words >= 300 && words <= 800 : pages === 1;
@@ -132,7 +132,7 @@ export function craftReport(
       status: lenStatus,
       tip: words < 300 ? "Thin. Add projects." : pages && pages > 1 ? "One page. Cut." : words > 800 ? "Too long. Cut." : "Right size.",
     });
-    pts.push(lenStatus === "good" ? 10 : lenStatus === "ok" ? 5 : 0);
+    pts.push(P("resume", "Length") * (lenStatus === "good" ? 1 : lenStatus === "ok" ? 0.5 : 0));
 
     const sections = ["education", "experience", "skills", "(projects|leadership|activities|involvement)"];
     const found = sections.filter((s) => new RegExp(`\\b${s}\\b`, "i").test(text)).length;
@@ -142,7 +142,7 @@ export function craftReport(
       status: grade(found, 4, 3),
       tip: found >= 4 ? "Standard layout." : "Need Education, Experience, Projects, Skills.",
     });
-    pts.push(5 * (found / 4));
+    pts.push(P("resume", "Sections") * (found / 4));
 
     const contact = [/[\w.+-]+@[\w-]+\.[\w.]+/, /\+?\d[\d\s().-]{8,}\d/, /linkedin\.com/i].filter((r) => r.test(text)).length;
     checks.push({
@@ -151,7 +151,7 @@ export function craftReport(
       status: grade(contact, 3, 2),
       tip: contact >= 3 ? "Email, phone, LinkedIn." : "Add email, phone and LinkedIn URL.",
     });
-    pts.push(5 * (contact / 3));
+    pts.push(P("resume", "Contact") * (contact / 3));
   }
 
   const lenOk = avgLen >= 10 && avgLen <= 28;
@@ -162,7 +162,7 @@ export function craftReport(
     tip: avgLen > 28 ? "Too long. One line each." : avgLen < 10 ? "Too short. Add the result." : "Tight.",
     examples: show(bullets.filter((b) => { const w = b.split(/\s+/).length; return w > 30 || w < 8; })),
   });
-  pts.push(lenOk ? 5 : 2);
+  pts.push(P("resume", "Bullet length") * (lenOk ? 1 : 0.4));
 
   if (pronouns > 0) {
     checks.push({
@@ -172,14 +172,19 @@ export function craftReport(
       tip: "Drop I, me, my.",
       examples: show(lines.filter((l) => /\b(I|me|my)\b/.test(l))),
     });
-    pts.push(-3);
+    pts.push(-P("resume", "First person"));
   }
 
-  const max = 120;
+  // The checks' points add up to 100 (lib/pillars.ts). It used to divide by 120,
+  // which capped this score at 83.
+  const max = CHECKS.resume.filter((c) => !c.penalty).reduce((s, c) => s + c.points, 0);
   const score = Math.round(Math.max(0, Math.min(100, (pts.reduce((a, b) => a + b, 0) / max) * 100)));
   // What each check could still add to the overall grade (checks are 20% of it).
-  const CAPS: Record<string, number> = { "Action verbs": 25, Numbers: 25, "Weak phrases": 15, Buzzwords: 10, Length: 10, Sections: 5, Contact: 5, "Bullet length": 5, "First person": 0 };
-  checks.forEach((c, i) => (c.gain = toGain((CAPS[c.label] ?? 0) - pts[i], max)));
+  checks.forEach((c, i) => {
+    const def = CHECKS.resume.find((d) => d.label === c.label);
+    const cap = def && !def.penalty ? def.points : 0;
+    c.gain = toGain(cap - pts[i], max);
+  });
   const weakBullets = bullets.filter((b) => !VERBS.has(firstWord(b)) || !NUMBER.test(b.replace(YEAR, ""))).length;
   return { score: n === 0 ? Math.min(score, 30) : score, checks, pages, weakBullets };
 }
@@ -243,7 +248,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
         examples: [headline.length > 90 ? headline.slice(0, 87).trimEnd() + "…" : headline],
       },
       pts,
-      15
+      P("linkedin", "Headline")
     );
   } else {
     checks.push({ label: "Headline", value: "Not found", status: "ok", tip: "Paste from the top of your profile so the headline comes along." });
@@ -252,22 +257,24 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   // About: above the fold 12, length 5, voice 5, call to action 3
   const about = p.about;
   if (!about) {
-    add({ label: "About", value: "Missing", status: "bad", tip: "Write one. The top 3 lines are prime space." }, 0, 25);
+    const aboutMax = ["Above the fold", "About length", "Voice", "Call to action"].reduce((s, l) => s + P("linkedin", l), 0);
+    add({ label: "About", value: "Missing", status: "bad", tip: "Write one. The top 3 lines are prime space." }, 0, aboutMax);
   } else {
     const fold = about.replace(/\s+/g, " ").slice(0, 265);
     const goodOpen = !BAD_OPEN.test(fold);
     const foldProof = NUMBER.test(fold.replace(YEAR, "")) || ROLE_TERMS.test(fold);
-    const foldPts = (goodOpen ? 6 : 0) + (foldProof ? 6 : 0);
+    const foldMax = P("linkedin", "Above the fold");
+    const foldPts = ((goodOpen ? 1 : 0) + (foldProof ? 1 : 0)) * (foldMax / 2);
     add(
       {
         label: "Above the fold",
-        value: `${foldPts}/12`,
-        status: foldPts === 12 ? "good" : foldPts >= 6 ? "ok" : "bad",
+        value: `${foldPts}/${foldMax}`,
+        status: foldPts === foldMax ? "good" : foldPts > 0 ? "ok" : "bad",
         tip: !goodOpen ? "“Hi, I'm” burns the only lines most people read." : !foldProof ? "First 3 lines: no role, no number." : "Opens strong.",
-        examples: foldPts < 12 ? [fold.length > 120 ? fold.slice(0, 117).trimEnd() + "…" : fold] : [],
+        examples: foldPts < foldMax ? [fold.length > 120 ? fold.slice(0, 117).trimEnd() + "…" : fold] : [],
       },
       foldPts,
-      12
+      foldMax
     );
 
     const chars = about.length;
@@ -279,8 +286,8 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
         status: lenStatus,
         tip: chars < 300 ? "Too thin to say anything." : chars < 1000 ? "Room for 2 more wins." : chars > 2600 ? "Over LinkedIn's limit." : "Right size.",
       },
-      lenStatus === "good" ? 5 : lenStatus === "ok" ? 3 : 0,
-      5
+      P("linkedin", "About length") * (lenStatus === "good" ? 1 : lenStatus === "ok" ? 0.6 : 0),
+      P("linkedin", "About length")
     );
 
     const first = (about.match(/\b(I|I'm|I've|I'd|my|me)\b/g) ?? []).length;
@@ -293,15 +300,15 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
         status: voice,
         tip: voice === "good" ? "Sounds like you." : voice === "bad" ? "Third person reads like a press release. Use I." : "Write it as you. I built, I sold.",
       },
-      voice === "good" ? 5 : voice === "ok" ? 2 : 0,
-      5
+      P("linkedin", "Voice") * (voice === "good" ? 1 : voice === "ok" ? 0.4 : 0),
+      P("linkedin", "Voice")
     );
 
     const cta = CTA.test(about.slice(-300));
     add(
       { label: "Call to action", value: cta ? "Yes" : "None", status: cta ? "good" : "bad", tip: cta ? "Tells them what to do next." : "End About with how to reach you." },
-      cta ? 3 : 0,
-      3
+      cta ? P("linkedin", "Call to action") : 0,
+      P("linkedin", "Call to action")
     );
   }
 
@@ -318,8 +325,8 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
         tip: numR >= 0.5 ? "Results, not duties." : "Experience reads as duties. Add %, $, counts.",
         examples: numR < 1 ? show(noNum) : [],
       },
-      12 * Math.min(1, numR / 0.5),
-      12
+      P("linkedin", "Numbers") * Math.min(1, numR / 0.5),
+      P("linkedin", "Numbers")
     );
   } else {
     checks.push({ label: "Numbers", value: "No lines", status: "ok", tip: "No experience descriptions found. Add 2-3 lines per role." });
@@ -337,8 +344,8 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       tip: weakCount ? "Helped = didn't own it. Say what you did." : "Clean.",
       examples: show(lines.filter((l) => new RegExp(WEAK.source, "i").test(l))),
     },
-    8 * Math.max(0, 1 - weakCount / 5),
-    8
+    P("linkedin", "Weak phrases") * Math.max(0, 1 - weakCount / 5),
+    P("linkedin", "Weak phrases")
   );
   const buzzAll = [...(text.match(BUZZ) ?? []), ...(text.match(LI_BUZZ) ?? [])];
   const buzz = [...new Set(buzzAll.map((w) => w.toLowerCase()))];
@@ -350,8 +357,8 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       tip: buzz.length ? "Show it, don't claim it." : "Clean.",
       examples: show(lines.filter((l) => new RegExp(BUZZ.source, "i").test(l) || new RegExp(LI_BUZZ.source, "i").test(l))),
     },
-    8 * Math.max(0, 1 - buzz.length / 3),
-    8
+    P("linkedin", "Buzzwords") * Math.max(0, 1 - buzz.length / 3),
+    P("linkedin", "Buzzwords")
   );
 
   // Skills: 5
@@ -369,8 +376,8 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
           : "Specific.",
       examples: generic.slice(0, 3),
     },
-    skillStatus === "good" ? 5 : skillStatus === "ok" ? 2 : 0,
-    5
+    P("linkedin", "Skills") * (skillStatus === "good" ? 1 : skillStatus === "ok" ? 0.4 : 0),
+    P("linkedin", "Skills")
   );
 
   // Custom URL: 2, only when the text has one
@@ -378,8 +385,8 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
     const ok = customUrl(p.url);
     add(
       { label: "Custom URL", value: `/in/${p.url}`, status: ok ? "good" : "bad", tip: ok ? "Clean link." : "Drop the random digits. Settings → Edit URL." },
-      ok ? 2 : 0,
-      2
+      ok ? P("linkedin", "Custom URL") : 0,
+      P("linkedin", "Custom URL")
     );
   }
 

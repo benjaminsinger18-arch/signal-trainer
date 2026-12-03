@@ -1,38 +1,78 @@
-import { CHECKS_WEIGHT, CHECKS_WHAT, PILLARS, type Mode } from "@/lib/pillars";
+import { ChevronDown } from "lucide-react";
+import { CHECKS, CHECKS_WEIGHT, PILLARS, checkShare, type Mode } from "@/lib/pillars";
 
-// What each score means, for whichever tab is open.
+// What each score means, for whichever tab is open. Collapsed until asked for.
 const INTRO: Record<Mode, string> = {
   resume: "Signal = what you did. Intelligence = what you can do. Recruiters read both, separately.",
   linkedin:
-    "A LinkedIn isn't a resume. Recruiters search it, most visitors only read the headline and the top of About, and a photo or a recommendation counts. So it gets its own grade.",
+    "A LinkedIn isn't a resume. Recruiters search it, and most visitors only read the headline and the top of About. So it gets its own grade.",
 };
 
-export function HowGraded({ mode }: { mode: Mode }) {
-  return (
-    <section id="how" className="mt-16 scroll-mt-8 space-y-6">
-      <div className="space-y-2">
-        <h2 className="text-2xl font-bold tracking-tight">How {mode === "linkedin" ? "a LinkedIn" : "a resume"} is graded</h2>
-        <p className="text-muted-foreground">{INTRO[mode]}</p>
-      </div>
+const NOTE: Record<Mode, string> = {
+  resume: "Counted by rules, not AI. Same resume, same count, every time.",
+  linkedin:
+    "Counted by rules, not AI. Anything your text doesn't show (a PDF has no posts or connections) is left out, and the rest scale up.",
+};
 
-      <div className="divide-y divide-border rounded-2xl border border-border bg-card">
-        {PILLARS[mode].map((r) => (
-          <div key={r.name} className="grid gap-3 p-5 sm:grid-cols-[160px_1fr] sm:gap-6 sm:p-6">
-            <div className="flex items-baseline justify-between sm:block">
-              <p className="font-semibold">{r.name}</p>
-              <p className="text-sm text-muted-foreground sm:mt-1">{r.weight}% of grade</p>
-            </div>
-            <p className="leading-relaxed">{r.what}</p>
-          </div>
-        ))}
-        <div className="grid gap-3 p-5 sm:grid-cols-[160px_1fr] sm:gap-6 sm:p-6">
-          <div className="flex items-baseline justify-between sm:block">
-            <p className="font-semibold">Checks</p>
-            <p className="text-sm text-muted-foreground sm:mt-1">{CHECKS_WEIGHT}% of grade</p>
-          </div>
-          <p className="leading-relaxed">{CHECKS_WHAT[mode]}</p>
-        </div>
+function pct(n: number) {
+  return `${n < 1 ? n.toFixed(1) : Math.round(n * 10) / 10}%`;
+}
+
+export function HowGraded({ mode }: { mode: Mode }) {
+  const checks = CHECKS[mode];
+  return (
+    <details id="how" className="group mt-16 scroll-mt-8 rounded-2xl border border-border bg-card">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6 [&::-webkit-details-marker]:hidden">
+        <span className="text-lg font-semibold tracking-tight">How {mode === "linkedin" ? "a LinkedIn" : "a resume"} is graded</span>
+        <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+
+      <div className="space-y-8 border-t border-border px-5 pb-6 pt-5 sm:px-6">
+        <p className="text-muted-foreground">{INTRO[mode]}</p>
+
+        <table className="w-full text-sm">
+          <caption className="pb-2 text-left font-semibold">Judged by AI · {100 - CHECKS_WEIGHT}%</caption>
+          <tbody className="divide-y divide-border">
+            {PILLARS[mode].map((p) => (
+              <tr key={p.key}>
+                <th scope="row" className="w-32 py-2.5 pr-3 text-left align-top font-medium">
+                  {p.name}
+                </th>
+                <td className="py-2.5 pr-3 align-top leading-relaxed">{p.what}</td>
+                <td className="w-14 py-2.5 text-right align-top tabular-nums text-muted-foreground">{p.weight}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <table className="w-full text-sm">
+          <caption className="pb-2 text-left">
+            <span className="font-semibold">Rule checks · {CHECKS_WEIGHT}%</span>
+            <span className="block text-muted-foreground">{NOTE[mode]}</span>
+          </caption>
+          <thead>
+            <tr className="text-left text-xs text-muted-foreground">
+              <th className="py-2 pr-3 font-normal">Check</th>
+              <th className="py-2 pr-3 font-normal">What it looks at</th>
+              <th className="py-2 text-right font-normal">Of grade</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {checks.map((c) => (
+              <tr key={c.label}>
+                <th scope="row" className="w-32 py-2.5 pr-3 text-left align-top font-medium">
+                  {c.label}
+                </th>
+                <td className="py-2.5 pr-3 align-top leading-relaxed">{c.what}</td>
+                <td className={`w-14 py-2.5 text-right align-top tabular-nums ${c.penalty ? "text-pen" : "text-muted-foreground"}`}>
+                  {c.penalty ? "−" : ""}
+                  {pct(checkShare(mode, c))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </section>
+    </details>
   );
 }
