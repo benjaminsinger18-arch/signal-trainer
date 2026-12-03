@@ -414,7 +414,14 @@ export async function POST(req: Request) {
         if (peer.missing.length && !isBen) b.missing = peer.missing;
       }
       if (location) b.location = location;
-      if (market?.why) b.marketWhy = `${market.label}: ${market.why}`;
+      // Only what the city does to the bar, not job-market statistics.
+      if (market)
+        b.marketWhy =
+          market.shift > 0
+            ? `${market.label} market for this job, so the peer bar is ${market.shift} points higher`
+            : market.shift < 0
+              ? `${market.label} market for this job, so the peer bar is ${-market.shift} points lower`
+              : `${market.label} market for this job, no change to the peer bar`;
       if (cohort && !isBen) b.source = citation(cohort, stageKey(peer?.stage.label));
       // The field and the market move the bar by fixed amounts: consulting sits above Big 4
       // (hires had more internships), New York banking above Dallas banking (BLS data).

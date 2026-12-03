@@ -492,7 +492,7 @@ export function Results({
               )}
               {grade.benchmark.marketWhy && grade.benchmark.location && (
                 <p>
-                  {grade.benchmark.location}, {grade.benchmark.marketWhy}.
+                  {grade.benchmark.location === "Remote" ? "Remote" : grade.benchmark.location}: {grade.benchmark.marketWhy}.
                 </p>
               )}
             </div>
