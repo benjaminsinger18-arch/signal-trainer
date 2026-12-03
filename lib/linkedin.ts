@@ -1,0 +1,172 @@
+// Splits LinkedIn text into its sections. Handles both layouts people bring:
+// text copied off the profile page, and LinkedIn's "Save to PDF" export
+// (sidebar first: Contact, Top Skills, Languages... then name, headline, Summary).
+
+export type LinkedInParts = {
+  headline: string | null;
+  about: string;
+  experience: string;
+  skills: string[];
+  url: string | null;
+  sections: string[]; // canonical names found, in order
+};
+
+const HEADINGS: Record<string, string> = {
+  about: "about",
+  summary: "about",
+  experience: "experience",
+  education: "education",
+  skills: "skills",
+  "top skills": "skills",
+  featured: "featured",
+  activity: "activity",
+  "licenses & certifications": "certifications",
+  "licenses and certifications": "certifications",
+  certifications: "certifications",
+  "honors & awards": "honors",
+  "honors-awards": "honors",
+  "honors and awards": "honors",
+  recommendations: "recommendations",
+  projects: "projects",
+  "volunteer experience": "volunteering",
+  volunteering: "volunteering",
+  languages: "languages",
+  publications: "publications",
+  patents: "patents",
+  courses: "courses",
+  organizations: "organizations",
+  interests: "interests",
+  highlights: "highlights",
+  services: "services",
+  causes: "causes",
+  "test scores": "test scores",
+  contact: "contact",
+};
+
+// Lines LinkedIn adds around the top card that are never the headline.
+const NOISE =
+  /^(\(?(he|she|they)\/(him|her|them|his|hers|theirs)\)?|·?\s*(1st|2nd|3rd\+?)|contact info|message|more|follow|connect|open to|add profile section|enhance profile|resources|.*\b\d[\d,+]*\s+(connections|followers)\b.*|see more|…see more|show all.*|edit)$/i;
+
+const MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december";
+// "Jun 2023 - Aug 2023 (3 months)", "2 yrs 4 mos", "Present". Dates aren't results.
+export const DATE_LINE = new RegExp(
+  `\\b((${MONTHS})\\s+(19|20)\\d{2}|present|\\d+\\s+(yrs?|years?|mos?|months?))\\b`,
+  "i"
+);
+
+function heading(line: string) {
+  const key = line.toLowerCase().replace(/\s+/g, " ").replace(/:$/, "").trim();
+  return HEADINGS[key] ?? null;
+}
+
+function nameLike(line: string) {
+  if (line.length > 40 || /[\d,|@:·•()/]/.test(line) || heading(line)) return false;
+  const words = line.split(/\s+/);
+  return words.length >= 2 && words.length <= 4 && words.every((w) => /^[A-Z][A-Za-z'.-]*$/.test(w));
+}
+
+const PLACE = /\b(united states|united kingdom|canada|india|germany|france|australia|singapore|area|metropolitan|region)\b/i;
+const STATE_CODE = /,\s*[A-Z]{2}$/; // "Boston, MA"
+function locationLike(line: string) {
+  if (/contact info/i.test(line)) return true;
+  if (!line.includes(",") || /[\d|@]/.test(line) || line.split(/\s+/).length > 8) return false;
+  const parts = line.split(",").map((p) => p.trim()).filter(Boolean);
+  return parts.every((p) => /^[A-Z]/.test(p)) && (PLACE.test(line) || STATE_CODE.test(line));
+}
+
+export function parseLinkedIn(text: string): LinkedInParts {
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+  // Group lines under the heading above them.
+  const blocks: { name: string; lines: string[] }[] = [{ name: "top", lines: [] }];
+  for (const l of lines) {
+    const h = heading(l);
+    if (h) {
+      // Copied page text repeats headings ("About\nAbout"). Keep one block.
+      const last = blocks[blocks.length - 1];
+      if (last.name === h && last.lines.length === 0) continue;
+      blocks.push({ name: h, lines: [] });
+    } else blocks[blocks.length - 1].lines.push(l);
+  }
+  const body = (name: string) =>
+    blocks
+      .filter((b) => b.name === name)
+      .flatMap((b) => b.lines)
+      .filter((l) => !/^…?see more$/i.test(l))
+      .join("\n")
+      .replace(/…\s*see more/gi, "")
+      .trim();
+
+  // Headline: the line(s) right after the name, before the location.
+  // Only look near the first main heading, where the top card sits in both layouts.
+  const mainIdx = lines.findIndex((l) => ["about", "experience"].includes(heading(l) ?? ""));
+  const end = mainIdx === -1 ? Math.min(lines.length, 15) : mainIdx;
+  let headline: string | null = null;
+  for (let i = Math.max(0, end - 12); i < end && !headline; i++) {
+    // Two name-like lines in a row ("Dean's List" then "Jordan Miles"): the later one is the name.
+    if (!nameLike(lines[i]) || (i + 1 < end && nameLike(lines[i + 1]))) continue;
+    const parts: string[] = [];
+    for (let j = i + 1; j < end && parts.length < 3; j++) {
+      const l = lines[j];
+      if (heading(l) || locationLike(l)) break;
+      if (NOISE.test(l)) {
+        if (parts.length) break;
+        continue;
+      }
+      parts.push(l);
+    }
+    const joined = parts.join(" ").trim();
+    if (joined.length >= 3 && !nameLike(joined)) headline = joined.slice(0, 260);
+  }
+
+  // The PDF wraps the URL across lines: "www.linkedin.com/in/ben-" + "singer (LinkedIn)".
+  const flat = text.replace(/-\s*\n\s*/g, "-").replace(/\/\s*\n\s*/g, "/");
+  const url = flat.match(/linkedin\.com\/in\/([A-Za-z0-9_%-]+)/i)?.[1] ?? null;
+
+  const skills = body("skills")
+    .split("\n")
+    .map((s) => s.replace(/^[•·\-–*]\s*/, "").trim())
+    .filter((s) => s && s.length <= 50 && !/\d|endorse|show all|passed linkedin|skill assessment/i.test(s));
+
+  return {
+    headline,
+    about: body("about"),
+    experience: body("experience") || body("projects"),
+    skills: [...new Set(skills)],
+    url,
+    sections: [...new Set(blocks.map((b) => b.name).filter((n) => n !== "top"))],
+  };
+}
+
+// LinkedIn's default URL ends in a random suffix with digits: /in/ben-singer-4a1b2c3d.
+export function customUrl(slug: string) {
+  const last = slug.split("-").pop() ?? "";
+  return !(slug.includes("-") && /\d/.test(last) && last.length >= 5);
+}
+
+export type Place = "headline" | "about" | "experience" | "skills";
+export type KeywordHit = { term: string; in: Place[] };
+
+function has(hay: string, term: string) {
+  const t = term.toLowerCase().trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (!t) return false;
+  // Whole word, with an optional plural "s".
+  return new RegExp(`(^|[^a-z0-9])${t}s?([^a-z0-9]|$)`, "i").test(hay);
+}
+
+// Where each search term shows up. Server-side, so it can't be made up.
+export function keywordCoverage(terms: string[], parts: LinkedInParts, headline: string | null): KeywordHit[] {
+  const where: Record<Place, string> = {
+    headline: headline ?? "",
+    about: parts.about,
+    experience: parts.experience,
+    skills: parts.skills.join("\n"),
+  };
+  return [...new Set(terms.map((t) => t.trim()).filter(Boolean))].slice(0, 12).map((term) => ({
+    term,
+    in: (Object.keys(where) as Place[]).filter((p) => has(where[p], term)),
+  }));
+}

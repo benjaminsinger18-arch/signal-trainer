@@ -1,45 +1,22 @@
-// What each score means. Signal and Intelligence are split on purpose:
-// Signal = what you did. Intelligence = what you can do.
-const ROWS = [
-  {
-    name: "Signal",
-    weight: 22,
-    what: "Proof you got results. Numbers, wins, outcomes from real work.",
-  },
-  {
-    name: "Agency",
-    weight: 17,
-    what: "Things you started that nobody assigned.",
-  },
-  {
-    name: "Ownership",
-    weight: 17,
-    what: "Outcomes you answered for. Your call, your result.",
-  },
-  {
-    name: "Intelligence",
-    weight: 14,
-    what: "Proof you're sharp, separate from results. GPA, honors, selective programs, case comps, hard skills.",
-  },
-  {
-    name: "Presentation",
-    weight: 10,
-    what: "Can a recruiter scan it in 6 seconds. One page, verbs first, best stuff on top.",
-  },
-];
+import { CHECKS_WEIGHT, CHECKS_WHAT, PILLARS, type Mode } from "@/lib/pillars";
 
-export function HowGraded() {
+// What each score means, for whichever tab is open.
+const INTRO: Record<Mode, string> = {
+  resume: "Signal = what you did. Intelligence = what you can do. Recruiters read both, separately.",
+  linkedin:
+    "A LinkedIn isn't a resume. Recruiters search it, most visitors only read the headline and the top of About, and a photo or a recommendation counts. So it gets its own grade.",
+};
+
+export function HowGraded({ mode }: { mode: Mode }) {
   return (
     <section id="how" className="mt-16 scroll-mt-8 space-y-6">
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold tracking-tight">How it&apos;s graded</h2>
-        <p className="text-muted-foreground">
-          Signal = what you did. Intelligence = what you can do. Recruiters read both, separately.
-        </p>
+        <h2 className="text-2xl font-bold tracking-tight">How {mode === "linkedin" ? "a LinkedIn" : "a resume"} is graded</h2>
+        <p className="text-muted-foreground">{INTRO[mode]}</p>
       </div>
 
       <div className="divide-y divide-border rounded-2xl border border-border bg-card">
-        {ROWS.map((r) => (
+        {PILLARS[mode].map((r) => (
           <div key={r.name} className="grid gap-3 p-5 sm:grid-cols-[160px_1fr] sm:gap-6 sm:p-6">
             <div className="flex items-baseline justify-between sm:block">
               <p className="font-semibold">{r.name}</p>
@@ -51,12 +28,9 @@ export function HowGraded() {
         <div className="grid gap-3 p-5 sm:grid-cols-[160px_1fr] sm:gap-6 sm:p-6">
           <div className="flex items-baseline justify-between sm:block">
             <p className="font-semibold">Checks</p>
-            <p className="text-sm text-muted-foreground sm:mt-1">20% of grade</p>
+            <p className="text-sm text-muted-foreground sm:mt-1">{CHECKS_WEIGHT}% of grade</p>
           </div>
-          <p className="leading-relaxed">
-            Counted by rules, not AI. Action verbs, numbers per bullet, weak phrases, buzzwords, length, sections, contact.
-            Same resume, same count, every time.
-          </p>
+          <p className="leading-relaxed">{CHECKS_WHAT[mode]}</p>
         </div>
       </div>
     </section>

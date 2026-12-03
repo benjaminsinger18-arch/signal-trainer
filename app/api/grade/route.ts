@@ -1,9 +1,11 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
-import { gradeSchema, requestSchema, targetSchema, type Grade, type TargetGrade } from "@/lib/schema";
+import { pillarOf, requestSchema, schemasFor, type Grade, type Mode, type TargetGrade } from "@/lib/schema";
 import { buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText, isBenProfile } from "@/lib/checks";
+import { CHECKS_WEIGHT, PILLARS } from "@/lib/pillars";
+import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -20,10 +22,6 @@ const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemi
 const PER_CALL_MS = 20_000;
 const BUDGET_MS = 55_000;
 
-const PILLARS = ["signal", "agency", "ownership", "intelligence", "presentation"] as const;
-
-// Overall = model judgment on five pillars, anchored by rule checks the model can't move.
-const WEIGHTS = { signal: 0.22, agency: 0.17, ownership: 0.17, intelligence: 0.14, presentation: 0.1, craft: 0.2 };
 
 function letter(score: number) {
   const bands: [number, string][] = [
@@ -32,21 +30,26 @@ function letter(score: number) {
   return bands.find(([min]) => score >= min)?.[1] ?? "F";
 }
 
-function scoreOverall(g: Grade) {
-  let total = PILLARS.reduce((s, p) => s + g[p].score * WEIGHTS[p], 0);
-  // No text to run checks on (scanned PDF): that weight goes to presentation.
-  total += (g.craft ? g.craft.score : g.presentation.score) * WEIGHTS.craft;
+// Overall = model judgment on five pillars, anchored by rule checks the model can't move.
+// Weights live in lib/pillars.ts.
+function scoreOverall(g: Grade, mode: Mode) {
+  const pillars = PILLARS[mode];
+  let total = pillars.reduce((s, p) => s + pillarOf(g, p.key).score * (p.weight / 100), 0);
+  // No text to run checks on (scanned PDF): that weight goes to the last pillar
+  // (Presentation for a resume, Story for LinkedIn).
+  const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
+  total += (g.craft ? g.craft.score : fallback) * (CHECKS_WEIGHT / 100);
   g.overall.score = Math.round(total);
   g.overall.grade = letter(g.overall.score);
 }
 
 // Only Ben Singer's own profile scores perfect. The server decides, never the model.
-function perfect(g: TargetGrade | Grade) {
+function perfect(g: TargetGrade | Grade, mode: Mode) {
   g.targetFit.score = 100;
   if ("overall" in g) {
     g.overall.score = 100;
     g.overall.grade = "A+";
-    PILLARS.forEach((p) => (g[p].score = 100));
+    PILLARS[mode].forEach((p) => (pillarOf(g, p.key).score = 100));
     g.sections.forEach((s) => (s.score = 100));
     if (g.craft) {
       g.craft.score = 100;
@@ -99,26 +102,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: msg }, { status: 400 });
   }
 
-  const schema = body.focus === "target" ? targetSchema : gradeSchema;
+  const mode = body.mode;
+  const extras = body.extras ?? {};
+  const schema = schemasFor(mode)[body.focus];
 
   // Get plain text whichever way it came in, for the Ben gate and the rule checks.
   const fromPdf = body.pdfBase64 ? await pdfText(body.pdfBase64) : null;
   const plain = (fromPdf?.text || body.text || "").trim();
-  const isBen = isBenProfile(plain);
-  const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, body.mode, fromPdf?.pages ?? null) : null;
+  const isBen = isBenProfile(plain, mode);
+  const li = mode === "linkedin" && plain.length > 40 ? parseLinkedIn(plain) : null;
+  const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, mode, fromPdf?.pages ?? null, extras) : null;
   const craftSummary = craft?.checks.map((c) => `${c.label}: ${c.value} (${c.status})`).join("\n");
 
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
   if (body.pdfBase64) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
   // Tells the model how many lines need rewriting, so it doesn't stop at 3.
-  const weakLines = plain.length > 40 ? (craft ?? craftReport(plain, body.mode, null)).weakBullets : undefined;
-  parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined) });
+  const weakLines = plain.length > 40 ? (craft ?? craftReport(plain, mode, null, extras)).weakBullets : undefined;
+  parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined, mode) });
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
 
   const config = {
-    systemInstruction: buildSystemPrompt(body.mode, body.focus, isBen),
+    systemInstruction: buildSystemPrompt(mode, body.focus, isBen),
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
     temperature: 0.8,
@@ -135,7 +141,7 @@ export async function POST(req: Request) {
       contents: [{ role: "user", parts }],
       config: { ...config, abortSignal: signal },
     });
-    const parsed = { ...schema.parse(JSON.parse(res.text ?? "")), isBen } as TargetGrade | Grade;
+    const parsed = { ...schema.parse(JSON.parse(res.text ?? "")), isBen, mode } as TargetGrade | Grade;
     parsed.rewrites = parsed.rewrites.slice(0, 8);
     parsed.roadmap = parsed.roadmap.slice(0, 5);
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
@@ -145,11 +151,28 @@ export async function POST(req: Request) {
       parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
       parsed.benchmark.ben = parsed.benchmark.ben.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "");
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
-      if (plain) PILLARS.forEach((p) => (parsed[p].evidence = parsed[p].evidence.filter((q) => inText(q, plain)).slice(0, 2)));
+      if (plain)
+        PILLARS[mode].forEach((p) => {
+          const g = pillarOf(parsed, p.key);
+          g.evidence = g.evidence.filter((q) => inText(q, plain)).slice(0, 2);
+        });
       parsed.craft = craft;
-      scoreOverall(parsed);
     }
-    if (isBen) perfect(parsed);
+    if (mode === "linkedin" && "headline" in parsed && parsed.headline && parsed.keywords) {
+      const h = parsed.headline;
+      h.options = h.options.slice(0, 3);
+      parsed.keywords = parsed.keywords.slice(0, 12);
+      // The model's copy of his headline only counts if it's really in the text.
+      const quoted = plain && h.current && inText(h.current, plain) ? h.current : null;
+      if (li) {
+        const headline = li.headline ?? quoted;
+        parsed.keywordMap = keywordCoverage(parsed.keywords, li, headline);
+        // The parser missed the headline: rerun the headline check on the model's verified copy.
+        if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, extras, quoted);
+      } else parsed.keywordMap = [];
+    }
+    if ("overall" in parsed) scoreOverall(parsed, mode);
+    if (isBen) perfect(parsed, mode);
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
   }
 

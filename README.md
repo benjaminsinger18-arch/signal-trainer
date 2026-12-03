@@ -8,6 +8,16 @@ Paste a resume or LinkedIn profile (or drop a PDF or .docx), type the job you wa
 - **Agency**: things you started that nobody assigned you.
 - **Ownership**: outcomes you answered for. "Assisted with" costs points.
 
+That's the resume tab. The **LinkedIn tab is graded differently**, because recruiters search LinkedIn and most visitors only read the top of it:
+
+- **Findability**: the words a recruiter types for your target, in your headline, About, job titles and skills.
+- **Hook**: your headline and the first ~265 characters of About, the part shown before "see more".
+- **Proof**: experience written as results, things you started and owned.
+- **Credibility**: proof from other people. Employers, schools, honors, recommendations.
+- **Story**: everything points at one target, and About sounds like you.
+
+LinkedIn rule checks look at the headline, the top of About, first-person voice, a call to action, numbers, skills and your URL. Seven yes/no boxes cover what the text can't show: photo, banner, Featured, recommendations, 500+ connections, recent posts, and Open to Work (which counts against you). LinkedIn reports also give 3 headline options, a new About opening, and a grid of search terms showing where each one appears on your profile.
+
 You get rewrites for your weakest lines (with `[blanks]` for numbers only you know), a list of lines to delete, a section-by-section fix, and a short list of things to go do for that job. Change the job and press "Re-run the plan for this job" to get a new plan without regrading everything.
 
 Every report ends with a benchmark: the top hire for that job vs you, plus how Ben beats both. Ben's own resume always scores 100.
@@ -24,6 +34,6 @@ npm run dev
 
 - Next.js 15 App Router, Tailwind v4, shadcn/ui, and components from [Watermelon UI](https://ui.watermelon.sh). Visual design follows a "graded paper" concept.
 - `app/api/grade/route.ts` calls Gemini (it tries the two lite models at once and keeps the faster answer, then falls back to `gemini-3.5-flash` when one is overloaded; set `GEMINI_MODEL` to force one) with a JSON schema, so the response always has the same shape. The key stays on the server.
-- `lib/prompts.ts` holds the rubric. `lib/voice.ts` holds the writing rules, taken from Ben's own style guide. Each run picks a random angle so no two reports read the same.
+- `lib/pillars.ts` holds each tab's pillars and weights. `lib/prompts.ts` holds the two rubrics (resume and LinkedIn). `lib/checks.ts` runs the rule checks, and `lib/linkedin.ts` splits LinkedIn text (copied page or Save-to-PDF) into headline, About, experience and skills. `lib/voice.ts` holds the writing rules, taken from Ben's own style guide. Each run picks a random angle so no two reports read the same.
 - PDFs go to Gemini as files. Word files turn into text in the browser with mammoth.
 - Nothing is stored. There's a basic rate limit of 8 runs per minute per IP.

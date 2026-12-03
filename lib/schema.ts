@@ -1,4 +1,9 @@
 import { z } from "zod";
+import { EXTRAS, LINKEDIN_PILLARS, RESUME_PILLARS, type LinkedInPillar, type Mode, type ResumePillar } from "./pillars";
+import type { KeywordHit } from "./linkedin";
+
+export type { Mode } from "./pillars";
+export { pillarOf } from "./pillars";
 
 // Every string has a hard word budget. Short is the voice.
 const pillar = z.object({
@@ -33,17 +38,39 @@ export const targetSchema = z.object({
   roadmap: z.array(roadmapItem).min(4).describe("4 or 5 actions, biggest impact first, mix of this week and this month."),
 });
 
-export const gradeSchema = z.object({
+// LinkedIn-only: the two strings most people ever read, and the search words.
+const headlineFix = z.object({
+  current: z.string().describe("His current headline, copied exactly. Empty string if the text has none."),
+  problem: z.string().describe("Max 15 words. What is wrong with it for this target."),
+  options: z
+    .array(z.string())
+    .min(3)
+    .describe("Exactly 3 rewritten headlines, each max 220 characters. Target role or function in the first 60 characters. Use | or · between parts. Real employers, schools and numbers only; [brackets] for numbers he must fill."),
+});
+const aboutFix = z.object({
+  current: z.string().describe("The first ~265 characters of his About, copied exactly. Empty string if there is no About."),
+  problem: z.string().describe("Max 15 words. Why a scanner stops or leaves here."),
+  after: z
+    .string()
+    .describe("A new opening, max 265 characters, first person. Who he is for this target, one result, one proof. [Brackets] for numbers he must fill."),
+});
+const keywords = z
+  .array(z.string())
+  .min(8)
+  .describe("8 to 12 search terms a recruiter would type to find someone for this target: job titles, functions, tools, certifications. 1 to 3 words each, most important first.");
+
+export const linkedinTargetSchema = targetSchema.extend({ headline: headlineFix, keywords });
+
+function pillarsShape<K extends string>(keys: readonly { key: K }[]) {
+  return Object.fromEntries(keys.map((p) => [p.key, pillar])) as Record<K, typeof pillar>;
+}
+
+const gradeBase = z.object({
   overall: z.object({
     score: z.number().min(0).max(100),
     grade: z.string().describe("Letter grade A+ to F. The server recomputes score and grade."),
     verdict: z.string().describe("Max 10 words. What a recruiter thinks in 6 seconds."),
   }),
-  signal: pillar,
-  agency: pillar,
-  ownership: pillar,
-  intelligence: pillar,
-  presentation: pillar,
   sections: z
     .array(
       z.object({
@@ -64,12 +91,28 @@ export const gradeSchema = z.object({
   }),
 });
 
+export const gradeSchema = gradeBase.extend(pillarsShape(RESUME_PILLARS));
+export const linkedinGradeSchema = gradeBase
+  .extend(pillarsShape(LINKEDIN_PILLARS))
+  .extend({ headline: headlineFix, aboutOpening: aboutFix, keywords });
+
+export function schemasFor(mode: Mode) {
+  return mode === "linkedin"
+    ? { full: linkedinGradeSchema, target: linkedinTargetSchema }
+    : { full: gradeSchema, target: targetSchema };
+}
+
 export type Check = { label: string; value: string; status: "good" | "ok" | "bad"; tip: string; examples?: string[] };
 export type CraftReport = { score: number; checks: Check[]; pages: number | null; weakBullets: number };
+export type Pillar = z.infer<typeof pillar>;
+type Server = { isBen: boolean; craft: CraftReport | null };
+type LinkedInServer = { keywordMap: KeywordHit[] };
 // What the API returns: the model's grade plus server-computed fields.
-export type Grade = z.infer<typeof gradeSchema> & { isBen: boolean; craft: CraftReport | null };
-export type TargetGrade = z.infer<typeof targetSchema> & { isBen: boolean };
-export type Mode = "resume" | "linkedin";
+export type ResumeGrade = z.infer<typeof gradeSchema> & Server & { mode: "resume" };
+export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };
+export type Grade = ResumeGrade | LinkedInGrade;
+export type TargetGrade = z.infer<typeof targetSchema> & { isBen: boolean } & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer>;
+export type PillarKey = ResumePillar | LinkedInPillar;
 
 export const requestSchema = z
   .object({
@@ -78,6 +121,11 @@ export const requestSchema = z
     target: z.string().trim().min(2).max(200),
     text: z.string().max(30000).optional(),
     pdfBase64: z.string().max(4_200_000).optional(),
+    // LinkedIn yes/no boxes. Missing = not answered.
+    extras: z
+      .object(Object.fromEntries(EXTRAS.map((e) => [e.key, z.boolean().optional()])) as Record<(typeof EXTRAS)[number]["key"], z.ZodOptional<z.ZodBoolean>>)
+      .partial()
+      .optional(),
   })
   .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, {
     message: "Paste a few lines or upload a PDF.",

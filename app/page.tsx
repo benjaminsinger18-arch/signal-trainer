@@ -9,6 +9,7 @@ import { LabeledProgressIndicator } from "@/components/labeled-progress-indicato
 import { Results } from "@/components/results";
 import { HowGraded } from "@/components/how-graded";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
+import { EXTRAS, PILLARS, type ExtraKey, type Extras } from "@/lib/pillars";
 
 const BROAD = ["Finance", "Consulting", "Startups", "Sales", "Tech", "Marketing", "Real estate", "Operations"];
 const SPECIFIC = [
@@ -18,7 +19,16 @@ const SPECIFIC = [
   "Product manager at a consumer app",
 ];
 
-const LOADING = ["Reading", "Counting numbers", "Finding “responsible for”", "Checking Ben"];
+const LOADING: Record<Mode, string[]> = {
+  resume: ["Reading", "Counting numbers", "Finding “responsible for”", "Checking Ben"],
+  linkedin: ["Reading", "Searching like a recruiter", "Reading above the fold", "Checking Ben"],
+};
+
+const TITLE: Record<Mode, string> = { resume: "Grade your resume.", linkedin: "Grade your LinkedIn." };
+const SUB: Record<Mode, string> = {
+  resume: "Scored like a recruiter would, for the job you want.",
+  linkedin: "Scored the way recruiters find you: search, headline, the top of About.",
+};
 
 const COPY: Record<Mode, { label: string; placeholder: string; hint: string }> = {
   resume: {
@@ -64,6 +74,7 @@ export default function Home() {
   const [loading, setLoading] = useState<"full" | "target" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [extras, setExtras] = useState<Extras>({});
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -94,6 +105,7 @@ export default function Home() {
           target: target.trim(),
           text: file?.pdfBase64 ? undefined : profileText,
           pdfBase64: file?.pdfBase64,
+          extras: mode === "linkedin" ? extras : undefined,
         }),
       });
       const data = await res.json();
@@ -127,22 +139,16 @@ export default function Home() {
       <main className="mx-auto max-w-3xl px-4 pb-24 pt-12 sm:px-6 sm:pt-20">
         <header className="space-y-5">
           <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
-            Grade your resume.
+            {TITLE[mode]}
             <br />
             Then fix it.
           </h1>
-          <p className="max-w-xl text-lg text-muted-foreground">Scored like a recruiter would, for the job you want.</p>
+          <p className="max-w-xl text-lg text-muted-foreground">{SUB[mode]}</p>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-3 pt-2 text-sm sm:grid-cols-5 sm:gap-x-6">
-            {[
-              ["Signal", "Numbers. Wins."],
-              ["Agency", "What you started."],
-              ["Ownership", "What you owned."],
-              ["Intelligence", "GPA. Rigor. Skills."],
-              ["Presentation", "Scans in 6 seconds."],
-            ].map(([t, d]) => (
-              <div key={t}>
-                <dt className="font-semibold">{t}</dt>
-                <dd className="text-muted-foreground">{d}</dd>
+            {PILLARS[mode].map((p) => (
+              <div key={p.key}>
+                <dt className="font-semibold">{p.name}</dt>
+                <dd className="text-muted-foreground">{p.short}</dd>
               </div>
             ))}
           </dl>
@@ -222,6 +228,47 @@ export default function Home() {
             )}
           </div>
 
+          {mode === "linkedin" && (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">On your profile</legend>
+              <p className="text-sm text-muted-foreground">The text can&apos;t show these. Skip any you&apos;re not sure about.</p>
+              <div className="grid gap-x-6 gap-y-1 pt-1 sm:grid-cols-2">
+                {EXTRAS.map((e) => (
+                  <div key={e.key} className="flex min-h-11 items-center justify-between gap-3 text-sm">
+                    <span>{e.label}</span>
+                    <div className="flex shrink-0 gap-1" role="group" aria-label={e.label}>
+                      {([true, false] as const).map((v) => {
+                        const on = extras[e.key as ExtraKey] === v;
+                        return (
+                          <button
+                            key={String(v)}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() =>
+                              setExtras((x) => {
+                                const next = { ...x };
+                                if (on) delete next[e.key as ExtraKey];
+                                else next[e.key as ExtraKey] = v;
+                                return next;
+                              })
+                            }
+                            className={`min-h-9 min-w-12 cursor-pointer rounded-md border px-3 transition-colors ${
+                              on
+                                ? "border-foreground bg-foreground text-background"
+                                : "border-border text-muted-foreground hover:border-input hover:text-foreground"
+                            }`}
+                          >
+                            {v ? "Yes" : "No"}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
           <div className="space-y-2">
             <label htmlFor="target" className="text-sm font-medium">
               Target job
@@ -296,7 +343,7 @@ export default function Home() {
                 className="py-4"
                 aria-live="polite"
               >
-                <LabeledProgressIndicator labels={LOADING} progress="85%" intervalMs={1200} />
+                <LabeledProgressIndicator labels={LOADING[mode]} progress="85%" intervalMs={1200} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -310,7 +357,7 @@ export default function Home() {
           )}
         </div>
 
-        <HowGraded />
+        <HowGraded mode={mode} />
       </main>
     </MotionConfig>
   );

@@ -2,16 +2,17 @@
 
 import { ArrowRight, Copy, Check } from "lucide-react";
 import { useState } from "react";
-import type { Grade } from "@/lib/schema";
+import type { Grade, LinkedInGrade } from "@/lib/schema";
+import { PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
+import type { Place } from "@/lib/linkedin";
 import { GradeMark, ScoreBar, scoreColor } from "./score-gauge";
 
-const PILLARS = [
-  { key: "signal", name: "Signal" },
-  { key: "agency", name: "Agency" },
-  { key: "ownership", name: "Ownership" },
-  { key: "intelligence", name: "Intelligence" },
-  { key: "presentation", name: "Presentation" },
-] as const;
+const PLACES: { key: Place; label: string }[] = [
+  { key: "headline", label: "Headline" },
+  { key: "about", label: "About" },
+  { key: "experience", label: "Experience" },
+  { key: "skills", label: "Skills" },
+];
 
 const DOT = { good: "var(--pass)", ok: "var(--warn)", bad: "var(--pen)" } as const;
 
@@ -54,8 +55,97 @@ function Score({ value }: { value: number }) {
   );
 }
 
+// LinkedIn only: the headline and the top of About are what most visitors ever read.
+function HeadlineSection({ g, dim }: { g: LinkedInGrade; dim: string }) {
+  return (
+    <div className={dim}>
+      <Section title="Headline" note="Max 220 characters. Role first.">
+        {g.headline.current && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{g.headline.current}</p>}
+        <p className="text-sm text-pen">{g.headline.problem}</p>
+        <ul className="space-y-3">
+          {g.headline.options.map((o, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+              <div className="flex-1">
+                <p className="font-medium leading-relaxed">{o}</p>
+                <p className={`text-xs tabular-nums ${o.length > 220 ? "text-pen" : "text-muted-foreground"}`}>{o.length}/220</p>
+              </div>
+              <CopyButton text={o} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </div>
+  );
+}
+
+function AboutSection({ g }: { g: LinkedInGrade }) {
+  const a = g.aboutOpening;
+  return (
+    <Section title="Above the fold" note="What shows before “see more”">
+      {a.current ? (
+        <p className="text-sm text-muted-foreground line-through decoration-pen/70">{a.current}</p>
+      ) : (
+        <p className="text-sm text-muted-foreground">No About yet.</p>
+      )}
+      <p className="text-sm text-pen">{a.problem}</p>
+      <div className="flex items-start gap-3">
+        <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+        <p className="flex-1 font-medium leading-relaxed">{a.after}</p>
+        <CopyButton text={a.after} />
+      </div>
+    </Section>
+  );
+}
+
+function KeywordsSection({ g }: { g: LinkedInGrade }) {
+  if (!g.keywordMap?.length) return null;
+  const found = g.keywordMap.filter((k) => k.in.length).length;
+  return (
+    <Section title="Search terms" note={`${found}/${g.keywordMap.length} on your profile`}>
+      <p className="text-sm text-muted-foreground">What a recruiter types to find someone for this job, and where it shows up on yours.</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-xs text-muted-foreground">
+              <th className="py-2 pr-3 font-normal">Term</th>
+              {PLACES.map((p) => (
+                <th key={p.key} className="px-2 py-2 text-center font-normal">
+                  {p.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {g.keywordMap.map((k) => (
+              <tr key={k.term}>
+                <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`}>{k.term}</td>
+                {PLACES.map((p) => {
+                  const hit = k.in.includes(p.key);
+                  return (
+                    <td key={p.key} className="px-2 py-2 text-center">
+                      <span
+                        className={`inline-block size-2.5 rounded-full ${hit ? "" : "border border-border"}`}
+                        style={hit ? { background: "var(--pass)" } : undefined}
+                        aria-label={hit ? `In ${p.label}` : `Not in ${p.label}`}
+                      />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Section>
+  );
+}
+
 export function Results({ grade, target, retargeting }: { grade: Grade; target: string; retargeting: boolean }) {
   const you = grade.overall.score;
+  const PILLARS = BY_MODE[grade.mode ?? "resume"];
+  const li = grade.mode === "linkedin" && "headline" in grade ? grade : null;
+  const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
 
   return (
     <article className="space-y-10 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
@@ -69,10 +159,10 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
               <div key={p.key} className="grid grid-cols-[96px_1fr_32px] items-center gap-3 text-sm">
                 <dt className="text-muted-foreground">{p.name}</dt>
                 <dd>
-                  <ScoreBar score={grade[p.key].score} />
+                  <ScoreBar score={pillarOf(grade, p.key).score} />
                 </dd>
                 <dd className="text-right">
-                  <Score value={grade[p.key].score} />
+                  <Score value={pillarOf(grade, p.key).score} />
                 </dd>
               </div>
             ))}
@@ -80,11 +170,14 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
         </div>
       </header>
 
+      {li && <HeadlineSection g={li} dim={dim} />}
+      {li && <AboutSection g={li} />}
+
       {/* Pillars */}
       <Section title="Why">
         <div className="divide-y divide-border">
           {PILLARS.map((p) => {
-            const g = grade[p.key];
+            const g = pillarOf(grade, p.key);
             return (
               <div key={p.key} className="grid gap-2 py-5 first:pt-0 md:grid-cols-[140px_1fr] md:gap-6">
                 <p className="flex items-baseline justify-between text-sm md:flex-col md:justify-start md:gap-1">
@@ -136,7 +229,9 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
         </Section>
       )}
 
-      <div className={retargeting ? "pointer-events-none space-y-10 opacity-40 transition-opacity" : "space-y-10 transition-opacity"}>
+      <div className={`space-y-10 ${dim}`}>
+        {li && <KeywordsSection g={li} />}
+
         {/* Target fit */}
         <Section title={target} note={`Fit ${grade.targetFit.score}/100`}>
           <ScoreBar score={grade.targetFit.score} />
@@ -151,7 +246,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
         </Section>
 
         {/* Rewrites */}
-        <Section title="Rewrites" note="Fill the brackets">
+        <Section title="Rewrites" note={li ? "Experience lines. Fill the brackets" : "Fill the brackets"}>
           <ul className="space-y-6">
             {grade.rewrites.map((r, i) => (
               <li key={i} className="space-y-2">

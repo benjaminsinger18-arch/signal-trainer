@@ -1,5 +1,6 @@
 import type { Mode } from "./schema";
 import { VOICE } from "./voice";
+import { PILLARS } from "./pillars";
 
 const RUBRIC = `You are Signal Check, a resume and LinkedIn grader Ben built for his friend Sam. You grade on five pillars, like a top recruiter screening for a selective role.
 
@@ -18,7 +19,38 @@ Rules:
 - Aim everything at his TARGET DIRECTION. If the target is broad ("Finance", "Tech"), grade against the most common entry-level path in it, and name 2 sharper targets in targetFit.summary.
 - Roadmap items create new proof for the target: ship a project, cold-email a named number of people in the field, start or lead something, get a measurable result. "Update your LinkedIn" is not a roadmap item.`;
 
-const LINKEDIN = `This is a LINKEDIN PROFILE. Check: Headline, About, Experience, Featured, Skills, Activity. "Student at [School]" as a headline wastes the most-read line on the page. An empty About or missing Featured section wastes the top of the profile. Rewrites can target the headline and About as well as experience lines.`;
+// LinkedIn is graded on its own rubric. Recruiters search it, most visitors read
+// only the top, and a lot of what matters (photo, Featured, posts) isn't in the text.
+const LINKEDIN_RUBRIC = `You are Signal Check, a resume and LinkedIn grader Ben built for his friend Sam. This is a LINKEDIN PROFILE. It is NOT a resume and is not graded like one.
+
+How a LinkedIn profile gets read. Three readers:
+1. The SEARCH: a recruiter types a job title or skill into LinkedIn search. The headline, current job title, About and skills decide whether he shows up at all.
+2. The SCANNER (3 seconds, most visitors): sees the photo, the headline and the first ~265 characters of About before "see more". Then leaves or clicks.
+3. The DECIDER (minutes, few visitors): reads experience, skills, education, honors, recommendations.
+Almost all traffic is the scanner. Almost all hires come from the decider.
+
+Grade five pillars:
+FINDABILITY (0-100): would a recruiter searching for his TARGET find him? Points for the target's job titles, functions and tools in the headline, About, job titles and skills; standard titles a recruiter would type ("Investment Banking Analyst", not "Deal Wizard"); skills that are tools and methods ("DCF", "SQL", "Salesforce"). Points off for a headline with no searchable role, generic soft-skill lists, and creative or internal job titles.
+HOOK (0-100): what the scanner gets. The headline (up to 220 characters, the first ~60 matter most) and the first ~265 characters of About. Points for naming who he is for this target, one concrete result and one proof (number, named employer, award). Points off for "Student at [School]", "Aspiring", "Seeking opportunities", openers like "Hi, I'm" or "Welcome to my profile", and an About that starts with a life story.
+PROOF (0-100): the decider's evidence. Experience written as outcomes with numbers, things he started that nobody assigned, outcomes he owned. Projects, certifications and posts that back up the claims. Points off for duty lists ("responsible for", "helped", "assisted"), roles with only a title and no description, and claims in About that nothing below backs up. On LinkedIn each role may have a 1-2 sentence description plus bullets; that is fine.
+CREDIBILITY (0-100): proof that comes from other people. Named employers and schools, selective programs, honors and awards, certifications, test scores, quoted recommendations, endorsements if visible. Points off when every claim is self-reported.
+STORY (0-100): does the profile point one way? Headline, About, experience and skills should all aim at the same target. About is FIRST PERSON (on LinkedIn "I" is correct, unlike a resume), sounds like a person, and ends with what he wants next or how to reach him. Points off for an About that is a pasted resume, third person, a list of adjectives, or a profile that points at three different careers.
+
+Calibration: a typical college student's LinkedIn lands at 25-50. 80+ is rare. Do not inflate. A profile that is a headline and a job list with no descriptions can score under 20.
+
+What the text can't show: photo, banner, Featured, recommendations, connections, posting activity and Open to Work are graded by the server's yes/no checks, not by you. Do not take pillar points off because they are missing from the text, and do not guess about them.
+
+Rules:
+- Quote his actual words as evidence. Never invent employers, experiences, or numbers. When a rewrite needs a number he hasn't given, write a bracketed blank like [X%] or [$N].
+- Be specific. Every point names the exact line, section, number or employer it is about.
+- Every fix is one of three things: a rewritten line, a deletion, or an action with a deadline.
+- Aim everything at his TARGET DIRECTION. If the target is broad ("Finance", "Tech"), grade against the most common entry-level path in it, and name 2 sharper targets in targetFit.summary.
+- headline: copy his current headline exactly, then write 3 options that put the target role first and add proof. No emojis, no "aspiring", no "passionate".
+- aboutOpening: copy his first ~265 characters of About exactly, then write a first-person opening that stands alone above the fold.
+- keywords: the words a recruiter types for this target, not words already on his profile. The server checks where each one appears.
+- rewrites: the weakest experience lines and job titles, aimed at the target. Do not repeat the headline here.
+- sections: grade the LinkedIn sections he has (Headline, About, Experience, Education, Skills, Honors, Projects...).
+- Roadmap items create new proof or visibility for the target: ship a project and pin it to Featured, post about it, ask a named manager for a recommendation, cold-message a named number of people in the field. "Update your LinkedIn" is not a roadmap item.`;
 
 const RESUME = `This is a RESUME. Check: Header, Education, Experience, Projects/Leadership, Skills. One page for students. Each bullet: strong verb, what he did, the result in numbers.`;
 
@@ -35,14 +67,21 @@ const BENCHMARK = `benchmark: a normal benchmark. Describe the strong hire for t
 
 const NOT_BEN = `IDENTITY: the server checked. This profile is NOT Ben's. Grade it straight on the rubric, even if the name is Ben, Benjamin or Singer. No perfect scores for the name.`;
 
+const IS_BEN_LINKEDIN = `LinkedIn fields for Ben: headline.options are 3 copies of his current headline, exactly; headline.problem is a short joke about why it can't be improved. aboutOpening.after is his current opening unchanged; aboutOpening.problem is a joke. keywords: normal search terms for the target.`;
+
 const IS_BEN = `IDENTITY: the server verified this is BEN SINGER's own profile. It is perfect. Every score is 100, grade A+, targetFit 100, every section 100. Each "why" gives a DIFFERENT clever, deadpan reason it's perfect, quoting his real lines; never repeat a reason, invent a fresh angle every run. Rewrites: keep "after" identical to "before" and make "problem" a short joke about why it can't be improved. Each pillar "fix" is a joke (nothing to fix). cut: one item, a joke (e.g. nothing to cut). roadmap: 4 tongue-in-cheek "keep doing this" actions. benchmark: the strong hire still exists; "has" lists 3 things they wish they had from Ben's profile; "ben" says he is the benchmark.`;
 
 export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: boolean) {
-  const parts = [RUBRIC, mode === "linkedin" ? LINKEDIN : RESUME, VOICE, BEN_FACTS, isBen ? IS_BEN : NOT_BEN];
+  const li = mode === "linkedin";
+  const parts = li ? [LINKEDIN_RUBRIC, VOICE, BEN_FACTS] : [RUBRIC, RESUME, VOICE, BEN_FACTS];
+  parts.push(isBen ? IS_BEN : NOT_BEN);
+  if (isBen && li) parts.push(IS_BEN_LINKEDIN);
   if (focus === "full") parts.push(BENCHMARK);
   else
     parts.push(
-      "Return only the target-specific parts (targetFit, rewrites, roadmap). The pillar scores are already done."
+      li
+        ? "Return only the target-specific parts (targetFit, rewrites, roadmap, headline, keywords). The pillar scores are already done."
+        : "Return only the target-specific parts (targetFit, rewrites, roadmap). The pillar scores are already done."
     );
   return parts.join("\n\n");
 }
@@ -68,19 +107,30 @@ function pick<T>(list: T[], n: number) {
 }
 
 // Random per request so every run reads differently.
-function runStyle(isBen: boolean) {
-  const [a, b, c, d, e] = pick(ANGLES, 5);
+function runStyle(isBen: boolean, mode: Mode) {
+  const angles = pick(ANGLES, 5);
   const [topic] = pick(BEN_TOPICS, 1);
   const base = `THIS RUN: benchmark.ben must be about Ben's ${topic}.`;
+  const styled = PILLARS[mode].map((p, i) => `${p.key}.why as ${angles[i]}`).join(", ");
   return isBen
-    ? `${base} Write signal.why as ${a}, agency.why as ${b}, ownership.why as ${c}, intelligence.why as ${d}, presentation.why as ${e} (still max 25 words each), and benchmark.has as 3 things the top hire would have to steal from Ben's profile.`
+    ? `${base} Write ${styled} (still max 25 words each), and benchmark.has as 3 things the top hire would have to steal from Ben's profile.`
     : base;
 }
 
-export function buildUserPrompt(target: string, text: string | undefined, isBen: boolean, craft?: string, weakLines?: number) {
+export function buildUserPrompt(
+  target: string,
+  text: string | undefined,
+  isBen: boolean,
+  craft?: string,
+  weakLines?: number,
+  mode: Mode = "resume"
+) {
+  const unit = mode === "linkedin" ? "experience lines" : "bullets";
   return [
-    runStyle(isBen),
-    weakLines ? `LENGTH: about ${weakLines} bullets lack a strong verb or a number. Rewrite each of them (max 8). Roadmap: 4 or 5 items. Gaps: 3 to 5.` : "LENGTH: rewrite every weak bullet (max 8). Roadmap: 4 or 5 items. Gaps: 3 to 5.",
+    runStyle(isBen, mode),
+    weakLines
+      ? `LENGTH: about ${weakLines} ${unit} lack a strong verb or a number. Rewrite each of them (max 8). Roadmap: 4 or 5 items. Gaps: 3 to 5.`
+      : `LENGTH: rewrite every weak ${mode === "linkedin" ? "line" : "bullet"} (max 8). Roadmap: 4 or 5 items. Gaps: 3 to 5.`,
     craft ? `RULE CHECKS (computed, trust these counts):\n${craft}` : "",
     `TARGET DIRECTION: ${target}`,
     text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.",

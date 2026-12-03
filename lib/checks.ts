@@ -2,6 +2,8 @@
 // Weights borrowed from open-source ATS scorers (action verbs, quantified impact,
 // weak phrases, length, sections, contact), tuned for students.
 import type { Check, CraftReport, Mode } from "./schema";
+import { EXTRAS, type Extras } from "./pillars";
+import { customUrl, DATE_LINE, parseLinkedIn, type LinkedInParts } from "./linkedin";
 
 const VERBS = new Set(
   `accelerated achieved acquired analyzed architected automated boosted built captured championed closed coached co-founded cofounded
@@ -51,7 +53,14 @@ function grade(v: number, good: number, ok: number): Check["status"] {
   return v >= good ? "good" : v >= ok ? "ok" : "bad";
 }
 
-export function craftReport(text: string, mode: Mode, pages: number | null): CraftReport {
+export function craftReport(
+  text: string,
+  mode: Mode,
+  pages: number | null,
+  extras: Extras = {},
+  headlineOverride?: string | null
+): CraftReport {
+  if (mode === "linkedin") return linkedinReport(text, extras, headlineOverride);
   const bullets = bulletLines(text);
   const n = bullets.length;
   const noVerb = bullets.filter((b) => !VERBS.has(firstWord(b)));
@@ -139,18 +148,6 @@ export function craftReport(text: string, mode: Mode, pages: number | null): Cra
       tip: contact >= 3 ? "Email, phone, LinkedIn." : "Add email, phone and LinkedIn URL.",
     });
     pts.push(5 * (contact / 3));
-  } else {
-    const headline = /\b(student at|aspiring|seeking|looking for)\b/i.test(text.slice(0, 300));
-    checks.push({
-      label: "Headline",
-      value: headline ? "Generic" : "Specific",
-      status: headline ? "bad" : "good",
-      tip: headline ? "“Student at” wastes the top line." : "Says what you do.",
-    });
-    pts.push(headline ? 0 : 10);
-    const about = /\babout\b/i.test(text);
-    checks.push({ label: "About", value: about ? "Present" : "Missing", status: about ? "good" : "bad", tip: about ? "Present." : "Write one. 3 lines." });
-    pts.push(about ? 10 : 0);
   }
 
   const lenOk = avgLen >= 10 && avgLen <= 28;
@@ -174,10 +171,223 @@ export function craftReport(text: string, mode: Mode, pages: number | null): Cra
     pts.push(-3);
   }
 
-  const max = mode === "resume" ? 120 : 110;
+  const max = 120;
   const score = Math.round(Math.max(0, Math.min(100, (pts.reduce((a, b) => a + b, 0) / max) * 100)));
   const weakBullets = bullets.filter((b) => !VERBS.has(firstWord(b)) || !NUMBER.test(b.replace(YEAR, ""))).length;
   return { score: n === 0 ? Math.min(score, 30) : score, checks, pages, weakBullets };
+}
+
+// ---------- LinkedIn ----------
+// Its own rules, from open-source LinkedIn graders and recruiter guides:
+// the headline is the top search field, About folds after ~265 characters,
+// first person is right in About, skills are a search index.
+
+const LI_BUZZ = /\b(guru|ninja|rockstar|wizard|visionary|thought leader|aspiring|seasoned|proven track record|world[- ]class|serial entrepreneur|growth hacker)\b/gi;
+const GENERIC_HEADLINE = /\b(student at|aspiring|seeking|looking for|open to (new )?(opportunities|work)|in search of)\b/i;
+// Words a recruiter would type: roles, functions, tools.
+const ROLE_TERMS =
+  /\b(analyst|associate|engineer|developer|designer|scientist|consultant|banker|banking|investment|equity|finance|financial|accounting|accountant|trader|trading|sales|account executive|sdr|bdr|business development|marketing|marketer|growth|product|operations|ops|strategy|founder|co-founder|cofounder|manager|lead|director|head of|researcher|writer|data|software|ai|ml|sql|python|excel|valuation|dcf|modeling|m&a|private equity|venture|real estate|supply chain|recruiter|recruiting|customer success|economics|cfa|cpa)\b/i;
+const PROOF = /(\d|\$|%|\bex-[A-Z]|\b(cfa|cpa|mba|phd|summa|magna|dean'?s list|award|winner|won|1st|first place|founder|co-founder|cofounder)\b|\s(at|@)\s?[A-Z])/i;
+const BAD_OPEN = /^(hi|hello|hey|welcome|thanks for|thank you for|my name is)\b/i;
+const CTA = /(@[\w-]+\.|reach out|reach me|contact me|message me|\bdm\b|let'?s (talk|connect|chat)|get in touch|e-?mail me|feel free|open to (talk|chat|connect|conversations)|happy to (chat|talk|connect))/i;
+const GENERIC_SKILL =
+  /^(leadership|communication|communications|teamwork|team work|team leadership|microsoft office|microsoft word|microsoft powerpoint|powerpoint|public speaking|time management|problem solving|customer service|management|research|social media|interpersonal skills|critical thinking|organization|hard working)$/i;
+
+function liBullets(experience: string) {
+  return bulletLines(experience).filter((l) => !DATE_LINE.test(l));
+}
+
+export function linkedinReport(text: string, extras: Extras = {}, headlineOverride?: string | null, parsed?: LinkedInParts): CraftReport {
+  const p = parsed ?? parseLinkedIn(text);
+  const headline = p.headline ?? headlineOverride ?? null;
+  const checks: Check[] = [];
+  let earned = 0;
+  let max = 0;
+  const add = (c: Check, pts: number, of: number) => {
+    checks.push(c);
+    earned += pts;
+    max += of;
+  };
+
+  // Headline: 15
+  if (headline) {
+    const len = headline.length;
+    const generic = GENERIC_HEADLINE.test(headline);
+    const lenPts = len >= 60 && len <= 220 ? 5 : len >= 30 ? 2 : 0;
+    const termPts = ROLE_TERMS.test(headline) ? 5 : 0;
+    const proofPts = PROOF.test(headline) ? 5 : 0;
+    const pts = generic ? 0 : lenPts + termPts + proofPts;
+    add(
+      {
+        label: "Headline",
+        value: generic ? "Generic" : `${len} chars`,
+        status: pts >= 12 ? "good" : pts >= 7 ? "ok" : "bad",
+        tip: generic
+          ? "“Student at” wastes the most-read line. Say what you do."
+          : !termPts
+            ? "No role a recruiter would search. Put it first."
+            : !proofPts
+              ? "Add one proof: a number, a company, an award."
+              : len < 60
+                ? "Room for 220 characters. Use more."
+                : "Searchable, with proof.",
+        examples: [headline.length > 90 ? headline.slice(0, 87).trimEnd() + "…" : headline],
+      },
+      pts,
+      15
+    );
+  } else {
+    checks.push({ label: "Headline", value: "Not found", status: "ok", tip: "Paste from the top of your profile so the headline comes along." });
+  }
+
+  // About: above the fold 12, length 5, voice 5, call to action 3
+  const about = p.about;
+  if (!about) {
+    add({ label: "About", value: "Missing", status: "bad", tip: "Write one. The top 3 lines are prime space." }, 0, 25);
+  } else {
+    const fold = about.replace(/\s+/g, " ").slice(0, 265);
+    const goodOpen = !BAD_OPEN.test(fold);
+    const foldProof = NUMBER.test(fold.replace(YEAR, "")) || ROLE_TERMS.test(fold);
+    const foldPts = (goodOpen ? 6 : 0) + (foldProof ? 6 : 0);
+    add(
+      {
+        label: "Above the fold",
+        value: `${foldPts}/12`,
+        status: foldPts === 12 ? "good" : foldPts >= 6 ? "ok" : "bad",
+        tip: !goodOpen ? "“Hi, I'm” burns the only lines most people read." : !foldProof ? "First 3 lines: no role, no number." : "Opens strong.",
+        examples: foldPts < 12 ? [fold.length > 120 ? fold.slice(0, 117).trimEnd() + "…" : fold] : [],
+      },
+      foldPts,
+      12
+    );
+
+    const chars = about.length;
+    const lenStatus: Check["status"] = chars >= 1000 && chars <= 2600 ? "good" : chars >= 300 ? "ok" : "bad";
+    add(
+      {
+        label: "About length",
+        value: `${chars} chars`,
+        status: lenStatus,
+        tip: chars < 300 ? "Too thin to say anything." : chars < 1000 ? "Room for 2 more wins." : chars > 2600 ? "Over LinkedIn's limit." : "Right size.",
+      },
+      lenStatus === "good" ? 5 : lenStatus === "ok" ? 3 : 0,
+      5
+    );
+
+    const first = (about.match(/\b(I|I'm|I've|I'd|my|me)\b/g) ?? []).length;
+    const third = (about.match(/\b(he|she|his|her)\b/gi) ?? []).length;
+    const voice: Check["status"] = first > 0 && first >= third ? "good" : third > first ? "bad" : "ok";
+    add(
+      {
+        label: "Voice",
+        value: third > first ? "Third person" : first ? "First person" : "No voice",
+        status: voice,
+        tip: voice === "good" ? "Sounds like you." : voice === "bad" ? "Third person reads like a press release. Use I." : "Write it as you. I built, I sold.",
+      },
+      voice === "good" ? 5 : voice === "ok" ? 2 : 0,
+      5
+    );
+
+    const cta = CTA.test(about.slice(-300));
+    add(
+      { label: "Call to action", value: cta ? "Yes" : "None", status: cta ? "good" : "bad", tip: cta ? "Tells them what to do next." : "End About with how to reach you." },
+      cta ? 3 : 0,
+      3
+    );
+  }
+
+  // Experience written as outcomes: 12
+  const bullets = liBullets(p.experience || text.replace(about, ""));
+  const noNum = bullets.filter((b) => !NUMBER.test(b.replace(YEAR, "")));
+  const numR = ratio(bullets.length - noNum.length, bullets.length);
+  if (bullets.length) {
+    add(
+      {
+        label: "Numbers",
+        value: `${bullets.length - noNum.length}/${bullets.length} lines`,
+        status: grade(numR, 0.5, 0.25),
+        tip: numR >= 0.5 ? "Results, not duties." : "Experience reads as duties. Add %, $, counts.",
+        examples: numR < 1 ? show(noNum) : [],
+      },
+      12 * Math.min(1, numR / 0.5),
+      12
+    );
+  } else {
+    checks.push({ label: "Numbers", value: "No lines", status: "ok", tip: "No experience descriptions found. Add 2-3 lines per role." });
+  }
+
+  // Weak phrases and buzzwords: 8 each
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const weakCount = (text.match(WEAK) ?? []).length;
+  const weak = [...new Set((text.match(WEAK) ?? []).map((w) => w.toLowerCase()))];
+  add(
+    {
+      label: "Weak phrases",
+      value: weakCount ? weak.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
+      status: weakCount === 0 ? "good" : weakCount <= 2 ? "ok" : "bad",
+      tip: weakCount ? "Helped = didn't own it. Say what you did." : "Clean.",
+      examples: show(lines.filter((l) => new RegExp(WEAK.source, "i").test(l))),
+    },
+    8 * Math.max(0, 1 - weakCount / 5),
+    8
+  );
+  const buzzAll = [...(text.match(BUZZ) ?? []), ...(text.match(LI_BUZZ) ?? [])];
+  const buzz = [...new Set(buzzAll.map((w) => w.toLowerCase()))];
+  add(
+    {
+      label: "Buzzwords",
+      value: buzz.length ? buzz.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
+      status: buzz.length === 0 ? "good" : buzz.length === 1 ? "ok" : "bad",
+      tip: buzz.length ? "Show it, don't claim it." : "Clean.",
+      examples: show(lines.filter((l) => new RegExp(BUZZ.source, "i").test(l) || new RegExp(LI_BUZZ.source, "i").test(l))),
+    },
+    8 * Math.max(0, 1 - buzz.length / 3),
+    8
+  );
+
+  // Skills: 5
+  const generic = p.skills.filter((s) => GENERIC_SKILL.test(s));
+  const skillStatus: Check["status"] = !p.skills.length ? "bad" : p.skills.length >= 3 && generic.length / p.skills.length < 0.5 ? "good" : "ok";
+  add(
+    {
+      label: "Skills",
+      value: p.skills.length ? `${p.skills.length} listed${generic.length ? `, ${generic.length} generic` : ""}` : "None found",
+      status: skillStatus,
+      tip: !p.skills.length
+        ? "Skills are what recruiters filter on. Add 10+."
+        : generic.length
+          ? "Swap soft skills for tools: SQL, DCF, Salesforce."
+          : "Specific.",
+      examples: generic.slice(0, 3),
+    },
+    skillStatus === "good" ? 5 : skillStatus === "ok" ? 2 : 0,
+    5
+  );
+
+  // Custom URL: 2, only when the text has one
+  if (p.url) {
+    const ok = customUrl(p.url);
+    add(
+      { label: "Custom URL", value: `/in/${p.url}`, status: ok ? "good" : "bad", tip: ok ? "Clean link." : "Drop the random digits. Settings → Edit URL." },
+      ok ? 2 : 0,
+      2
+    );
+  }
+
+  // The yes/no boxes. Unanswered ones don't count either way.
+  for (const e of EXTRAS) {
+    const v = extras[e.key];
+    if (v === undefined) continue;
+    if ("negative" in e && e.negative) {
+      add({ label: e.label, value: v ? "On" : "Off", status: v ? "bad" : "good", tip: v ? e.tip : "Good. Recruiters can still see you." }, v ? -e.points : 0, 0);
+    } else {
+      add({ label: e.label, value: v ? "Yes" : "No", status: v ? "good" : "bad", tip: v ? "Done." : e.tip }, v ? e.points : 0, e.points);
+    }
+  }
+
+  const score = Math.round(Math.max(0, Math.min(100, max ? (earned / max) * 100 : 0)));
+  const weakBullets = bullets.filter((b) => !NUMBER.test(b.replace(YEAR, "")) || !VERBS.has(firstWord(b))).length;
+  return { score, checks, pages: null, weakBullets };
 }
 
 // Ben gate: his name in the header AND something only his resume has.
@@ -185,8 +395,9 @@ export function craftReport(text: string, mode: Mode, pages: number | null): Cra
 const BEN_NAME = /\b(benjamin|ben)\s+(\w\.?\s+)?singer\b/i;
 const BEN_MARKERS = /\b(flexoptix|nothing ai|babson)\b/i;
 
-export function isBenProfile(text: string) {
-  const header = text.slice(0, 400);
+// The LinkedIn PDF puts its sidebar (contact, skills, awards) before the name.
+export function isBenProfile(text: string, mode: Mode = "resume") {
+  const header = text.slice(0, mode === "linkedin" ? 2500 : 400);
   return BEN_NAME.test(header) && BEN_MARKERS.test(text);
 }
 
