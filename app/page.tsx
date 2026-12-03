@@ -114,6 +114,7 @@ export default function Home() {
           focus,
           target: t,
           location: location.trim() || undefined,
+          industry: industry || undefined,
           text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
           pdfBase64: o ? undefined : file?.pdfBase64,
           force: opts?.force || undefined,

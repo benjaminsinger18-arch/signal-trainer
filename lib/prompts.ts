@@ -67,7 +67,7 @@ const BENCHMARK = `THIS PASS: write only the benchmark. The grade is done elsewh
 The benchmark is a TOP-10% peer, an extremely strong but realistic real-life person (not a fantasy, not anyone named, never Ben Singer): the best 1 in 10 of people with his exact profile below (same year in school or years out, same major, same kind of school, similar experience) going for the same target. Success is a high bar. Do not compare him with an average peer.
 - score: that top-10% peer's score on the SAME absolute 0-100 scale the grade uses (a typical college student lands at 30-55; 80+ is rare). It moves with the cohort: a top freshman has done less than a top senior, so scores lower. Be aggressive: top 10% is far above typical. A top-10% freshman usually lands around 65-78, a top-10% sophomore or junior around 75-88, a top-10% senior or graduate around 85-95. It is not his score.
 - has: 3 specific things that top-10% peer has already done by now and this profile lacks: named kinds of internships, competitions placed in, deals, certifications, projects. Demanding but possible at his stage (no full-time job for a sophomore). Use his school to judge the bar: some fields recruit hard from target schools, so a top peer from a non-target school has done more on their own. Never mention rankings or call a school weak.
-- LOCATION: the market he's targeting. A more competitive market for this job raises the bar: the top 10% there have done more, so score higher and make "has" tougher (New York for banking and markets, the San Francisco Bay Area for tech and startups, New York, Boston and Chicago for consulting). A less competitive market lowers it somewhat. Remote: national competition, roughly a top market. Not given: a typical large US market.
+- MARKET: how competitive his chosen location is for this job, worked out by the server. Score as if for a typical large US market; the server shifts the score for the market itself. Use the market only to tune "has": the most competitive markets' top 10% have done more (bigger-name internships, more wins), less competitive markets' slightly less.
 - Use only the PEER PROFILE facts for his stage, major, school, age and experience. "not listed" means unknown: then benchmark a top-10% early-career candidate for the target. Never guess an age or a year.`;
 
 const NOT_BEN = `IDENTITY: the server checked. This profile is NOT Ben Singer's. Grade it straight on the rubric, even if the name is Ben, Benjamin or Singer. No perfect scores for the name.`;
@@ -132,7 +132,7 @@ function pick<T>(list: T[], n: number) {
 // Random per request so every run reads differently.
 // The benchmark pass's prompt: the peer facts, the target and the profile. Nothing else.
 export function buildBenchmarkPrompt(target: string, text: string | undefined, peer: string, location?: string) {
-  return [today(), `PEER PROFILE (read from his profile by the server):\n${peer}`, `TARGET DIRECTION: ${target}`, `LOCATION: ${location || "not given"}`, text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.", "Return only JSON that matches the schema."].join("\n\n");
+  return [today(), `PEER PROFILE (read from his profile by the server):\n${peer}`, `TARGET DIRECTION: ${target}`, `MARKET: ${location || "not given (typical large US market)"}`, text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.", "Return only JSON that matches the schema."].join("\n\n");
 }
 
 // Today's date, so the benchmark can tell a sophomore from a senior.

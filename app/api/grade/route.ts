@@ -3,6 +3,7 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
 import { peerBlock, peerProfile } from "@/lib/stage";
+import { marketFor } from "@/lib/targets";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText, isBenProfile } from "@/lib/checks";
@@ -166,6 +167,7 @@ export async function POST(req: Request) {
   const wantVisuals = mode === "linkedin" && body.focus === "full";
   const sent: { photo?: string; banner?: string } = body.images ?? {};
   const location: string | undefined = body.location || undefined;
+  const market = marketFor(body.industry, location);
   const shot = wantVisuals && body.screenshotBase64 ? { mimeType: "image/jpeg", data: body.screenshotBase64 } : null;
   const [photoImg, bannerImg] = wantVisuals && !shot ? await Promise.all([loadImage(body.images?.photo), loadImage(body.images?.banner)]) : [null, null];
   const visualParts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
@@ -219,7 +221,7 @@ export async function POST(req: Request) {
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
   parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined, mode) });
-  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, body.text, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", body.location) }];
+  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, body.text, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : undefined) }];
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
@@ -229,7 +231,7 @@ export async function POST(req: Request) {
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
     // Scores stay steady run to run; the writing passes vary.
-    temperature: part === "scores" ? 0.3 : 0.8,
+    temperature: part === "scores" ? 0 : 0.8,
     thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
   });
 
@@ -404,6 +406,8 @@ export async function POST(req: Request) {
         if (peer.missing.length && !isBen) b.missing = peer.missing;
       }
       if (location) b.location = location;
+      // The market moves the bar by a fixed amount, so New York banking always sits above Dallas.
+      if (market && !isBen) b.score = Math.max(0, Math.min(98, Math.round(b.score + market.shift)));
     }
     // No photo or banner to look at: say how to get them graded.
     if ("overall" in parsed && parsed.craft && wantVisuals && !visuals?.photo && !visuals?.banner)
