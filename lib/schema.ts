@@ -109,13 +109,13 @@ const gradeBase = z.object({
     .describe("The 3 changes that would raise the grade most, across everything, biggest first."),
   ...targetSchema.shape,
   benchmark: z.object({
-    score: z.number().min(0).max(100).describe("What a strong hire for this exact target scores, usually 80-90."),
+    stage: z
+      .string()
+      .describe('His stage, read from the profile\'s dates: "College junior", "2 years out of school". "Stage unclear" if the dates aren\'t there. Max 8 words.'),
+    score: z.number().min(0).max(100).describe("What a strong candidate at his same stage, for this target, scores. Usually 75-90."),
     has: z
       .array(z.string())
-      .describe('Exactly 3 concrete things the strong hire has that this profile lacks, max 7 words each, stated plainly as things to get (e.g. "A bulge-bracket IB internship"). No put-downs like "generic", "standard" or "traditional".'),
-    ben: z
-      .string()
-      .describe('Max 22 words. One full sentence that starts with "Ben" and says how Ben beats even this benchmark. Deadpan, one Ben fact, no invented numbers or speeds.'),
+      .describe('Exactly 3 concrete things a strong peer at his stage has that this profile lacks, max 7 words each, as plain goals (e.g. "A sophomore-summer finance internship"). Realistic for the stage. No put-downs like "generic" or "standard".'),
   }),
 });
 

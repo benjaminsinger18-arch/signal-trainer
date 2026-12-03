@@ -20,7 +20,7 @@ LinkedIn rule checks look at the headline, the top of About, first-person voice,
 
 You get rewrites for your weakest lines (with `[blanks]` for numbers only you know), a list of lines to delete, a section-by-section fix, and a short list of things to go do for that job. Change the job and press "Re-run the plan for this job" to get a new plan without regrading everything.
 
-Every report ends with a benchmark: the top hire for that job vs you, plus how Ben beats both. Ben's own resume always scores 100.
+Every report ends with a benchmark: a strong peer at your stage (college year or years out of school, read from your dates) aiming at the same job, and what they have by now that you don't. Ben's own resume always scores 100.
 
 ## Run it
 

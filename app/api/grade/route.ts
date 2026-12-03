@@ -57,26 +57,6 @@ function bracketGuesses(s: string, plain: string) {
   return s.replace(NUM, (m) => (have.has(norm(m)) ? m : `[${m.trim()}]`));
 }
 
-// Ben's facts are in the prompt for the benchmark joke. Anywhere else, in someone else's
-// report, they're a leak: drop the sentence that carries one.
-const BEN_TERMS = /\b(babson|flexoptix|nothing ai|home depot|analyst initiative|lse|london school of economics|summa cum laude)\b/i;
-function scrubBen(s: string, plain: string) {
-  const m = s.match(BEN_TERMS);
-  if (!m || plain.toLowerCase().includes(m[0].toLowerCase())) return s;
-  return s
-    .split(/(?<=[.!?])\s+/)
-    .filter((x) => !BEN_TERMS.test(x))
-    .join(" ")
-    .trim();
-}
-function scrubAll<T>(v: T, plain: string): T {
-  if (typeof v === "string") return scrubBen(v, plain) as T;
-  if (Array.isArray(v)) return v.map((x) => scrubAll(x, plain)).filter((x) => x !== "") as T;
-  if (v && typeof v === "object")
-    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "benchmark" ? x : scrubAll(x, plain)])) as T;
-  return v;
-}
-
 // Only Ben Singer's own profile scores perfect. The server decides, never the model.
 function perfect(g: TargetGrade | Grade, mode: Mode) {
   g.targetFit.score = 100;
@@ -244,7 +224,7 @@ export async function POST(req: Request) {
 
   // Merge the halves, then cap list lengths, check facts, and apply the Ben override.
   function finish(raw: Record<string, unknown>) {
-    const parsed = { ...(isBen ? raw : scrubAll(raw, plain)), isBen, mode } as TargetGrade | Grade;
+    const parsed = { ...raw, isBen, mode } as TargetGrade | Grade;
     parsed.rewrites = parsed.rewrites.slice(0, 8);
     parsed.roadmap = parsed.roadmap.slice(0, 5);
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
@@ -252,10 +232,6 @@ export async function POST(req: Request) {
       parsed.cut = parsed.cut.slice(0, 6);
       parsed.sections = parsed.sections.slice(0, 6);
       parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
-      parsed.benchmark.ben = parsed.benchmark.ben.replace(/\s*\b(single-handedly|singlehandedly|all by himself)\b/gi, "").trim();
-      // The line must name him, or nobody knows who it's about.
-      if (parsed.benchmark.ben && !/\bBen\b/.test(parsed.benchmark.ben))
-        parsed.benchmark.ben = `Ben ${parsed.benchmark.ben[0].toLowerCase()}${parsed.benchmark.ben.slice(1)}`;
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)
         PILLARS[mode].forEach((p) => {

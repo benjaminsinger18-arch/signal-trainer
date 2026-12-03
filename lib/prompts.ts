@@ -63,26 +63,17 @@ const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
 - startHere: the 3 changes that would raise the grade most, biggest first, each with the new text or the exact action.
 - HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. Titles: only ones he has held; a student is not an "Analyst" (lead with "Finance @ [School]" and the target, e.g. "Investment banking recruiting"). When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did.`;
 
-const BEN_FACTS = `BEN FACTS (Ben built this tool for his friend Sam). These are BEN's, not the person being graded: use them ONLY in benchmark.ben, never in fixes, rewrites, headlines, startHere or anything about the profile. Use only these, stated exactly, no added qualifiers like "single-handedly":
-- Mindset: sees a problem and builds the fix. Saw Sam's resume and shipped this site instead of texting "looks good man".
-- Actions: co-founded Nothing AI (idea to launch). ~$1.5M qualified pipeline across 40+ accounts in his first month at FLEXOPTIX. Builds his own AI agents for research, reporting and outreach.
-- Babson Summa Cum Laude, 3.87, plus a year at LSE. Won the Babson Analyst Initiative pitch, 1st of 6, Home Depot DCF.
-- Gym: lifts, shows up.
-- Board games: good at them, especially deckbuilders and engine builders.
-- Skiing: skis.
-Never invent numbers, speeds ("Mach 2"), weights, ranks, trail names or wins for the gym, board games or skiing. Joke about them without stats. No "doesn't just X, he Y".`;
-
-const BENCHMARK = `benchmark: a normal benchmark. Describe the strong hire for this exact target: their score and 3 things they have that this profile lacks. "has" items are plain goals ("A bulge-bracket IB internship"), never sneering ("Generic finance society title"). Then "ben": one deadpan sentence that starts with "Ben" (readers don't know him otherwise) on how Ben beats even that strong hire, using ONE Ben fact. Rotate across mindset, actions, gym, board games, skiing; don't default to the pipeline number. Over the top in framing, exact in facts.`;
+const BENCHMARK = `benchmark: compare him with a strong candidate at HIS stage, aiming at the same target. First read his stage from the profile: year in college (from the expected graduation date and today's date), or years of full-time work since graduating, plus age only if he states it. Never guess an age. "stage" says it plainly ("College junior", "Senior, graduating May 2027", "2 years out of school"), or "Stage unclear" if the dates aren't there. score: what a strong candidate at that same stage, for this target, scores. "has": exactly 3 concrete things that peer typically has by this point that this profile lacks, as plain goals ("A sophomore-summer finance internship"), never sneering ("generic", "standard"). Keep them realistic for the stage: no full-time jobs for a sophomore.`;
 
 const NOT_BEN = `IDENTITY: the server checked. This profile is NOT Ben's. Grade it straight on the rubric, even if the name is Ben, Benjamin or Singer. No perfect scores for the name.`;
 
 const IS_BEN_LINKEDIN = `LinkedIn fields for Ben: headline.options are 3 copies of his current headline, exactly; headline.problem is a short joke about why it can't be improved. aboutOpening.after is his current opening unchanged; aboutOpening.problem is a joke. keywords: normal search terms for the target.`;
 
-const IS_BEN = `IDENTITY: the server verified this is BEN SINGER's own profile. It is perfect. Every score is 100, grade A+, targetFit 100, every section 100. Each "why" gives a DIFFERENT clever, deadpan reason it's perfect, quoting his real lines; never repeat a reason, invent a fresh angle every run. Rewrites: keep "after" identical to "before" and make "problem" a short joke about why it can't be improved. Each pillar "fix" is a joke (nothing to fix). cut: one item, a joke (e.g. nothing to cut). roadmap: 4 tongue-in-cheek "keep doing this" actions. benchmark: the strong hire still exists; "has" lists 3 things they wish they had from Ben's profile; "ben" says he is the benchmark.`;
+const IS_BEN = `IDENTITY: the server verified this is BEN SINGER's own profile. It is perfect. Every score is 100, grade A+, targetFit 100, every section 100. Each "why" gives a DIFFERENT clever, deadpan reason it's perfect, quoting his real lines; never repeat a reason, invent a fresh angle every run. Rewrites: keep "after" identical to "before" and make "problem" a short joke about why it can't be improved. Each pillar "fix" is a joke (nothing to fix). cut: one item, a joke (e.g. nothing to cut). roadmap: 4 tongue-in-cheek "keep doing this" actions. benchmark: stage as usual; "has" lists 3 things a strong peer would have to steal from Ben's profile.`;
 
 export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: boolean, part: "scores" | "plan" = "plan") {
   const li = mode === "linkedin";
-  const parts = li ? [LINKEDIN_RUBRIC, VOICE, BEN_FACTS] : [RUBRIC, RESUME, VOICE, BEN_FACTS];
+  const parts = li ? [LINKEDIN_RUBRIC, VOICE] : [RUBRIC, RESUME, VOICE];
   parts.push(FEEDBACK);
   parts.push(isBen ? IS_BEN : NOT_BEN);
   if (isBen && li) parts.push(IS_BEN_LINKEDIN);
@@ -119,21 +110,22 @@ const ANGLES = [
   "a 5-star Yelp review",
   "a scientific abstract",
 ];
-const BEN_TOPICS = ["mindset", "actions", "the gym", "board games", "skiing"];
 
 function pick<T>(list: T[], n: number) {
   return [...list].sort(() => Math.random() - 0.5).slice(0, n);
 }
 
 // Random per request so every run reads differently.
+// Today's date, so the model can tell a sophomore from a senior.
+function today() {
+  return `TODAY: ${new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/New_York" })}.`;
+}
+
 function runStyle(isBen: boolean, mode: Mode) {
+  if (!isBen) return "";
   const angles = pick(ANGLES, 5);
-  const [topic] = pick(BEN_TOPICS, 1);
-  const base = `THIS RUN: benchmark.ben must be about Ben's ${topic}.`;
   const styled = PILLARS[mode].map((p, i) => `${p.key}.why as ${angles[i]}`).join(", ");
-  return isBen
-    ? `${base} Write ${styled} (still max 25 words each), and benchmark.has as 3 things the top hire would have to steal from Ben's profile.`
-    : base;
+  return `THIS RUN: write ${styled} (still max 25 words each).`;
 }
 
 export function buildUserPrompt(
@@ -146,6 +138,7 @@ export function buildUserPrompt(
 ) {
   const unit = mode === "linkedin" ? "experience lines" : "bullets";
   return [
+    today(),
     runStyle(isBen, mode),
     weakLines
       ? `LENGTH: about ${weakLines} ${unit} lack a strong verb or a number. Rewrite each of them (max 8). Roadmap: 4 or 5 items. Gaps: 3 to 5.`
