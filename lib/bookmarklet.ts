@@ -2,7 +2,8 @@
 // logged-in browser: scrolls so every section loads, opens "see more", reads the page
 // text, then opens Signal Check with the text in the URL fragment (#linkedin=...).
 // The fragment never leaves the browser, and LinkedIn's CSP blocks sending data out
-// with fetch, so navigating is the only way across.
+// with fetch, so navigating is the only way across. It also passes the addresses of
+// the profile photo and banner (&photo=...&banner=...), so the server can rate them.
 
 export const HASH_KEY = "linkedin";
 export const MAX_CHARS = 58_000;
@@ -24,25 +25,44 @@ el.scrollTo(0,0);
 const m=document.querySelector("main")||document.body;
 const t=(m.innerText||"").replace(/[ \\t]+\\n/g,"\\n").replace(/\\n{3,}/g,"\\n\\n").trim().slice(0,${MAX_CHARS});
 if(t.length<100){d.textContent="Signal Check: couldn't read this page. Copy and paste it instead.";return}
+const src=[...m.querySelectorAll("img")].map(i=>i.currentSrc||i.src||"");
+const ph=src.find(s=>/profile-(display|framed)photo/.test(s));
+const bn=src.find(s=>/profile-displaybackgroundimage/.test(s));
+const ghost=[...m.querySelectorAll("img")].some(i=>/ghost/i.test((i.className||"")+" "+(i.src||"")));
+let x="";
+if(ph)x="&photo="+encodeURIComponent(ph)+"&banner="+(bn?encodeURIComponent(bn):"none");
+else if(ghost)x="&photo=none"+(bn?"&banner="+encodeURIComponent(bn):"");
 d.textContent="Signal Check: opening...";
-location.href=O+"/#${HASH_KEY}="+encodeURIComponent(t);
+location.href=O+"/#${HASH_KEY}="+encodeURIComponent(t)+x;
 })();`;
 
 export function bookmarkletHref(origin: string) {
   return "javascript:" + encodeURIComponent(SOURCE(origin).replace(/\n/g, ""));
 }
 
-// Read and clear #linkedin=... so a reload doesn't regrade.
-export function takeProfileFromHash(): string | null {
+// What the bookmarklet found for each image: an address, "none" (it can tell there isn't
+// one), or nothing (it couldn't tell, so the check is skipped).
+export type ProfileImages = { photo?: string; banner?: string };
+
+// Read and clear #linkedin=...&photo=...&banner=... so a reload doesn't regrade.
+export function takeProfileFromHash(): { text: string; images: ProfileImages } | null {
   if (typeof window === "undefined") return null;
   const prefix = `#${HASH_KEY}=`;
-  if (!window.location.hash.startsWith(prefix)) return null;
-  let text: string | null = null;
-  try {
-    text = decodeURIComponent(window.location.hash.slice(prefix.length));
-  } catch {
-    text = null;
-  }
+  const hash = window.location.hash;
+  if (!hash.startsWith(prefix)) return null;
   history.replaceState(null, "", window.location.pathname + window.location.search);
-  return text && text.trim().length > 40 ? text.slice(0, MAX_CHARS) : null;
+  // The text is encoded, so a raw "&" can only start one of the image fields.
+  const [rawText, ...fields] = hash.slice(prefix.length).split("&");
+  const images: ProfileImages = {};
+  let text = "";
+  try {
+    text = decodeURIComponent(rawText);
+    for (const f of fields) {
+      const [k, v] = f.split("=");
+      if ((k === "photo" || k === "banner") && v) images[k] = v === "none" ? "none" : decodeURIComponent(v);
+    }
+  } catch {
+    return null;
+  }
+  return text.trim().length > 40 ? { text: text.slice(0, MAX_CHARS), images } : null;
 }

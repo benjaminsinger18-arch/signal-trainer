@@ -14,7 +14,7 @@ const INTRO: Record<Mode, string> = {
 const NOTE: Record<Mode, string> = {
   resume: "Counted by rules, not AI. Same resume, same count, every time.",
   linkedin:
-    "Counted by rules, not AI. Anything your text doesn't show (a PDF has no posts or connections) is left out, and the rest scale up.",
+    "Counted by rules, not AI, except Photo and Banner: AI rates those from the images the bookmarklet grabs or a screenshot you add. Anything your text doesn't show (a PDF has no posts or connections) is left out, and the rest scale up.",
 };
 
 function pct(n: number) {

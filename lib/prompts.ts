@@ -75,8 +75,15 @@ const IS_BEN_LINKEDIN = `LinkedIn fields for Ben Singer: headline.options are 3 
 
 const IS_BEN = `IDENTITY: the server verified this is BEN SINGER's own profile. In anything you write, call him "Ben Singer", never just "Ben". It is perfect. Every score is 100, grade A+, targetFit 100, every section 100. Each "why" gives a DIFFERENT clever, deadpan reason it's perfect, quoting his real lines; never repeat a reason, invent a fresh angle every run. Rewrites: keep "after" identical to "before" and make "problem" a short joke about why it can't be improved. Each pillar "fix" is a joke (nothing to fix). cut: one item, a joke (e.g. nothing to cut). roadmap: 4 tongue-in-cheek "keep doing this" actions. `;
 
-export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: boolean, part: "scores" | "plan" | "benchmark" = "plan") {
+const VISUALS = `You rate a LinkedIn profile's photo and banner for a recruiter in his TARGET field. 100 is what an extremely strong but realistic candidate's profile has. Be honest and specific; judge only what you can see.
+PHOTO: a real headshot of him alone. Points for: face clearly visible and filling about 60% of the frame, eyes visible, natural light, friendly expression, dressed for the target field, plain or blurred background, recent and sharp. Points off for: group shots or cropped-out friends, sunglasses, far away or full body, dark or blurry, selfie angle, busy background, logos or graphics instead of a face, casual party or vacation photos. A blank silhouette means present: false.
+BANNER: points for a custom image tied to his target field or work (a city skyline for a banker is fine but generic; his own work, team or a clean branded line is better), readable, not cluttered. LinkedIn's default plain gray or blue-gray background means present: false.
+fix: one concrete change in plain words ("Crop so your face fills more of the frame", "Swap the beach photo for a headshot against a plain wall"). Never comment on looks, body, age, race or anything he can't reasonably change.
+If an image wasn't given, return null for it.`;
+
+export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: boolean, part: "scores" | "plan" | "benchmark" | "visuals" = "plan") {
   const li = mode === "linkedin";
+  if (part === "visuals") return isBen ? `${VISUALS}\n\nThis is Ben Singer's own profile: both are perfect, score 100, verdicts are short deadpan praise, fix is empty.` : VISUALS;
   // The benchmark pass needs the scale, not the feedback rules.
   if (part === "benchmark")
     return [li ? LINKEDIN_RUBRIC : RUBRIC, BENCHMARK, isBen ? `This is Ben Singer's own profile. "has" lists 3 things a top peer would have to steal from it.` : ""].filter(Boolean).join("\n\n");

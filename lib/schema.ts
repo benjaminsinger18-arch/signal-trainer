@@ -141,7 +141,7 @@ const resumeScores = scoresBase.extend(pillarsShape(RESUME_PILLARS));
 const linkedinScores = scoresBase.extend(pillarsShape(LINKEDIN_PILLARS));
 const linkedinPlan = linkedinTargetSchema.extend({ aboutOpening: aboutFix });
 
-export type Part = "scores" | "plan" | "benchmark";
+export type Part = "scores" | "plan" | "benchmark" | "visuals";
 
 export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; schema: z.ZodType }[] {
   if (focus === "target") return [{ part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : targetSchema }];
@@ -164,6 +164,18 @@ export type Check = {
   info?: boolean; // shown, but not scored (e.g. needs a PDF)
 };
 export type CraftReport = { score: number; checks: Check[]; pages: number | null; weakBullets: number };
+
+// Photo and banner, rated by the visuals pass. score 0-100; absent means none on the profile.
+const visual = z.object({
+  present: z.boolean().describe("Is there one at all? A blank silhouette or LinkedIn's default gray/blue banner counts as not present."),
+  score: z.number().min(0).max(100).describe("0-100 against an extremely strong, realistic profile for this target. 0 when not present."),
+  verdict: z.string().describe("Max 8 words. What it is now, plainly (e.g. \"Clear headshot, face a bit small\")."),
+  fix: z.string().describe("One specific change that would raise it, max 22 words. Empty if it's already excellent."),
+});
+export const visualsSchema = z.object({
+  visuals: z.object({ photo: visual.nullable().describe("null if no photo image was given."), banner: visual.nullable().describe("null if no banner image was given.") }),
+});
+export type Visuals = z.infer<typeof visualsSchema>["visuals"];
 export type Pillar = z.infer<typeof pillar>;
 type Server = { isBen: boolean; craft: CraftReport | null };
 type LinkedInServer = { keywordMap: KeywordHit[] };
@@ -182,6 +194,10 @@ export const requestSchema = z
     text: z.string().max(60000).optional(),
     pdfBase64: z.string().max(4_200_000).optional(),
     force: z.boolean().optional(), // "Grade anyway": skip the is-this-a-profile check
+    // LinkedIn photo and banner: addresses from the bookmarklet ("none" = it saw there isn't one),
+    // or a screenshot of the top of the profile.
+    images: z.object({ photo: z.string().max(2000).optional(), banner: z.string().max(2000).optional() }).optional(),
+    screenshotBase64: z.string().max(3_000_000).optional(),
   })
   .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, {
     message: "Paste a few lines or upload a PDF.",

@@ -1,7 +1,7 @@
 // Deterministic resume checks. Same text in, same numbers out; the LLM can't move these.
 // Weights borrowed from open-source ATS scorers (action verbs, quantified impact,
 // weak phrases, length, sections, contact), tuned for students.
-import type { Check, CraftReport, Mode } from "./schema";
+import type { Check, CraftReport, Mode, Visuals } from "./schema";
 import { CHECKS, CHECKS_WEIGHT, SIGNALS, pts as P } from "./pillars";
 import type { Layout } from "./layout";
 import { customUrl, DATE_LINE, detectSignals, parseLinkedIn, type LinkedInParts } from "./linkedin";
@@ -64,9 +64,10 @@ export function craftReport(
   mode: Mode,
   pages: number | null,
   headlineOverride?: string | null,
-  layout?: Layout | null
+  layout?: Layout | null,
+  visuals?: Visuals | null
 ): CraftReport {
-  if (mode === "linkedin") return linkedinReport(text, headlineOverride);
+  if (mode === "linkedin") return linkedinReport(text, headlineOverride, undefined, visuals);
   const bullets = bulletLines(text);
   const n = bullets.length;
   const noVerb = bullets.filter((b) => !VERBS.has(firstWord(b)));
@@ -249,7 +250,7 @@ function liBullets(experience: string) {
   return bulletLines(experience).filter((l) => !DATE_LINE.test(l));
 }
 
-export function linkedinReport(text: string, headlineOverride?: string | null, parsed?: LinkedInParts): CraftReport {
+export function linkedinReport(text: string, headlineOverride?: string | null, parsed?: LinkedInParts, visuals?: Visuals | null): CraftReport {
   const p = parsed ?? parseLinkedIn(text);
   const headline = p.headline ?? headlineOverride ?? null;
   const checks: Check[] = [];
@@ -436,6 +437,20 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       add({ label: e.label, value: values[e.key] ?? (v ? "Yes" : "None"), status: v ? "good" : "bad", tip: v ? "Counts." : e.tip }, v ? e.points : 0, e.points);
     }
   }
+  // Photo and banner, rated by AI from the images. No images: not counted either way.
+  for (const [key, label, none] of [
+    ["photo", "Photo", "No photo"],
+    ["banner", "Banner", "Default banner"],
+  ] as const) {
+    const v = visuals?.[key];
+    if (!v) continue;
+    const of = P("linkedin", label);
+    const score = v.present ? Math.max(0, Math.min(100, v.score)) : 0;
+    const status: Check["status"] = !v.present ? "bad" : score >= 75 ? "good" : score >= 45 ? "ok" : "bad";
+    const fallback = key === "photo" ? "Add a clear headshot: face filling most of the frame, good light, plain background." : "Add a custom banner tied to your target field.";
+    add({ label, value: v.present ? v.verdict || `${score}/100` : none, status, tip: status === "good" ? v.fix || "Counts." : v.fix || fallback }, Math.round(((of * score) / 100) * 10) / 10, of);
+  }
+
   if (!fullPage) {
     checks.push({
       label: "Whole page",

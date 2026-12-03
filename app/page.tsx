@@ -9,7 +9,8 @@ import { GradingProgress } from "@/components/grading-progress";
 import { Results } from "@/components/results";
 import { HowGraded } from "@/components/how-graded";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
-import { bookmarkletHref, takeProfileFromHash } from "@/lib/bookmarklet";
+import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
+import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { lastGrade, saveGrade, type HistoryEntry } from "@/lib/history";
 
 const BROAD = ["Finance", "Consulting", "Startups", "Sales", "Tech", "Marketing", "Real estate", "Operations"];
@@ -58,6 +59,9 @@ export default function Home() {
   const [mode, setMode] = useState<Mode>("resume");
   const [text, setText] = useState("");
   const [file, setFile] = useState<FileState>(null);
+  // LinkedIn only: image addresses from the bookmarklet, or a screenshot the user added.
+  const [images, setImages] = useState<ProfileImages>({});
+  const [screenshot, setScreenshot] = useState<Screenshot>(null);
   const [target, setTarget] = useState("");
   const [gradedTarget, setGradedTarget] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
@@ -89,7 +93,7 @@ export default function Home() {
   }
 
   // Overrides let the bookmarklet grade before React state has caught up.
-  async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string }, opts?: { mode?: Mode; force?: boolean }) {
+  async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string; images?: ProfileImages }, opts?: { mode?: Mode; force?: boolean }) {
     const m = o?.mode ?? opts?.mode ?? mode;
     const t = (o?.target ?? target).trim();
     setLoading(focus);
@@ -110,6 +114,8 @@ export default function Home() {
           text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
           pdfBase64: o ? undefined : file?.pdfBase64,
           force: opts?.force || undefined,
+          images: m === "linkedin" ? (o?.images ?? images) : undefined,
+          screenshotBase64: m === "linkedin" && !o ? screenshot?.data : undefined,
         }),
       });
       const data = await res.json();
@@ -148,12 +154,14 @@ export default function Home() {
     } catch {}
     setMode("linkedin");
     setFile(null);
-    setText(profile);
+    setText(profile.text);
+    setImages(profile.images);
+    setScreenshot(null);
     setGrade(null);
     if (saved.length > 1) {
       setTarget(saved);
       setNote("Profile loaded from LinkedIn. Grading it for your last target job.");
-      call("full", { mode: "linkedin", text: profile, target: saved });
+      call("full", { mode: "linkedin", text: profile.text, target: saved, images: profile.images });
     } else {
       setNote("Profile loaded from LinkedIn. Pick a target job, then press Grade it.");
     }
@@ -171,6 +179,8 @@ export default function Home() {
     setGrade(null);
     setFile(null);
     setText("");
+    setImages({});
+    setScreenshot(null);
     setError(null);
     setErrorFix(null);
   }
@@ -328,6 +338,8 @@ export default function Home() {
               />
               <div className="flex flex-wrap gap-2 pt-1">{BROAD.map(chip)}</div>
             </div>
+
+            {mode === "linkedin" && <PhotoInput images={images} screenshot={screenshot} onScreenshot={setScreenshot} />}
 
             <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
               <ShimmerButton

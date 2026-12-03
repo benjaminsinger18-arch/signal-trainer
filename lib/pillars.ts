@@ -79,7 +79,7 @@ export const CHECKS_WEIGHT = 20;
 
 
 // Profile signals the server reads off the copied page (lib/linkedin.ts: detectSignals).
-// Not found = not counted either way. Photo and banner never show up in text, so they aren't graded.
+// Not found = not counted either way. Photo and banner are separate checks, judged from images.
 export const SIGNALS = [
   { key: "featured", label: "Featured", points: 6, what: "Something pinned in Featured.", tip: "Nothing pinned. Pin one thing a stranger can judge in 60 seconds." },
   { key: "recommendation", label: "Recommendations", points: 5, what: "At least one recommendation received.", tip: "None yet. Ask a manager, name the project, offer a draft." },
@@ -119,6 +119,9 @@ export const LINKEDIN_CHECKS: CheckDef[] = [
   { label: "Buzzwords", what: "“Passionate”, “guru”, “aspiring” and the like.", points: 8 },
   { label: "Skills", what: "Skills listed, mostly tools and methods, not soft skills.", points: 5 },
   { label: "Custom URL", what: "linkedin.com/in/yourname, without LinkedIn's random digits.", points: 2 },
+  // Judged by AI from the images (bookmarklet or screenshot). Left out when there are no images.
+  { label: "Photo", what: "AI looks at it: your face clear and filling most of the frame, good light, dressed for your field, plain background.", points: 6 },
+  { label: "Banner", what: "AI looks at it: a custom banner (not LinkedIn's default), relevant to your target, not cluttered.", points: 3 },
   ...SIGNALS.map((s) => ({ label: s.label, what: s.what, points: s.points, penalty: "negative" in s && s.negative })),
 ];
 

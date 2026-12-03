@@ -3,7 +3,7 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
 import { peerBlock, peerProfile } from "@/lib/stage";
-import { partsFor, pillarOf, requestSchema, type Grade, type Mode, type Part, type TargetGrade } from "@/lib/schema";
+import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText, isBenProfile } from "@/lib/checks";
 import { CHECKS_WEIGHT, PILLARS } from "@/lib/pillars";
@@ -25,6 +25,22 @@ const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemi
 // LinkedIn answers are longer (headline options, About opening, search terms): ~12-18s.
 // Each grade is split into two half-size calls (~5-9s each), so 20s per call is plenty.
 const PER_CALL_MS = 20_000;
+// LinkedIn photo and banner. Only LinkedIn's own image host is fetched, never any other URL.
+const IMAGE_HOST = /^https:\/\/media\.licdn\.com\//;
+async function loadImage(url: string | undefined) {
+  if (!url || !IMAGE_HOST.test(url)) return null;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(5_000), redirect: "error" });
+    const type = res.headers.get("content-type") ?? "";
+    if (!res.ok || !/^image\/(jpeg|png|webp|gif)/.test(type)) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > 5_000_000) return null;
+    return { mimeType: type.split(";")[0], data: buf.toString("base64") };
+  } catch {
+    return null;
+  }
+}
+
 // Wait this long for the first fast model before also asking the second one.
 const HEDGE_MS = 6_000;
 
@@ -145,6 +161,23 @@ export async function POST(req: Request) {
   const mode = body.mode;
   const calls = partsFor(mode, body.focus);
 
+  // Photo and banner: fetch what the bookmarklet pointed at, or use the screenshot. "none"
+  // means the bookmarklet saw there isn't one, which needs no model to score.
+  const wantVisuals = mode === "linkedin" && body.focus === "full";
+  const sent: { photo?: string; banner?: string } = body.images ?? {};
+  const shot = wantVisuals && body.screenshotBase64 ? { mimeType: "image/jpeg", data: body.screenshotBase64 } : null;
+  const [photoImg, bannerImg] = wantVisuals && !shot ? await Promise.all([loadImage(body.images?.photo), loadImage(body.images?.banner)]) : [null, null];
+  const visualParts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
+  if (shot) visualParts.push({ text: "SCREENSHOT of the top of his profile (rate the photo and banner in it):" }, { inlineData: shot });
+  if (photoImg) visualParts.push({ text: "PHOTO:" }, { inlineData: photoImg });
+  if (bannerImg) visualParts.push({ text: "BANNER:" }, { inlineData: bannerImg });
+  if (visualParts.length) {
+    visualParts.push({ text: `TARGET DIRECTION: ${body.target}\n${shot ? "" : `Given: ${photoImg ? "photo" : "no photo"}, ${bannerImg ? "banner" : "no banner"}. Return null for anything not given.`}` });
+    calls.push({ part: "visuals", schema: visualsSchema });
+  }
+  // Images the bookmarklet said were there but couldn't be loaded: say so instead of guessing.
+  const imagesLost = wantVisuals && !shot && ((body.images?.photo && body.images.photo !== "none" && !photoImg) || (body.images?.banner && body.images.banner !== "none" && !bannerImg));
+
   // Get plain text whichever way it came in, for the Ben gate and the rule checks.
   const fromPdf = body.pdfBase64 ? await pdfText(body.pdfBase64) : null;
   const plain = (fromPdf?.text || body.text || "").trim();
@@ -200,7 +233,7 @@ export async function POST(req: Request) {
   async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal) {
     const res = await ai.models.generateContent({
       model,
-      contents: [{ role: "user", parts: part === "benchmark" ? benchParts : parts }],
+      contents: [{ role: "user", parts: part === "benchmark" ? benchParts : part === "visuals" ? visualParts : parts }],
       config: { ...configFor(part, schema), abortSignal: signal },
     });
     return schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
@@ -276,6 +309,16 @@ export async function POST(req: Request) {
 
   // Merge the halves, then cap list lengths, check facts, and apply the Ben override.
   function finish(raw: Record<string, unknown>) {
+    // Photo and banner ratings, plus what the bookmarklet already knew ("none" = there isn't one).
+    const rated = (raw.visuals as Visuals | undefined) ?? { photo: null, banner: null };
+    delete raw.visuals;
+    const absent = (what: string) => ({ present: false, score: 0, verdict: "", fix: what });
+    const visuals: Visuals | null = wantVisuals
+      ? {
+          photo: sent.photo === "none" && !shot ? absent("Add a headshot. A profile without a photo looks unfinished to recruiters.") : rated.photo ?? null,
+          banner: sent.banner === "none" && !shot ? absent("Replace LinkedIn's default banner with one tied to your target field.") : rated.banner ?? null,
+        }
+      : null;
     const parsed = { ...raw, isBen, mode } as TargetGrade | Grade;
     parsed.rewrites = parsed.rewrites.slice(0, 8);
     parsed.roadmap = parsed.roadmap.slice(0, 5);
@@ -302,7 +345,7 @@ export async function POST(req: Request) {
           const g = pillarOf(parsed, p.key);
           g.evidence = g.evidence.filter((q) => inText(q, plain)).slice(0, 2);
         });
-      parsed.craft = craft ? structuredClone(craft) : null;
+      parsed.craft = craft ? (visuals ? craftReport(plain, mode, null, null, null, visuals) : structuredClone(craft)) : null;
       parsed.startHere = parsed.startHere.slice(0, 3).map((s) => {
         const before = s.before && inText(s.before, plain) ? s.before : "";
         // Rewrites of his own lines can't add numbers he never gave.
@@ -319,7 +362,7 @@ export async function POST(req: Request) {
         const headline = li.headline ?? quoted;
         parsed.keywordMap = keywordCoverage(parsed.keywords, li, headline);
         // The parser missed the headline: rerun the headline check on the model's verified copy.
-        if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, quoted);
+        if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, quoted, null, visuals);
       } else parsed.keywordMap = [];
     }
     // Hang each fix on its check. A "before" only counts if it's really his line.
@@ -347,6 +390,17 @@ export async function POST(req: Request) {
     parsed.rewrites = parsed.rewrites.map((r) => ({ ...r, after: bracketGuesses(r.after, plain) }));
     if ("headline" in parsed && parsed.headline) parsed.headline.options = parsed.headline.options.map((o) => bracketGuesses(o, plain));
     if ("aboutOpening" in parsed && parsed.aboutOpening) parsed.aboutOpening.after = bracketGuesses(parsed.aboutOpening.after, plain);
+    // No photo or banner to look at: say how to get them graded.
+    if ("overall" in parsed && parsed.craft && wantVisuals && !visuals?.photo && !visuals?.banner)
+      parsed.craft.checks.push({
+        label: "Photo & banner",
+        value: imagesLost ? "Couldn't load" : "Not rated",
+        status: "ok",
+        info: true,
+        tip: imagesLost
+          ? "LinkedIn wouldn't hand over the images. Add a screenshot of the top of your profile to grade them."
+          : "Use the Grade my LinkedIn button, or add a screenshot of the top of your profile, to grade them.",
+      });
     if ("overall" in parsed) scoreOverall(parsed, mode);
     if (isBen) perfect(parsed, mode);
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
@@ -356,8 +410,8 @@ export async function POST(req: Request) {
     // The benchmark is extra: if only it fails, the grade still goes out without it.
     const halves = await Promise.all(
       calls.map((c) =>
-        c.part === "benchmark"
-          ? generate(c.part, c.schema).catch((e) => (console.warn("benchmark dropped:", describe(e)), {}))
+        c.part === "benchmark" || c.part === "visuals"
+          ? generate(c.part, c.schema).catch((e) => (console.warn(`${c.part} dropped:`, describe(e)), {}))
           : generate(c.part, c.schema)
       )
     );
