@@ -3,6 +3,7 @@
 // weak phrases, length, sections, contact), tuned for students.
 import type { Check, CraftReport, Mode } from "./schema";
 import { CHECKS, CHECKS_WEIGHT, SIGNALS, pts as P } from "./pillars";
+import type { Layout } from "./layout";
 import { customUrl, DATE_LINE, detectSignals, parseLinkedIn, type LinkedInParts } from "./linkedin";
 
 const VERBS = new Set(
@@ -62,7 +63,8 @@ export function craftReport(
   text: string,
   mode: Mode,
   pages: number | null,
-  headlineOverride?: string | null
+  headlineOverride?: string | null,
+  layout?: Layout | null
 ): CraftReport {
   if (mode === "linkedin") return linkedinReport(text, headlineOverride);
   const bullets = bulletLines(text);
@@ -124,13 +126,23 @@ export function craftReport(
   pts.push(P("resume", "Buzzwords") * Math.max(0, 1 - buzz.length / 3));
 
   if (mode === "resume") {
-    const pageOk = pages === null ? words >= 300 && words <= 800 : pages === 1;
-    const lenStatus: Check["status"] = pageOk ? "good" : words < 200 || words > 1000 ? "bad" : "ok";
+    // 350-1,000 words on one page.
+    const inRange = words >= 350 && words <= 1000;
+    const onePage = pages === null || pages === 1;
+    const lenStatus: Check["status"] =
+      inRange && onePage ? "good" : (words >= 250 && words <= 1200 && onePage) || (inRange && pages === 2) ? "ok" : "bad";
     checks.push({
       label: "Length",
       value: pages ? `${pages} page${pages > 1 ? "s" : ""}, ${words} words` : `${words} words`,
       status: lenStatus,
-      tip: words < 300 ? "Thin. Add projects." : pages && pages > 1 ? "One page. Cut." : words > 800 ? "Too long. Cut." : "Right size.",
+      tip:
+        words < 350
+          ? `Thin. ${350 - words}+ words short. Add a project or results.`
+          : !onePage
+            ? "One page. Cut the weakest role."
+            : words > 1000
+              ? `Too long. Cut ${words - 1000}+ words.`
+              : "Right size.",
     });
     pts.push(P("resume", "Length") * (lenStatus === "good" ? 1 : lenStatus === "ok" ? 0.5 : 0));
 
@@ -143,6 +155,34 @@ export function craftReport(
       tip: found >= 4 ? "Standard layout." : "Need Education, Experience, Projects, Skills.",
     });
     pts.push(P("resume", "Sections") * (found / 4));
+
+    // Blank space, measured off the PDF layout.
+    if (layout) {
+      const b = layout.bottomIn;
+      const widest = Math.max(layout.marginIn.left, layout.marginIn.right, layout.marginIn.top);
+      const bottomPts = b <= 1 ? 6 : b <= 2 ? 3 : 0;
+      const marginPts = widest <= 1.05 ? 2.5 : widest <= 1.5 ? 1 : 0;
+      const gapPts = layout.gaps <= 1 ? 1.5 : layout.gaps <= 3 ? 0.75 : 0;
+      const got = ((bottomPts + marginPts + gapPts) / 10) * P("resume", "Space use");
+      const status: Check["status"] = got >= 8 ? "good" : got >= 5 ? "ok" : "bad";
+      checks.push({
+        label: "Space use",
+        value: b > 1 ? `${b.toFixed(1)} in empty at bottom` : `${Math.round(layout.fill * 100)}% of page used`,
+        status,
+        tip:
+          b > 1
+            ? `Bottom ${b.toFixed(1)} in is blank. Add a project, or widen bullets to fill it.`
+            : widest > 1.05
+              ? `Margins up to ${widest.toFixed(1)} in. Use 0.5 to 0.75 in and fit more proof.`
+              : layout.gaps > 1
+                ? `${layout.gaps} big gaps between sections. Tighten the spacing.`
+                : "Uses the page.",
+      });
+      pts.push(got);
+    } else {
+      checks.push({ label: "Space use", value: "PDF only", status: "ok", tip: "Upload a PDF to check blank space.", info: true });
+      pts.push(0);
+    }
 
     const contact = [/[\w.+-]+@[\w-]+\.[\w.]+/, /\+?\d[\d\s().-]{8,}\d/, /linkedin\.com/i].filter((r) => r.test(text)).length;
     checks.push({
@@ -177,12 +217,13 @@ export function craftReport(
 
   // The checks' points add up to 100 (lib/pillars.ts). It used to divide by 120,
   // which capped this score at 83.
-  const max = CHECKS.resume.filter((c) => !c.penalty).reduce((s, c) => s + c.points, 0);
+  // Unmeasured checks (Space use without a PDF) leave the total.
+  const max = CHECKS.resume.filter((c) => !c.penalty && !(c.label === "Space use" && !layout)).reduce((s, c) => s + c.points, 0);
   const score = Math.round(Math.max(0, Math.min(100, (pts.reduce((a, b) => a + b, 0) / max) * 100)));
   // What each check could still add to the overall grade (checks are 20% of it).
   checks.forEach((c, i) => {
     const def = CHECKS.resume.find((d) => d.label === c.label);
-    const cap = def && !def.penalty ? def.points : 0;
+    const cap = def && !def.penalty && !c.info ? def.points : 0;
     c.gain = toGain(cap - pts[i], max);
   });
   const weakBullets = bullets.filter((b) => !VERBS.has(firstWord(b)) || !NUMBER.test(b.replace(YEAR, ""))).length;
@@ -251,7 +292,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       P("linkedin", "Headline")
     );
   } else {
-    checks.push({ label: "Headline", value: "Not found", status: "ok", tip: "Paste from the top of your profile so the headline comes along." });
+    checks.push({ label: "Headline", value: "Not found", status: "ok", tip: "Paste from the top of your profile so the headline comes along.", info: true });
   }
 
   // About: above the fold 12, length 5, voice 5, call to action 3
@@ -329,7 +370,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       P("linkedin", "Numbers")
     );
   } else {
-    checks.push({ label: "Numbers", value: "No lines", status: "ok", tip: "No experience descriptions found. Add 2-3 lines per role." });
+    checks.push({ label: "Numbers", value: "No lines", status: "ok", tip: "No experience descriptions found. Add 2-3 lines per role.", info: true });
   }
 
   // Weak phrases and buzzwords: 8 each
@@ -409,6 +450,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       value: "Not pasted",
       status: "ok",
       tip: "Copy your whole profile page (Cmd+A, Cmd+C) to also grade connections, Featured, recommendations and posts.",
+      info: true,
     });
   }
 

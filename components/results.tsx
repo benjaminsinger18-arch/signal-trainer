@@ -162,7 +162,7 @@ function Progress({ grade, previous, target }: { grade: Grade; previous: History
   const d = now - previous.score;
   const checks = grade.craft?.checks ?? [];
   const fixed = checks.filter((c) => c.status === "good" && previous.checks[c.label] && previous.checks[c.label] !== "good").map((c) => c.label);
-  const open = checks.filter((c) => c.status !== "good" && previous.checks[c.label] && previous.checks[c.label] !== "good").map((c) => c.label);
+  const open = checks.filter((c) => !c.info && c.status !== "good" && previous.checks[c.label] && previous.checks[c.label] !== "good").map((c) => c.label);
   const pillars = BY_MODE[grade.mode ?? "resume"]
     .map((p) => ({ name: p.name, d: pillarOf(grade, p.key).score - (previous.pillars[p.key] ?? pillarOf(grade, p.key).score) }))
     .filter((p) => p.d !== 0);
@@ -295,7 +295,11 @@ export function Results({
           <ul className="divide-y divide-border">
             {grade.craft.checks.map((c) => (
               <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_120px_1fr_1fr] sm:items-baseline">
-                <span className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center" style={{ background: DOT[c.status] }} aria-label={c.status} />
+                <span
+                  className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center"
+                  style={{ background: c.info ? "var(--border)" : DOT[c.status] }}
+                  aria-label={c.info ? "not scored" : c.status}
+                />
                 <span className="font-medium">{c.label}</span>
                 <span className="col-start-2 tabular-nums text-muted-foreground sm:col-start-auto">{c.value}</span>
                 <span className="col-start-2 sm:col-start-auto">
@@ -304,7 +308,7 @@ export function Results({
                     <span className="ml-2 whitespace-nowrap text-xs text-muted-foreground">up to +{Math.round(c.gain ?? 0) || 1}</span>
                   )}
                 </span>
-                {c.sameAs && c.status !== "good" ? (
+                {c.info ? null : c.sameAs && c.status !== "good" ? (
                   <p className="col-start-2 mt-1 text-sm text-muted-foreground sm:col-span-3">Fixed by the change under {c.sameAs}.</p>
                 ) : c.fix && c.status !== "good" ? (
                   <div className="col-start-2 mt-2 sm:col-span-3">

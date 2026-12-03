@@ -135,6 +135,7 @@ export type Check = {
   gain?: number; // overall points this check could still add
   fix?: { before: string; after: string }; // the model's specific change for this check
   sameAs?: string; // fixed by the same change as this other check
+  info?: boolean; // shown, but not scored (e.g. needs a PDF)
 };
 export type CraftReport = { score: number; checks: Check[]; pages: number | null; weakBullets: number };
 export type Pillar = z.infer<typeof pillar>;

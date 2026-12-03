@@ -97,7 +97,12 @@ export const RESUME_CHECKS: CheckDef[] = [
   { label: "Numbers", what: "Bullets with a number: %, $, a count.", points: 25 },
   { label: "Weak phrases", what: "“Responsible for”, “helped”, “assisted” and the like.", points: 15 },
   { label: "Buzzwords", what: "“Hardworking”, “team player”, “passionate” and the like.", points: 10 },
-  { label: "Length", what: "One page, about 300 to 800 words.", points: 10 },
+  { label: "Length", what: "One page, 350 to 1,000 words.", points: 10 },
+  {
+    label: "Space use",
+    what: "PDF only. Little blank space: under 1 inch empty at the bottom, margins 1 inch or less, no big gaps between sections.",
+    points: 10,
+  },
   { label: "Sections", what: "Education, Experience, Projects or Leadership, Skills.", points: 5 },
   { label: "Contact", what: "Email, phone and LinkedIn URL.", points: 5 },
   { label: "Bullet length", what: "Bullets average 10 to 28 words.", points: 5 },

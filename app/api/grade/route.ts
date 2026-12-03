@@ -6,6 +6,7 @@ import { buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText, isBenProfile } from "@/lib/checks";
 import { CHECKS_WEIGHT, PILLARS } from "@/lib/pillars";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
+import { measureLayout, type Layout } from "@/lib/layout";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -95,15 +96,26 @@ function perfect(g: TargetGrade | Grade, mode: Mode) {
   }
 }
 
-async function pdfText(b64: string): Promise<{ text: string; pages: number | null }> {
+async function pdfText(b64: string): Promise<{ text: string; pages: number | null; layout: Layout | null }> {
   try {
-    const { extractText, getDocumentProxy } = await import("unpdf");
+    const { extractText, extractTextItems, getDocumentProxy } = await import("unpdf");
     const pdf = await getDocumentProxy(new Uint8Array(Buffer.from(b64, "base64")));
     const { totalPages, text } = await extractText(pdf, { mergePages: true });
-    return { text, pages: totalPages };
+    // Where the text sits on each page, for the blank-space check.
+    let layout: Layout | null = null;
+    try {
+      const { items } = await extractTextItems(pdf);
+      const sizes = await Promise.all(
+        Array.from({ length: totalPages }, async (_, i) => (await pdf.getPage(i + 1)).getViewport({ scale: 1 }))
+      );
+      layout = measureLayout(items.map((page, i) => ({ width: sizes[i].width, height: sizes[i].height, items: page })));
+    } catch (e) {
+      console.warn("pdf layout failed", String(e).slice(0, 200));
+    }
+    return { text, pages: totalPages, layout };
   } catch (e) {
     console.warn("pdf text failed", String(e).slice(0, 200));
-    return { text: "", pages: null };
+    return { text: "", pages: null, layout: null };
   }
 }
 
@@ -144,11 +156,13 @@ export async function POST(req: Request) {
   const plain = (fromPdf?.text || body.text || "").trim();
   const isBen = isBenProfile(plain, mode);
   const li = mode === "linkedin" && plain.length > 40 ? parseLinkedIn(plain) : null;
-  const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, mode, fromPdf?.pages ?? null) : null;
+  const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, mode, fromPdf?.pages ?? null, null, fromPdf?.layout) : null;
   // Flagged lines go to the model so each fix rewrites the real line.
   const craftSummary = craft?.checks
     .map((c) =>
-      c.status === "good"
+      c.info
+        ? `- ${c.label}: not measured (no fix needed)`
+        : c.status === "good"
         ? `- ${c.label}: ${c.value} (good)`
         : `- ${c.label}: ${c.value} (${c.status}). Problem: ${c.tip}${c.examples?.length ? ` Flagged: ${c.examples.map((e) => `"${e}"`).join(" | ")}` : ""}`
     )
@@ -221,7 +235,7 @@ export async function POST(req: Request) {
     if ("overall" in parsed && parsed.craft) {
       for (const f of parsed.fixes ?? []) {
         const c = parsed.craft.checks.find((x) => x.label.toLowerCase() === f.check.trim().toLowerCase());
-        if (!c || c.status === "good" || c.fix || c.sameAs || !f.after.trim()) continue;
+        if (!c || c.status === "good" || c.info || c.fix || c.sameAs || !f.after.trim()) continue;
         const before = f.before && inText(f.before, plain) ? f.before : "";
         // One change often fixes several checks (a new About opening). Show it once.
         const first = parsed.craft.checks.find((x) => x.fix && x.fix.after.trim() === f.after.trim());
