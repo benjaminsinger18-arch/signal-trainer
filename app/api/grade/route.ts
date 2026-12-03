@@ -240,6 +240,8 @@ export async function POST(req: Request) {
     responseJsonSchema: jsonSchemaFor(schema),
     // Scores stay steady run to run; the writing passes vary.
     temperature: part === "scores" ? 0 : 0.8,
+    // A fixed seed so the same profile gets the same scores run to run.
+    ...(part === "scores" ? { seed: 7 } : {}),
     thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
   });
 
