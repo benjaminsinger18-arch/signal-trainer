@@ -235,7 +235,7 @@ export async function POST(req: Request) {
       parsed.sections = parsed.sections.slice(0, 6);
       parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
       // The stage comes from his dates, not the model.
-      if (stage) parsed.benchmark.stage = stage.label;
+      if (stage) parsed.benchmark.stage = isBen ? "Ahead of schedule" : stage.label;
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)
         PILLARS[mode].forEach((p) => {

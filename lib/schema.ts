@@ -115,7 +115,7 @@ const gradeBase = z.object({
     score: z.number().min(0).max(100).describe("What a strong candidate at his same stage, for this target, scores. Usually 75-90."),
     has: z
       .array(z.string())
-      .describe('Exactly 3 concrete things a strong peer at his stage has that this profile lacks, max 7 words each, as plain goals (e.g. "A sophomore-summer finance internship"). Realistic for the stage. No put-downs like "generic" or "standard".'),
+      .describe('Exactly 3 concrete things a strong peer at his stage has that this profile lacks, max 7 words each, as plain goals (e.g. "A summer finance internship"). Realistic for the stage. No put-downs like "generic" or "standard".'),
   }),
 });
 
