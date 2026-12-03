@@ -239,9 +239,10 @@ export async function POST(req: Request) {
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
     // Scores stay steady run to run; the writing passes vary.
-    temperature: part === "scores" ? 0 : 0.8,
-    // A fixed seed so the same profile gets the same scores run to run.
-    ...(part === "scores" ? { seed: 7 } : {}),
+    // Scores and the peer benchmark stay steady run to run (temperature 0, fixed seed); the
+    // writing passes vary.
+    temperature: part === "scores" || part === "benchmark" ? 0 : 0.8,
+    ...(part === "scores" || part === "benchmark" ? { seed: 7 } : {}),
     thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
   });
 
@@ -273,7 +274,7 @@ export async function POST(req: Request) {
       // Scores: the speed backup asks the same model again (same seed, same answer), since
       // another model scores differently. The other model only steps in after a failure (next round).
       const lead = racers[first % racers.length];
-      const order = part === "scores" ? [lead, lead] : [lead, ...racers.filter((_, k) => k !== first % racers.length)];
+      const order = part === "scores" || part === "benchmark" ? [lead, lead] : [lead, ...racers.filter((_, k) => k !== first % racers.length)];
       const ctrls: AbortController[] = [];
       const errs: unknown[] = [];
       let done = false;
