@@ -2,6 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { CopyButton } from "./copy-button";
+import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
 import { PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
@@ -419,7 +420,12 @@ export function Results({
             </dd>
           </div>
         </dl>
-        {grade.benchmark.stage && <p className="text-sm text-muted-foreground">Your stage: <span className="font-medium text-foreground">{grade.benchmark.stage}</span></p>}
+        {grade.benchmark.stage && (
+          <p className="text-sm text-muted-foreground">
+            Your stage: <span className="font-medium text-foreground">{grade.benchmark.stage}</span>
+            {grade.benchmark.stage === UNKNOWN_STAGE && ". Add your graduation date (e.g. “Expected May 2027”) so you're compared with your year."}
+          </p>
+        )}
         <p className="text-sm font-medium">{grade.isBen ? "What they'd steal from you" : "What they have by now that you don't yet"}</p>
         <ul className="-mt-2 list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
           {grade.benchmark.has.map((h, i) => (
