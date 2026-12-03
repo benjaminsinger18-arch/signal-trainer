@@ -172,7 +172,13 @@ export async function POST(req: Request) {
   if (photoImg) visualParts.push({ text: "PHOTO:" }, { inlineData: photoImg });
   if (bannerImg) visualParts.push({ text: "BANNER:" }, { inlineData: bannerImg });
   if (visualParts.length) {
-    visualParts.push({ text: `TARGET DIRECTION: ${body.target}\n${shot ? "" : `Given: ${photoImg ? "photo" : "no photo"}, ${bannerImg ? "banner" : "no banner"}. Return null for anything not given.`}` });
+    visualParts.push({
+      text: `TARGET DIRECTION: ${body.target}\n${
+        shot
+          ? "From the screenshot, rate BOTH. Never return null: if there's no photo or only a silhouette, photo.present is false; if the banner is LinkedIn's default or missing, banner.present is false."
+          : `Given: ${photoImg ? "photo" : "no photo"}, ${bannerImg ? "banner" : "no banner"}. Return null for anything not given.`
+      }`,
+    });
     calls.push({ part: "visuals", schema: visualsSchema });
   }
   // Images the bookmarklet said were there but couldn't be loaded: say so instead of guessing.
@@ -319,6 +325,12 @@ export async function POST(req: Request) {
           banner: sent.banner === "none" && !shot ? absent("Replace LinkedIn's default banner with one tied to your target field.") : rated.banner ?? null,
         }
       : null;
+    // Ben Singer's own profile: whatever was found is perfect.
+    if (isBen && visuals)
+      for (const k of ["photo", "banner"] as const) {
+        const v = visuals[k];
+        if (v) visuals[k] = { present: true, score: 100, verdict: v.present ? v.verdict : "Perfect as is", fix: "" };
+      }
     const parsed = { ...raw, isBen, mode } as TargetGrade | Grade;
     parsed.rewrites = parsed.rewrites.slice(0, 8);
     parsed.roadmap = parsed.roadmap.slice(0, 5);
