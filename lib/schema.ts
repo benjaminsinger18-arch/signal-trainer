@@ -8,9 +8,11 @@ export { pillarOf } from "./pillars";
 // Every string has a hard word budget. Short is the voice.
 const pillar = z.object({
   score: z.number().min(0).max(100),
-  why: z.string().describe("Max 25 words. What drove the score, naming specific lines or sections. Fragments OK."),
+  why: z.string().describe("Max 25 words. What works (keep it) and what's missing, naming specific lines or sections. Fragments OK."),
   evidence: z.array(z.string()).describe("Up to 2 exact short quotes from the profile. Empty if none."),
-  fix: z.string().describe("Max 20 words. The one change that raises this score most. Name the exact line or section and what to add."),
+  fix: z
+    .string()
+    .describe("Max 30 words. The one change that raises this score most. Quote the line and give the new wording, or name the exact thing to add and where."),
 });
 
 export const rewrite = z.object({
@@ -76,13 +78,35 @@ const gradeBase = z.object({
       z.object({
         name: z.string().describe("One or two words."),
         score: z.number().min(0).max(100),
-        fix: z.string().describe("Max 25 words. What is wrong in this section and the exact change. Name lines."),
+        fix: z.string().describe("Max 30 words. The exact change for this section with the new text or the thing to add. Name lines."),
       })
     )
     .describe("One entry per section on the profile, max 6."),
   cut: z
     .array(z.object({ text: z.string().describe("Exact line or phrase to delete."), reason: z.string().describe("Max 8 words.") }))
     .describe("Up to 6 things to delete: filler, buzzwords, irrelevant jobs, objective statements, weak skills."),
+  fixes: z
+    .array(
+      z.object({
+        check: z.string().describe("Exact label of a rule check from RULE CHECKS that is not good."),
+        before: z.string().describe("The exact flagged line from the profile this fix rewrites. Empty string when the fix is an action, not a line."),
+        after: z
+          .string()
+          .describe("Max 35 words. The replacement text, ready to paste, or the exact action (what, who, how many, where). [Brackets] for numbers he must fill."),
+      })
+    )
+    .describe("One fix for every rule check marked bad or ok, in the order listed."),
+  startHere: z
+    .array(
+      z.object({
+        change: z.string().describe("Max 12 words. The change, as an instruction."),
+        before: z.string().describe("The exact current line it replaces. Empty string if it adds something new."),
+        after: z.string().describe("Max 40 words. The new text ready to paste, or the exact action with specifics."),
+        lifts: z.string().describe("Max 3 words. The pillar or check it raises."),
+      })
+    )
+    .min(3)
+    .describe("The 3 changes that would raise the grade most, across everything, biggest first."),
   ...targetSchema.shape,
   benchmark: z.object({
     score: z.number().min(0).max(100).describe("What a strong hire for this exact target scores, usually 80-90."),
@@ -102,7 +126,15 @@ export function schemasFor(mode: Mode) {
     : { full: gradeSchema, target: targetSchema };
 }
 
-export type Check = { label: string; value: string; status: "good" | "ok" | "bad"; tip: string; examples?: string[] };
+export type Check = {
+  label: string;
+  value: string;
+  status: "good" | "ok" | "bad";
+  tip: string;
+  examples?: string[];
+  gain?: number; // overall points this check could still add
+  fix?: { before: string; after: string }; // the model's specific change for this check
+};
 export type CraftReport = { score: number; checks: Check[]; pages: number | null; weakBullets: number };
 export type Pillar = z.infer<typeof pillar>;
 type Server = { isBen: boolean; craft: CraftReport | null };

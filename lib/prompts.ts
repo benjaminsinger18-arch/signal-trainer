@@ -54,6 +54,14 @@ Rules:
 
 const RESUME = `This is a RESUME. Check: Header, Education, Experience, Projects/Leadership, Skills. One page for students. Each bullet: strong verb, what he did, the result in numbers.`;
 
+// Every report should leave him with changes he can make today, not a verdict.
+const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
+- Never name a problem without the fix. Every why, problem, fix, gap and cut reason says what to change and what to change it to.
+- A wording problem gets the new wording, ready to paste. A missing thing gets the exact action: what to make or add, where it goes, who to ask, how many.
+- When something already works, say so in one fragment so he keeps it.
+- fixes: one per rule check that is not good. When the check flagged lines, rewrite the flagged line itself (before = that exact line). For counts and settings, give the exact action.
+- startHere: the 3 changes that would raise the grade most, biggest first, each with the new text or the exact action.`;
+
 const BEN_FACTS = `BEN FACTS (Ben built this tool for his friend Sam). Use only these, stated exactly, no added qualifiers like "single-handedly":
 - Mindset: sees a problem and builds the fix. Saw Sam's resume and shipped this site instead of texting "looks good man".
 - Actions: co-founded Nothing AI (idea to launch). ~$1.5M qualified pipeline across 40+ accounts in his first month at FLEXOPTIX. Builds his own AI agents for research, reporting and outreach.
@@ -74,6 +82,7 @@ const IS_BEN = `IDENTITY: the server verified this is BEN SINGER's own profile. 
 export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: boolean) {
   const li = mode === "linkedin";
   const parts = li ? [LINKEDIN_RUBRIC, VOICE, BEN_FACTS] : [RUBRIC, RESUME, VOICE, BEN_FACTS];
+  parts.push(FEEDBACK);
   parts.push(isBen ? IS_BEN : NOT_BEN);
   if (isBen && li) parts.push(IS_BEN_LINKEDIN);
   if (focus === "full") parts.push(BENCHMARK);

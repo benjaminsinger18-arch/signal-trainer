@@ -57,6 +57,8 @@ function perfect(g: TargetGrade | Grade, mode: Mode) {
       g.craft.checks.forEach((c) => {
         c.status = "good";
         c.examples = [];
+        c.gain = 0;
+        delete c.fix;
       });
     }
   }
@@ -112,7 +114,14 @@ export async function POST(req: Request) {
   const isBen = isBenProfile(plain, mode);
   const li = mode === "linkedin" && plain.length > 40 ? parseLinkedIn(plain) : null;
   const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, mode, fromPdf?.pages ?? null) : null;
-  const craftSummary = craft?.checks.map((c) => `${c.label}: ${c.value} (${c.status})`).join("\n");
+  // Flagged lines go to the model so each fix rewrites the real line.
+  const craftSummary = craft?.checks
+    .map((c) =>
+      c.status === "good"
+        ? `- ${c.label}: ${c.value} (good)`
+        : `- ${c.label}: ${c.value} (${c.status}). Problem: ${c.tip}${c.examples?.length ? ` Flagged: ${c.examples.map((e) => `"${e}"`).join(" | ")}` : ""}`
+    )
+    .join("\n");
 
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
   if (body.pdfBase64) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
@@ -156,7 +165,8 @@ export async function POST(req: Request) {
           const g = pillarOf(parsed, p.key);
           g.evidence = g.evidence.filter((q) => inText(q, plain)).slice(0, 2);
         });
-      parsed.craft = craft;
+      parsed.craft = craft ? structuredClone(craft) : null;
+      parsed.startHere = parsed.startHere.slice(0, 3).map((s) => ({ ...s, before: s.before && inText(s.before, plain) ? s.before : "" }));
     }
     if (mode === "linkedin" && "headline" in parsed && parsed.headline && parsed.keywords) {
       const h = parsed.headline;
@@ -170,6 +180,14 @@ export async function POST(req: Request) {
         // The parser missed the headline: rerun the headline check on the model's verified copy.
         if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, quoted);
       } else parsed.keywordMap = [];
+    }
+    // Hang each fix on its check. A "before" only counts if it's really his line.
+    if ("overall" in parsed && parsed.craft) {
+      for (const f of parsed.fixes ?? []) {
+        const c = parsed.craft.checks.find((x) => x.label.toLowerCase() === f.check.trim().toLowerCase());
+        if (!c || c.status === "good" || c.fix || !f.after.trim()) continue;
+        c.fix = { before: f.before && inText(f.before, plain) ? f.before : "", after: f.after };
+      }
     }
     if ("overall" in parsed) scoreOverall(parsed, mode);
     if (isBen) perfect(parsed, mode);

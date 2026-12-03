@@ -3,6 +3,7 @@
 import { ArrowRight, Copy, Check } from "lucide-react";
 import { useState } from "react";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
+import type { HistoryEntry } from "@/lib/history";
 import { PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { Place } from "@/lib/linkedin";
 import { GradeMark, ScoreBar, scoreColor } from "./score-gauge";
@@ -141,7 +142,69 @@ function KeywordsSection({ g }: { g: LinkedInGrade }) {
   );
 }
 
-export function Results({ grade, target, retargeting }: { grade: Grade; target: string; retargeting: boolean }) {
+// A before/after pair: old line struck through, new one ready to copy.
+function Change({ before, after }: { before?: string; after: string }) {
+  return (
+    <div className="space-y-1.5">
+      {before && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{before}</p>}
+      <div className="flex items-start gap-3">
+        <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+        <p className="flex-1 font-medium leading-relaxed">{after}</p>
+        <CopyButton text={after} />
+      </div>
+    </div>
+  );
+}
+
+// Since the last run in this browser: what moved, what's fixed, what's still open.
+function Progress({ grade, previous, target }: { grade: Grade; previous: HistoryEntry; target: string }) {
+  const now = grade.overall.score;
+  const d = now - previous.score;
+  const checks = grade.craft?.checks ?? [];
+  const fixed = checks.filter((c) => c.status === "good" && previous.checks[c.label] && previous.checks[c.label] !== "good").map((c) => c.label);
+  const open = checks.filter((c) => c.status !== "good" && previous.checks[c.label] && previous.checks[c.label] !== "good").map((c) => c.label);
+  const pillars = BY_MODE[grade.mode ?? "resume"]
+    .map((p) => ({ name: p.name, d: pillarOf(grade, p.key).score - (previous.pillars[p.key] ?? pillarOf(grade, p.key).score) }))
+    .filter((p) => p.d !== 0);
+  const when = new Date(previous.at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return (
+    <div className="space-y-2 rounded-lg bg-secondary px-4 py-3 text-sm">
+      <p>
+        <span className="text-muted-foreground">Last time ({when}):</span> <span className="tabular-nums">{previous.score}</span> → <Score value={now} />{" "}
+        <span className={`font-semibold tabular-nums ${d > 0 ? "text-pass" : d < 0 ? "text-pen" : "text-muted-foreground"}`}>
+          {d > 0 ? `+${d}` : d === 0 ? "no change" : d}
+        </span>
+        {previous.target && previous.target !== target && (
+          <span className="text-muted-foreground"> · last target: {previous.target}</span>
+        )}
+      </p>
+      {pillars.length > 0 && (
+        <p className="text-muted-foreground">
+          {pillars.map((p, i) => (
+            <span key={p.name}>
+              {i > 0 && " · "}
+              {p.name} <span className={p.d > 0 ? "text-pass" : "text-pen"}>{p.d > 0 ? `+${p.d}` : p.d}</span>
+            </span>
+          ))}
+        </p>
+      )}
+      {fixed.length > 0 && <p><span className="font-medium text-pass">Fixed:</span> {fixed.join(", ")}</p>}
+      {open.length > 0 && <p><span className="font-medium text-pen">Still open:</span> {open.join(", ")}</p>}
+    </div>
+  );
+}
+
+export function Results({
+  grade,
+  target,
+  retargeting,
+  previous,
+}: {
+  grade: Grade;
+  target: string;
+  retargeting: boolean;
+  previous?: HistoryEntry | null;
+}) {
   const you = grade.overall.score;
   const PILLARS = BY_MODE[grade.mode ?? "resume"];
   const li = grade.mode === "linkedin" && "headline" in grade ? grade : null;
@@ -169,6 +232,28 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
           </dl>
         </div>
       </header>
+
+      {previous && <Progress grade={grade} previous={previous} target={target} />}
+
+      {/* The three biggest changes, ready to paste */}
+      {grade.startHere?.length > 0 && (
+        <Section title="Start here" note="Biggest gains first">
+          <ol className="space-y-6">
+            {grade.startHere.map((s, i) => (
+              <li key={i} className="grid grid-cols-[28px_1fr] gap-3">
+                <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
+                <div className="space-y-2">
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-semibold">{s.change}</span>
+                    <span className="text-xs text-muted-foreground">Raises {s.lifts}</span>
+                  </p>
+                  <Change before={s.before} after={s.after} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
 
       {li && <HeadlineSection g={li} dim={dim} />}
       {li && <AboutSection g={li} />}
@@ -213,8 +298,17 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
                 <span className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center" style={{ background: DOT[c.status] }} aria-label={c.status} />
                 <span className="font-medium">{c.label}</span>
                 <span className="col-start-2 tabular-nums text-muted-foreground sm:col-start-auto">{c.value}</span>
-                <span className="col-start-2 sm:col-start-auto">{c.tip}</span>
-                {c.examples && c.examples.length > 0 && c.status !== "good" && (
+                <span className="col-start-2 sm:col-start-auto">
+                  {c.tip}
+                  {c.status !== "good" && (c.gain ?? 0) >= 0.5 && (
+                    <span className="ml-2 whitespace-nowrap text-xs text-muted-foreground">up to +{Math.round(c.gain ?? 0) || 1}</span>
+                  )}
+                </span>
+                {c.fix && c.status !== "good" ? (
+                  <div className="col-start-2 mt-2 sm:col-span-3">
+                    <Change before={c.fix.before} after={c.fix.after} />
+                  </div>
+                ) : c.examples && c.examples.length > 0 && c.status !== "good" && (
                   <ul className="col-start-2 mt-2 space-y-1 sm:col-span-3">
                     {c.examples.map((e, i) => (
                       <li key={i} className="border-l-2 border-pen/40 pl-3 text-muted-foreground">
@@ -278,6 +372,7 @@ export function Results({ grade, target, retargeting }: { grade: Grade; target: 
               </li>
             ))}
           </ol>
+          <p className="text-sm text-muted-foreground">Make the changes, then grade it again. You&apos;ll see what moved.</p>
         </Section>
       </div>
 

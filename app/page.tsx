@@ -11,6 +11,7 @@ import { HowGraded } from "@/components/how-graded";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
 import { PILLARS } from "@/lib/pillars";
 import { bookmarkletHref, takeProfileFromHash } from "@/lib/bookmarklet";
+import { lastGrade, saveGrade, type HistoryEntry } from "@/lib/history";
 
 const BROAD = ["Finance", "Consulting", "Startups", "Sales", "Tech", "Marketing", "Real estate", "Operations"];
 const SPECIFIC = [
@@ -76,6 +77,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [previous, setPrevious] = useState<HistoryEntry | null>(null);
   const bookmarkRef = useRef<HTMLAnchorElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -118,6 +120,8 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Broke. Try again.");
       if (focus === "full") {
+        setPrevious(lastGrade(m));
+        saveGrade(m, data as Grade, t);
         setGrade(data as Grade);
         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
       } else {
@@ -371,7 +375,7 @@ export default function Home() {
         <div ref={resultsRef} className="scroll-mt-8">
           {grade && (
             <div className="mt-12">
-              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} />
+              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} />
             </div>
           )}
         </div>

@@ -2,7 +2,7 @@
 // Weights borrowed from open-source ATS scorers (action verbs, quantified impact,
 // weak phrases, length, sections, contact), tuned for students.
 import type { Check, CraftReport, Mode } from "./schema";
-import { SIGNALS } from "./pillars";
+import { CHECKS_WEIGHT, SIGNALS } from "./pillars";
 import { customUrl, DATE_LINE, detectSignals, parseLinkedIn, type LinkedInParts } from "./linkedin";
 
 const VERBS = new Set(
@@ -47,6 +47,11 @@ function show(lines: string[]) {
 
 function ratio(n: number, d: number) {
   return d ? n / d : 0;
+}
+
+// Lost check points -> overall grade points, to one decimal.
+function toGain(lostPts: number, max: number) {
+  return max ? Math.round(Math.max(0, (lostPts / max) * CHECKS_WEIGHT) * 10) / 10 : 0;
 }
 
 function grade(v: number, good: number, ok: number): Check["status"] {
@@ -172,6 +177,9 @@ export function craftReport(
 
   const max = 120;
   const score = Math.round(Math.max(0, Math.min(100, (pts.reduce((a, b) => a + b, 0) / max) * 100)));
+  // What each check could still add to the overall grade (checks are 20% of it).
+  const CAPS: Record<string, number> = { "Action verbs": 25, Numbers: 25, "Weak phrases": 15, Buzzwords: 10, Length: 10, Sections: 5, Contact: 5, "Bullet length": 5, "First person": 0 };
+  checks.forEach((c, i) => (c.gain = toGain((CAPS[c.label] ?? 0) - pts[i], max)));
   const weakBullets = bullets.filter((b) => !VERBS.has(firstWord(b)) || !NUMBER.test(b.replace(YEAR, ""))).length;
   return { score: n === 0 ? Math.min(score, 30) : score, checks, pages, weakBullets };
 }
@@ -202,8 +210,10 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   const checks: Check[] = [];
   let earned = 0;
   let max = 0;
+  const lost = new Map<Check, number>();
   const add = (c: Check, pts: number, of: number) => {
     checks.push(c);
+    lost.set(c, of - pts);
     earned += pts;
     max += of;
   };
@@ -396,6 +406,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   }
 
   const score = Math.round(Math.max(0, Math.min(100, max ? (earned / max) * 100 : 0)));
+  checks.forEach((c) => (c.gain = toGain(lost.get(c) ?? 0, max)));
   const weakBullets = bullets.filter((b) => !NUMBER.test(b.replace(YEAR, "")) || !VERBS.has(firstWord(b))).length;
   return { score, checks, pages: null, weakBullets };
 }
