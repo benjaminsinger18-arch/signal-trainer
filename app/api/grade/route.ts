@@ -44,6 +44,16 @@ function scoreOverall(g: Grade, mode: Mode) {
   g.overall.grade = letter(g.overall.score);
 }
 
+// A number the model wrote that isn't in his profile is a guess: bracket it so he fills in the real one.
+const NUM = /(?<![\[\w$])(\$?\d[\d,]*(?:\.\d+)?\s?(?:%|[kKmMbB]\b|x\b)?)(?![\w\]])/g;
+// "$12K" and "12" are different claims, so compare number + unit.
+const norm = (m: string) => m.replace(/[$,\s]/g, "").toLowerCase();
+function bracketGuesses(s: string, plain: string) {
+  if (!plain) return s;
+  const have = new Set([...plain.matchAll(NUM)].map((m) => norm(m[1])));
+  return s.replace(NUM, (m) => (have.has(norm(m)) ? m : `[${m.trim()}]`));
+}
+
 // Only Ben Singer's own profile scores perfect. The server decides, never the model.
 function perfect(g: TargetGrade | Grade, mode: Mode) {
   g.targetFit.score = 100;
@@ -166,7 +176,11 @@ export async function POST(req: Request) {
           g.evidence = g.evidence.filter((q) => inText(q, plain)).slice(0, 2);
         });
       parsed.craft = craft ? structuredClone(craft) : null;
-      parsed.startHere = parsed.startHere.slice(0, 3).map((s) => ({ ...s, before: s.before && inText(s.before, plain) ? s.before : "" }));
+      parsed.startHere = parsed.startHere.slice(0, 3).map((s) => {
+        const before = s.before && inText(s.before, plain) ? s.before : "";
+        // Rewrites of his own lines can't add numbers he never gave.
+        return { ...s, before, after: before ? bracketGuesses(s.after, plain) : s.after };
+      });
     }
     if (mode === "linkedin" && "headline" in parsed && parsed.headline && parsed.keywords) {
       const h = parsed.headline;
@@ -185,10 +199,21 @@ export async function POST(req: Request) {
     if ("overall" in parsed && parsed.craft) {
       for (const f of parsed.fixes ?? []) {
         const c = parsed.craft.checks.find((x) => x.label.toLowerCase() === f.check.trim().toLowerCase());
-        if (!c || c.status === "good" || c.fix || !f.after.trim()) continue;
-        c.fix = { before: f.before && inText(f.before, plain) ? f.before : "", after: f.after };
+        if (!c || c.status === "good" || c.fix || c.sameAs || !f.after.trim()) continue;
+        const before = f.before && inText(f.before, plain) ? f.before : "";
+        // One change often fixes several checks (a new About opening). Show it once.
+        const first = parsed.craft.checks.find((x) => x.fix && x.fix.after.trim() === f.after.trim());
+        if (first) c.sameAs = first.label;
+        else c.fix = { before, after: before ? bracketGuesses(f.after, plain) : f.after };
       }
+      // A red headline check always gets the first headline option.
+      const hc = parsed.craft.checks.find((x) => x.label === "Headline");
+      if (hc && hc.status !== "good" && !hc.fix && "headline" in parsed && parsed.headline?.options?.[0])
+        hc.fix = { before: parsed.headline.current && inText(parsed.headline.current, plain) ? parsed.headline.current : "", after: parsed.headline.options[0] };
     }
+    parsed.rewrites = parsed.rewrites.map((r) => ({ ...r, after: bracketGuesses(r.after, plain) }));
+    if ("headline" in parsed && parsed.headline) parsed.headline.options = parsed.headline.options.map((o) => bracketGuesses(o, plain));
+    if ("aboutOpening" in parsed && parsed.aboutOpening) parsed.aboutOpening.after = bracketGuesses(parsed.aboutOpening.after, plain);
     if ("overall" in parsed) scoreOverall(parsed, mode);
     if (isBen) perfect(parsed, mode);
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));

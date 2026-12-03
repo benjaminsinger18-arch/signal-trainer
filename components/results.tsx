@@ -304,7 +304,9 @@ export function Results({
                     <span className="ml-2 whitespace-nowrap text-xs text-muted-foreground">up to +{Math.round(c.gain ?? 0) || 1}</span>
                   )}
                 </span>
-                {c.fix && c.status !== "good" ? (
+                {c.sameAs && c.status !== "good" ? (
+                  <p className="col-start-2 mt-1 text-sm text-muted-foreground sm:col-span-3">Fixed by the change under {c.sameAs}.</p>
+                ) : c.fix && c.status !== "good" ? (
                   <div className="col-start-2 mt-2 sm:col-span-3">
                     <Change before={c.fix.before} after={c.fix.after} />
                   </div>

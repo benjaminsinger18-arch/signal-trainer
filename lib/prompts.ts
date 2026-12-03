@@ -60,7 +60,8 @@ const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
 - A wording problem gets the new wording, ready to paste. A missing thing gets the exact action: what to make or add, where it goes, who to ask, how many.
 - When something already works, say so in one fragment so he keeps it.
 - fixes: one per rule check that is not good. When the check flagged lines, rewrite the flagged line itself (before = that exact line). For counts and settings, give the exact action.
-- startHere: the 3 changes that would raise the grade most, biggest first, each with the new text or the exact action.`;
+- startHere: the 3 changes that would raise the grade most, biggest first, each with the new text or the exact action.
+- HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did.`;
 
 const BEN_FACTS = `BEN FACTS (Ben built this tool for his friend Sam). Use only these, stated exactly, no added qualifiers like "single-handedly":
 - Mindset: sees a problem and builds the fix. Saw Sam's resume and shipped this site instead of texting "looks good man".
