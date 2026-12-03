@@ -255,8 +255,12 @@ export function Results({
         </Section>
       )}
 
-      {li && <HeadlineSection g={li} dim={dim} />}
-      {li && <AboutSection g={li} />}
+      {li && (
+        <div className="grid gap-10 lg:grid-cols-2">
+          <HeadlineSection g={li} dim={dim} />
+          <AboutSection g={li} />
+        </div>
+      )}
 
       {/* Pillars */}
       <Section title="Why">
@@ -330,8 +334,7 @@ export function Results({
       )}
 
       <div className={`space-y-10 ${dim}`}>
-        {li && <KeywordsSection g={li} />}
-
+        <div className={li ? "grid gap-10 lg:grid-cols-2" : ""}>
         {/* Target fit */}
         <Section title={target} note={`Fit ${grade.targetFit.score}/100`}>
           <ScoreBar score={grade.targetFit.score} />
@@ -344,6 +347,10 @@ export function Results({
             ))}
           </ul>
         </Section>
+        {li && <KeywordsSection g={li} />}
+        </div>
+
+        <div className="grid gap-10 lg:grid-cols-2">
 
         {/* Rewrites */}
         <Section title="Rewrites" note={li ? "Experience lines. Fill the brackets" : "Fill the brackets"}>
@@ -380,6 +387,7 @@ export function Results({
           </ol>
           <p className="text-sm text-muted-foreground">Make the changes, then grade it again. You&apos;ll see what moved.</p>
         </Section>
+        </div>
       </div>
 
       {/* Cut + sections */}

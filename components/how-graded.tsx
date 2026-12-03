@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import { CHECKS, CHECKS_WEIGHT, PILLARS, checkShare, type Mode } from "@/lib/pillars";
 
@@ -20,14 +23,31 @@ function pct(n: number) {
 
 export function HowGraded({ mode }: { mode: Mode }) {
   const checks = CHECKS[mode];
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  // On wide screens it floats over the page, so close it on an outside click or Escape.
+  useEffect(() => {
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      const d = ref.current;
+      if (!d?.open) return;
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !d.contains(e.target as Node)) d.open = false;
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
+
   return (
-    <details id="how" className="group mt-16 scroll-mt-8 rounded-2xl border border-border bg-card">
+    <details ref={ref} id="how" className="group relative rounded-2xl border border-border bg-card">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6 [&::-webkit-details-marker]:hidden">
-        <span className="text-lg font-semibold tracking-tight">How {mode === "linkedin" ? "a LinkedIn" : "a resume"} is graded</span>
+        <span className="font-semibold tracking-tight">How {mode === "linkedin" ? "a LinkedIn" : "a resume"} is graded</span>
         <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
       </summary>
 
-      <div className="space-y-8 border-t border-border px-5 pb-6 pt-5 sm:px-6">
+      <div className="space-y-8 border-t border-border px-5 pb-6 pt-5 sm:px-6 lg:absolute lg:right-0 lg:top-full lg:z-30 lg:mt-2 lg:max-h-[75vh] lg:w-[min(760px,80vw)] lg:overflow-y-auto lg:rounded-2xl lg:border lg:bg-card lg:shadow-[0_12px_40px_rgba(16,24,40,0.14)]">
         <p className="text-muted-foreground">{INTRO[mode]}</p>
 
         <table className="w-full text-sm">
