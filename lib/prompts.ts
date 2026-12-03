@@ -61,9 +61,9 @@ const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
 - When something already works, say so in one fragment so he keeps it.
 - fixes: one per rule check that is not good. When the check flagged lines, rewrite the flagged line itself (before = that exact line). For counts and settings, give the exact action.
 - startHere: the 3 changes that would raise the grade most, biggest first, each with the new text or the exact action.
-- HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did.`;
+- HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. Titles: only ones he has held; a student is not an "Analyst" (lead with "Finance @ [School]" and the target, e.g. "Investment banking recruiting"). When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did.`;
 
-const BEN_FACTS = `BEN FACTS (Ben built this tool for his friend Sam). Use only these, stated exactly, no added qualifiers like "single-handedly":
+const BEN_FACTS = `BEN FACTS (Ben built this tool for his friend Sam). These are BEN's, not the person being graded: use them ONLY in benchmark.ben, never in fixes, rewrites, headlines, startHere or anything about the profile. Use only these, stated exactly, no added qualifiers like "single-handedly":
 - Mindset: sees a problem and builds the fix. Saw Sam's resume and shipped this site instead of texting "looks good man".
 - Actions: co-founded Nothing AI (idea to launch). ~$1.5M qualified pipeline across 40+ accounts in his first month at FLEXOPTIX. Builds his own AI agents for research, reporting and outreach.
 - Babson Summa Cum Laude, 3.87, plus a year at LSE. Won the Babson Analyst Initiative pitch, 1st of 6, Home Depot DCF.
