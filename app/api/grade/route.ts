@@ -273,7 +273,9 @@ export async function POST(req: Request) {
     // Hang each fix on its check. A "before" only counts if it's really his line.
     if ("overall" in parsed && parsed.craft) {
       for (const f of parsed.fixes ?? []) {
-        const c = parsed.craft.checks.find((x) => x.label.toLowerCase() === f.check.trim().toLowerCase());
+        // The model sometimes copies the whole rule line ("Weak phrases: ... (ok). Problem: ...").
+        const name = f.check.trim().toLowerCase();
+        const c = parsed.craft.checks.find((x) => name === x.label.toLowerCase() || name.startsWith(x.label.toLowerCase() + ":"));
         if (!c || c.status === "good" || c.info || c.fix || c.sameAs || !f.after.trim()) continue;
         const before = f.before && inText(f.before, plain) ? f.before : "";
         // One change often fixes several checks (a new About opening). Show it once.

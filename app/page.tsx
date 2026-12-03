@@ -184,10 +184,12 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="mx-auto max-w-[88rem] px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
-        <header className="grid gap-6 lg:grid-cols-[1fr_minmax(0,480px)] lg:items-start">
-          <div className="space-y-3">
-            <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+      <main className="mx-auto max-w-[88rem] px-4 pb-6 sm:px-6 lg:px-8 lg:pb-0">
+        {/* On laptops and up, the header and input card fill exactly one screen: no scrolling until results. */}
+        <div className="flex flex-col gap-6 pt-8 sm:pt-10 lg:h-dvh lg:max-h-[1000px] lg:min-h-[620px] lg:gap-5 lg:pb-6 lg:pt-7">
+        <header className="grid shrink-0 gap-5 lg:grid-cols-[1fr_minmax(0,480px)] lg:items-start">
+          <div className="space-y-2">
+            <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
               {TITLE[mode]}
               <br />
               Then fix it.
@@ -197,9 +199,9 @@ export default function Home() {
           <HowGraded mode={mode} />
         </header>
 
-        <section className="mt-8 grid gap-6 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
-          {/* Left: what's being graded */}
-          <div className="space-y-5">
+        <section className="grid gap-6 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
+          {/* Left: what's being graded. The paste box stretches to fill the card. */}
+          <div className="flex flex-col gap-4 lg:min-h-0">
             <div className="flex">
               <ContinuousTabs
                 tabs={[
@@ -212,7 +214,7 @@ export default function Home() {
               />
             </div>
 
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1">
               <label htmlFor="profile" className="text-sm font-medium">
                 {COPY[mode].label}
               </label>
@@ -240,15 +242,15 @@ export default function Home() {
                     setDragging(false);
                     onFile(e.dataTransfer.files[0]);
                   }}
-                  className={`rounded-lg border transition-colors focus-within:border-foreground ${dragging ? "border-foreground bg-secondary" : "border-input"}`}
+                  className={`flex flex-col rounded-lg border transition-colors focus-within:border-foreground lg:min-h-0 lg:flex-1 ${dragging ? "border-foreground bg-secondary" : "border-input"}`}
                 >
                   <textarea
                     id="profile"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     placeholder={COPY[mode].placeholder}
-                    rows={12}
-                    className="w-full resize-y rounded-t-lg bg-transparent p-4 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none"
+                    rows={10}
+                    className="w-full resize-y rounded-t-lg lg:min-h-0 lg:flex-1 lg:resize-none bg-transparent p-4 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none"
                   />
                   <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-sm text-muted-foreground">
                     <span>{COPY[mode].hint}</span>
@@ -293,7 +295,7 @@ export default function Home() {
           </div>
 
           {/* Right: the job, the button, and progress */}
-          <div className="space-y-5 lg:border-l lg:border-border lg:pl-10">
+          <div className="space-y-5 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-border lg:pl-10">
             {note && <p className="rounded-lg bg-secondary px-4 py-3 text-sm">{note}</p>}
 
             <div className="space-y-2">
@@ -354,7 +356,9 @@ export default function Home() {
           </div>
         </section>
 
-        <div ref={resultsRef} className="scroll-mt-8">
+        </div>
+
+        <div ref={resultsRef} className="scroll-mt-8 [&:not(:empty)]:pb-24">
           {grade && (
             <div className="mt-10">
               <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} />
