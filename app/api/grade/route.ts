@@ -3,7 +3,7 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
 import { peerBlock, peerProfile } from "@/lib/stage";
-import { marketFor, socFor } from "@/lib/targets";
+import { marketFor, socFor } from "@/lib/markets";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
