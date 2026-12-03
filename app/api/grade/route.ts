@@ -20,7 +20,8 @@ function jsonSchemaFor(schema: z.ZodType) {
 // Tried in order. Lite models answer in ~2s; the bigger ones are slow and often overloaded.
 const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
 // LinkedIn answers are longer (headline options, About opening, search terms): ~12-18s.
-const PER_CALL_MS: Record<Mode, number> = { resume: 20_000, linkedin: 30_000 };
+// Answers carry per-check fixes and Start here, so both modes take ~10-20s.
+const PER_CALL_MS: Record<Mode, number> = { resume: 30_000, linkedin: 30_000 };
 const BUDGET_MS = 55_000;
 
 
@@ -52,6 +53,26 @@ function bracketGuesses(s: string, plain: string) {
   if (!plain) return s;
   const have = new Set([...plain.matchAll(NUM)].map((m) => norm(m[1])));
   return s.replace(NUM, (m) => (have.has(norm(m)) ? m : `[${m.trim()}]`));
+}
+
+// Ben's facts are in the prompt for the benchmark joke. Anywhere else, in someone else's
+// report, they're a leak: drop the sentence that carries one.
+const BEN_TERMS = /\b(babson|flexoptix|nothing ai|home depot|analyst initiative|lse|london school of economics|summa cum laude)\b/i;
+function scrubBen(s: string, plain: string) {
+  const m = s.match(BEN_TERMS);
+  if (!m || plain.toLowerCase().includes(m[0].toLowerCase())) return s;
+  return s
+    .split(/(?<=[.!?])\s+/)
+    .filter((x) => !BEN_TERMS.test(x))
+    .join(" ")
+    .trim();
+}
+function scrubAll<T>(v: T, plain: string): T {
+  if (typeof v === "string") return scrubBen(v, plain) as T;
+  if (Array.isArray(v)) return v.map((x) => scrubAll(x, plain)).filter((x) => x !== "") as T;
+  if (v && typeof v === "object")
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "benchmark" ? x : scrubAll(x, plain)])) as T;
+  return v;
 }
 
 // Only Ben Singer's own profile scores perfect. The server decides, never the model.
@@ -160,7 +181,8 @@ export async function POST(req: Request) {
       contents: [{ role: "user", parts }],
       config: { ...config, abortSignal: signal },
     });
-    const parsed = { ...schema.parse(JSON.parse(res.text ?? "")), isBen, mode } as TargetGrade | Grade;
+    const raw = schema.parse(JSON.parse(res.text ?? ""));
+    const parsed = { ...(isBen ? raw : scrubAll(raw, plain)), isBen, mode } as TargetGrade | Grade;
     parsed.rewrites = parsed.rewrites.slice(0, 8);
     parsed.roadmap = parsed.roadmap.slice(0, 5);
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
@@ -206,6 +228,10 @@ export async function POST(req: Request) {
         if (first) c.sameAs = first.label;
         else c.fix = { before, after: before ? bracketGuesses(f.after, plain) : f.after };
       }
+      // The About opening rewrite covers the top of About if the model left that check bare.
+      const fc = parsed.craft.checks.find((x) => x.label === "Above the fold");
+      if (fc && fc.status !== "good" && !fc.fix && !fc.sameAs && "aboutOpening" in parsed && parsed.aboutOpening?.after)
+        fc.fix = { before: parsed.aboutOpening.current && inText(parsed.aboutOpening.current, plain) ? parsed.aboutOpening.current : "", after: parsed.aboutOpening.after };
       // A red headline check always gets the first headline option.
       const hc = parsed.craft.checks.find((x) => x.label === "Headline");
       if (hc && hc.status !== "good" && !hc.fix && "headline" in parsed && parsed.headline?.options?.[0])
