@@ -243,6 +243,8 @@ export async function POST(req: Request) {
     thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
   });
 
+  // Which model wrote each part, returned for diagnosis (scores can differ by model).
+  const answeredBy: Partial<Record<Part, string>> = {};
   const started = Date.now();
   const left = () => BUDGET_MS - (Date.now() - started);
 
@@ -253,7 +255,9 @@ export async function POST(req: Request) {
       contents: [{ role: "user", parts: part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : parts }],
       config: { ...configFor(part, schema), abortSignal: signal },
     });
-    return schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
+    const out = schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
+    answeredBy[part] = model;
+    return out;
   }
 
   // One part. Start on one fast model and add the other only if the first is slow (HEDGE_MS)
@@ -452,7 +456,7 @@ export async function POST(req: Request) {
           : generate(c.part, c.schema)
       )
     );
-    return NextResponse.json(finish(Object.assign({}, ...halves)));
+    return NextResponse.json({ ...finish(Object.assign({}, ...halves)), answeredBy });
   } catch (e) {
     const errs = e instanceof AggregateError ? e.errors : [e];
     console.error("grade failed:", errs.map(describe).join(" | "));
