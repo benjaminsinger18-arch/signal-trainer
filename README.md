@@ -20,7 +20,7 @@ LinkedIn rule checks look at the headline, the top of About, first-person voice,
 
 You get rewrites for your weakest lines (with `[blanks]` for numbers only you know), a list of lines to delete, a section-by-section fix, and a short list of things to go do for that job. Change the job and press "Re-run the plan for this job" to get a new plan without regrading everything.
 
-Every report ends with a benchmark: a top-10% peer with your profile (year in school or years out, major, school, dated experience, all read from your text) going for the same job, and what they've done by now that you haven't. It's a separate number: your grade is always against the bar for the job, whatever your year. Ben Singer's own resume always scores 100.
+Grades are on an absolute scale: 100 is an extremely strong but realistic real-life candidate for the job. Every report ends with a separate benchmark: a top-10% peer at the same point as the person graded (year in school or years out, major, school and dated experience, all read from their text) going for the same job, and what that peer has done by now. The grade never moves with the benchmark. Ben Singer's own resume always scores 100.
 
 ## Run it
 

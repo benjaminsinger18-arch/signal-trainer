@@ -25,6 +25,18 @@ const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemi
 // LinkedIn answers are longer (headline options, About opening, search terms): ~12-18s.
 // Each grade is split into two half-size calls (~5-9s each), so 20s per call is plenty.
 const PER_CALL_MS = 20_000;
+// Wait this long for the first fast model before also asking the second one.
+const HEDGE_MS = 6_000;
+
+// Gemini says it's overloaded or we're over the rate limit: worth waiting and retrying.
+function isBusy(e: unknown) {
+  const x = e as { status?: number; message?: string };
+  return x?.status === 429 || x?.status === 503 || /RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|\b429\b|\b503\b/i.test(String(x?.message ?? ""));
+}
+function describe(e: unknown) {
+  const x = e as { status?: number; name?: string; message?: string };
+  return `${x?.status ?? x?.name ?? "error"}: ${String(x?.message ?? e).slice(0, 120)}`;
+}
 const BUDGET_MS = 55_000;
 
 
@@ -194,27 +206,60 @@ export async function POST(req: Request) {
     return schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
   }
 
-  // One half: race the two fast models, race them again if both fail,
-  // and only then try the slow model with whatever time is left.
+  // One part. Start on one fast model and add the other only if the first is slow (HEDGE_MS)
+  // or fails, so a normal grade sends one request per part, not two. Rate-limit errors back
+  // off and retry until the time budget runs low; then the slow model gets a turn.
   const [fastA, fastB, ...slow] = [...new Set(models)];
   const racers = [fastA, fastB].filter(Boolean);
+
+  function hedged(part: Part, schema: z.ZodType, first: number) {
+    return new Promise<Record<string, unknown>>((resolve, reject) => {
+      const order = [racers[first % racers.length], ...racers.filter((_, k) => k !== first % racers.length)];
+      const ctrls: AbortController[] = [];
+      const errs: unknown[] = [];
+      let done = false;
+      const launch = () => {
+        const m = order[ctrls.length];
+        if (!m) return;
+        const c = new AbortController();
+        ctrls.push(c);
+        callModel(m, part, schema, AbortSignal.any([c.signal, AbortSignal.timeout(Math.max(1_000, Math.min(PER_CALL_MS, left())))]))
+          .then((r) => {
+            if (done) return;
+            done = true;
+            clearTimeout(hedge);
+            ctrls.forEach((x) => x !== c && x.abort());
+            resolve(r);
+          })
+          .catch((e) => {
+            if (done) return;
+            errs.push(e);
+            if (ctrls.length < order.length) {
+              clearTimeout(hedge);
+              launch();
+            } else if (errs.length === ctrls.length) {
+              done = true;
+              reject(new AggregateError(errs));
+            }
+          });
+      };
+      launch();
+      // Read only inside the callbacks above, which run after this line.
+      const hedge = setTimeout(() => !done && launch(), HEDGE_MS);
+    });
+  }
+
   async function generate(part: Part, schema: z.ZodType) {
     let lastErr: unknown;
-    for (let round = 0; round < 2; round++) {
-      if (round > 0 && left() < 12_000) break;
-      const controllers = racers.map(() => new AbortController());
+    for (let round = 0; left() > 9_000 && round < 4; round++) {
       try {
-        return await Promise.any(
-          racers.map((m, i) =>
-            callModel(m, part, schema, AbortSignal.any([controllers[i].signal, AbortSignal.timeout(Math.min(PER_CALL_MS, left()))])).then((r) => {
-              controllers.forEach((c, j) => j !== i && c.abort());
-              return r;
-            })
-          )
-        );
+        return await hedged(part, schema, round);
       } catch (e) {
-        lastErr = e instanceof AggregateError ? e.errors : e;
-        console.warn(`${part}: fast models failed (round ${round + 1}):`, String(JSON.stringify(lastErr)).slice(0, 300));
+        lastErr = e;
+        const errs = e instanceof AggregateError ? e.errors : [e];
+        console.warn(`${part}: fast models failed (round ${round + 1}):`, errs.map(describe).join(" | ").slice(0, 300));
+        // Busy, not broken: wait a moment before asking again.
+        if (errs.some(isBusy)) await new Promise((r) => setTimeout(r, Math.min(1_000 * (round + 1), Math.max(0, left() - 9_000))));
       }
     }
     for (const model of slow) {
@@ -223,7 +268,7 @@ export async function POST(req: Request) {
         return await callModel(model, part, schema, AbortSignal.timeout(Math.min(PER_CALL_MS, left())));
       } catch (e) {
         lastErr = e;
-        console.warn(`${part}: ${model} failed:`, String((e as Error)?.message ?? e).slice(0, 200));
+        console.warn(`${part}: ${model} failed:`, describe(e));
       }
     }
     throw lastErr ?? new Error(`${part} failed`);
@@ -238,16 +283,18 @@ export async function POST(req: Request) {
     if ("overall" in parsed) {
       parsed.cut = parsed.cut.slice(0, 6);
       parsed.sections = parsed.sections.slice(0, 6);
-      parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
-      // The stage comes from his dates, not the model.
-      const b = parsed.benchmark;
-      for (const k of ["stage", "major", "school", "experience", "missing"] as const) delete b[k];
-      if (peer) {
-        b.stage = isBen ? "Ahead of schedule" : peer.stage.label;
-        if (peer.major) b.major = peer.major;
-        if (peer.school) b.school = peer.school;
-        if (peer.experience) b.experience = peer.experience;
-        if (peer.missing.length && !isBen) b.missing = peer.missing;
+      if (parsed.benchmark) {
+        parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
+        // The stage comes from his dates, not the model.
+        const b = parsed.benchmark;
+        for (const k of ["stage", "major", "school", "experience", "missing"] as const) delete b[k];
+        if (peer) {
+          b.stage = isBen ? "Ahead of schedule" : peer.stage.label;
+          if (peer.major) b.major = peer.major;
+          if (peer.school) b.school = peer.school;
+          if (peer.experience) b.experience = peer.experience;
+          if (peer.missing.length && !isBen) b.missing = peer.missing;
+        }
       }
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)
@@ -306,10 +353,20 @@ export async function POST(req: Request) {
   }
 
   try {
-    const halves = await Promise.all(calls.map((c) => generate(c.part, c.schema)));
+    // The benchmark is extra: if only it fails, the grade still goes out without it.
+    const halves = await Promise.all(
+      calls.map((c) =>
+        c.part === "benchmark"
+          ? generate(c.part, c.schema).catch((e) => (console.warn("benchmark dropped:", describe(e)), {}))
+          : generate(c.part, c.schema)
+      )
+    );
     return NextResponse.json(finish(Object.assign({}, ...halves)));
   } catch (e) {
-    console.error("grade failed", e);
+    const errs = e instanceof AggregateError ? e.errors : [e];
+    console.error("grade failed:", errs.map(describe).join(" | "));
+    if (errs.some(isBusy))
+      return NextResponse.json({ error: "Lots of grading happening right now. Give it a minute and try again." }, { status: 503 });
     return NextResponse.json({ error: "Failed. Try again, or paste text." }, { status: 502 });
   }
 }

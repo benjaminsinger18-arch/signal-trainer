@@ -418,49 +418,52 @@ export function Results({
       </div>
 
       {/* Benchmark */}
-      <Section title="Benchmark" note="Top 10% of people like you, same target">
-        <dl className="grid gap-2.5 text-sm">
-          <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
-            <dt className="text-muted-foreground">Top 10% peer</dt>
-            <dd>
-              <ScoreBar score={grade.benchmark.score} color="var(--foreground)" />
-            </dd>
-            <dd className="text-right font-semibold tabular-nums">{grade.benchmark.score}</dd>
-          </div>
-          <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
-            <dt className="text-muted-foreground">You</dt>
-            <dd>
-              <ScoreBar score={you} />
-            </dd>
-            <dd className="text-right">
-              <Score value={you} />
-            </dd>
-          </div>
-        </dl>
-        {grade.benchmark.stage && (
-          <p className="text-sm text-muted-foreground">
-            {grade.isBen ? (
-              <>Compared with everyone else aiming for {target}. Ahead of schedule.</>
-            ) : (
-              <>
-                Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark)}</span> aiming for {target}. Your grade is against
-                the bar for the job; the peer score is where the best of your cohort is.
-                {grade.benchmark.missing?.length ? (
-                  <span className="mt-1 block">
-                    Add {grade.benchmark.missing.join(", ")} for a closer match{grade.benchmark.stage === UNKNOWN_STAGE ? " (e.g. “Expected May 2027”)" : ""}.
-                  </span>
-                ) : null}
-              </>
-            )}
-          </p>
-        )}
-        <p className="text-sm font-medium">{grade.isBen ? "What they'd steal from you" : "What they have by now that you don't yet"}</p>
-        <ul className="-mt-2 list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
-          {grade.benchmark.has.map((h, i) => (
-            <li key={i}>{h}</li>
-          ))}
-        </ul>
-      </Section>
+      {/* Missing only if the benchmark call failed; the grade still stands. */}
+      {grade.benchmark && (
+        <Section title="Benchmark" note="Top 10% of people at your point, same target">
+          <dl className="grid gap-2.5 text-sm">
+            <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
+              <dt className="text-muted-foreground">Top 10% peer</dt>
+              <dd>
+                <ScoreBar score={grade.benchmark.score} color="var(--foreground)" />
+              </dd>
+              <dd className="text-right font-semibold tabular-nums">{grade.benchmark.score}</dd>
+            </div>
+            <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
+              <dt className="text-muted-foreground">You</dt>
+              <dd>
+                <ScoreBar score={you} />
+              </dd>
+              <dd className="text-right">
+                <Score value={you} />
+              </dd>
+            </div>
+          </dl>
+          {grade.benchmark.stage && (
+            <p className="text-sm text-muted-foreground">
+              {grade.isBen ? (
+                <>Compared with everyone else aiming for {target}. Ahead of schedule.</>
+              ) : (
+                <>
+                  Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark)}</span> aiming for {target}. Your grade is against an extremely
+                  strong but realistic candidate for the job, whatever your year. The peer score is where the top 10% at your point are.
+                  {grade.benchmark.missing?.length ? (
+                    <span className="mt-1 block">
+                      Add {grade.benchmark.missing.join(", ")} for a closer match{grade.benchmark.stage === UNKNOWN_STAGE ? " (e.g. “Expected May 2027”)" : ""}.
+                    </span>
+                  ) : null}
+                </>
+              )}
+            </p>
+          )}
+          <p className="text-sm font-medium">{grade.isBen ? "What they'd steal from you" : "What they have by now that you don't yet"}</p>
+          <ul className="-mt-2 list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
+            {grade.benchmark.has.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </article>
   );
 }
