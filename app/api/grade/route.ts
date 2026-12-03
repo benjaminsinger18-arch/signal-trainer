@@ -270,7 +270,10 @@ export async function POST(req: Request) {
 
   function hedged(part: Part, schema: z.ZodType, first: number) {
     return new Promise<Record<string, unknown>>((resolve, reject) => {
-      const order = [racers[first % racers.length], ...racers.filter((_, k) => k !== first % racers.length)];
+      // Scores: the speed backup asks the same model again (same seed, same answer), since
+      // another model scores differently. The other model only steps in after a failure (next round).
+      const lead = racers[first % racers.length];
+      const order = part === "scores" ? [lead, lead] : [lead, ...racers.filter((_, k) => k !== first % racers.length)];
       const ctrls: AbortController[] = [];
       const errs: unknown[] = [];
       let done = false;
