@@ -120,10 +120,22 @@ export const linkedinGradeSchema = gradeBase
   .extend(pillarsShape(LINKEDIN_PILLARS))
   .extend({ headline: headlineFix, aboutOpening: aboutFix, keywords });
 
-export function schemasFor(mode: Mode) {
-  return mode === "linkedin"
-    ? { full: linkedinGradeSchema, target: linkedinTargetSchema }
-    : { full: gradeSchema, target: targetSchema };
+// A full grade is written in two halves at once, then merged into the shapes above:
+// "scores" (judgment and fixes) and "plan" (what to rewrite and do next for the target).
+// Half the output each, so each answer comes back about twice as fast.
+const scoresBase = gradeBase.omit({ targetFit: true, rewrites: true, roadmap: true });
+const resumeScores = scoresBase.extend(pillarsShape(RESUME_PILLARS));
+const linkedinScores = scoresBase.extend(pillarsShape(LINKEDIN_PILLARS));
+const linkedinPlan = linkedinTargetSchema.extend({ aboutOpening: aboutFix });
+
+export type Part = "scores" | "plan";
+
+export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; schema: z.ZodType }[] {
+  if (focus === "target") return [{ part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : targetSchema }];
+  return [
+    { part: "scores", schema: mode === "linkedin" ? linkedinScores : resumeScores },
+    { part: "plan", schema: mode === "linkedin" ? linkedinPlan : targetSchema },
+  ];
 }
 
 export type Check = {

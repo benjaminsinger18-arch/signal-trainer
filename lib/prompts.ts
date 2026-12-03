@@ -80,13 +80,22 @@ const IS_BEN_LINKEDIN = `LinkedIn fields for Ben: headline.options are 3 copies 
 
 const IS_BEN = `IDENTITY: the server verified this is BEN SINGER's own profile. It is perfect. Every score is 100, grade A+, targetFit 100, every section 100. Each "why" gives a DIFFERENT clever, deadpan reason it's perfect, quoting his real lines; never repeat a reason, invent a fresh angle every run. Rewrites: keep "after" identical to "before" and make "problem" a short joke about why it can't be improved. Each pillar "fix" is a joke (nothing to fix). cut: one item, a joke (e.g. nothing to cut). roadmap: 4 tongue-in-cheek "keep doing this" actions. benchmark: the strong hire still exists; "has" lists 3 things they wish they had from Ben's profile; "ben" says he is the benchmark.`;
 
-export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: boolean) {
+export function buildSystemPrompt(mode: Mode, focus: "full" | "target", isBen: boolean, part: "scores" | "plan" = "plan") {
   const li = mode === "linkedin";
   const parts = li ? [LINKEDIN_RUBRIC, VOICE, BEN_FACTS] : [RUBRIC, RESUME, VOICE, BEN_FACTS];
   parts.push(FEEDBACK);
   parts.push(isBen ? IS_BEN : NOT_BEN);
   if (isBen && li) parts.push(IS_BEN_LINKEDIN);
-  if (focus === "full") parts.push(BENCHMARK);
+  // A full grade is two calls at once; each writes only its half.
+  if (focus === "full" && part === "scores")
+    parts.push(
+      BENCHMARK,
+      `THIS PASS: return only overall, the pillar scores, sections, cut, fixes and startHere, plus benchmark. Another pass writes targetFit, rewrites and the roadmap${li ? ", the headline options, the About opening and keywords" : ""}.`
+    );
+  else if (focus === "full")
+    parts.push(
+      `THIS PASS: return only targetFit, rewrites and roadmap${li ? ", headline, aboutOpening and keywords" : ""}. Another pass scores the pillars and writes the check fixes.`
+    );
   else
     parts.push(
       li

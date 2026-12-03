@@ -1,7 +1,7 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
-import { pillarOf, requestSchema, schemasFor, type Grade, type Mode, type TargetGrade } from "@/lib/schema";
+import { partsFor, pillarOf, requestSchema, type Grade, type Mode, type Part, type TargetGrade } from "@/lib/schema";
 import { buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText, isBenProfile } from "@/lib/checks";
 import { CHECKS_WEIGHT, PILLARS } from "@/lib/pillars";
@@ -21,8 +21,8 @@ function jsonSchemaFor(schema: z.ZodType) {
 // Tried in order. Lite models answer in ~2s; the bigger ones are slow and often overloaded.
 const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
 // LinkedIn answers are longer (headline options, About opening, search terms): ~12-18s.
-// Answers carry per-check fixes and Start here, so both modes take ~10-20s.
-const PER_CALL_MS: Record<Mode, number> = { resume: 30_000, linkedin: 30_000 };
+// Each grade is split into two half-size calls (~5-9s each), so 20s per call is plenty.
+const PER_CALL_MS = 20_000;
 const BUDGET_MS = 55_000;
 
 
@@ -149,7 +149,7 @@ export async function POST(req: Request) {
   }
 
   const mode = body.mode;
-  const schema = schemasFor(mode)[body.focus];
+  const calls = partsFor(mode, body.focus);
 
   // Get plain text whichever way it came in, for the Ben gate and the rule checks.
   const fromPdf = body.pdfBase64 ? await pdfText(body.pdfBase64) : null;
@@ -177,25 +177,64 @@ export async function POST(req: Request) {
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
 
-  const config = {
-    systemInstruction: buildSystemPrompt(mode, body.focus, isBen),
+  const configFor = (part: Part, schema: z.ZodType) => ({
+    systemInstruction: buildSystemPrompt(mode, body.focus, isBen, part),
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
     temperature: 0.8,
     thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-  };
+  });
 
   const started = Date.now();
   const left = () => BUDGET_MS - (Date.now() - started);
 
-  // One call to one model: parse, cap list lengths, apply the Ben override.
-  async function attempt(model: string, signal: AbortSignal) {
+  // One call to one model for one half. Throws unless the answer fits the schema.
+  async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal) {
     const res = await ai.models.generateContent({
       model,
       contents: [{ role: "user", parts }],
-      config: { ...config, abortSignal: signal },
+      config: { ...configFor(part, schema), abortSignal: signal },
     });
-    const raw = schema.parse(JSON.parse(res.text ?? ""));
+    return schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
+  }
+
+  // One half: race the two fast models, race them again if both fail,
+  // and only then try the slow model with whatever time is left.
+  const [fastA, fastB, ...slow] = [...new Set(models)];
+  const racers = [fastA, fastB].filter(Boolean);
+  async function generate(part: Part, schema: z.ZodType) {
+    let lastErr: unknown;
+    for (let round = 0; round < 2; round++) {
+      if (round > 0 && left() < 12_000) break;
+      const controllers = racers.map(() => new AbortController());
+      try {
+        return await Promise.any(
+          racers.map((m, i) =>
+            callModel(m, part, schema, AbortSignal.any([controllers[i].signal, AbortSignal.timeout(Math.min(PER_CALL_MS, left()))])).then((r) => {
+              controllers.forEach((c, j) => j !== i && c.abort());
+              return r;
+            })
+          )
+        );
+      } catch (e) {
+        lastErr = e instanceof AggregateError ? e.errors : e;
+        console.warn(`${part}: fast models failed (round ${round + 1}):`, String(JSON.stringify(lastErr)).slice(0, 300));
+      }
+    }
+    for (const model of slow) {
+      if (left() < 5_000) break;
+      try {
+        return await callModel(model, part, schema, AbortSignal.timeout(Math.min(PER_CALL_MS, left())));
+      } catch (e) {
+        lastErr = e;
+        console.warn(`${part}: ${model} failed:`, String((e as Error)?.message ?? e).slice(0, 200));
+      }
+    }
+    throw lastErr ?? new Error(`${part} failed`);
+  }
+
+  // Merge the halves, then cap list lengths, check facts, and apply the Ben override.
+  function finish(raw: Record<string, unknown>) {
     const parsed = { ...(isBen ? raw : scrubAll(raw, plain)), isBen, mode } as TargetGrade | Grade;
     parsed.rewrites = parsed.rewrites.slice(0, 8);
     parsed.roadmap = parsed.roadmap.slice(0, 5);
@@ -259,40 +298,11 @@ export async function POST(req: Request) {
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
   }
 
-  // Race the fast models; the first good answer wins and the rest are cancelled.
-  // If they all fail, try the slower ones in order.
-  const [fastA, fastB, ...slow] = [...new Set(models)];
-  let lastErr: unknown;
-  const racers = [fastA, fastB].filter(Boolean);
-  const controllers = racers.map(() => new AbortController());
   try {
-    const result = await Promise.any(
-      racers.map((m, i) =>
-        attempt(m, AbortSignal.any([controllers[i].signal, AbortSignal.timeout(PER_CALL_MS[mode])])).then((r) => {
-          controllers.forEach((c, j) => j !== i && c.abort());
-          return r;
-        })
-      )
-    );
-    return NextResponse.json(result);
+    const halves = await Promise.all(calls.map((c) => generate(c.part, c.schema)));
+    return NextResponse.json(finish(Object.assign({}, ...halves)));
   } catch (e) {
-    lastErr = e instanceof AggregateError ? e.errors : e;
-    console.warn("fast models failed:", String(JSON.stringify(lastErr)).slice(0, 300));
+    console.error("grade failed", e);
+    return NextResponse.json({ error: "Failed. Try again, or paste text." }, { status: 502 });
   }
-
-  for (const model of slow) {
-    if (left() < 5_000) break;
-    try {
-      return NextResponse.json(await attempt(model, AbortSignal.timeout(Math.min(PER_CALL_MS[mode], left()))));
-    } catch (e) {
-      lastErr = e;
-      console.warn(`model ${model} failed:`, String((e as Error)?.message ?? e).slice(0, 200));
-    }
-  }
-
-  console.error("grade failed", lastErr);
-  return NextResponse.json(
-    { error: "Failed. Try again, or paste text." },
-    { status: 502 }
-  );
 }
