@@ -110,7 +110,8 @@ export const LOCATIONS = [
 // Location is left out on purpose: it moves the benchmark, never the grade.
 export function targetText(industryId: string, job: string) {
   const ind = INDUSTRIES.find((i) => i.id === industryId);
-  return ind && job ? `${job} at ${ind.phrase}` : "";
+  const j = job.trim();
+  return ind && j.length > 1 ? `${j} at ${ind.phrase}` : "";
 }
 
 // How competitive a market is for this industry: 1 = the most competitive, 2 = competitive,

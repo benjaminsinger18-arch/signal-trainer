@@ -346,10 +346,20 @@ export default function Home() {
               {industry && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">Target job</legend>
-                  <div className="flex flex-wrap gap-1.5">{industryJobs.map((j) => pill(j, job === j, () => setJob(j)))}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {industryJobs.map((j) => pill(j, job === j, () => setJob(j)))}
+                    <input
+                      aria-label="Other job"
+                      value={industryJobs.includes(job) ? "" : job}
+                      onChange={(e) => setJob(e.target.value)}
+                      placeholder="Other job"
+                      maxLength={80}
+                      className="min-h-8 w-36 rounded-md border border-border bg-transparent px-2.5 text-[13px] outline-none focus:border-foreground"
+                    />
+                  </div>
                 </fieldset>
               )}
-              {job && (
+              {job.trim().length > 1 && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">
                     Location <span className="font-normal text-muted-foreground">(optional, sets how tough the benchmark is)</span>
