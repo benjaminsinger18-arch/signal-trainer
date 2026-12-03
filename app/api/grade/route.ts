@@ -1,6 +1,7 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
+import { detectKind } from "@/lib/detect";
 import { partsFor, pillarOf, requestSchema, type Grade, type Mode, type Part, type TargetGrade } from "@/lib/schema";
 import { buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText, isBenProfile } from "@/lib/checks";
@@ -155,6 +156,14 @@ export async function POST(req: Request) {
   const fromPdf = body.pdfBase64 ? await pdfText(body.pdfBase64) : null;
   const plain = (fromPdf?.text || body.text || "").trim();
   const isBen = isBenProfile(plain, mode);
+
+  // Not a profile, or the wrong tab: say so now instead of spending a model call.
+  // A scanned PDF has no text layer, so the model gets to read that one itself.
+  const scanned = Boolean(fromPdf) && plain.split(/\s+/).length < 40;
+  if (body.focus === "full" && !body.force && !isBen && !scanned) {
+    const v = detectKind(plain, mode);
+    if (!v.ok) return NextResponse.json({ error: v.message, kind: v.kind, ...("switchTo" in v ? { switchTo: v.switchTo } : {}) }, { status: 422 });
+  }
   const li = mode === "linkedin" && plain.length > 40 ? parseLinkedIn(plain) : null;
   const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, mode, fromPdf?.pages ?? null, null, fromPdf?.layout) : null;
   // Flagged lines go to the model so each fix rewrites the real line.

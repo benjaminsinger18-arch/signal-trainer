@@ -63,6 +63,8 @@ export default function Home() {
   const [grade, setGrade] = useState<Grade | null>(null);
   const [loading, setLoading] = useState<"full" | "target" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // What the server suggested when it refused the text: another tab, or grading anyway.
+  const [errorFix, setErrorFix] = useState<{ kind: string; switchTo?: Mode } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [previous, setPrevious] = useState<HistoryEntry | null>(null);
@@ -87,11 +89,12 @@ export default function Home() {
   }
 
   // Overrides let the bookmarklet grade before React state has caught up.
-  async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string }) {
-    const m = o?.mode ?? mode;
+  async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string }, opts?: { mode?: Mode; force?: boolean }) {
+    const m = o?.mode ?? opts?.mode ?? mode;
     const t = (o?.target ?? target).trim();
     setLoading(focus);
     setError(null);
+    setErrorFix(null);
     setRun({ id: Date.now(), mode: m, focus, pdf: !o && Boolean(file?.pdfBase64), done: false });
     try {
       localStorage.setItem("sc-target", t);
@@ -106,10 +109,14 @@ export default function Home() {
           target: t,
           text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
           pdfBase64: o ? undefined : file?.pdfBase64,
+          force: opts?.force || undefined,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Broke. Try again.");
+      if (!res.ok) {
+        if (data.kind === "wrongTab" || data.kind === "notProfile") setErrorFix({ kind: data.kind, switchTo: data.switchTo });
+        throw new Error(data.error ?? "Broke. Try again.");
+      }
       if (focus === "full") {
         setPrevious(lastGrade(m));
         saveGrade(m, data as Grade, t);
@@ -165,6 +172,15 @@ export default function Home() {
     setFile(null);
     setText("");
     setError(null);
+    setErrorFix(null);
+  }
+
+  // Wrong tab: move the text over as-is (switchMode would clear it) and grade it there.
+  function regradeAs(m: Mode) {
+    setMode(m);
+    setGrade(null);
+    setNote(null);
+    call("full", undefined, { mode: m });
   }
 
   const targetChanged = grade && target.trim() && target.trim() !== gradedTarget;
@@ -335,9 +351,29 @@ export default function Home() {
             </div>
 
             {error && (
-              <p role="alert" className="rounded-lg border border-pen/30 bg-pen/5 px-4 py-3 text-sm text-pen">
-                {error}
-              </p>
+              <div role="alert" className="space-y-3 rounded-lg border border-pen/30 bg-pen/5 px-4 py-3 text-sm text-pen">
+                <p>{error}</p>
+                {errorFix && (
+                  <div className="flex flex-wrap gap-2">
+                    {errorFix.switchTo && (
+                      <button
+                        type="button"
+                        onClick={() => regradeAs(errorFix.switchTo!)}
+                        className="inline-flex min-h-9 cursor-pointer items-center rounded-md bg-foreground px-3 text-xs font-medium text-background hover:opacity-90"
+                      >
+                        Grade it as a {errorFix.switchTo === "linkedin" ? "LinkedIn" : "resume"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => call("full", undefined, { force: true })}
+                      className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-pen/40 px-3 text-xs font-medium text-pen hover:bg-pen/10"
+                    >
+                      {errorFix.switchTo ? `No, grade it as a ${mode === "linkedin" ? "LinkedIn" : "resume"}` : "Grade anyway"}
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
 
             <AnimatePresence>

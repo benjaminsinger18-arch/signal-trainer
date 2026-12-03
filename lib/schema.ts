@@ -167,6 +167,7 @@ export const requestSchema = z
     target: z.string().trim().min(2).max(200),
     text: z.string().max(60000).optional(),
     pdfBase64: z.string().max(4_200_000).optional(),
+    force: z.boolean().optional(), // "Grade anyway": skip the is-this-a-profile check
   })
   .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, {
     message: "Paste a few lines or upload a PDF.",
