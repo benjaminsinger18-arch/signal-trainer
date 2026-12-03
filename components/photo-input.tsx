@@ -32,12 +32,22 @@ export function PhotoInput({
   const ref = useRef<HTMLInputElement>(null);
   const fromLinkedIn = Boolean(images.photo || images.banner);
 
-  if (fromLinkedIn && !screenshot)
+  if (fromLinkedIn && !screenshot) {
+    const noPhoto = images.photo === "none";
+    const noBanner = images.banner === "none";
+    const msg = noPhoto && noBanner
+      ? "No photo or custom banner on your LinkedIn. Both cost points."
+      : noPhoto
+      ? "No photo on your LinkedIn. That costs points. Your banner is graded."
+      : noBanner
+      ? "Photo came from LinkedIn and is graded. No custom banner, which costs points."
+      : "Photo and banner came from LinkedIn. They're graded too.";
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Check className="size-4 text-pass" aria-hidden /> Photo and banner came from LinkedIn. They&apos;re graded too.
+        <Check className="size-4 shrink-0 text-pass" aria-hidden /> {msg}
       </p>
     );
+  }
 
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-input px-3 py-2.5 text-sm">
