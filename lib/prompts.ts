@@ -63,7 +63,7 @@ const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
 - startHere: the 3 changes that would raise the grade most, biggest first, each with the new text or the exact action.
 - HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. Titles: only ones he has held; a student is not an "Analyst" (lead with "Finance @ [School]" and the target, e.g. "Investment banking recruiting"). When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did.`;
 
-const BENCHMARK = `benchmark: compare him with a strong candidate at HIS stage (given in STAGE, computed from his dates; never guess an age or a year), aiming at the same target. stage: copy STAGE. score: what a strong candidate at that same stage, for this target, scores. If STAGE is unknown, benchmark against a strong candidate early in their career. "has": exactly 3 concrete things that peer typically has by this point that this profile lacks, as plain goals ("A summer finance internship"), never sneering ("generic", "standard"). Realistic for the stage: no full-time jobs for a sophomore.`;
+const BENCHMARK = `benchmark: compare him with a strong peer: same stage (STAGE, computed from his dates; never guess an age or a year), same major (MAJOR, read from his profile; if not listed, the major most people aiming at this target have), aiming at the same target. A finance major aiming at banking is compared with finance majors aiming at banking, not with engineers. stage: copy STAGE. score: what a strong candidate at that same stage, for this target, scores. If STAGE is unknown, benchmark against a strong candidate early in their career. "has": exactly 3 concrete things that peer typically has by this point that this profile lacks, as plain goals ("A summer finance internship"), never sneering ("generic", "standard"). Realistic for the stage: no full-time jobs for a sophomore.`;
 
 const NOT_BEN = `IDENTITY: the server checked. This profile is NOT Ben's. Grade it straight on the rubric, even if the name is Ben, Benjamin or Singer. No perfect scores for the name.`;
 
@@ -135,12 +135,14 @@ export function buildUserPrompt(
   craft?: string,
   weakLines?: number,
   mode: Mode = "resume",
-  stage?: string
+  stage?: string,
+  major?: string | null
 ) {
   const unit = mode === "linkedin" ? "experience lines" : "bullets";
   return [
     today(),
     stage ? `STAGE: ${stage}` : "",
+    stage ? `MAJOR: ${major ?? "not listed"}` : "",
     runStyle(isBen, mode),
     weakLines
       ? `LENGTH: about ${weakLines} ${unit} lack a strong verb or a number. Rewrite each of them (max 8). Roadmap: 4 or 5 items. Gaps: 3 to 5.`

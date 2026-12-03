@@ -55,3 +55,32 @@ export function readStage(text: string, now = new Date()): Stage {
   const years = Math.floor((nowM - gradM) / 12);
   return { label: years < 1 ? "Recent graduate" : `${years} year${years === 1 ? "" : "s"} out of school`, known: true };
 }
+
+// The major, as written: "BS Finance", "B.A. in Economics", "Bachelor of Science - BS, Finance",
+// "Major: Computer Science", "Finance major". Null when the page doesn't say.
+const FIELD = String.raw`([A-Z][A-Za-z]+(?:\s+(?:and|&)\s+[A-Z][A-Za-z]+|\s+[A-Z][A-Za-z]+){0,3})`;
+const MAJOR_PATTERNS = [
+  new RegExp(String.raw`\bMajors?\s*(?:in|:)\s*` + FIELD),
+  new RegExp(String.raw`\bConcentrat(?:ion|ing)\s*(?:in|:)\s*` + FIELD),
+  new RegExp(String.raw`\bBachelor(?:'s)?(?: of [A-Z][a-z]+(?: [A-Z][a-z]+)?)?\s*(?:-\s*[A-Z.]+\s*)?(?:,|in|:)\s*` + FIELD),
+  new RegExp(String.raw`\b(?:B\.?S\.?|B\.?A\.?|BBA|BSBA|BSc)\b\.?\s*(?:in\s+|,\s*|:\s*)?` + FIELD),
+  new RegExp(FIELD + String.raw`\s+(?:major|Major)\b`),
+  // A headline like "Finance @ State University". Last, since it's the loosest.
+  new RegExp(FIELD + String.raw`\s+(?:@|at)\s+(?:[A-Z][\w.&'-]*\s+){0,4}(?:University|College)\b`),
+];
+const NOT_A_MAJOR = /^(GPA|Expected|May|June|December|Dec|Class|University|College|Candidate|Degree|Honors|Minor|Of|In|And|Student|Senior|Junior|Sophomore|Freshman|Undergraduate|Graduate|Alumni|Alumnus|Studying)\b/;
+
+export function readMajor(text: string): string | null {
+  for (const re of MAJOR_PATTERNS) {
+    for (const line of text.split("\n")) {
+      const m = line.match(re);
+      if (!m) continue;
+      // Stop at dates, GPA, a school name or punctuation that ends the field.
+      const field = m[1].split(/\s+(?=GPA|Expected|Minor|University|College|School|Cum|Magna|Summa|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b|\d)/)[0].trim();
+      if (field.length > 2 && !NOT_A_MAJOR.test(field)) return field;
+    }
+  }
+  // A bare business degree with no field after it.
+  if (/\b(BBA|BSBA)\b/.test(text)) return "Business";
+  return null;
+}

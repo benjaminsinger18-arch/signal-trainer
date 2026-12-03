@@ -18,6 +18,16 @@ const PLACES: { key: Place; label: string }[] = [
 
 const DOT = { good: "var(--pass)", ok: "var(--warn)", bad: "var(--pen)" } as const;
 
+// "strong junior Finance major (graduating May 2028)", "strong Finance major, 3 years out of school".
+function peerPhrase(stage: string, major?: string) {
+  const m = major ? `${major} major` : "candidate";
+  const school = stage.match(/^College (senior|junior|sophomore|freshman), (graduating .+)$/);
+  if (school) return `strong ${school[1]} ${m} (${school[2]})`;
+  if (stage === "Recent graduate") return `strong recent ${major ? `${major} graduate` : "graduate"}`;
+  if (/out of school$/.test(stage)) return `strong ${m}, ${stage}`;
+  return `strong early-career ${m}`;
+}
+
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4 border-t border-border pt-8">
@@ -401,7 +411,7 @@ export function Results({
       </div>
 
       {/* Benchmark */}
-      <Section title="Benchmark" note={`Strong peer at your stage, aiming for ${target}`}>
+      <Section title="Benchmark" note="Same stage, same major, same target">
         <dl className="grid gap-2.5 text-sm">
           <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
             <dt className="text-muted-foreground">Strong peer</dt>
@@ -422,8 +432,14 @@ export function Results({
         </dl>
         {grade.benchmark.stage && (
           <p className="text-sm text-muted-foreground">
-            Your stage: <span className="font-medium text-foreground">{grade.benchmark.stage}</span>
-            {grade.benchmark.stage === UNKNOWN_STAGE && ". Add your graduation date (e.g. “Expected May 2027”) so you're compared with your year."}
+            {grade.isBen ? (
+              <>Compared with everyone else aiming for {target}. Ahead of schedule.</>
+            ) : (
+              <>
+                Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark.stage, grade.benchmark.major)}</span> aiming for {target}.
+                {grade.benchmark.stage === UNKNOWN_STAGE && " Add your graduation date (e.g. “Expected May 2027”) so you're compared with your year."}
+              </>
+            )}
           </p>
         )}
         <p className="text-sm font-medium">{grade.isBen ? "What they'd steal from you" : "What they have by now that you don't yet"}</p>

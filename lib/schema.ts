@@ -112,7 +112,8 @@ const gradeBase = z.object({
     stage: z
       .string()
       .describe('His stage, read from the profile\'s dates: "College junior", "2 years out of school". "Stage unclear" if the dates aren\'t there. Max 8 words.'),
-    score: z.number().min(0).max(100).describe("What a strong candidate at his same stage, for this target, scores. Usually 75-90."),
+    major: z.string().optional().describe("Leave empty. The server fills it from the profile."),
+    score: z.number().min(0).max(100).describe("What a strong candidate at his same stage and major, for this target, scores. Usually 75-90."),
     has: z
       .array(z.string())
       .describe('Exactly 3 concrete things a strong peer at his stage has that this profile lacks, max 7 words each, as plain goals (e.g. "A summer finance internship"). Realistic for the stage. No put-downs like "generic" or "standard".'),
