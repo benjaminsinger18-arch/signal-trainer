@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { CountUp } from "./count-up";
 
 export function scoreColor(score: number) {
   if (score >= 70) return "var(--pass)";
@@ -32,7 +33,7 @@ export function GradeMark({ grade, score }: { grade: string; score: number }) {
       >
         {grade}
       </motion.span>
-      <span className="absolute -bottom-1 right-1 font-hand text-2xl font-semibold text-pen">{score}</span>
+      <CountUp to={score} delay={0.4} className="absolute -bottom-1 right-1 font-hand text-2xl font-semibold text-pen" />
     </div>
   );
 }

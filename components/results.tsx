@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowRight, Copy, Check } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { CopyButton } from "./copy-button";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
 import { PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
@@ -26,25 +26,6 @@ function Section({ title, note, children }: { title: string; note?: string; chil
       </div>
       {children}
     </section>
-  );
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        navigator.clipboard?.writeText(text).then(() => {
-          setDone(true);
-          setTimeout(() => setDone(false), 1500);
-        });
-      }}
-      className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted-foreground transition-colors hover:border-input hover:text-foreground"
-    >
-      {done ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-      {done ? "Copied" : "Copy"}
-    </button>
   );
 }
 
