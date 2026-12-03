@@ -2,8 +2,8 @@
 // Weights borrowed from open-source ATS scorers (action verbs, quantified impact,
 // weak phrases, length, sections, contact), tuned for students.
 import type { Check, CraftReport, Mode } from "./schema";
-import { EXTRAS, type Extras } from "./pillars";
-import { customUrl, DATE_LINE, parseLinkedIn, type LinkedInParts } from "./linkedin";
+import { SIGNALS } from "./pillars";
+import { customUrl, DATE_LINE, detectSignals, parseLinkedIn, type LinkedInParts } from "./linkedin";
 
 const VERBS = new Set(
   `accelerated achieved acquired analyzed architected automated boosted built captured championed closed coached co-founded cofounded
@@ -57,10 +57,9 @@ export function craftReport(
   text: string,
   mode: Mode,
   pages: number | null,
-  extras: Extras = {},
   headlineOverride?: string | null
 ): CraftReport {
-  if (mode === "linkedin") return linkedinReport(text, extras, headlineOverride);
+  if (mode === "linkedin") return linkedinReport(text, headlineOverride);
   const bullets = bulletLines(text);
   const n = bullets.length;
   const noVerb = bullets.filter((b) => !VERBS.has(firstWord(b)));
@@ -197,7 +196,7 @@ function liBullets(experience: string) {
   return bulletLines(experience).filter((l) => !DATE_LINE.test(l));
 }
 
-export function linkedinReport(text: string, extras: Extras = {}, headlineOverride?: string | null, parsed?: LinkedInParts): CraftReport {
+export function linkedinReport(text: string, headlineOverride?: string | null, parsed?: LinkedInParts): CraftReport {
   const p = parsed ?? parseLinkedIn(text);
   const headline = p.headline ?? headlineOverride ?? null;
   const checks: Check[] = [];
@@ -374,15 +373,26 @@ export function linkedinReport(text: string, extras: Extras = {}, headlineOverri
     );
   }
 
-  // The yes/no boxes. Unanswered ones don't count either way.
-  for (const e of EXTRAS) {
-    const v = extras[e.key];
+  // Read off the copied page: connections, Featured, recommendations, posts, Open to Work.
+  // Anything the text doesn't show isn't counted either way.
+  const { signals, values, fullPage } = detectSignals(text, p);
+  for (const e of SIGNALS) {
+    const v = signals[e.key];
     if (v === undefined) continue;
     if ("negative" in e && e.negative) {
-      add({ label: e.label, value: v ? "On" : "Off", status: v ? "bad" : "good", tip: v ? e.tip : "Good. Recruiters can still see you." }, v ? -e.points : 0, 0);
+      // Only ever found when it's on.
+      if (v) add({ label: e.label, value: "On", status: "bad", tip: e.tip }, -e.points, 0);
     } else {
-      add({ label: e.label, value: v ? "Yes" : "No", status: v ? "good" : "bad", tip: v ? "Done." : e.tip }, v ? e.points : 0, e.points);
+      add({ label: e.label, value: values[e.key] ?? (v ? "Yes" : "None"), status: v ? "good" : "bad", tip: v ? "Counts." : e.tip }, v ? e.points : 0, e.points);
     }
+  }
+  if (!fullPage) {
+    checks.push({
+      label: "Whole page",
+      value: "Not pasted",
+      status: "ok",
+      tip: "Copy your whole profile page (Cmd+A, Cmd+C) to also grade connections, Featured, recommendations and posts.",
+    });
   }
 
   const score = Math.round(Math.max(0, Math.min(100, max ? (earned / max) * 100 : 0)));

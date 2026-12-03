@@ -81,22 +81,21 @@ export const CHECKS_WHAT: Record<Mode, string> = {
   resume:
     "Counted by rules, not AI. Action verbs, numbers per bullet, weak phrases, buzzwords, length, sections, contact. Same resume, same count, every time.",
   linkedin:
-    "Counted by rules, not AI. Headline, the top of About, first-person voice, a call to action, numbers in experience, skills, custom URL, plus the yes/no boxes: photo, banner, Featured, recommendations, 500+ connections, recent posts. Open to Work counts against you.",
+    "Counted by rules, not AI. Headline, the top of About, first-person voice, a call to action, numbers in experience, skills, custom URL. From a copied profile page it also reads connections, Featured, recommendations and how recently you posted. Open to Work counts against you.",
 };
 
-// Yes/no facts the pasted text and the PDF export never show.
-export const EXTRAS = [
-  { key: "photo", label: "Profile photo", points: 8, tip: "Profiles with a photo get far more views." },
-  { key: "banner", label: "Custom banner", points: 3, tip: "Default blue banner. Free space to say what you do." },
-  { key: "featured", label: "Something in Featured", points: 6, tip: "Pin one thing a stranger can judge in 60 seconds." },
-  { key: "recommendation", label: "1+ recommendation", points: 5, tip: "The only text on the page someone else wrote." },
-  { key: "connections", label: "500+ connections", points: 3, tip: "Bigger network, more search results you show up in." },
-  { key: "posted", label: "Posted in last 30 days", points: 5, tip: "Recent activity puts you in front of recruiters." },
-  { key: "openToWork", label: "Open to Work banner", points: 5, tip: "The green frame reads as desperate. Turn it off.", negative: true },
+// Profile signals the server reads off the copied page (lib/linkedin.ts: detectSignals).
+// Not found = not counted either way. Photo and banner never show up in text, so they aren't graded.
+export const SIGNALS = [
+  { key: "featured", label: "Featured", points: 6, tip: "Nothing pinned. Pin one thing a stranger can judge in 60 seconds." },
+  { key: "recommendation", label: "Recommendations", points: 5, tip: "None yet. Ask a manager, name the project, offer a draft." },
+  { key: "connections", label: "Connections", points: 3, tip: "Under 500. Connect with everyone you've worked with." },
+  { key: "posted", label: "Recent posts", points: 5, tip: "Nothing in 30 days. Post about one thing you built." },
+  { key: "openToWork", label: "Open to Work", points: 5, tip: "The green frame reads as desperate. Turn it off.", negative: true },
 ] as const;
 
-export type ExtraKey = (typeof EXTRAS)[number]["key"];
-export type Extras = Partial<Record<ExtraKey, boolean>>;
+export type SignalKey = (typeof SIGNALS)[number]["key"];
+export type Signals = Partial<Record<SignalKey, boolean>>;
 
 // A pillar off a grade by key. Lives here (not in schema.ts) so the browser never loads zod.
 type PillarScore = { score: number; why: string; evidence: string[]; fix: string };

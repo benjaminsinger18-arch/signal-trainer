@@ -9,7 +9,7 @@ import { LabeledProgressIndicator } from "@/components/labeled-progress-indicato
 import { Results } from "@/components/results";
 import { HowGraded } from "@/components/how-graded";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
-import { EXTRAS, PILLARS, type ExtraKey, type Extras } from "@/lib/pillars";
+import { PILLARS } from "@/lib/pillars";
 
 const BROAD = ["Finance", "Consulting", "Startups", "Sales", "Tech", "Marketing", "Real estate", "Operations"];
 const SPECIFIC = [
@@ -38,7 +38,7 @@ const COPY: Record<Mode, { label: string; placeholder: string; hint: string }> =
   },
   linkedin: {
     label: "LinkedIn",
-    placeholder: "Paste your profile.",
+    placeholder: "Open your profile, Cmd+A, Cmd+C, paste it here.",
     hint: "Or Resources → Save to PDF, drop it here",
   },
 };
@@ -74,7 +74,6 @@ export default function Home() {
   const [loading, setLoading] = useState<"full" | "target" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [extras, setExtras] = useState<Extras>({});
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -105,7 +104,6 @@ export default function Home() {
           target: target.trim(),
           text: file?.pdfBase64 ? undefined : profileText,
           pdfBase64: file?.pdfBase64,
-          extras: mode === "linkedin" ? extras : undefined,
         }),
       });
       const data = await res.json();
@@ -227,47 +225,6 @@ export default function Home() {
               </div>
             )}
           </div>
-
-          {mode === "linkedin" && (
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">On your profile</legend>
-              <p className="text-sm text-muted-foreground">The text can&apos;t show these. Skip any you&apos;re not sure about.</p>
-              <div className="grid gap-x-6 gap-y-1 pt-1 sm:grid-cols-2">
-                {EXTRAS.map((e) => (
-                  <div key={e.key} className="flex min-h-11 items-center justify-between gap-3 text-sm">
-                    <span>{e.label}</span>
-                    <div className="flex shrink-0 gap-1" role="group" aria-label={e.label}>
-                      {([true, false] as const).map((v) => {
-                        const on = extras[e.key as ExtraKey] === v;
-                        return (
-                          <button
-                            key={String(v)}
-                            type="button"
-                            aria-pressed={on}
-                            onClick={() =>
-                              setExtras((x) => {
-                                const next = { ...x };
-                                if (on) delete next[e.key as ExtraKey];
-                                else next[e.key as ExtraKey] = v;
-                                return next;
-                              })
-                            }
-                            className={`min-h-9 min-w-12 cursor-pointer rounded-md border px-3 transition-colors ${
-                              on
-                                ? "border-foreground bg-foreground text-background"
-                                : "border-border text-muted-foreground hover:border-input hover:text-foreground"
-                            }`}
-                          >
-                            {v ? "Yes" : "No"}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </fieldset>
-          )}
 
           <div className="space-y-2">
             <label htmlFor="target" className="text-sm font-medium">

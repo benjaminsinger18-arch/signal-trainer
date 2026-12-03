@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EXTRAS, LINKEDIN_PILLARS, RESUME_PILLARS, type LinkedInPillar, type Mode, type ResumePillar } from "./pillars";
+import { LINKEDIN_PILLARS, RESUME_PILLARS, type LinkedInPillar, type Mode, type ResumePillar } from "./pillars";
 import type { KeywordHit } from "./linkedin";
 
 export type { Mode } from "./pillars";
@@ -121,11 +121,6 @@ export const requestSchema = z
     target: z.string().trim().min(2).max(200),
     text: z.string().max(30000).optional(),
     pdfBase64: z.string().max(4_200_000).optional(),
-    // LinkedIn yes/no boxes. Missing = not answered.
-    extras: z
-      .object(Object.fromEntries(EXTRAS.map((e) => [e.key, z.boolean().optional()])) as Record<(typeof EXTRAS)[number]["key"], z.ZodOptional<z.ZodBoolean>>)
-      .partial()
-      .optional(),
   })
   .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, {
     message: "Paste a few lines or upload a PDF.",

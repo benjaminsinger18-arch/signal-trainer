@@ -104,7 +104,6 @@ export async function POST(req: Request) {
   }
 
   const mode = body.mode;
-  const extras = body.extras ?? {};
   const schema = schemasFor(mode)[body.focus];
 
   // Get plain text whichever way it came in, for the Ben gate and the rule checks.
@@ -112,13 +111,13 @@ export async function POST(req: Request) {
   const plain = (fromPdf?.text || body.text || "").trim();
   const isBen = isBenProfile(plain, mode);
   const li = mode === "linkedin" && plain.length > 40 ? parseLinkedIn(plain) : null;
-  const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, mode, fromPdf?.pages ?? null, extras) : null;
+  const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, mode, fromPdf?.pages ?? null) : null;
   const craftSummary = craft?.checks.map((c) => `${c.label}: ${c.value} (${c.status})`).join("\n");
 
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
   if (body.pdfBase64) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
   // Tells the model how many lines need rewriting, so it doesn't stop at 3.
-  const weakLines = plain.length > 40 ? (craft ?? craftReport(plain, mode, null, extras)).weakBullets : undefined;
+  const weakLines = plain.length > 40 ? (craft ?? craftReport(plain, mode, null)).weakBullets : undefined;
   parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined, mode) });
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
@@ -169,7 +168,7 @@ export async function POST(req: Request) {
         const headline = li.headline ?? quoted;
         parsed.keywordMap = keywordCoverage(parsed.keywords, li, headline);
         // The parser missed the headline: rerun the headline check on the model's verified copy.
-        if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, extras, quoted);
+        if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, quoted);
       } else parsed.keywordMap = [];
     }
     if ("overall" in parsed) scoreOverall(parsed, mode);

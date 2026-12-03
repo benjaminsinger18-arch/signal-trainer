@@ -38,7 +38,7 @@ STORY (0-100): does the profile point one way? Headline, About, experience and s
 
 Calibration: a typical college student's LinkedIn lands at 25-50. 80+ is rare. Do not inflate. A profile that is a headline and a job list with no descriptions can score under 20.
 
-What the text can't show: photo, banner, Featured, recommendations, connections, posting activity and Open to Work are graded by the server's yes/no checks, not by you. Do not take pillar points off because they are missing from the text, and do not guess about them.
+What the server grades, not you: connections, Featured, recommendations, recent posts and Open to Work are read off the page by the server's rule checks. Photo and banner can't be seen. Do not take pillar points off for any of these and do not guess about them. You may quote a recommendation's text as Credibility evidence.
 
 Rules:
 - Quote his actual words as evidence. Never invent employers, experiences, or numbers. When a rewrite needs a number he hasn't given, write a bracketed blank like [X%] or [$N].

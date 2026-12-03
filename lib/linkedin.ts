@@ -5,6 +5,8 @@
 export type LinkedInParts = {
   headline: string | null;
   about: string;
+  activity: string;
+  recommendations: string;
   experience: string;
   skills: string[];
   url: string | null;
@@ -134,6 +136,8 @@ export function parseLinkedIn(text: string): LinkedInParts {
   return {
     headline,
     about: body("about"),
+    activity: body("activity"),
+    recommendations: body("recommendations"),
     experience: body("experience") || body("projects"),
     skills: [...new Set(skills)],
     url,
@@ -181,4 +185,57 @@ export function keywordCoverage(terms: string[], parts: LinkedInParts, headline:
     term,
     in: (Object.keys(where) as Place[]).filter((p) => has(where[p], term)),
   }));
+}
+
+// ---------- Signals read off the copied page ----------
+// LinkedIn doesn't offer these through any free API, but a copied profile page
+// carries them as text: "500+ connections", a Featured section, Recommendations,
+// post ages in Activity ("2w", "3d"), the Open to Work card.
+
+export type SignalRead = {
+  signals: Partial<Record<"featured" | "recommendation" | "connections" | "posted" | "openToWork", boolean>>;
+  values: Partial<Record<string, string>>;
+  fullPage: boolean; // copied off the profile page, not the PDF or a partial paste
+};
+
+const AGE = /(?:^|[\s•·])(\d{1,2})\s?(h|hr|hrs|d|w|wk|wks|mo|mos|y|yr|yrs)\b/gi;
+const DAYS: Record<string, number> = { h: 0, hr: 0, hrs: 0, d: 1, w: 7, wk: 7, wks: 7, mo: 30, mos: 30, y: 365, yr: 365, yrs: 365 };
+
+export function detectSignals(text: string, p: LinkedInParts): SignalRead {
+  const signals: SignalRead["signals"] = {};
+  const values: SignalRead["values"] = {};
+  const conn = text.match(/\b(\d[\d,]*)(\+)?\s+connections\b/i);
+  const fullPage = Boolean(conn) || p.sections.includes("activity");
+
+  if (conn) {
+    const n = parseInt(conn[1].replace(/,/g, ""), 10);
+    signals.connections = n >= 500;
+    values.connections = `${conn[1]}${conn[2] ?? ""}`;
+  }
+
+  if (p.sections.includes("featured")) signals.featured = true;
+  else if (fullPage) signals.featured = false;
+
+  const recs = p.recommendations;
+  if (/haven'?t received|no recommendations|ask for a recommendation/i.test(recs)) signals.recommendation = false;
+  else if (p.sections.includes("recommendations") && recs.replace(/\b(received|given)\b/gi, "").trim().length > 20)
+    signals.recommendation = true;
+  else if (fullPage) signals.recommendation = false;
+
+  const act = p.activity;
+  if (/(hasn'?t posted|haven'?t posted|will be displayed here|no recent activity|nothing to see)/i.test(act)) {
+    signals.posted = false;
+  } else {
+    const ages = [...act.matchAll(AGE)].map((m) => parseInt(m[1], 10) * DAYS[m[2].toLowerCase()]);
+    if (ages.length) {
+      const newest = Math.min(...ages);
+      signals.posted = newest <= 30;
+      values.posted = newest === 0 ? "Today" : `${newest}d ago`;
+    } else if (fullPage && !p.sections.includes("activity")) signals.posted = false;
+  }
+
+  // The card or hashtag, never "open to work" inside a sentence.
+  if (/^(#\s?open\s?to\s?work|open to work)$/im.test(text)) signals.openToWork = true;
+
+  return { signals, values, fullPage };
 }
