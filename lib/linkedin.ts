@@ -9,6 +9,7 @@ export type LinkedInParts = {
   recommendations: string;
   experience: string;
   skills: string[];
+  skillCount: number; // at least this many: the named skills plus the most any one role hides behind "+N skills"
   url: string | null;
   sections: string[]; // canonical names found, in order
 };
@@ -113,7 +114,10 @@ export function parseLinkedIn(text: string): LinkedInParts {
     const parts: string[] = [];
     for (let j = i + 1; j < end && parts.length < 3; j++) {
       const l = lines[j];
-      if (heading(l) || locationLike(l)) break;
+      if (heading(l) || locationLike(l) || /^[·•]$/.test(l)) break;
+      // On the page the location sits just before "·" and "Contact info", with or without a
+      // comma ("San Francisco Bay Area"), so the line before those ends the headline.
+      if (parts.length && /^([·•]|contact info)$/i.test(lines[j + 1] ?? "")) break;
       if (NOISE.test(l)) {
         if (parts.length) break;
         continue;
@@ -128,10 +132,25 @@ export function parseLinkedIn(text: string): LinkedInParts {
   const flat = text.replace(/-\s*\n\s*/g, "-").replace(/\/\s*\n\s*/g, "/");
   const url = flat.match(/linkedin\.com\/in\/([A-Za-z0-9_%-]+)/i)?.[1] ?? null;
 
-  const skills = body("skills")
+  // "Top skills" on the page is one line: "SQL • Python • Tableau". Split it on the bullets.
+  const clean = (s: string) => s.replace(/^[•·\-–*]\s*/, "").trim();
+  const keep = (s: string) => !!s && s.length <= 50 && !/\d|endorse|show all|passed linkedin|skill assessment/i.test(s);
+  const listed = body("skills")
     .split("\n")
-    .map((s) => s.replace(/^[•·\-–*]\s*/, "").trim())
-    .filter((s) => s && s.length <= 50 && !/\d|endorse|show all|passed linkedin|skill assessment/i.test(s));
+    .flatMap((l) => l.split(/\s+[•·|]\s+/))
+    .map(clean)
+    .filter(keep);
+  // Each role and school tags its skills: "CRM, Go-to-Market Strategy and +5 skills". The
+  // profile page shows no full Skills list, so these tags are the rest of the evidence.
+  let hidden = 0;
+  const tagged: string[] = [];
+  for (const l of lines) {
+    const m = l.match(/^(.{3,300}?) and \+(\d+) skills?$/i);
+    if (!m) continue;
+    tagged.push(...m[1].split(/,\s*/).map(clean).filter(keep));
+    hidden = Math.max(hidden, Number(m[2]));
+  }
+  const skills = [...new Set([...listed, ...tagged])];
 
   return {
     headline,
@@ -139,7 +158,8 @@ export function parseLinkedIn(text: string): LinkedInParts {
     activity: body("activity"),
     recommendations: body("recommendations"),
     experience: body("experience") || body("projects"),
-    skills: [...new Set(skills)],
+    skills,
+    skillCount: skills.length + hidden,
     url,
     sections: [...new Set(blocks.map((b) => b.name).filter((n) => n !== "top"))],
   };

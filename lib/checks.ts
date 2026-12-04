@@ -401,11 +401,11 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
 
   // Skills: 5
   const generic = p.skills.filter((s) => GENERIC_SKILL.test(s));
-  const skillStatus: Check["status"] = !p.skills.length ? "bad" : p.skills.length >= 3 && generic.length / p.skills.length < 0.5 ? "good" : "ok";
+  const skillStatus: Check["status"] = !p.skills.length ? "bad" : p.skillCount >= 3 && generic.length / p.skills.length < 0.5 ? "good" : "ok";
   add(
     {
       label: "Skills",
-      value: p.skills.length ? `${p.skills.length} listed${generic.length ? `, ${generic.length} generic` : ""}` : "None found",
+      value: p.skills.length ? `${p.skillCount > p.skills.length ? `${p.skillCount}+` : p.skillCount} listed${generic.length ? `, ${generic.length} generic` : ""}` : "None found",
       status: skillStatus,
       tip: !p.skills.length
         ? "Skills are what recruiters filter on. Add 10+."

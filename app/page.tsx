@@ -169,7 +169,8 @@ export default function Home() {
     setJob("");
     setLocation("");
     setNote(
-      profile.outdated
+      // Old bookmarks differ only in missing the images: if they came through, it's up to date enough.
+      profile.outdated && !profile.images.photo && !profile.images.banner
         ? "Profile loaded. Your Grade my LinkedIn bookmark is an old copy, so your photo and banner weren't included. Drag the Grade my LinkedIn button under the paste box to your bookmarks bar again to replace it. Now pick the industry and job you want and press Grade it."
         : "Profile loaded from LinkedIn. Now pick the industry and job you want (it can differ from your current role) and press Grade it."
     );
