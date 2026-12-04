@@ -197,16 +197,21 @@ export async function POST(req: Request) {
     )
     .join("\n");
 
+  // A PDF with a text layer is graded from its text, like a paste. Sent as a file, the model
+  // also reads it as page images, and invisible differences (a highlight, export metadata)
+  // moved the same words' grade by up to 6 points. Layout still counts: the rule checks
+  // measure it and their results go in the prompt. Only a scanned PDF goes to the model whole.
+  const modelText = fromPdf && !scanned ? plain : body.text;
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
-  if (body.pdfBase64) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
+  if (body.pdfBase64 && !modelText) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
   // Tells the model how many lines need rewriting, so it doesn't stop at 3.
   const weakLines = plain.length > 40 ? (craft ?? craftReport(plain, mode, null)).weakBullets : undefined;
   // The benchmark pass gets its own prompt with the peer facts. The grading passes never
   // see his year or school, so those can't move the grade.
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
-  parts.push({ text: buildUserPrompt(body.target, body.text, craftSummary, weakLines || undefined, mode) });
-  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, body.text, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
+  parts.push({ text: buildUserPrompt(body.target, modelText, craftSummary, weakLines || undefined, mode) });
+  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
   // Only the plan pass writes search terms, so only it sees the O*NET list.
   const planParts = onet ? [...parts, { text: onet.prompt }] : parts;
 
@@ -217,7 +222,6 @@ export async function POST(req: Request) {
     systemInstruction: buildSystemPrompt(mode, body.focus, part),
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
-    // Scores stay steady run to run; the writing passes vary.
     // Scores and the peer benchmark stay steady run to run (temperature 0, fixed seed); the
     // writing passes vary.
     temperature: part === "scores" || part === "benchmark" ? 0 : 0.8,
