@@ -56,6 +56,18 @@ async function readFile(file: File): Promise<FileState> {
   throw new Error("Use a PDF, a .docx, or paste the text.");
 }
 
+type TabState = {
+  text: string;
+  file: FileState;
+  images: ProfileImages;
+  screenshot: Screenshot;
+  grade: Grade | null;
+  gradedTarget: string;
+  gradedLocation: string;
+  previous: HistoryEntry | null;
+  note: string | null;
+};
+
 export default function Home() {
   const [mode, setMode] = useState<Mode>("resume");
   // "Find your fit" is a separate tool. The ranker stays mounted (hidden) so nothing is lost.
@@ -82,6 +94,11 @@ export default function Home() {
   const [previous, setPrevious] = useState<HistoryEntry | null>(null);
   // The loader outlives the request by a beat so it can show 100%.
   const [run, setRun] = useState<{ id: number; mode: Mode; focus: "full" | "target"; pdf: boolean; done: boolean } | null>(null);
+  // Each tab keeps its own input and results, so switching away and back loses nothing.
+  // The target picks are shared: people usually grade both for the same job.
+  const stash = useRef<Partial<Record<Mode, TabState>>>({});
+  // The tab on screen right now, for a grade that finishes after the user switched away.
+  const modeRef = useRef<Mode>(mode);
   const bookmarkRef = useRef<HTMLAnchorElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -131,6 +148,21 @@ export default function Home() {
         if (data.kind === "wrongTab" || data.kind === "notProfile") setErrorFix({ kind: data.kind, switchTo: data.switchTo });
         throw new Error(data.error ?? "Broke. Try again.");
       }
+      // He switched tabs while this ran: file the result under its own tab, not the one on screen.
+      if (modeRef.current !== m) {
+        const s = stash.current[m];
+        if (s) {
+          if (focus === "full") {
+            s.previous = lastGrade(m);
+            saveGrade(m, data as Grade, t);
+            s.grade = data as Grade;
+          } else if (s.grade) s.grade = { ...s.grade, ...(data as TargetGrade) };
+          s.gradedTarget = t;
+          s.gradedLocation = location.trim();
+        }
+        setRun(null);
+        return;
+      }
       if (focus === "full") {
         setPrevious(lastGrade(m));
         saveGrade(m, data as Grade, t);
@@ -144,7 +176,7 @@ export default function Home() {
       setRun((r) => (r ? { ...r, done: true } : r));
       setTimeout(() => setRun(null), 700);
     } catch (e) {
-      setError((e as Error).message);
+      if (modeRef.current === m) setError((e as Error).message);
       setRun(null);
     } finally {
       setLoading(null);
@@ -158,6 +190,7 @@ export default function Home() {
     bookmarkRef.current?.setAttribute("href", bookmarkletHref(window.location.origin));
     if (!profile) return;
     setMode("linkedin");
+    modeRef.current = "linkedin";
     setFile(null);
     setText(profile.text);
     setImages(profile.images);
@@ -183,13 +216,21 @@ export default function Home() {
   }, [mode]);
 
   function switchMode(id: string) {
-    setMode(id as Mode);
-    setNote(null);
-    setGrade(null);
-    setFile(null);
-    setText("");
-    setImages({});
-    setScreenshot(null);
+    const next = id as Mode;
+    if (next === mode) return;
+    stash.current[mode] = { text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, note };
+    const s = stash.current[next];
+    setMode(next);
+    modeRef.current = next;
+    setText(s?.text ?? "");
+    setFile(s?.file ?? null);
+    setImages(s?.images ?? {});
+    setScreenshot(s?.screenshot ?? null);
+    setGrade(s?.grade ?? null);
+    setGradedTarget(s?.gradedTarget ?? "");
+    setGradedLocation(s?.gradedLocation ?? "");
+    setPrevious(s?.previous ?? null);
+    setNote(s?.note ?? null);
     setError(null);
     setErrorFix(null);
   }
@@ -197,6 +238,7 @@ export default function Home() {
   // Wrong tab: move the text over as-is (switchMode would clear it) and grade it there.
   function regradeAs(m: Mode) {
     setMode(m);
+    modeRef.current = m;
     setGrade(null);
     setNote(null);
     call("full", undefined, { mode: m });
