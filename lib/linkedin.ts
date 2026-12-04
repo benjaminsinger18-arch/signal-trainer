@@ -44,6 +44,14 @@ const HEADINGS: Record<string, string> = {
   causes: "causes",
   "test scores": "test scores",
   contact: "contact",
+  // Page furniture: kept as their own blocks so their lines don't spill into a real section.
+  analytics: "other",
+  "connected apps": "other",
+  "profile language": "other",
+  "public profile & url": "other",
+  "people you may know": "other",
+  "you might like": "other",
+  "who your viewers also viewed": "other",
 };
 
 // Lines LinkedIn adds around the top card that are never the headline.
@@ -58,7 +66,8 @@ export const DATE_LINE = new RegExp(
 );
 
 function heading(line: string) {
-  const key = line.toLowerCase().replace(/\s+/g, " ").replace(/:$/, "").trim();
+  // The profile page now puts a count on some headings: "Skills (44)", "Licenses & certifications (3)".
+  const key = line.toLowerCase().replace(/\s+/g, " ").replace(/:$/, "").replace(/\s*\(\d[\d,]*\)$/, "").trim();
   return HEADINGS[key] ?? null;
 }
 
@@ -159,9 +168,10 @@ export function parseLinkedIn(text: string): LinkedInParts {
     recommendations: body("recommendations"),
     experience: body("experience") || body("projects"),
     skills,
-    skillCount: skills.length + hidden,
+    // "Skills (44)" says how many there are even though the page shows only two.
+    skillCount: Math.max(skills.length + hidden, Number(text.match(/^\s*skills \((\d+)\)\s*$/im)?.[1] ?? 0)),
     url,
-    sections: [...new Set(blocks.map((b) => b.name).filter((n) => n !== "top"))],
+    sections: [...new Set(blocks.map((b) => b.name).filter((n) => n !== "top" && n !== "other"))],
   };
 }
 

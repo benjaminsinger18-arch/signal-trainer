@@ -1,5 +1,6 @@
 // "Grade my LinkedIn" bookmarklet. Runs on the user's own LinkedIn profile, in their
-// logged-in browser: scrolls so every section loads, opens "see more", reads the page
+// logged-in browser: scrolls so every section loads (LinkedIn now scrolls inside <main>,
+// not the page, so it scrolls whichever box scrolls furthest), opens "see more", reads the page
 // text, then opens Signal Check with the text in the URL fragment (#linkedin=...).
 // The fragment never leaves the browser, and LinkedIn's CSP blocks sending data out
 // with fetch, so navigating is the only way across. It also passes the addresses of
@@ -8,7 +9,7 @@
 export const HASH_KEY = "linkedin";
 // Bumped whenever the bookmarklet's code changes. A saved bookmark keeps the code from the
 // day it was dragged, so the page checks this and asks old bookmarks to be replaced.
-export const BOOKMARKLET_VERSION = 2;
+export const BOOKMARKLET_VERSION = 3;
 export const MAX_CHARS = 58_000;
 
 const SOURCE = (origin: string) => `(async()=>{
@@ -19,9 +20,10 @@ d.style.cssText="position:fixed;z-index:2147483647;top:16px;right:16px;backgroun
 d.textContent="Signal Check: reading your profile...";
 document.body.appendChild(d);
 const w=ms=>new Promise(r=>setTimeout(r,ms));
-const el=document.scrollingElement||document.documentElement;
+let el=document.scrollingElement||document.documentElement;
+for(const e of document.querySelectorAll("main,body>div,body>div>div")){if(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight-e.clientHeight>el.scrollHeight-el.clientHeight)el=e}
 let last=-1;
-for(let i=0;i<60;i++){el.scrollBy(0,innerHeight);await w(250);if(el.scrollTop+innerHeight>=el.scrollHeight-5){if(el.scrollHeight===last)break;last=el.scrollHeight;await w(600)}}
+for(let i=0;i<60;i++){el.scrollBy(0,el.clientHeight);await w(250);if(el.scrollTop+el.clientHeight>=el.scrollHeight-5){if(el.scrollHeight===last)break;last=el.scrollHeight;await w(600)}}
 document.querySelectorAll("button").forEach(b=>{if(/^\\s*(…|\\.\\.\\.)?\\s*see more\\s*$/i.test(b.innerText||""))b.click()});
 await w(400);
 el.scrollTo(0,0);
