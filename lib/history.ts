@@ -22,7 +22,6 @@ export function lastGrade(mode: Mode): HistoryEntry | null {
 }
 
 export function saveGrade(mode: Mode, g: Grade, target: string) {
-  if (g.isBen) return; // the benchmark doesn't need tracking
   try {
     const list = JSON.parse(localStorage.getItem(key(mode)) ?? "[]") as HistoryEntry[];
     list.push({

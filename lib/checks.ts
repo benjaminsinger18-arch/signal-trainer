@@ -474,17 +474,6 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   return { score, checks, pages: null, weakBullets };
 }
 
-// Ben gate: his name in the header AND something only his resume has.
-// Any other Ben, or any other Singer, gets graded straight.
-const BEN_NAME = /\b(benjamin|ben)\s+(\w\.?\s+)?singer\b/i;
-const BEN_MARKERS = /\b(flexoptix|nothing ai|babson)\b/i;
-
-// The LinkedIn PDF puts its sidebar (contact, skills, awards) before the name.
-export function isBenProfile(text: string, mode: Mode = "resume") {
-  const header = text.slice(0, mode === "linkedin" ? 2500 : 400);
-  return BEN_NAME.test(header) && BEN_MARKERS.test(text);
-}
-
 // Drop evidence quotes the model made up.
 export function inText(quote: string, text: string) {
   const norm = (s: string) => s.toLowerCase().replace(/[“”"'‘’]/g, "").replace(/\s+/g, " ").trim();

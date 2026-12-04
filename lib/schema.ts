@@ -185,13 +185,13 @@ export const visualsSchema = z.object({
 });
 export type Visuals = z.infer<typeof visualsSchema>["visuals"];
 export type Pillar = z.infer<typeof pillar>;
-type Server = { isBen: boolean; craft: CraftReport | null };
+type Server = { craft: CraftReport | null };
 type LinkedInServer = { keywordMap: KeywordHit[] };
 // What the API returns: the model's grade plus server-computed fields.
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };
 export type Grade = ResumeGrade | LinkedInGrade;
-export type TargetGrade = z.infer<typeof targetSchema> & { isBen: boolean } & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>>;
+export type TargetGrade = z.infer<typeof targetSchema> & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>>;
 export type PillarKey = ResumePillar | LinkedInPillar;
 
 export const requestSchema = z

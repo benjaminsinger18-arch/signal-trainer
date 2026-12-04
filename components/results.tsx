@@ -457,10 +457,7 @@ export function Results({
           </dl>
           {grade.benchmark.stage && (
             <p className="text-sm text-muted-foreground">
-              {grade.isBen ? (
-                <>Compared with everyone else aiming for {target}. Ahead of schedule.</>
-              ) : (
-                <>
+              <>
                   Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark)}</span> aiming for {target}
                   {grade.benchmark.location ? (grade.benchmark.location === "Remote" ? ", remote" : ` in ${grade.benchmark.location}`) : ""}. Your grade is against an extremely
                   strong but realistic candidate for the job, whatever your year. The peer score is where the top 10% at your point are.
@@ -469,18 +466,17 @@ export function Results({
                       Add {grade.benchmark.missing.join(", ")} for a closer match{grade.benchmark.stage === UNKNOWN_STAGE ? " (e.g. “Expected May 2027”)" : ""}.
                     </span>
                   ) : null}
-                </>
-              )}
+              </>
             </p>
           )}
-          <p className="text-sm font-medium">{grade.isBen ? "What they'd steal from you" : "What they have by now that you don't yet"}</p>
+          <p className="text-sm font-medium">What they have by now that you don&apos;t yet</p>
           <ul className="-mt-2 list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
             {grade.benchmark.has.map((h, i) => (
               <li key={i}>{h}</li>
             ))}
           </ul>
           {/* Real data behind the bar, with where it came from. */}
-          {(grade.benchmark.source || grade.benchmark.marketWhy) && !grade.isBen && (
+          {(grade.benchmark.source || grade.benchmark.marketWhy) && (
             <div className="space-y-1 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
               {grade.benchmark.source && (
                 <p>

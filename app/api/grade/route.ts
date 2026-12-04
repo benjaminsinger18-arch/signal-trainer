@@ -8,7 +8,7 @@ import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/ben
 import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
-import { craftReport, inText, isBenProfile } from "@/lib/checks";
+import { craftReport, inText } from "@/lib/checks";
 import { CHECKS_WEIGHT, PILLARS } from "@/lib/pillars";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
@@ -87,26 +87,6 @@ function bracketGuesses(s: string, plain: string) {
   if (!plain) return s;
   const have = new Set([...plain.matchAll(NUM)].map((m) => norm(m[1])));
   return s.replace(NUM, (m) => (have.has(norm(m)) ? m : `[${m.trim()}]`));
-}
-
-// Only Ben Singer's own profile scores perfect. The server decides, never the model.
-function perfect(g: TargetGrade | Grade, mode: Mode) {
-  g.targetFit.score = 100;
-  if ("overall" in g) {
-    g.overall.score = 100;
-    g.overall.grade = "A+";
-    PILLARS[mode].forEach((p) => (pillarOf(g, p.key).score = 100));
-    g.sections.forEach((s) => (s.score = 100));
-    if (g.craft) {
-      g.craft.score = 100;
-      g.craft.checks.forEach((c) => {
-        c.status = "good";
-        c.examples = [];
-        c.gain = 0;
-        delete c.fix;
-      });
-    }
-  }
 }
 
 async function pdfText(b64: string): Promise<{ text: string; pages: number | null; layout: Layout | null }> {
@@ -193,15 +173,14 @@ export async function POST(req: Request) {
   // Images the bookmarklet said were there but couldn't be loaded: say so instead of guessing.
   const imagesLost = wantVisuals && !shot && ((body.images?.photo && body.images.photo !== "none" && !photoImg) || (body.images?.banner && body.images.banner !== "none" && !bannerImg));
 
-  // Get plain text whichever way it came in, for the Ben gate and the rule checks.
+  // Get plain text whichever way it came in, for the rule checks.
   const fromPdf = body.pdfBase64 ? await pdfText(body.pdfBase64) : null;
   const plain = (fromPdf?.text || body.text || "").trim();
-  const isBen = isBenProfile(plain, mode);
 
   // Not a profile, or the wrong tab: say so now instead of spending a model call.
   // A scanned PDF has no text layer, so the model gets to read that one itself.
   const scanned = Boolean(fromPdf) && plain.split(/\s+/).length < 40;
-  if (body.focus === "full" && !body.force && !isBen && !scanned) {
+  if (body.focus === "full" && !body.force && !scanned) {
     const v = detectKind(plain, mode);
     if (!v.ok) return NextResponse.json({ error: v.message, kind: v.kind, ...("switchTo" in v ? { switchTo: v.switchTo } : {}) }, { status: 422 });
   }
@@ -226,7 +205,7 @@ export async function POST(req: Request) {
   // see his year or school, so those can't move the grade.
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
-  parts.push({ text: buildUserPrompt(body.target, body.text, isBen, craftSummary, weakLines || undefined, mode) });
+  parts.push({ text: buildUserPrompt(body.target, body.text, craftSummary, weakLines || undefined, mode) });
   const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, body.text, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
   // Only the plan pass writes search terms, so only it sees the O*NET list.
   const planParts = onet ? [...parts, { text: onet.prompt }] : parts;
@@ -235,7 +214,7 @@ export async function POST(req: Request) {
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
 
   const configFor = (part: Part, schema: z.ZodType) => ({
-    systemInstruction: buildSystemPrompt(mode, body.focus, isBen, part),
+    systemInstruction: buildSystemPrompt(mode, body.focus, part),
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
     // Scores stay steady run to run; the writing passes vary.
@@ -334,7 +313,7 @@ export async function POST(req: Request) {
     throw lastErr ?? new Error(`${part} failed`);
   }
 
-  // Merge the halves, then cap list lengths, check facts, and apply the Ben override.
+  // Merge the halves, then cap list lengths and check facts.
   function finish(raw: Record<string, unknown>) {
     // Photo and banner ratings, plus what the bookmarklet already knew ("none" = there isn't one).
     const rated = (raw.visuals as Visuals | undefined) ?? { photo: null, banner: null };
@@ -346,13 +325,7 @@ export async function POST(req: Request) {
           banner: sent.banner === "none" && !shot ? absent("Replace LinkedIn's default banner with one tied to your target field.") : rated.banner ?? null,
         }
       : null;
-    // Ben Singer's own profile: whatever was found is perfect.
-    if (isBen && visuals)
-      for (const k of ["photo", "banner"] as const) {
-        const v = visuals[k];
-        if (v) visuals[k] = { present: true, score: 100, verdict: v.present ? v.verdict : "Perfect as is", fix: "" };
-      }
-    const parsed = { ...raw, isBen, mode } as TargetGrade | Grade;
+    const parsed = { ...raw, mode } as TargetGrade | Grade;
     parsed.rewrites = parsed.rewrites.slice(0, 8);
     parsed.roadmap = parsed.roadmap.slice(0, 5);
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
@@ -417,11 +390,11 @@ export async function POST(req: Request) {
       const b = parsed.benchmark;
       for (const k of ["stage", "major", "school", "experience", "missing", "location", "marketWhy", "source"] as const) delete b[k];
       if (peer) {
-        b.stage = isBen ? "Ahead of schedule" : peer.stage.label;
+        b.stage = peer.stage.label;
         if (peer.major) b.major = peer.major;
         if (peer.school) b.school = peer.school;
         if (peer.experience) b.experience = peer.experience;
-        if (peer.missing.length && !isBen) b.missing = peer.missing;
+        if (peer.missing.length) b.missing = peer.missing;
       }
       if (location) b.location = location;
       // Only what the city does to the bar, not job-market statistics.
@@ -432,10 +405,10 @@ export async function POST(req: Request) {
             : market.shift < 0
               ? `${market.label} market for this job, so the peer bar is ${-market.shift} points lower`
               : `${market.label} market for this job, no change to the peer bar`;
-      if (cohort && !isBen) b.source = citation(cohort, stageKey(peer?.stage.label));
+      if (cohort) b.source = citation(cohort, stageKey(peer?.stage.label));
       // The field and the market move the bar by fixed amounts: consulting sits above Big 4
       // (hires had more internships), New York banking above Dallas banking (BLS data).
-      if (!isBen) b.score = Math.max(0, Math.min(98, Math.round(b.score + (cohort ? fieldShift(cohort) : 0) + (market?.shift ?? 0))));
+      b.score = Math.max(0, Math.min(98, Math.round(b.score + (cohort ? fieldShift(cohort) : 0) + (market?.shift ?? 0))));
     }
     // No photo or banner to look at: say how to get them graded.
     if ("overall" in parsed && parsed.craft && wantVisuals && !visuals?.photo && !visuals?.banner)
@@ -449,7 +422,6 @@ export async function POST(req: Request) {
           : "Use the Grade my LinkedIn button, or add a screenshot of the top of your profile, to grade them.",
       });
     if ("overall" in parsed) scoreOverall(parsed, mode);
-    if (isBen) perfect(parsed, mode);
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
   }
 
