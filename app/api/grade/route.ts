@@ -479,8 +479,10 @@ export async function POST(req: Request) {
     const merged = Object.assign({}, ...halves);
     // Tallies get a short grace period after the main passes, so they never hold a grade up.
     const extra = await Promise.race([tallies, new Promise<null[]>((r) => setTimeout(() => r([]), 3_000))]);
+    // Every pillar sample, returned for diagnosis like answeredBy.
+    const samples = scoring ? Object.fromEntries(PILLARS[mode].map((p) => [p.key, [(merged[p.key] as { score: number } | undefined)?.score, ...extra.map((t) => t?.[p.key] ?? null)]])) : undefined;
     if (scoring) applyMedians(merged, extra);
-    return NextResponse.json({ ...finish(merged), answeredBy });
+    return NextResponse.json({ ...finish(merged), answeredBy, samples });
   } catch (e) {
     const errs = e instanceof AggregateError ? e.errors : [e];
     console.error("grade failed:", errs.map(describe).join(" | "));
