@@ -47,6 +47,12 @@ export const fitRequestSchema = z.object({
 });
 export type FitAnswers = z.infer<typeof fitRequestSchema>;
 
+// The most a fit % can be: a sure match needs a full picture. 3 answers top out at 62%,
+// a full form at 95%.
+export function fitCap(count: number) {
+  return Math.min(95, 50 + 4 * count);
+}
+
 // How many questions have an answer. The form needs 3 to submit.
 export function answered(a: FitAnswers) {
   const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" ? v.trim().length > 0 : v !== undefined && v !== null);
@@ -73,6 +79,7 @@ export const FIT_SYSTEM = `You are a frank, practical career adviser. From what 
 - Pick ONLY from the lists given: an industry id, a job from that industry's list (exact text), and a city from the city list, "Remote", or their current city if they won't move. Never invent a job or a city.
 - Judge by fit with what they said: the kind of work, how they like to work and be managed, their salary goal, where they want to live, and what drives them. Say how each style answer points somewhere (e.g. "fully autonomous" fits startups more than big banks).
 - Salary: use general knowledge of typical pay, phrased as approximate. If their goal is unlikely in a pick, say so in tradeoff.
+- Never contradict or misstate an answer: if they lean "All-in" on hours, don't call them balance-seeking. Read each slider line exactly.
 - Never use age to rule anything out. Never guess traits they didn't give. Missing answers mean no preference.
 - The 3 picks should differ meaningfully (not the same job in three cities).
 - Plain, warm, direct English. No hype.`;

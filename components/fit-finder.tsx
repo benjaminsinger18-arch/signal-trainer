@@ -84,6 +84,8 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
     try {
       const saved = sessionStorage.getItem(KEY);
       if (saved) setA(JSON.parse(saved));
+      const r = sessionStorage.getItem(`${KEY}-result`);
+      if (r) setResult(JSON.parse(r));
     } catch {}
   }, []);
   const set = (patch: Partial<FitAnswers>) =>
@@ -114,6 +116,9 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Something went wrong. Try again.");
       setResult(data);
+      try {
+        sessionStorage.setItem(`${KEY}-result`, JSON.stringify(data));
+      } catch {}
       setTimeout(() => document.getElementById("fit-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
@@ -273,7 +278,7 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
             </>
           )}
           <p className="text-sm text-muted-foreground">
-            Suggestions from your answers, not a grade. Salary notes are rough. To see how ready you are, go back and grade your resume for one of these.
+            Suggestions from your answers, not a grade. {count < 8 ? "Answer more questions for a sharper match. " : ""}Salary notes are rough. To see how ready you are, go back and grade your resume for one of these.
           </p>
         </section>
       )}
