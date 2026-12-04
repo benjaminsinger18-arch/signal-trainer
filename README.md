@@ -24,6 +24,10 @@ Grades are on an absolute scale: 100 is an extremely strong but realistic real-l
 
 The target is picked in three steps: industry (10 broad ones, with big tech and venture-backed startups split by company stage), then a job function within it, then an optional location. Location only changes the benchmark: a more competitive market sets a higher bar, from BLS data (see Data sources). The lists live in `lib/targets.ts`.
 
+## Find your fit
+
+A separate tool, opened from the dashed "Find your fit" button beside "How it's graded". Someone answers what they want from work: age range, education, field, city and whether they'd move, salary goal, preferred cities, kinds of work they enjoy, six work-style sliders (fast vs careful, guidance vs autonomy, flat vs hierarchy, team vs solo, stability vs risk, balanced vs all-in hours) and what drives them. At least 3 answers. It suggests a best-fit industry, job and city plus 2 runners-up, each with a fit %, reasons tied to the answers and an honest tradeoff, picked only from the ranker's own lists (`lib/targets.ts`) and checked on the server. No gender, race or similar questions; age never rules anything out. Answers stay in the browser tab (sessionStorage) and go only to `/api/fit` (`lib/fit.ts`); they're never stored or logged, and nothing here touches a grade.
+
 ## Data sources
 
 All free and public. Nothing is fetched while grading; the build scripts write JSON that's committed.

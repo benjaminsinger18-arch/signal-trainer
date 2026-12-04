@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { FileUp, X, RotateCw } from "lucide-react";
+import { FileUp, X, RotateCw, Compass } from "lucide-react";
 import { ContinuousTabs } from "@/components/continuous-tabs";
 import { ShimmerButton } from "@/components/shimmer-button";
 import { GradingProgress } from "@/components/grading-progress";
 import { Results } from "@/components/results";
 import { HowGraded } from "@/components/how-graded";
+import { FitFinder } from "@/components/fit-finder";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
 import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
@@ -57,6 +58,8 @@ async function readFile(file: File): Promise<FileState> {
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>("resume");
+  // "Find your fit" is a separate tool. The ranker stays mounted (hidden) so nothing is lost.
+  const [view, setView] = useState<"grade" | "fit">("grade");
   const [text, setText] = useState("");
   const [file, setFile] = useState<FileState>(null);
   // LinkedIn only: image addresses from the bookmarklet, or a screenshot the user added.
@@ -218,6 +221,15 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="mx-auto max-w-[88rem] px-4 pb-6 sm:px-6 lg:px-8 lg:pb-0">
+        {view === "fit" && (
+          <FitFinder
+            onBack={() => {
+              setView("grade");
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        )}
+        <div hidden={view === "fit"}>
         {/* On laptops and up, the header and input card fill exactly one screen: no scrolling until results. */}
         <div className="flex flex-col gap-6 pt-8 sm:pt-10 lg:h-dvh lg:max-h-[1000px] lg:min-h-[620px] lg:gap-5 lg:pb-6 lg:pt-7">
         <header className="grid shrink-0 gap-5 lg:grid-cols-[1fr_minmax(0,480px)] lg:items-start">
@@ -229,7 +241,24 @@ export default function Home() {
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">{SUB[mode]}</p>
           </div>
-          <HowGraded mode={mode} />
+          <div className="flex flex-col gap-3">
+            <HowGraded mode={mode} />
+            {/* A separate tool, set apart from the Resume/LinkedIn tabs on purpose. */}
+            <button
+              type="button"
+              onClick={() => {
+                setView("fit");
+                window.scrollTo({ top: 0 });
+              }}
+              className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-input px-5 py-3 text-left text-sm transition-colors hover:border-foreground"
+            >
+              <Compass className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+              <span>
+                <span className="text-muted-foreground">Not sure what to aim for? </span>
+                <span className="font-semibold">Find your fit →</span>
+              </span>
+            </button>
+          </div>
         </header>
 
         <section className="grid gap-6 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
@@ -453,6 +482,7 @@ export default function Home() {
               <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} />
             </div>
           )}
+        </div>
         </div>
       </main>
     </MotionConfig>
