@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import { CHECKS, CHECKS_WEIGHT, PILLARS, checkShare, type Mode } from "@/lib/pillars";
+import { MEASURED_SHARE } from "@/lib/measures";
 
 // What each score means, for whichever tab is open. Collapsed until asked for.
 const INTRO: Record<Mode, string> = {
@@ -56,7 +57,15 @@ export function HowGraded({ mode }: { mode: Mode }) {
         </p>
 
         <table className="w-full text-sm">
-          <caption className="pb-2 text-left font-semibold">Judged by AI · {100 - CHECKS_WEIGHT}%</caption>
+          <caption className="pb-2 text-left">
+            <span className="font-semibold">{mode === "resume" ? "Pillars" : "Judged by AI"} · {100 - CHECKS_WEIGHT}%</span>
+            {mode === "resume" && (
+              <span className="block text-muted-foreground">
+                Each pillar is {Math.round((1 - MEASURED_SHARE) * 100)}% AI judgment and {Math.round(MEASURED_SHARE * 100)}% counted by rules: bullets with
+                numbers, ownership verbs, things you started, GPA and honors. The counted part never moves for the same resume.
+              </span>
+            )}
+          </caption>
           <tbody className="divide-y divide-border">
             {PILLARS[mode].map((p) => (
               <tr key={p.key}>

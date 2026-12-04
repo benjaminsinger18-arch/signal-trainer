@@ -12,6 +12,7 @@ import { craftReport, inText } from "@/lib/checks";
 import { CHECKS_WEIGHT, PILLARS } from "@/lib/pillars";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
+import { MEASURED_SHARE, measuredPillars } from "@/lib/measures";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -425,6 +426,21 @@ export async function POST(req: Request) {
           ? "LinkedIn wouldn't hand over the images. Add a screenshot of the top of your profile to grade them."
           : "Use the Grade my LinkedIn button, or add a screenshot of the top of your profile, to grade them.",
       });
+    // Blend each pillar with its rule-measured half (lib/measures.ts), so the AI's drift on
+    // near-identical profiles moves the score less. The AI's own number is kept for display.
+    if ("overall" in parsed && plain) {
+      const measured = measuredPillars(plain, mode, parsed.craft?.score ?? null);
+      if (measured) {
+        parsed.measured = {};
+        for (const p of PILLARS[mode]) {
+          const m = measured[p.key];
+          if (!m) continue;
+          const g = pillarOf(parsed, p.key);
+          parsed.measured[p.key] = { ...m, ai: g.score };
+          g.score = Math.round(g.score * (1 - MEASURED_SHARE) + m.score * MEASURED_SHARE);
+        }
+      }
+    }
     if ("overall" in parsed) scoreOverall(parsed, mode);
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
   }

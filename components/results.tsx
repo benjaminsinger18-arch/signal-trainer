@@ -290,6 +290,11 @@ export function Results({
                 </p>
                 <div className="space-y-2">
                   <p className="text-[15px] leading-relaxed">{g.why}</p>
+                  {"measured" in grade && grade.measured?.[p.key] && (
+                    <p className="text-xs text-muted-foreground">
+                      Counted: {grade.measured[p.key].basis} ({grade.measured[p.key].score}). AI judgment: {grade.measured[p.key].ai}.
+                    </p>
+                  )}
                   {g.evidence.slice(0, 2).map((e, i) => (
                     <p key={i} className="border-l-2 border-pen/40 pl-3 text-sm text-muted-foreground">
                       &ldquo;{e}&rdquo;

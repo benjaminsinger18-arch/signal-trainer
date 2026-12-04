@@ -185,7 +185,8 @@ export const visualsSchema = z.object({
 });
 export type Visuals = z.infer<typeof visualsSchema>["visuals"];
 export type Pillar = z.infer<typeof pillar>;
-type Server = { craft: CraftReport | null };
+// measured: each pillar's rule-counted half and the AI's own score, before they were blended.
+type Server = { craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }> };
 type LinkedInServer = { keywordMap: KeywordHit[] };
 // What the API returns: the model's grade plus server-computed fields.
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & { mode: "resume" };
