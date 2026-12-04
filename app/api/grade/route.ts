@@ -7,7 +7,7 @@ import { marketFor, socFor } from "@/lib/markets";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
-import { buildBenchmarkPrompt, buildSystemPrompt, buildTallyPrompt, buildUserPrompt } from "@/lib/prompts";
+import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
 import { CHECKS_WEIGHT, PILLARS } from "@/lib/pillars";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
@@ -317,42 +317,6 @@ export async function POST(req: Request) {
     throw lastErr ?? new Error(`${part} failed`);
   }
 
-  // Extra scoring passes: the pillar numbers only, at fixed seeds so the same profile still
-  // gets the same answer. Each pillar's final score is the median of these and the main pass.
-  // A failed or slow tally is just left out.
-  const tallySchema = z.object(Object.fromEntries(PILLARS[mode].map((p) => [p.key, z.number().min(0).max(100)])));
-  async function tally(seed: number): Promise<Record<string, number> | null> {
-    try {
-      const res = await ai.models.generateContent({
-        model: racers[0],
-        contents: [{ role: "user", parts }],
-        config: {
-          systemInstruction: buildTallyPrompt(mode),
-          responseMimeType: "application/json",
-          responseJsonSchema: jsonSchemaFor(tallySchema),
-          temperature: 0.7,
-          seed,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-          abortSignal: AbortSignal.timeout(Math.max(1_000, Math.min(PER_CALL_MS, left()))),
-        },
-      });
-      return tallySchema.parse(JSON.parse(res.text ?? "")) as Record<string, number>;
-    } catch (e) {
-      console.warn("tally dropped:", describe(e));
-      return null;
-    }
-  }
-  function applyMedians(raw: Record<string, unknown>, tallies: (Record<string, number> | null)[]) {
-    const got = tallies.filter((t): t is Record<string, number> => !!t);
-    if (got.length < 2) return; // a median needs three scores; otherwise keep the main pass
-    for (const p of PILLARS[mode]) {
-      const main = raw[p.key] as { score: number } | undefined;
-      if (!main) continue;
-      const all = [main.score, ...got.map((t) => t[p.key])].sort((a, b) => a - b);
-      main.score = Math.round(all[Math.floor(all.length / 2)]);
-    }
-  }
-
   // Merge the halves, then cap list lengths and check facts.
   function finish(raw: Record<string, unknown>) {
     // Photo and banner ratings, plus what the bookmarklet already knew ("none" = there isn't one).
@@ -466,8 +430,6 @@ export async function POST(req: Request) {
   }
 
   try {
-    const scoring = calls.some((c) => c.part === "scores");
-    const tallies = scoring ? Promise.all([tally(11), tally(23)]) : Promise.resolve([]);
     // The benchmark is extra: if only it fails, the grade still goes out without it.
     const halves = await Promise.all(
       calls.map((c) =>
@@ -476,11 +438,7 @@ export async function POST(req: Request) {
           : generate(c.part, c.schema)
       )
     );
-    const merged = Object.assign({}, ...halves);
-    // Tallies get a short grace period after the main passes, so they never hold a grade up.
-    const extra = await Promise.race([tallies, new Promise<null[]>((r) => setTimeout(() => r([]), 3_000))]);
-    if (scoring) applyMedians(merged, extra);
-    return NextResponse.json({ ...finish(merged), answeredBy });
+    return NextResponse.json({ ...finish(Object.assign({}, ...halves)), answeredBy });
   } catch (e) {
     const errs = e instanceof AggregateError ? e.errors : [e];
     console.error("grade failed:", errs.map(describe).join(" | "));

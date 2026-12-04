@@ -102,19 +102,6 @@ export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "s
   return parts.join("\n\n");
 }
 
-// The extra scoring passes: the same rubric, numbers only. The server takes each pillar's
-// median across these and the main pass, so one pass fixating on a detail can't swing it.
-export function buildTallyPrompt(mode: Mode) {
-  const li = mode === "linkedin";
-  return [
-    li ? LINKEDIN_RUBRIC : RUBRIC,
-    li ? "" : RESUME,
-    "THIS PASS: return only the five pillar scores as numbers. Before scoring each pillar, weigh every line of the profile that bears on it, not just the first one you notice.",
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-}
-
 // The benchmark pass's prompt: the peer facts, the target and the profile. Nothing else.
 export function buildBenchmarkPrompt(target: string, text: string | undefined, peer: string, location?: string, facts?: string) {
   return [today(), `PEER PROFILE (read from his profile by the server):\n${peer}`, `TARGET DIRECTION: ${target}`, `MARKET: ${location || "not given (typical large US market)"}`, facts ?? "", text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.", "Return only JSON that matches the schema."].filter(Boolean).join("\n\n");
