@@ -160,6 +160,9 @@ export function pillarOf(g: object, key: string): PillarScore {
 // only shows a suggestion that beats the current one by MIN_GAIN or more.
 export const KEEP_AT = 8;
 export const MIN_GAIN = 2;
+// An A is an A: at this overall score the grader stops polishing wording and only
+// points at real problems and the bigger next goal.
+export const A_GRADE = 90;
 
 // Rule checks whose verdict is a judgment on text, not a count. The model may dispute one
 // with a quote from the profile; an accepted dispute stops scoring that check.

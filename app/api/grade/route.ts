@@ -9,7 +9,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { CHECKS_WEIGHT, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS } from "@/lib/pillars";
+import { A_GRADE, CHECKS_WEIGHT, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS } from "@/lib/pillars";
 import { targetBlock } from "@/lib/targets";
 import { factLines, parseResume } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
@@ -502,7 +502,22 @@ export async function POST(req: Request) {
         }
       }
     }
-    if ("overall" in parsed) scoreOverall(parsed, mode);
+    if ("overall" in parsed) {
+      scoreOverall(parsed, mode);
+      // An A is an A: drop wording polish (rewrites, line edits, fixes for minor checks) and
+      // keep only real problems. The stretch goal still points somewhere bigger.
+      if (parsed.overall.score >= A_GRADE) {
+        parsed.rewrites = [];
+        parsed.startHere = parsed.startHere.filter((s) => !s.before);
+        parsed.craft?.checks.forEach((c) => {
+          if (c.status !== "bad") delete c.fix;
+        });
+        if ("headline" in parsed && parsed.headline && !parsed.headline.keep && parsed.craft?.checks.find((c) => c.label === "Headline")?.status !== "bad") {
+          parsed.headline.keep = true;
+          parsed.headline.options = [];
+        }
+      }
+    }
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
   }
 

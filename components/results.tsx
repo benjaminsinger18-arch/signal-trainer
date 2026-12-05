@@ -431,6 +431,16 @@ export function Results({
               </li>
             ))}
           </ol>
+          {grade.stretch?.action && (
+            <div className="rounded-md border border-pen/40 px-4 py-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-pen">Bigger goal</p>
+              <p className="mt-1 font-medium">{grade.stretch.action}</p>
+              {grade.stretch.how && <p className="mt-1 text-[15px] leading-relaxed">{grade.stretch.how}</p>}
+              <p className="mt-1 text-sm text-muted-foreground">
+                {grade.stretch.timeframe}. {grade.stretch.proves}
+              </p>
+            </div>
+          )}
           <p className="text-sm text-muted-foreground">Make the changes, then grade it again. You&apos;ll see what moved.</p>
         </Section>
         </div>

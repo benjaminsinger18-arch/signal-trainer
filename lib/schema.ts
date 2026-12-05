@@ -44,6 +44,8 @@ export const targetSchema = z.object({
   }),
   rewrites: z.array(rewrite).describe("Only lines below the BAR (rated under 8), up to 8, weakest first. Empty when every line clears it."),
   roadmap: z.array(roadmapItem).min(4).describe("4 or 5 actions, biggest impact first, mix of this week and this month."),
+  // Always one bigger goal, even for an A: what the very best candidates for this target have done.
+  stretch: roadmapItem.describe("One bigger next goal: something the top 1% of candidates for this target have done and he hasn't yet. Hard but real at his stage, 1 to 6 months, with concrete steps."),
 });
 
 // LinkedIn-only: the two strings most people ever read, and the search words.
@@ -156,7 +158,7 @@ export const linkedinGradeSchema = gradeBase
 // A full grade is written in two halves at once, then merged into the shapes above:
 // "scores" (judgment and fixes) and "plan" (what to rewrite and do next for the target).
 // Half the output each, so each answer comes back about twice as fast.
-const scoresBase = gradeBase.omit({ targetFit: true, rewrites: true, roadmap: true, benchmark: true });
+const scoresBase = gradeBase.omit({ targetFit: true, rewrites: true, roadmap: true, stretch: true, benchmark: true });
 // The benchmark is its own pass, so the stage it reads can't move the grade.
 const benchmarkPart = gradeBase.pick({ benchmark: true });
 const resumeScores = scoresBase.extend(pillarsShape(RESUME_PILLARS));

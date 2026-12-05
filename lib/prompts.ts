@@ -70,6 +70,8 @@ const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
 - A wording problem gets the new wording, ready to paste. A missing thing gets the exact action: what to make or add, where it goes, who to ask, how many.
 - When something already works, say so in one fragment so he keeps it.
 - fixes: one per rule check that is not good. When the check flagged lines, rewrite the flagged line itself (before = that exact line). For counts and settings, give the exact action.
+- stretch: always one bigger next goal, even for an A. What the top 1% of candidates for his target have done that he hasn't: a bigger result, a harder win, a more selective role or program. Hard but real at his stage, 1 to 6 months, concrete steps, never a wording change.
+- An A-level profile (strong enough to score 90+) is done being edited: no rewrites, no line-by-line polish, no fixes for details a recruiter wouldn't notice. Only real problems, then the next big goal.
 - startHere: up to 3 changes that would raise the grade most, biggest first, each with the new text or the exact action. Never include something that already clears the BAR or a rule check marked good. Never suggest adding a section that already exists, or reformatting Education, coursework or Skills lines into action bullets.
 - HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. Titles: only ones he has held; a student is not an "Analyst" (lead with "Finance @ [School]" and the target, e.g. "Investment banking recruiting"). When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did. Never write a new role, project, company or entry for him (no made-up project names, tools or users). To fill space, name what kind of real thing to add and its shape ("Add a project you built: name | dates, then 2 bullets: what you built, for whom, the result"), with empty brackets for his details.`;
 
@@ -113,13 +115,13 @@ export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "s
     );
   else if (focus === "full")
     parts.push(
-      `THIS PASS: return only targetFit, rewrites and roadmap${li ? ", headline, aboutOpening and keywords" : ""}. Another pass scores the pillars and writes the check fixes.`
+      `THIS PASS: return only targetFit, rewrites, roadmap, stretch${li ? ", headline, aboutOpening and keywords" : ""}. Another pass scores the pillars and writes the check fixes.`
     );
   else
     parts.push(
       li
-        ? "Return only the target-specific parts (targetFit, rewrites, roadmap, headline, keywords). The pillar scores are already done."
-        : "Return only the target-specific parts (targetFit, rewrites, roadmap). The pillar scores are already done."
+        ? "Return only the target-specific parts (targetFit, rewrites, roadmap, stretch, headline, keywords). The pillar scores are already done."
+        : "Return only the target-specific parts (targetFit, rewrites, roadmap, stretch). The pillar scores are already done."
     );
   return parts.join("\n\n");
 }
