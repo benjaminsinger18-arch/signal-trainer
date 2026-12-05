@@ -9,7 +9,8 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { CHECKS_WEIGHT, PILLARS } from "@/lib/pillars";
+import { CHECKS_WEIGHT, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS } from "@/lib/pillars";
+import { targetBlock } from "@/lib/targets";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
 import { MEASURED_SHARE, measuredPillars } from "@/lib/measures";
@@ -211,8 +212,9 @@ export async function POST(req: Request) {
   // see his year or school, so those can't move the grade.
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
-  parts.push({ text: buildUserPrompt(body.target, modelText, craftSummary, weakLines || undefined, mode) });
-  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(body.target, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
+  const aim = targetBlock(body.target, body.industry, body.job);
+  parts.push({ text: buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode) });
+  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
   // Only the plan pass writes search terms, so only it sees the O*NET list.
   const planParts = onet ? [...parts, { text: onet.prompt }] : parts;
 
@@ -331,7 +333,15 @@ export async function POST(req: Request) {
         }
       : null;
     const parsed = { ...raw, mode } as TargetGrade | Grade;
-    parsed.rewrites = parsed.rewrites.slice(0, 8);
+    // Only lines below the bar, and only rewrites that clearly beat them.
+    parsed.rewrites = parsed.rewrites.filter((r) => r.beforeScore < KEEP_AT && r.afterScore >= r.beforeScore + MIN_GAIN).slice(0, 8);
+    if ("aboutOpening" in parsed && parsed.aboutOpening) {
+      const a = parsed.aboutOpening;
+      if (a.current && (a.currentScore >= KEEP_AT || a.afterScore < a.currentScore + MIN_GAIN)) {
+        a.keep = a.currentScore >= KEEP_AT;
+        a.after = "";
+      }
+    }
     parsed.roadmap = parsed.roadmap.slice(0, 5);
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
     if ("overall" in parsed) {
@@ -352,7 +362,18 @@ export async function POST(req: Request) {
     }
     if (mode === "linkedin" && "headline" in parsed && parsed.headline && parsed.keywords) {
       const h = parsed.headline;
-      h.options = [...new Set(h.options.map((o) => o.trim()))].slice(0, 3);
+      // Good enough is good enough: a headline that clears the bar is kept, and an option
+      // only shows if it clearly beats his (lib/pillars.ts KEEP_AT, MIN_GAIN).
+      const seen = new Set<string>();
+      h.options = h.options
+        .map((o) => ({ ...o, text: o.text.trim() }))
+        .filter((o) => o.text && !seen.has(o.text) && seen.add(o.text) && (!h.current || o.score >= h.currentScore + MIN_GAIN))
+        .slice(0, 3);
+      const headlineCheck = "craft" in parsed ? parsed.craft?.checks.find((x) => x.label === "Headline") : undefined;
+      if (h.current && h.currentScore >= KEEP_AT && headlineCheck?.status !== "bad") {
+        h.keep = true;
+        h.options = [];
+      }
       parsed.keywords = parsed.keywords.slice(0, 12);
       // The model's copy of his headline only counts if it's really in the text.
       const quoted = plain && h.current && inText(h.current, plain) ? h.current : null;
@@ -363,6 +384,22 @@ export async function POST(req: Request) {
         if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, quoted, null, visuals);
       } else parsed.keywordMap = [];
     }
+    // The model can overrule a rule that misjudged his text (a URL he chose read as random),
+    // but only on judgment checks and only by quoting his real words. The check then counts
+    // as passed, and nothing tells him to fix it.
+    if ("overall" in parsed && parsed.craft) {
+      const overruled = new Set<string>();
+      for (const d of parsed.disputes ?? []) {
+        const c = parsed.craft.checks.find((x) => x.label.toLowerCase() === d.check.trim().toLowerCase());
+        if (!c || c.status === "good" || c.info || !(DISPUTABLE as readonly string[]).includes(c.label)) continue;
+        if (!d.quote.trim() || !inText(d.quote, plain)) continue;
+        parsed.craft.score = Math.min(100, Math.round(parsed.craft.score + ((c.gain ?? 0) * 100) / CHECKS_WEIGHT));
+        Object.assign(c, { status: "good", gain: 0, tip: `Rule flagged it; review says fine. ${d.reason}`.trim(), examples: undefined });
+        overruled.add(c.label.toLowerCase());
+      }
+      if (overruled.size) parsed.startHere = parsed.startHere.filter((s) => !overruled.has(s.lifts.trim().toLowerCase()));
+    }
+    if ("disputes" in parsed) delete (parsed as { disputes?: unknown }).disputes;
     // Hang each fix on its check. A "before" only counts if it's really his line.
     if ("overall" in parsed && parsed.craft) {
       for (const f of parsed.fixes ?? []) {
@@ -383,10 +420,10 @@ export async function POST(req: Request) {
       // A red headline check always gets the first headline option.
       const hc = parsed.craft.checks.find((x) => x.label === "Headline");
       if (hc && hc.status !== "good" && !hc.fix && "headline" in parsed && parsed.headline?.options?.[0])
-        hc.fix = { before: parsed.headline.current && inText(parsed.headline.current, plain) ? parsed.headline.current : "", after: parsed.headline.options[0] };
+        hc.fix = { before: parsed.headline.current && inText(parsed.headline.current, plain) ? parsed.headline.current : "", after: parsed.headline.options[0].text };
     }
     parsed.rewrites = parsed.rewrites.map((r) => ({ ...r, after: bracketGuesses(r.after, plain) }));
-    if ("headline" in parsed && parsed.headline) parsed.headline.options = parsed.headline.options.map((o) => bracketGuesses(o, plain));
+    if ("headline" in parsed && parsed.headline) parsed.headline.options = parsed.headline.options.map((o) => ({ ...o, text: bracketGuesses(o.text, plain) }));
     if ("aboutOpening" in parsed && parsed.aboutOpening) parsed.aboutOpening.after = bracketGuesses(parsed.aboutOpening.after, plain);
     // Full grades and re-aims both carry a benchmark.
     if ("benchmark" in parsed && parsed.benchmark) {

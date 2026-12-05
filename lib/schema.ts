@@ -15,12 +15,18 @@ const pillar = z.object({
     .describe("Max 30 words. The one change that raises this score most. Quote the line and give the new wording, or name the exact thing to add and where."),
 });
 
+// Ratings are 0-10 against the BAR in the prompt. The server keeps lines rated 8+ and drops
+// suggestions that don't clearly beat the original (lib/pillars.ts KEEP_AT, MIN_GAIN).
+const rating = (what: string) => z.number().min(0).max(10).describe(`0-10 against the BAR: ${what}. 8+ means it clears the bar.`);
+
 export const rewrite = z.object({
   before: z.string().describe("Exact line from the profile."),
+  beforeScore: rating("the current line"),
   problem: z.string().describe("Max 15 words. The specific flaw in this exact line. e.g. 'Duty, no result. Who did you call, how many, what closed?'"),
   after: z
     .string()
     .describe("Rewritten bullet, max 25 words: verb + what + scale + result. [Brackets] for numbers he must fill in."),
+  afterScore: rating("the rewrite"),
 });
 
 export const roadmapItem = z.object({
@@ -34,27 +40,32 @@ export const targetSchema = z.object({
   targetFit: z.object({
     score: z.number().min(0).max(100),
     summary: z.string().describe("Max 20 words. Where he stands for this target."),
-    gaps: z.array(z.string()).min(3).describe("3 to 5 missing proofs for this target, max 12 words each: the gap + how to close it."),
+    gaps: z.array(z.string()).describe("0 to 5 missing proofs for this target, max 12 words each: the gap + how to close it."),
   }),
-  rewrites: z.array(rewrite).min(3).describe("Rewrite every weak bullet, up to 8, weakest first. Aim each at the target."),
+  rewrites: z.array(rewrite).describe("Only lines below the BAR (rated under 8), up to 8, weakest first. Empty when every line clears it."),
   roadmap: z.array(roadmapItem).min(4).describe("4 or 5 actions, biggest impact first, mix of this week and this month."),
 });
 
 // LinkedIn-only: the two strings most people ever read, and the search words.
 const headlineFix = z.object({
   current: z.string().describe("His current headline, copied exactly. Empty string if the text has none."),
-  problem: z.string().describe("Max 15 words. What is wrong with it for this target."),
+  currentScore: rating("his current headline"),
+  problem: z.string().describe("Max 15 words. What is wrong with it for this target. If it clears the BAR, why it works."),
   options: z
-    .array(z.string())
-    .min(3)
-    .describe("Exactly 3 rewritten headlines, each max 220 characters. Target role or function in the first 60 characters. Use | or · between parts. Real employers, schools and numbers only; [brackets] for numbers he must fill."),
+    .array(z.object({ text: z.string(), score: rating("this option") }))
+    .describe("0 to 3 rewritten headlines, each max 220 characters, each clearly better than his. Empty when his clears the BAR. Target role or function in the first 60 characters. Use | or · between parts. Real employers, schools and numbers only; [brackets] for numbers he must fill."),
+  // Set by the server: his headline clears the bar, so there are no options.
+  keep: z.boolean().optional().describe("Leave empty."),
 });
 const aboutFix = z.object({
   current: z.string().describe("The first ~265 characters of his About, copied exactly. Empty string if there is no About."),
-  problem: z.string().describe("Max 15 words. Why a scanner stops or leaves here."),
+  currentScore: rating("his current About opening"),
+  problem: z.string().describe("Max 15 words. Why a scanner stops or leaves here. If it clears the BAR, why it works."),
   after: z
     .string()
-    .describe("A new opening, max 265 characters, first person. Who he is for this target, one result, one proof. [Brackets] for numbers he must fill."),
+    .describe("A new opening, max 265 characters, first person. Who he is for this target, one result, one proof. [Brackets] for numbers he must fill. Empty when his clears the BAR."),
+  afterScore: rating("the new opening (0 if empty)"),
+  keep: z.boolean().optional().describe("Leave empty."),
 });
 const keywords = z
   .array(z.string())
@@ -105,8 +116,16 @@ const gradeBase = z.object({
         lifts: z.string().describe("Max 3 words. The pillar or check it raises."),
       })
     )
-    .min(3)
-    .describe("The 3 changes that would raise the grade most, across everything, biggest first."),
+    .describe("Up to 3 changes that would raise the grade most, biggest first. Leave out anything that already clears the BAR. Empty if nothing would move the grade."),
+  disputes: z
+    .array(
+      z.object({
+        check: z.string().describe("Exact label of a rule check you think judged wrong."),
+        quote: z.string().describe("The exact text from the profile that shows it is fine."),
+        reason: z.string().describe("Max 15 words. Why the rule got it wrong."),
+      })
+    )
+    .describe("Rule checks that misjudged his profile (e.g. a URL flagged as random that he chose). Only checks listed as disputable. Usually empty."),
   ...targetSchema.shape,
   benchmark: z.object({
     score: z

@@ -52,3 +52,6 @@ npm run dev
 - `lib/pillars.ts` holds each tab's pillars and weights. `lib/prompts.ts` holds the two rubrics (resume and LinkedIn). `lib/checks.ts` runs the rule checks, and `lib/linkedin.ts` splits LinkedIn text (copied page or Save-to-PDF) into headline, About, experience and skills. `lib/voice.ts` holds the writing rules, taken from Ben Singer's own style guide.
 - PDFs go to Gemini as files. Word files turn into text in the browser with mammoth.
 - Nothing is stored. There's a basic rate limit of 8 runs per minute per IP.
+- **Good enough is good enough.** The model rates every current line and every suggestion 0-10 against a written bar (`BAR` in `lib/prompts.ts`). The server keeps any line rated 8 or higher and only shows a suggestion that beats the original by 2 or more (`KEEP_AT` and `MIN_GAIN` in `lib/pillars.ts`). A strong headline is marked Keep instead of getting three sideways rewrites.
+- **Rule checks can be overruled.** Judgment checks (Custom URL, Headline, Above the fold, Voice, Buzzwords, Weak phrases) can be disputed by the model, but only by quoting the profile. Counted checks can't be disputed.
+- **The target stays the target.** A job picked from the list goes to the model labeled as his exact pick (`targetBlock` in `lib/targets.ts`), so "GTM (Sales, Partnerships, Success)" isn't narrowed to "Sales Representative".

@@ -175,10 +175,16 @@ export function parseLinkedIn(text: string): LinkedInParts {
   };
 }
 
-// LinkedIn's default URL ends in a random suffix with digits: /in/ben-singer-4a1b2c3d.
+// LinkedIn's default URL ends in a random suffix: /in/ben-singer-4a1b2c3d or /in/ben-singer-123456789.
+// A name with a short number people pick themselves (/in/benjamin-singer7, /in/ben-singer-23) is custom.
 export function customUrl(slug: string) {
-  const last = slug.split("-").pop() ?? "";
-  return !(slug.includes("-") && /\d/.test(last) && last.length >= 5);
+  const parts = slug.toLowerCase().split("-");
+  if (parts.length < 2) return true;
+  const last = parts[parts.length - 1];
+  const digits = (last.match(/\d/g) ?? []).length;
+  const pureDigits = /^\d{6,}$/.test(last);
+  const randomMix = last.length >= 6 && /^[a-z0-9]+$/.test(last) && digits >= 2 && /[a-z]/.test(last) && /\d[a-z]|[a-z]\d.*\d/.test(last) && !/^[a-z]+\d{1,3}$/.test(last);
+  return !(pureDigits || randomMix);
 }
 
 export type Place = "headline" | "about" | "experience" | "skills";

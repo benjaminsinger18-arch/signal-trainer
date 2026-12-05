@@ -422,7 +422,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   if (p.url) {
     const ok = customUrl(p.url);
     add(
-      { label: "Custom URL", value: `/in/${p.url}`, status: ok ? "good" : "bad", tip: ok ? "Clean link." : "Drop the random digits. Settings → Edit URL." },
+      { label: "Custom URL", value: `/in/${p.url}`, status: ok ? "good" : "bad", tip: ok ? "Clean link." : "Drop the random suffix. Settings → Edit URL." },
       ok ? P("linkedin", "Custom URL") : 0,
       P("linkedin", "Custom URL")
     );

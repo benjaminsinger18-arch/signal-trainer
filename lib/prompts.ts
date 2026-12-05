@@ -1,5 +1,6 @@
 import type { Mode } from "./schema";
 import { VOICE } from "./voice";
+import { DISPUTABLE } from "./pillars";
 
 const RUBRIC = `You are Signal Check, a resume and LinkedIn grader. You grade on five pillars, like a top recruiter screening for a selective role.
 
@@ -15,7 +16,7 @@ Rules:
 - Quote his actual words as evidence. Never invent employers, experiences, or numbers. When a rewrite needs a number he hasn't given, write a bracketed blank like [X%] or [$N] for him to fill.
 - Be specific. Every point names the exact line, section, number or employer it is about. Never generic advice like "quantify your impact" without saying which line and what number.
 - Every fix is one of three things: a rewritten line, a deletion, or an action with a deadline.
-- Aim everything at his TARGET DIRECTION. If the target is broad ("Finance", "Tech"), grade against the most common entry-level path in it, and name 2 sharper targets in targetFit.summary.
+- Aim everything at his TARGET. When he picked it from the list (industry, job, location), use his words for it and never rename, narrow or swap it: "GTM (Sales, Partnerships, Success)" covers all three, so write for the whole family, not one of them. Only when the target is free text and broad ("Finance", "Tech") grade against the most common entry-level path in it and name 2 sharper targets in targetFit.summary.
 - Roadmap items create new proof for the target: ship a project, cold-email a named number of people in the field, start or lead something, get a measurable result. "Update your LinkedIn" is not a roadmap item.`;
 
 // LinkedIn is graded on its own rubric. Recruiters search it, most visitors read
@@ -43,11 +44,11 @@ Rules:
 - Quote his actual words as evidence. Never invent employers, experiences, or numbers. When a rewrite needs a number he hasn't given, write a bracketed blank like [X%] or [$N].
 - Be specific. Every point names the exact line, section, number or employer it is about.
 - Every fix is one of three things: a rewritten line, a deletion, or an action with a deadline.
-- Aim everything at his TARGET DIRECTION. If the target is broad ("Finance", "Tech"), grade against the most common entry-level path in it, and name 2 sharper targets in targetFit.summary.
-- headline: copy his current headline exactly, then write 3 options, each 100-220 characters, that put the target first and add proof. Never give him a title, offer or employer he doesn't hold: no "Incoming", no "Analyst" if he isn't one. A student leads with the target field and his best proof (e.g. "Finance @ [School] | Investment banking recruiting | Built a $40M DCF for a live sell-side pitch"). No emojis, no "aspiring", no "passionate".
-- aboutOpening: copy his first ~265 characters of About exactly, then write a first-person opening that stands alone above the fold. Use only facts on his profile; brackets are for missing numbers, never for invented roles or activities.
+- Aim everything at his TARGET. When he picked it from the list (industry, job, location), use his words for it and never rename, narrow or swap it: "GTM (Sales, Partnerships, Success)" covers all three, so write for the whole family, not one of them. Only when the target is free text and broad ("Finance", "Tech") grade against the most common entry-level path in it and name 2 sharper targets in targetFit.summary.
+- headline: copy his current headline exactly and rate it against the BAR. If it clears the bar (8+), return no options and say in problem why it works. Otherwise write up to 3 options, each 100-220 characters and each rated, that put the target function first and add proof. Never give him a title, offer or employer he doesn't hold: no "Incoming", no "Analyst" if he isn't one. A student leads with the target field and his best proof (e.g. "Finance @ [School] | Investment banking recruiting | Built a $40M DCF for a live sell-side pitch"). No emojis, no "aspiring", no "passionate".
+- aboutOpening: copy his first ~265 characters of About exactly and rate it against the BAR. If it clears the bar, leave after empty. Otherwise write a first-person opening that stands alone above the fold. Use only facts on his profile; brackets are for missing numbers, never for invented roles or activities.
 - keywords: the words a recruiter types for this target, not words already on his profile. The server checks where each one appears.
-- rewrites: the weakest experience lines and job titles, aimed at the target. Do not repeat the headline here.
+- rewrites: only experience lines and job titles below the BAR, aimed at the target. Do not repeat the headline here.
 - sections: grade the LinkedIn sections he has (Headline, About, Experience, Education, Skills, Honors, Projects...).
 - Roadmap items create new proof or visibility for the target: ship a project and pin it to Featured, post about it, ask a named manager for a recommendation, cold-message a named number of people in the field. "Update your LinkedIn" is not a roadmap item.`;
 
@@ -59,8 +60,17 @@ const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
 - A wording problem gets the new wording, ready to paste. A missing thing gets the exact action: what to make or add, where it goes, who to ask, how many.
 - When something already works, say so in one fragment so he keeps it.
 - fixes: one per rule check that is not good. When the check flagged lines, rewrite the flagged line itself (before = that exact line). For counts and settings, give the exact action.
-- startHere: the 3 changes that would raise the grade most, biggest first, each with the new text or the exact action.
+- startHere: up to 3 changes that would raise the grade most, biggest first, each with the new text or the exact action. Never include something that already clears the BAR or a rule check marked good.
 - HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. Titles: only ones he has held; a student is not an "Analyst" (lead with "Finance @ [School]" and the target, e.g. "Investment banking recruiting"). When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did.`;
+
+// When a line is good enough. Without this the grader always finds one more tweak, so a
+// strong headline got three sideways rewrites every run. The server enforces the cut-off.
+const BAR = `THE BAR (rate every current line and every suggestion 0-10 against it; 8+ = clears it):
+- Headline: the target's role or function a recruiter would search, in the first ~60 characters; one real proof (named employer, number, award, selective school); true for him; no "aspiring", "student at", "seeking", emojis; up to 220 characters. Extra parts after that (a tagline, a niche) are fine and don't cost points.
+- About opening: who he is for the target, one result or proof, first person, makes sense on its own in 265 characters.
+- Experience line or bullet: strong verb + what he did + scale or result; one line; no weak phrase ("helped", "responsible for").
+- 10 is the best a real top candidate writes. 8 is good enough to stop editing.
+Rules: a line that clears the bar is kept, not rewritten. Only suggest a change that clearly beats the original (2+ points). Never invent a new criterion to justify a change, and don't trade one good version for another. If he already used one of your earlier suggestions, it should clear the bar now.`;
 
 const BENCHMARK = `THIS PASS: write only the benchmark. The grade is done elsewhere and this pass never changes it.
 The benchmark is a TOP-10% peer, an extremely strong but realistic real-life person (not a fantasy, not anyone named): the best 1 in 10 of people with his exact profile below (same year in school or years out, same major, same kind of school, similar experience) going for the same target. Success is a high bar. Do not compare him with an average peer.
@@ -83,7 +93,7 @@ export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "s
   if (part === "benchmark")
     return [li ? LINKEDIN_RUBRIC : RUBRIC, BENCHMARK].join("\n\n");
   const parts = li ? [LINKEDIN_RUBRIC, VOICE] : [RUBRIC, RESUME, VOICE];
-  parts.push(FEEDBACK);
+  parts.push(FEEDBACK, BAR);
   // A full grade is two calls at once; each writes only its half.
   if (focus === "full" && part === "scores")
     parts.push(
@@ -104,7 +114,7 @@ export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "s
 
 // The benchmark pass's prompt: the peer facts, the target and the profile. Nothing else.
 export function buildBenchmarkPrompt(target: string, text: string | undefined, peer: string, location?: string, facts?: string) {
-  return [today(), `PEER PROFILE (read from his profile by the server):\n${peer}`, `TARGET DIRECTION: ${target}`, `MARKET: ${location || "not given (typical large US market)"}`, facts ?? "", text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.", "Return only JSON that matches the schema."].filter(Boolean).join("\n\n");
+  return [today(), `PEER PROFILE (read from his profile by the server):\n${peer}`, target, `MARKET: ${location || "not given (typical large US market)"}`, facts ?? "", text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.", "Return only JSON that matches the schema."].filter(Boolean).join("\n\n");
 }
 
 // Today's date, so the benchmark can tell a sophomore from a senior.
@@ -122,10 +132,12 @@ export function buildUserPrompt(
   const unit = mode === "linkedin" ? "experience lines" : "bullets";
   return [
     weakLines
-      ? `LENGTH: about ${weakLines} ${unit} lack a strong verb or a number. Rewrite each of them (max 8). Roadmap: 4 or 5 items. Gaps: 3 to 5.`
-      : `LENGTH: rewrite every weak ${mode === "linkedin" ? "line" : "bullet"} (max 8). Roadmap: 4 or 5 items. Gaps: 3 to 5.`,
-    craft ? `RULE CHECKS (computed, trust these counts):\n${craft}` : "",
-    `TARGET DIRECTION: ${target}`,
+      ? `LENGTH: the rule checks count about ${weakLines} ${unit} without a strong verb or a number. Rewrite each one below the BAR (max 8). Roadmap: 4 or 5 items. Gaps: up to 5, only real ones.`
+      : `LENGTH: rewrite each ${mode === "linkedin" ? "line" : "bullet"} below the BAR (max 8), none if all clear it. Roadmap: 4 or 5 items. Gaps: up to 5, only real ones.`,
+    craft
+      ? `RULE CHECKS (computed by the server; the counts are exact):\n${craft}\nSome of these are judgments on text that a rule can get wrong: ${DISPUTABLE.join(", ")}. If one misjudged his profile (e.g. a URL he chose flagged as random, a headline with a real role flagged as having none), list it in disputes with the exact text that shows it's fine, and don't write a fix or a startHere item for it. Don't dispute a check just to raise the grade.`
+      : "",
+    target,
     text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.",
     "Grade it. Return only JSON that matches the schema.",
   ]

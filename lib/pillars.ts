@@ -148,3 +148,13 @@ type PillarScore = { score: number; why: string; evidence: string[]; fix: string
 export function pillarOf(g: object, key: string): PillarScore {
   return (g as Record<string, PillarScore>)[key];
 }
+
+// When a line is good enough. The model rates each line and each suggestion 0-10 against
+// the written bar (lib/prompts.ts BAR). The server keeps a line rated KEEP_AT or more and
+// only shows a suggestion that beats the current one by MIN_GAIN or more.
+export const KEEP_AT = 8;
+export const MIN_GAIN = 2;
+
+// Rule checks whose verdict is a judgment on text, not a count. The model may dispute one
+// with a quote from the profile; an accepted dispute stops scoring that check.
+export const DISPUTABLE = ["Custom URL", "Headline", "Above the fold", "Voice", "Buzzwords", "Weak phrases"] as const;

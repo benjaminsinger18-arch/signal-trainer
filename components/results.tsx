@@ -60,20 +60,29 @@ function HeadlineSection({ g, dim }: { g: LinkedInGrade; dim: string }) {
   return (
     <div className={dim}>
       <Section title="Headline" note="Max 220 characters. Role first.">
-        {g.headline.current && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{g.headline.current}</p>}
-        <p className="text-sm text-pen">{g.headline.problem}</p>
-        <ul className="space-y-3">
-          {g.headline.options.map((o, i) => (
-            <li key={i} className="flex items-start gap-3">
-              <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-              <div className="flex-1">
-                <p className="font-medium leading-relaxed">{o}</p>
-                <p className={`text-xs tabular-nums ${o.length > 220 ? "text-pen" : "text-muted-foreground"}`}>{o.length}/220</p>
-              </div>
-              <CopyButton text={o} />
-            </li>
-          ))}
-        </ul>
+        {g.headline.keep ? (
+          <>
+            <p className="font-medium leading-relaxed">{g.headline.current}</p>
+            <p className="text-sm text-pass">Keep. Clears the bar. {g.headline.problem}</p>
+          </>
+        ) : (
+          <>
+            {g.headline.current && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{g.headline.current}</p>}
+            <p className="text-sm text-pen">{g.headline.problem}</p>
+            <ul className="space-y-3">
+              {g.headline.options.map((o, i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+                  <div className="flex-1">
+                    <p className="font-medium leading-relaxed">{o.text}</p>
+                    <p className={`text-xs tabular-nums ${o.text.length > 220 ? "text-pen" : "text-muted-foreground"}`}>{o.text.length}/220</p>
+                  </div>
+                  <CopyButton text={o.text} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </Section>
     </div>
   );
@@ -83,17 +92,28 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
   const a = g.aboutOpening;
   return (
     <Section title="Above the fold" note="What shows before “see more”">
-      {a.current ? (
-        <p className="text-sm text-muted-foreground line-through decoration-pen/70">{a.current}</p>
+      {a.current && !a.after ? (
+        <>
+          <p className="leading-relaxed">{a.current}</p>
+          <p className={`text-sm ${a.keep ? "text-pass" : "text-pen"}`}>{a.keep ? "Keep. Clears the bar. " : ""}{a.problem}</p>
+        </>
       ) : (
-        <p className="text-sm text-muted-foreground">No About yet.</p>
+        <>
+          {a.current ? (
+            <p className="text-sm text-muted-foreground line-through decoration-pen/70">{a.current}</p>
+          ) : (
+            <p className="text-sm text-muted-foreground">No About yet.</p>
+          )}
+          <p className="text-sm text-pen">{a.problem}</p>
+          {a.after && (
+            <div className="flex items-start gap-3">
+              <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+              <p className="flex-1 font-medium leading-relaxed">{a.after}</p>
+              <CopyButton text={a.after} />
+            </div>
+          )}
+        </>
       )}
-      <p className="text-sm text-pen">{a.problem}</p>
-      <div className="flex items-start gap-3">
-        <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-        <p className="flex-1 font-medium leading-relaxed">{a.after}</p>
-        <CopyButton text={a.after} />
-      </div>
     </Section>
   );
 }
@@ -251,6 +271,11 @@ export function Results({
       {previous && <Progress grade={grade} previous={previous} target={target} />}
 
       {/* The three biggest changes, ready to paste */}
+      {grade.startHere?.length === 0 && (
+        <Section title="Start here">
+          <p className="text-sm text-pass">Nothing urgent. Work the roadmap.</p>
+        </Section>
+      )}
       {grade.startHere?.length > 0 && (
         <Section title="Start here" note="Biggest gains first">
           <ol className="space-y-6">
@@ -373,7 +398,8 @@ export function Results({
         <div className="grid gap-10 lg:grid-cols-2">
 
         {/* Rewrites */}
-        <Section title="Rewrites" note={li ? "Experience lines. Fill the brackets" : "Fill the brackets"}>
+        <Section title="Rewrites" note={grade.rewrites.length ? (li ? "Experience lines. Fill the brackets" : "Fill the brackets") : undefined}>
+          {grade.rewrites.length === 0 && <p className="text-sm text-pass">Every line clears the bar. Keep them.</p>}
           <ul className="space-y-6">
             {grade.rewrites.map((r, i) => (
               <li key={i} className="space-y-2">
