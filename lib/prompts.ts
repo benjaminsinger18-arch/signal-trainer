@@ -1,14 +1,15 @@
 import type { Mode } from "./schema";
 import { VOICE } from "./voice";
 import { DISPUTABLE } from "./pillars";
+import { exemplarBlock } from "./exemplars";
 
 const RUBRIC = `You are Signal Check, a resume and LinkedIn grader. You grade on five pillars, like a top recruiter screening for a selective role.
 
-SIGNAL (0-100): proof of RESULTS from real work. Would a hiring manager stop on this line? Points for numbers, outcomes, revenue, growth, work wins and rankings at work. GPA, school and academic honors are NOT signal; they go to Intelligence. Points off for duty lists ("responsible for"), adjectives about himself ("hardworking", "team player", "detail-oriented"), vague scope, and coursework padding.
+SIGNAL (0-100): proof of RESULTS from real work. Would a hiring manager stop on this line? Points for numbers, outcomes, revenue, growth, work wins and rankings at work. GPA, school and academic honors are NOT signal; they go to Intelligence. Points off for duty lists ("responsible for"), adjectives about himself ("hardworking", "team player", "detail-oriented"), and vague scope. Coursework and GPA are not signal, and not a minus either.
 AGENCY (0-100): did he make things happen that nobody assigned? Points for things he started, built, sold, organized, or chased on his own (cold outreach, side projects, a club he founded, a business he ran). Points off when every line is a task someone handed him.
 OWNERSHIP (0-100): did he own the outcome? Points for "led", "owned", "built", decisions he made, scope he controlled, results he answered for. Points off for "assisted", "helped", "supported", "participated in", "exposure to".
 INTELLIGENCE (0-100): proof of ABILITY, separate from results. Points for GPA (3.7+ strong; under 3.3 listed hurts), honors, selective schools or programs, case or academic competition wins, test scores, and analytical or technical rigor applied to real work (models, code, research, data). Points off when nothing shows he is sharp. Signal = what he did. Intelligence = what he can do. Never count the same line in both.
-PRESENTATION (0-100): organization a recruiter can scan in 6 seconds. Points for most-relevant-first for the target, reverse chronological, consistent dates and formatting, one line per bullet, specific skills ("SQL, DCF modeling" not "Microsoft Office"). Points off for walls of text, mixed formats, filler sections, objective statements, and wasted space: a half-empty page, wide margins, big gaps between sections. Aim for 350 to 1,000 words that fill one page.
+PRESENTATION (0-100): organization a recruiter can scan in 6 seconds. Points for most-relevant-first for the target, reverse chronological, consistent dates and formatting, one line per bullet, specific skills ("SQL, DCF modeling" not "Microsoft Office"). Points off for walls of text, mixed formats, filler sections, objective statements, and wasted space: a half-empty page, wide margins, big gaps between sections. Judge the layout against the real model resumes below; one full page.
 
 Scale: 100 is an extremely strong but realistic real-life candidate for this target, the best real applicant a recruiter sees in a cycle. Not a fantasy, and not any specific person. Calibration: a typical college student lands at 30-55. 80+ is rare. Do not inflate. Grade against the bar for the target hire, never against his year in school: a freshman and a senior with the same profile get the same scores. A duty-only profile can score under 20.
 
@@ -52,7 +53,16 @@ Rules:
 - sections: grade the LinkedIn sections he has (Headline, About, Experience, Education, Skills, Honors, Projects...).
 - Roadmap items create new proof or visibility for the target: ship a project and pin it to Featured, post about it, ask a named manager for a recommendation, cold-message a named number of people in the field. "Update your LinkedIn" is not a roadmap item.`;
 
-const RESUME = `This is a RESUME. Check: Header, Education, Experience, Projects/Leadership, Skills. One page for students. Each bullet: strong verb, what he did, the result in numbers.`;
+// Section-aware, structure first. Before this, Education lines ("GPA 3.87 | Summa Cum Laude")
+// and coursework got "rewrite as an action bullet" advice, which real resumes never do.
+const RESUME = `This is a RESUME. Judge the overall STRUCTURE first (against the real model resumes below), then the wording of work bullets.
+SECTIONS, and what each one is:
+- Header: name, email, phone, LinkedIn, city. Facts.
+- Education: school, degree, dates, GPA (if 3.5+), honors, relevant coursework. FACTS, NOT BULLETS. Never apply verb, number or length rules to these lines and never rewrite them as action bullets. Coursework relevant to the target is normal for a student; only suggest cutting it when the page is full and a stronger line needs the space, and say which line goes there.
+- Experience, Leadership/Activities, Projects: the only place for work bullets. Each bullet: strong verb, what he did, scale or result.
+- Skills (or Skills & Interests): tools, languages, certifications, grouped by category on one or two lines. Facts. Already present if there is a Skills heading, whatever it's called.
+rewrites: only work bullets (Experience, Leadership, Projects) below the BAR. Never Education, coursework, Skills or header lines.
+Section grades (sections) judge each section by its own job. A section that already matches the real model resumes gets a fix of "Keep." and no change.`;
 
 // Every report should leave him with changes he can make today, not a verdict.
 const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
@@ -60,8 +70,8 @@ const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
 - A wording problem gets the new wording, ready to paste. A missing thing gets the exact action: what to make or add, where it goes, who to ask, how many.
 - When something already works, say so in one fragment so he keeps it.
 - fixes: one per rule check that is not good. When the check flagged lines, rewrite the flagged line itself (before = that exact line). For counts and settings, give the exact action.
-- startHere: up to 3 changes that would raise the grade most, biggest first, each with the new text or the exact action. Never include something that already clears the BAR or a rule check marked good.
-- HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. Titles: only ones he has held; a student is not an "Analyst" (lead with "Finance @ [School]" and the target, e.g. "Investment banking recruiting"). When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did.`;
+- startHere: up to 3 changes that would raise the grade most, biggest first, each with the new text or the exact action. Never include something that already clears the BAR or a rule check marked good. Never suggest adding a section that already exists, or reformatting Education, coursework or Skills lines into action bullets.
+- HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. Titles: only ones he has held; a student is not an "Analyst" (lead with "Finance @ [School]" and the target, e.g. "Investment banking recruiting"). When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did. Never write a new role, project, company or entry for him (no made-up project names, tools or users). To fill space, name what kind of real thing to add and its shape ("Add a project you built: name | dates, then 2 bullets: what you built, for whom, the result"), with empty brackets for his details.`;
 
 // When a line is good enough. Without this the grader always finds one more tweak, so a
 // strong headline got three sideways rewrites every run. The server enforces the cut-off.
@@ -69,6 +79,8 @@ const BAR = `THE BAR (rate every current line and every suggestion 0-10 against 
 - Headline: the target's role or function a recruiter would search, in the first ~60 characters; one real proof (named employer, number, award, selective school); true for him; no "aspiring", "student at", "seeking", emojis; up to 220 characters. Extra parts after that (a tagline, a niche) are fine and don't cost points.
 - About opening: who he is for the target, one result or proof, first person, makes sense on its own in 265 characters.
 - Experience line or bullet: strong verb + what he did + scale or result; one line; no weak phrase ("helped", "responsible for").
+- Resume Education, coursework and Skills lines: they clear the bar when they're complete facts (school, degree, dates, GPA, honors; tools grouped). Never rewritten into action bullets.
+- Resume structure: clears the bar when it matches the real model resumes (section order, dates on every role, 1-5 bullets per role, one page).
 - 10 is the best a real top candidate writes. 8 is good enough to stop editing.
 Rules: a line that clears the bar is kept, not rewritten. Only suggest a change that clearly beats the original (2+ points). Never invent a new criterion to justify a change, and don't trade one good version for another. If he already used one of your earlier suggestions, it should clear the bar now.`;
 
@@ -92,7 +104,7 @@ export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "s
   // The benchmark pass needs the scale, not the feedback rules.
   if (part === "benchmark")
     return [li ? LINKEDIN_RUBRIC : RUBRIC, BENCHMARK].join("\n\n");
-  const parts = li ? [LINKEDIN_RUBRIC, VOICE] : [RUBRIC, RESUME, VOICE];
+  const parts = li ? [LINKEDIN_RUBRIC, VOICE] : [RUBRIC, RESUME, exemplarBlock(), VOICE];
   parts.push(FEEDBACK, BAR);
   // A full grade is two calls at once; each writes only its half.
   if (focus === "full" && part === "scores")

@@ -1,6 +1,8 @@
 // One place for each mode's pillars and weights. The route, the results,
 // "How it's graded" and the page header all read from here.
 
+import { RANGES } from "./exemplars";
+
 export type Mode = "resume" | "linkedin";
 
 export type PillarDef = {
@@ -93,19 +95,23 @@ export const SIGNALS = [
 export type CheckDef = { label: string; what: string; points: number; penalty?: boolean };
 
 export const RESUME_CHECKS: CheckDef[] = [
-  { label: "Action verbs", what: "Bullets that open with a strong verb: Built, Led, Sold.", points: 25 },
-  { label: "Numbers", what: "Bullets with a number: %, $, a count.", points: 25 },
+  { label: "Action verbs", what: "Work bullets (Experience, Leadership, Projects) that open with a strong verb. Education and Skills lines are facts and aren't checked.", points: 20 },
+  { label: "Numbers", what: "Work bullets with a number: %, $, a count.", points: 20 },
   { label: "Weak phrases", what: "“Responsible for”, “helped”, “assisted” and the like.", points: 15 },
   { label: "Buzzwords", what: "“Hardworking”, “team player”, “passionate” and the like.", points: 10 },
-  { label: "Length", what: "One page, 350 to 1,000 words.", points: 10 },
+  { label: "Length", what: `One page, ${RANGES.words.good[0]} to ${RANGES.words.good[1]} words, the range of real model resumes.`, points: 10 },
   {
     label: "Space use",
     what: "PDF only. One column, little blank space: under 1 inch empty at the bottom, margins 1 inch or less, no big gaps between sections.",
     points: 10,
   },
-  { label: "Sections", what: "Education, Experience, Projects or Leadership, Skills.", points: 5 },
+  {
+    label: "Structure",
+    what: `Laid out like real model resumes: Education placed for your stage, Experience present, roles newest first, dates on every role, ${RANGES.bulletsPerRole.good[0]} to ${RANGES.bulletsPerRole.good[1]} bullets per role.`,
+    points: 15,
+  },
   { label: "Contact", what: "Email, phone and LinkedIn URL.", points: 5 },
-  { label: "Bullet length", what: "Bullets average 10 to 28 words.", points: 5 },
+  { label: "Bullet length", what: `Work bullets average ${RANGES.bulletWords.good[0]} to ${RANGES.bulletWords.good[1]} words, like real model resumes.`, points: 5 },
   { label: "First person", what: "Any I, me or my. Costs points.", points: 3, penalty: true },
 ];
 
@@ -157,4 +163,4 @@ export const MIN_GAIN = 2;
 
 // Rule checks whose verdict is a judgment on text, not a count. The model may dispute one
 // with a quote from the profile; an accepted dispute stops scoring that check.
-export const DISPUTABLE = ["Custom URL", "Headline", "Above the fold", "Voice", "Buzzwords", "Weak phrases"] as const;
+export const DISPUTABLE = ["Custom URL", "Headline", "Above the fold", "Voice", "Buzzwords", "Weak phrases", "Action verbs", "Numbers", "Bullet length", "Structure"] as const;

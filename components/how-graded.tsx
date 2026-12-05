@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import { CHECKS, CHECKS_WEIGHT, PILLARS, checkShare, type Mode } from "@/lib/pillars";
 import { MEASURED_SHARE } from "@/lib/measures";
+import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 
 // What each score means, for whichever tab is open. Collapsed until asked for.
 const INTRO: Record<Mode, string> = {
@@ -54,7 +55,7 @@ export function HowGraded({ mode }: { mode: Mode }) {
 
         <p className="text-xs text-muted-foreground">
           Benchmark and search terms use public data: who got the job (Extern intern profile studies), how competitive each city is (U.S. Bureau of Labor
-          Statistics, May 2025), and real titles and tools (O*NET 31.0 by USDOL/ETA, CC BY 4.0).
+          Statistics, May 2025), real titles and tools (O*NET 31.0 by USDOL/ETA, CC BY 4.0), and resume structure measured from public model resumes ({EXEMPLAR_SOURCES.join(", ")}).
         </p>
 
         <table className="w-full text-sm">
@@ -63,7 +64,7 @@ export function HowGraded({ mode }: { mode: Mode }) {
             {mode === "resume" && (
               <span className="block text-muted-foreground">
                 Each pillar is {Math.round((1 - MEASURED_SHARE) * 100)}% AI judgment and {Math.round(MEASURED_SHARE * 100)}% counted by rules: bullets with
-                numbers, ownership verbs, things you started, GPA and honors. The counted part never moves for the same resume.
+                numbers, ownership verbs, things you started, GPA and honors. Only work bullets are counted, never Education or Skills lines. Under 6 readable bullets, the counted share shrinks to 0 and AI judges alone.
               </span>
             )}
           </caption>

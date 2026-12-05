@@ -11,9 +11,10 @@ import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/
 import { craftReport, inText } from "@/lib/checks";
 import { CHECKS_WEIGHT, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS } from "@/lib/pillars";
 import { targetBlock } from "@/lib/targets";
+import { factLines, parseResume } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
-import { MEASURED_SHARE, measuredPillars } from "@/lib/measures";
+import { measuredPillars } from "@/lib/measures";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -62,8 +63,9 @@ const BUDGET_MS = 55_000;
 
 
 function letter(score: number) {
+  // The common US scale: 87 is a B+, under 60 is an F.
   const bands: [number, string][] = [
-    [95, "A+"], [85, "A"], [80, "A-"], [75, "B+"], [68, "B"], [62, "B-"], [56, "C+"], [50, "C"], [45, "C-"], [35, "D"],
+    [97, "A+"], [93, "A"], [90, "A-"], [87, "B+"], [83, "B"], [80, "B-"], [77, "C+"], [73, "C"], [70, "C-"], [67, "D+"], [63, "D"], [60, "D-"],
   ];
   return bands.find(([min]) => score >= min)?.[1] ?? "F";
 }
@@ -89,6 +91,15 @@ function bracketGuesses(s: string, plain: string) {
   if (!plain) return s;
   const have = new Set([...plain.matchAll(NUM)].map((m) => norm(m[1])));
   return s.replace(NUM, (m) => (have.has(norm(m)) ? m : `[${m.trim()}]`));
+}
+
+// A suggested Skills line may only name tools already on his resume.
+function honestSkills(after: string, plain: string) {
+  const m = after.match(/^((?:technical\s+)?skills|technical|tools)\s*:\s*(.+)$/i);
+  if (!m || !plain) return after;
+  const items = m[2].replace(/\.$/, "").split(/\s*[,;]\s*/).filter(Boolean);
+  const kept = items.filter((t) => inText(t.replace(/\(.*?\)/g, "").trim(), plain));
+  return kept.length ? `${m[1]}: ${kept.join(", ")}` : "";
 }
 
 async function pdfText(b64: string): Promise<{ text: string; pages: number | null; layout: Layout | null }> {
@@ -187,6 +198,9 @@ export async function POST(req: Request) {
     if (!v.ok) return NextResponse.json({ error: v.message, kind: v.kind, ...("switchTo" in v ? { switchTo: v.switchTo } : {}) }, { status: 422 });
   }
   const li = mode === "linkedin" && plain.length > 40 ? parseLinkedIn(plain) : null;
+  // Resume lines that are facts (Education, coursework, Skills, Honors), never work bullets.
+  const factText = mode === "resume" && plain ? factLines(parseResume(plain)).join("\n") : "";
+  const isFact = (line: string) => Boolean(factText && line.trim()) && inText(line.replace(/^[•●▪◦■\-–*·➢►]\s*/, ""), factText);
   const craft = body.focus === "full" && plain.length > 40 ? craftReport(plain, mode, fromPdf?.pages ?? null, null, fromPdf?.layout) : null;
   // Flagged lines go to the model so each fix rewrites the real line.
   const craftSummary = craft?.checks
@@ -334,7 +348,11 @@ export async function POST(req: Request) {
       : null;
     const parsed = { ...raw, mode } as TargetGrade | Grade;
     // Only lines below the bar, and only rewrites that clearly beat them.
-    parsed.rewrites = parsed.rewrites.filter((r) => r.beforeScore < KEEP_AT && r.afterScore >= r.beforeScore + MIN_GAIN).slice(0, 8);
+    parsed.rewrites = parsed.rewrites
+      .filter((r) => r.beforeScore < KEEP_AT && r.afterScore >= r.beforeScore + MIN_GAIN)
+      // Education, coursework and Skills lines are facts: never rewritten as action bullets.
+      .filter((r) => !isFact(r.before))
+      .slice(0, 8);
     if ("aboutOpening" in parsed && parsed.aboutOpening) {
       const a = parsed.aboutOpening;
       if (a.current && (a.currentScore >= KEEP_AT || a.afterScore < a.currentScore + MIN_GAIN)) {
@@ -354,11 +372,14 @@ export async function POST(req: Request) {
           g.evidence = g.evidence.filter((q) => inText(q, plain)).slice(0, 2);
         });
       parsed.craft = craft ? (visuals ? craftReport(plain, mode, null, null, null, visuals) : structuredClone(craft)) : null;
-      parsed.startHere = parsed.startHere.slice(0, 3).map((s) => {
-        const before = s.before && inText(s.before, plain) ? s.before : "";
-        // Rewrites of his own lines can't add numbers he never gave.
-        return { ...s, before, after: before ? bracketGuesses(s.after, plain) : s.after };
-      });
+      parsed.startHere = parsed.startHere
+        .slice(0, 3)
+        .map((s) => {
+          const before = s.before && inText(s.before, plain) ? s.before : "";
+          // Rewrites of his own lines can't add numbers or tools he never gave.
+          return { ...s, before, after: honestSkills(before ? bracketGuesses(s.after, plain) : s.after, plain) };
+        })
+        .filter((s) => s.after.trim());
     }
     if (mode === "linkedin" && "headline" in parsed && parsed.headline && parsed.keywords) {
       const h = parsed.headline;
@@ -411,7 +432,8 @@ export async function POST(req: Request) {
         // One change often fixes several checks (a new About opening). Show it once.
         const first = parsed.craft.checks.find((x) => x.fix && x.fix.after.trim() === f.after.trim());
         if (first) c.sameAs = first.label;
-        else c.fix = { before, after: before ? bracketGuesses(f.after, plain) : f.after };
+        else if (mode === "resume" && isFact(before)) continue;
+        else c.fix = { before, after: honestSkills(before ? bracketGuesses(f.after, plain) : f.after, plain) };
       }
       // The About opening rewrite covers the top of About if the model left that check bare.
       const fc = parsed.craft.checks.find((x) => x.label === "Above the fold");
@@ -466,7 +488,9 @@ export async function POST(req: Request) {
     // Blend each pillar with its rule-measured half (lib/measures.ts), so the AI's drift on
     // near-identical profiles moves the score less. The AI's own number is kept for display.
     if ("overall" in parsed && plain) {
-      const measured = measuredPillars(plain, mode, parsed.craft?.score ?? null);
+      const mp = measuredPillars(plain, mode, parsed.craft?.score ?? null);
+      const measured = mp?.pillars;
+      const share = mp?.share ?? 0;
       if (measured) {
         parsed.measured = {};
         for (const p of PILLARS[mode]) {
@@ -474,7 +498,7 @@ export async function POST(req: Request) {
           if (!m) continue;
           const g = pillarOf(parsed, p.key);
           parsed.measured[p.key] = { ...m, ai: g.score };
-          g.score = Math.round(g.score * (1 - MEASURED_SHARE) + m.score * MEASURED_SHARE);
+          g.score = Math.round(g.score * (1 - share) + m.score * share);
         }
       }
     }

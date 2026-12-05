@@ -1,0 +1,190 @@
+{
+  "note": "Structure stats from public sample resumes by university career centers. Text and names are not stored.",
+  "samples": [
+    {
+      "id": "harvard-business",
+      "family": "business",
+      "school": "Harvard Mignone Center for Career Success",
+      "url": "https://cdn-careerservices.fas.harvard.edu/wp-content/uploads/sites/161/2026/07/resume-sample.pdf",
+      "stage": "student",
+      "order": [
+        "education",
+        "experience",
+        "leadership",
+        "skills"
+      ],
+      "roles": 6,
+      "bulletsPerRole": [
+        4,
+        3,
+        1,
+        1,
+        2,
+        2
+      ],
+      "wordsPerBullet": 13,
+      "numbersPct": 31,
+      "totalWords": 405,
+      "education": {
+        "first": true,
+        "gpa": true,
+        "coursework": true,
+        "honors": true
+      },
+      "skillsSection": true
+    },
+    {
+      "id": "harvard-tech",
+      "family": "tech",
+      "school": "Harvard Mignone Center for Career Success",
+      "url": "https://cdn-careerservices.fas.harvard.edu/wp-content/uploads/sites/161/2026/07/Harvard-College-CS-Resume-Example.pdf",
+      "stage": "student",
+      "order": [
+        "education",
+        "projects",
+        "experience",
+        "leadership"
+      ],
+      "roles": 8,
+      "bulletsPerRole": [
+        1,
+        2,
+        2,
+        2,
+        3,
+        2,
+        3,
+        2
+      ],
+      "wordsPerBullet": 14,
+      "numbersPct": 41,
+      "totalWords": 484,
+      "education": {
+        "first": true,
+        "gpa": true,
+        "coursework": true,
+        "honors": true
+      },
+      "skillsSection": false
+    },
+    {
+      "id": "penn-cs",
+      "family": "tech",
+      "school": "Penn Career Services",
+      "url": "https://cdn.uconnectlabs.com/wp-content/uploads/sites/74/2026/06/Sample_Resume_Undergrad_ComputerScience.pdf",
+      "stage": "student",
+      "order": [
+        "education",
+        "skills",
+        "coursework",
+        "experience",
+        "projects",
+        "leadership",
+        "honors"
+      ],
+      "roles": 6,
+      "bulletsPerRole": [
+        3,
+        6,
+        1,
+        3,
+        1,
+        1
+      ],
+      "wordsPerBullet": 13,
+      "numbersPct": 40,
+      "totalWords": 497,
+      "education": {
+        "first": true,
+        "gpa": true,
+        "coursework": true,
+        "honors": false
+      },
+      "skillsSection": true
+    },
+    {
+      "id": "penn-consulting",
+      "family": "consulting",
+      "school": "Penn Career Services",
+      "url": "https://cdn.uconnectlabs.com/wp-content/uploads/sites/74/2021/09/SampleConsultingResume.pdf",
+      "stage": "student",
+      "order": [
+        "education",
+        "experience",
+        "leadership",
+        "honors",
+        "skills"
+      ],
+      "roles": 5,
+      "bulletsPerRole": [
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "wordsPerBullet": 35,
+      "numbersPct": 57,
+      "totalWords": 606,
+      "education": {
+        "first": true,
+        "gpa": true,
+        "coursework": false,
+        "honors": true
+      },
+      "skillsSection": true
+    },
+    {
+      "id": "penn-research",
+      "family": "research",
+      "school": "Penn Career Services",
+      "url": "https://cdn.uconnectlabs.com/wp-content/uploads/sites/74/2021/09/SampleResearchResume.pdf",
+      "stage": "student",
+      "order": [
+        "education",
+        "skills",
+        "experience"
+      ],
+      "roles": 6,
+      "bulletsPerRole": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wordsPerBullet": 29,
+      "numbersPct": 33,
+      "totalWords": 374,
+      "education": {
+        "first": true,
+        "gpa": true,
+        "coursework": false,
+        "honors": false
+      },
+      "skillsSection": true
+    }
+  ],
+  "norms": {
+    "bulletsPerRole": {
+      "median": 1,
+      "min": 1,
+      "max": 6
+    },
+    "wordsPerBullet": {
+      "median": 14,
+      "min": 13,
+      "max": 35
+    },
+    "totalWords": {
+      "median": 484,
+      "min": 374,
+      "max": 606
+    },
+    "educationFirstPct": 100,
+    "courseworkPct": 60,
+    "gpaPct": 100,
+    "skillsPct": 80
+  }
+}

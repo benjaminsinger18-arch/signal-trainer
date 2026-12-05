@@ -4,12 +4,21 @@
 // Calibrated so a typical resume lands near what the AI gives it: weak duty lists ~15-25,
 // an average student ~40-55, a strong one 80+.
 import type { Mode } from "./schema";
+import { parseResume } from "./resume";
+import { resumeBullets } from "./checks";
 
 export const MEASURED_SHARE = 0.4;
 
 export type Measure = { score: number; basis: string };
 
-const BULLET = /^\s*[•●▪◦■\-–*·➢►]\s*/;
+// The rules only get their full share when they had enough work bullets to count. With 2 or
+// fewer (a resume the parser couldn't split, a skills-only paste) the AI grades alone; a
+// count over nothing used to drag Signal to ~10.
+export function measuredShare(bullets: number, headings: number) {
+  if (headings < 2 && bullets < 6) return 0;
+  return MEASURED_SHARE * Math.max(0, Math.min(1, (bullets - 2) / 4));
+}
+
 const YEAR = /\b(19|20)\d{2}\b/g;
 const QUANT = /(\d+(\.\d+)?\s*(%|x\b|\+)|[$£€]\s?\d|\b\d{2,}\b|\b\d+\s*(hours|days|weeks|months|users|clients|customers|accounts|orders|people|interviews|teams|units|vendors|responses|inquiries|calls|meetings|deals|members|events|tables|servers|sources|areas|lines|experts|students)\b)/i;
 const BIG = /(\d+(\.\d+)?\s*%|[$£€]\s?\d|\b\d+x\b)/i;
@@ -26,19 +35,10 @@ const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 const count = (re: RegExp, s: string) => (s.match(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g")) ?? []).length;
 const uniq = (re: RegExp, s: string) => new Set((s.match(new RegExp(re.source, "gi")) ?? []).map((m) => m.toLowerCase())).size;
 
-// The bullets that describe work: bullet-marked lines, not education stats or coursework.
+// The bullets that describe work (lib/resume.ts): Experience, Leadership and Projects only,
+// never education stats, coursework or skills. Each distinct bullet once.
 function workBullets(text: string) {
-  // Each distinct bullet once: pasting the same block twice proves nothing new.
-  const seen = new Set<string>();
-  return text
-    .split(/\r?\n/)
-    .filter((l) => BULLET.test(l))
-    .map((l) => l.replace(BULLET, "").trim())
-    .filter((l) => l.split(/\s+/).length >= 4 && !/^(gpa|relevant coursework|coursework|concentration gpa)\b/i.test(l))
-    .filter((l) => {
-      const k = l.toLowerCase().replace(/\W+/g, " ").trim();
-      return seen.has(k) ? false : (seen.add(k), true);
-    });
+  return resumeBullets(text).filter((l) => l.split(/\s+/).length >= 4);
 }
 
 export function measureResume(text: string): Record<string, Measure> {
@@ -78,9 +78,11 @@ export function measureResume(text: string): Record<string, Measure> {
 
 // Presentation is measured by the rule checks already (length, sections, space, bullets),
 // so its measured half is the check score.
-export function measuredPillars(text: string, mode: Mode, checkScore: number | null): Record<string, Measure> | null {
+export function measuredPillars(text: string, mode: Mode, checkScore: number | null): { pillars: Record<string, Measure>; share: number } | null {
   if (mode !== "resume" || text.trim().length < 200) return null;
+  const share = measuredShare(workBullets(text).length, parseResume(text).headings);
+  if (!share) return null;
   const m = measureResume(text);
-  if (checkScore !== null) m.presentation = { score: checkScore, basis: "rule checks: length, sections, space, bullets" };
-  return m;
+  if (checkScore !== null) m.presentation = { score: checkScore, basis: "rule checks: structure, length, space, bullets" };
+  return { pillars: m, share };
 }

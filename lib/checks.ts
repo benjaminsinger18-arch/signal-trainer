@@ -4,6 +4,8 @@
 import type { Check, CraftReport, Mode, Visuals } from "./schema";
 import { CHECKS, CHECKS_WEIGHT, SIGNALS, pts as P } from "./pillars";
 import type { Layout } from "./layout";
+import { parseResume, type ResumeParts } from "./resume";
+import { RANGES } from "./exemplars";
 import { customUrl, DATE_LINE, detectSignals, parseLinkedIn, type LinkedInParts } from "./linkedin";
 
 const VERBS = new Set(
@@ -37,6 +39,30 @@ function bulletLines(text: string) {
   });
 }
 
+// Lines that are facts, not work bullets, when the resume can't be split into sections.
+const FACT_LINE = /^(gpa|cumulative gpa|relevant coursework|coursework|skills|technical|languages?|interests|certifications?|honors|awards|programming|tools|software|education|minor|major|concentration)\b/i;
+
+// Work bullets only: Experience, Leadership and Projects. Education, coursework and skills
+// lines are facts and never get verb, number or length rules.
+export function resumeBullets(text: string, parsed?: ResumeParts) {
+  const p = parsed ?? parseResume(text);
+  if (p.headings >= 2 && p.bullets.length) return p.bullets;
+  return bulletLines(text).filter((l) => !FACT_LINE.test(l) && !/\bgpa\b/i.test(l));
+}
+
+// Any action verb, not just the ones on the list: past tense ("Examined", "Formalized"),
+// common irregulars, and present tense for a current role ("Conduct", "Analyzes").
+const IRREGULAR = new Set("built led ran sold won wrote taught drove grew cut made set began brought sought oversaw spoke met beat kept took gave held rebuilt undertook".split(" "));
+const NOT_VERBS = new Set("helped assisted worked participated supported involved tasked exposed need speed seed feed bed red shed weed bred united limited interested experienced skilled detailed advanced dedicated".split(" "));
+function isVerb(w: string) {
+  if (!w || NOT_VERBS.has(w)) return false;
+  if (VERBS.has(w) || IRREGULAR.has(w)) return true;
+  if (/^[a-z]{3,}ed$/.test(w)) return true;
+  // Present tense: "conduct" -> "conducted", "analyzes" -> "analyzed".
+  const base = w.replace(/s$/, "");
+  return [base + "d", base + "ed", base.replace(/y$/, "ied")].some((x) => VERBS.has(x));
+}
+
 function firstWord(l: string) {
   return (l.match(/^[A-Za-z-]+/)?.[0] ?? "").toLowerCase();
 }
@@ -68,9 +94,10 @@ export function craftReport(
   visuals?: Visuals | null
 ): CraftReport {
   if (mode === "linkedin") return linkedinReport(text, headlineOverride, undefined, visuals);
-  const bullets = bulletLines(text);
+  const parsed = parseResume(text);
+  const bullets = resumeBullets(text, parsed);
   const n = bullets.length;
-  const noVerb = bullets.filter((b) => !VERBS.has(firstWord(b)));
+  const noVerb = bullets.filter((b) => !isVerb(firstWord(b)));
   const noNum = bullets.filter((b) => !NUMBER.test(b.replace(YEAR, "")));
   const verbHits = n - noVerb.length;
   const numHits = n - noNum.length;
@@ -82,7 +109,7 @@ export function craftReport(
   const buzz = [...new Set((text.match(BUZZ) ?? []).map((w) => w.toLowerCase()))];
   const words = text.split(/\s+/).filter(Boolean).length;
   const avgLen = n ? Math.round(bullets.reduce((s, b) => s + b.split(/\s+/).length, 0) / n) : 0;
-  const pronouns = mode === "resume" ? (text.match(/\b(I|me|my)\b/g) ?? []).length : 0;
+  const pronouns = mode === "resume" ? (text.match(/\b(I(?=\s+[a-z])|me|my)\b/g) ?? []).length : 0;
 
   const verbR = ratio(verbHits, n);
   const numR = ratio(numHits, n);
@@ -127,35 +154,30 @@ export function craftReport(
   pts.push(P("resume", "Buzzwords") * Math.max(0, 1 - buzz.length / 3));
 
   if (mode === "resume") {
-    // 350-1,000 words on one page.
-    const inRange = words >= 350 && words <= 1000;
+    // The word range of real model resumes (lib/exemplars.ts), on one page.
+    const [lo, hi] = RANGES.words.good;
+    const inRange = words >= lo && words <= hi;
     const onePage = pages === null || pages === 1;
     const lenStatus: Check["status"] =
-      inRange && onePage ? "good" : (words >= 250 && words <= 1200 && onePage) || (inRange && pages === 2) ? "ok" : "bad";
+      inRange && onePage ? "good" : (words >= lo - 100 && words <= hi + 200 && onePage) || (inRange && pages === 2) ? "ok" : "bad";
     checks.push({
       label: "Length",
       value: pages ? `${pages} page${pages > 1 ? "s" : ""}, ${words} words` : `${words} words`,
       status: lenStatus,
       tip:
-        words < 350
-          ? `Thin. ${350 - words}+ words short. Add a project or results.`
+        words < lo
+          ? `Thin. ${lo - words}+ words short. Add a project or results.`
           : !onePage
             ? "One page. Cut the weakest role."
-            : words > 1000
-              ? `Too long. Cut ${words - 1000}+ words.`
+            : words > hi
+              ? `Too long. Cut ${words - hi}+ words.`
               : "Right size.",
     });
     pts.push(P("resume", "Length") * (lenStatus === "good" ? 1 : lenStatus === "ok" ? 0.5 : 0));
 
-    const sections = ["education", "experience", "skills", "(projects|leadership|activities|involvement)"];
-    const found = sections.filter((s) => new RegExp(`\\b${s}\\b`, "i").test(text)).length;
-    checks.push({
-      label: "Sections",
-      value: `${found}/4`,
-      status: grade(found, 4, 3),
-      tip: found >= 4 ? "Standard layout." : "Need Education, Experience, Projects, Skills.",
-    });
-    pts.push(P("resume", "Sections") * (found / 4));
+    const st = structureCheck(parsed);
+    checks.push(st.check);
+    pts.push(P("resume", "Structure") * st.share);
 
     // Blank space, measured off the PDF layout.
     if (layout) {
@@ -199,13 +221,14 @@ export function craftReport(
     pts.push(P("resume", "Contact") * (contact / 3));
   }
 
-  const lenOk = avgLen >= 10 && avgLen <= 28;
+  const [bLo, bHi] = RANGES.bulletWords.good;
+  const lenOk = avgLen >= bLo && avgLen <= bHi;
   checks.push({
     label: "Bullet length",
     value: `${avgLen} words avg`,
-    status: lenOk ? "good" : avgLen && avgLen <= 35 ? "ok" : "bad",
-    tip: avgLen > 28 ? "Too long. One line each." : avgLen < 10 ? "Too short. Add the result." : "Tight.",
-    examples: show(bullets.filter((b) => { const w = b.split(/\s+/).length; return w > 30 || w < 8; })),
+    status: lenOk ? "good" : avgLen && avgLen <= bHi + 7 ? "ok" : "bad",
+    tip: avgLen > bHi ? "Too long. One or two lines each." : avgLen < bLo ? "Too short. Add the result." : "Tight.",
+    examples: show(bullets.filter((b) => { const w = b.split(/\s+/).length; return w > bHi + 2 || w < bLo - 2; })),
   });
   pts.push(P("resume", "Bullet length") * (lenOk ? 1 : 0.4));
 
@@ -215,7 +238,7 @@ export function craftReport(
       value: `${pronouns}×`,
       status: "bad",
       tip: "Drop I, me, my.",
-      examples: show(lines.filter((l) => /\b(I|me|my)\b/.test(l))),
+      examples: show(lines.filter((l) => /\b(I(?=\s+[a-z])|me|my)\b/.test(l))),
     });
     pts.push(-P("resume", "First person"));
   }
@@ -231,8 +254,64 @@ export function craftReport(
     const cap = def && !def.penalty && !c.info ? def.points : 0;
     c.gain = toGain(cap - pts[i], max);
   });
-  const weakBullets = bullets.filter((b) => !VERBS.has(firstWord(b)) || !NUMBER.test(b.replace(YEAR, ""))).length;
+  const weakBullets = bullets.filter((b) => !isVerb(firstWord(b)) || !NUMBER.test(b.replace(YEAR, ""))).length;
   return { score: n === 0 ? Math.min(score, 30) : score, checks, pages, weakBullets };
+}
+
+// Laid out like real model resumes (lib/exemplars.ts). Five parts, equal weight.
+function structureCheck(p: ResumeParts): { check: Check; share: number } {
+  if (p.headings < 2)
+    return {
+      share: 0.5,
+      check: { label: "Structure", value: "Couldn't read sections", status: "ok", tip: "No section headings found. Use clear ones: Education, Experience, Skills." },
+    };
+  const issues: string[] = [];
+  let got = 0;
+  const work = p.entries.filter((e) => e.section === "experience" || e.section === "leadership" || e.section === "projects");
+  const now = new Date().getFullYear();
+  // Out of school 3+ years: Experience leads. Otherwise Education leads (100% of the samples).
+  const latestGrad = Number(
+    (p.sections.filter((s) => s.kind === "education").flatMap((s) => s.lines).join(" ").match(/\b(19|20)\d{2}\b/g) ?? []).sort().pop() ?? 0
+  );
+  const seasoned = latestGrad > 0 && latestGrad <= now - 3;
+  const eduAt = p.order.indexOf("education");
+  const expAt = p.order.findIndex((k) => k === "experience");
+  if (eduAt === -1) issues.push("No Education section.");
+  else if (!seasoned && expAt !== -1 && eduAt > expAt) issues.push("Education goes first while you're a student or new grad.");
+  else got++;
+  if (p.order.includes("experience") || work.length >= 2) got++;
+  else issues.push("No Experience section.");
+  // Newest first within each section.
+  let pairs = 0;
+  let ordered = 0;
+  for (const kind of ["experience", "leadership", "projects"] as const) {
+    const ends = p.entries.filter((e) => e.section === kind && e.end !== null).map((e) => e.end as number);
+    for (let i = 1; i < ends.length; i++) {
+      pairs++;
+      if (ends[i] <= ends[i - 1]) ordered++;
+    }
+  }
+  if (!pairs || ordered / pairs >= 0.8) got++;
+  else issues.push("Roles aren't newest first.");
+  const dated = work.filter((e) => /\b(19|20)(\d{2}|xx|yy)\b|present|current/i.test(e.header.join(" ")));
+  if (!work.length || dated.length / work.length >= 0.8) got++;
+  else issues.push(`${work.length - dated.length} role${work.length - dated.length > 1 ? "s" : ""} missing dates.`);
+  const [bMin, bMax] = RANGES.bulletsPerRole.good;
+  const thin = work.filter((e) => e.header.length && e.bullets.length < bMin);
+  const heavy = work.filter((e) => e.bullets.length > bMax);
+  if (thin.length + heavy.length <= Math.max(1, Math.floor(work.length * 0.2))) got++;
+  else issues.push(thin.length ? `${thin.length} role${thin.length > 1 ? "s" : ""} with no description.` : `${heavy.length} role${heavy.length > 1 ? "s" : ""} over ${bMax} bullets. Cut to the best.`);
+  const share = got / 5;
+  return {
+    share,
+    check: {
+      label: "Structure",
+      value: `${got}/5`,
+      status: got >= 5 ? "good" : got >= 4 ? "ok" : "bad",
+      tip: issues.length ? issues.join(" ") : "Laid out like real model resumes.",
+      examples: show([...thin, ...heavy].map((e) => e.header.join(" · "))),
+    },
+  };
 }
 
 // ---------- LinkedIn ----------
@@ -470,7 +549,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
 
   const score = Math.round(Math.max(0, Math.min(100, max ? (earned / max) * 100 : 0)));
   checks.forEach((c) => (c.gain = toGain(lost.get(c) ?? 0, max)));
-  const weakBullets = bullets.filter((b) => !NUMBER.test(b.replace(YEAR, "")) || !VERBS.has(firstWord(b))).length;
+  const weakBullets = bullets.filter((b) => !NUMBER.test(b.replace(YEAR, "")) || !isVerb(firstWord(b))).length;
   return { score, checks, pages: null, weakBullets };
 }
 
