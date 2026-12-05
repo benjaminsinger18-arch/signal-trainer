@@ -57,7 +57,7 @@ const NOT_VERBS = new Set("helped assisted worked participated supported involve
 function isVerb(w: string) {
   if (!w || NOT_VERBS.has(w)) return false;
   if (VERBS.has(w) || IRREGULAR.has(w)) return true;
-  if (/^[a-z]{3,}ed$/.test(w)) return true;
+  if (/^[a-z-]{3,}ed$/.test(w)) return true;
   // Present tense: "conduct" -> "conducted", "analyzes" -> "analyzed".
   const base = w.replace(/s$/, "");
   return [base + "d", base + "ed", base.replace(/y$/, "ied")].some((x) => VERBS.has(x));

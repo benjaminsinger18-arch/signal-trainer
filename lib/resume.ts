@@ -48,7 +48,24 @@ const YEAR = /\b(19|20)\d{2}\b|\bpresent\b|\bcurrent\b/gi;
 function headingOf(line: string): SectionKind | null {
   const raw = line.replace(/:$/, "").trim();
   if (!raw || raw.length > 48 || /\d/.test(raw) || /[.!?]$/.test(raw)) return null;
-  return HEADINGS[raw.toLowerCase().replace(/[^a-z]/g, "")] ?? null;
+  const exact = HEADINGS[raw.toLowerCase().replace(/[^a-z]/g, "")];
+  if (exact) return exact;
+  // Unlisted headings ("SKILLS, AWARDS & INTERESTS", "Work & Leadership Experience"): an
+  // all-caps or title-case line of up to 6 words, named by its first keyword.
+  const w = raw.split(/\s+/);
+  const titled = raw === raw.toUpperCase() || w.every((x) => /^([A-Z&,]|and$|of$)/.test(x));
+  if (w.length > 6 || !titled || !/[A-Za-z]/.test(raw)) return null;
+  const k = raw.toLowerCase();
+  const order: [RegExp, SectionKind][] = [
+    [/\beducation\b/, "education"],
+    [/\bcoursework\b/, "coursework"],
+    [/\bskills?\b|\binterests\b|\blanguages\b|\bcertifications?\b/, "skills"],
+    [/\bprojects?\b/, "projects"],
+    [/\bleadership\b|\bactivities\b|\bvolunteer|\binvolvement\b|\bextracurricular/, "leadership"],
+    [/\bexperience\b|\bemployment\b|\binternships?\b/, "experience"],
+    [/\bhonou?rs\b|\bawards\b/, "honors"],
+  ];
+  return order.find(([re]) => re.test(k))?.[1] ?? null;
 }
 
 // Last year in a header ("June - August 2026" → 2026, "2024 - Present" → current year + 1).
@@ -66,12 +83,12 @@ const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 function isHeaderLine(l: string) {
   if (GLYPH.test(l)) return false;
   const w = words(l);
-  if (DATE.test(l) && w <= 16) return true;
+  if (DATE.test(l) && w <= 20) return true;
   if (w <= 7 && !/[.;]$/.test(l)) return true;
   // "Harvard Undergraduate Women in Business (WIB) Cambridge, MA": an org and its city.
   if (w <= 12 && !/[.;]$/.test(l) && /(,\s*[A-Z]{2}|\bRemote)$/.test(l)) return true;
   // "GOOGLE | Software Engineering Intern | Mountain View, CA"
-  return /\|/.test(l) && w <= 16;
+  return /\|/.test(l) && w <= 20;
 }
 
 // Split a paragraph-style description into sentences, each judged like a bullet.
