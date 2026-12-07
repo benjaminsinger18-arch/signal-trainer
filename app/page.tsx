@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { FileUp, X, RotateCw, Compass, Bookmark } from "lucide-react";
+import { FileUp, X, RotateCw, Compass, Bookmark, Sparkles } from "lucide-react";
 import { ContinuousTabs } from "@/components/continuous-tabs";
 import { ShimmerButton } from "@/components/shimmer-button";
 import { GradingProgress } from "@/components/grading-progress";
@@ -82,6 +82,10 @@ export default function Home() {
   const [job, setJob] = useState("");
   const [location, setLocation] = useState("");
   const target = targetText(industry, job);
+  // The target starts as a guess read from the profile. Once he picks anything himself, it's his.
+  const [guess, setGuess] = useState<"reading" | "done" | null>(null);
+  const picked = useRef(false);
+  const guessedFor = useRef("");
   const [gradedTarget, setGradedTarget] = useState("");
   const [gradedLocation, setGradedLocation] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
@@ -111,11 +115,55 @@ export default function Home() {
     if (!f) return;
     setError(null);
     try {
-      setFile(await readFile(f));
+      const read = await readFile(f);
+      setFile(read);
+      if (read) guessTarget(read.pdfBase64 ? { pdfBase64: read.pdfBase64 } : { text: read.text });
     } catch (e) {
       setError((e as Error).message);
     }
   }
+
+  // Fill the picker from the profile. Never grades: he checks it, then presses Grade it.
+  async function guessTarget(src: { text?: string; pdfBase64?: string }) {
+    const key = (src.pdfBase64 ?? src.text ?? "").slice(0, 2000);
+    if (picked.current || !key || guessedFor.current === key) return;
+    guessedFor.current = key;
+    setGuess("reading");
+    try {
+      const res = await fetch("/api/target", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(src) });
+      const g = await res.json();
+      if (!res.ok || picked.current) return setGuess(null);
+      setIndustry(g.industry);
+      setJob(g.job);
+      setLocation(g.location ?? "");
+      setGuess("done");
+    } catch {
+      setGuess(null);
+    }
+  }
+  const pickIndustry = (id: string) => {
+    picked.current = true;
+    setGuess(null);
+    if (industry !== id) setJob("");
+    setIndustry(id);
+  };
+  const pickJob = (j: string) => {
+    picked.current = true;
+    setGuess(null);
+    setJob(j);
+  };
+  const pickLocation = (l: string) => {
+    picked.current = true;
+    setGuess(null);
+    setLocation(l);
+  };
+
+  // A pasted profile: guess once he stops typing.
+  useEffect(() => {
+    if (file || text.trim().length < 300) return;
+    const t = setTimeout(() => guessTarget({ text }), 900);
+    return () => clearTimeout(t);
+  }, [text, file]);
 
   // Overrides let the bookmarklet grade before React state has caught up.
   async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string; images?: ProfileImages }, opts?: { mode?: Mode; force?: boolean }) {
@@ -196,16 +244,13 @@ export default function Home() {
     setImages(profile.images);
     setScreenshot(null);
     setGrade(null);
-    // Never fill the target in: it's the job he wants, which may not be what his profile says
-    // (a finance profile aiming at accounting). He types it, then grades.
-    setIndustry("");
-    setJob("");
-    setLocation("");
+    // The target is only guessed from the profile (the paste effect fills it in), never graded on:
+    // the job he wants may differ from what his profile says, so he checks it first.
     setNote(
       // Old bookmarks differ only in missing the images: if they came through, it's up to date enough.
       profile.outdated && !profile.images.photo && !profile.images.banner
-        ? "Profile loaded. Your Grade my LinkedIn bookmark is an old copy, so your photo and banner weren't included. Drag the Grade my LinkedIn button under the paste box to your bookmarks bar again to replace it. Now pick the industry and job you want and press Grade it."
-        : "Profile loaded from LinkedIn. Now pick the industry and job you want (it can differ from your current role) and press Grade it."
+        ? "Profile loaded. Your Grade my LinkedIn bookmark is an old copy, so your photo and banner weren't included. Drag the Grade my LinkedIn button to your bookmarks bar again to replace it. Check the target we filled in, then press Grade it."
+        : "Profile loaded from LinkedIn. Check the target we filled in (change it if you're aiming somewhere else), then press Grade it."
     );
     setTimeout(() => document.querySelector<HTMLButtonElement>("#target-industry button")?.focus(), 50);
     // Runs once, on arrival.
@@ -415,14 +460,25 @@ export default function Home() {
 
             {/* Target: industry, then job, then an optional location. Each step opens the next. */}
             <div className="space-y-4">
+              {guess === "reading" && (
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Sparkles className="size-4 animate-pulse" aria-hidden /> Reading your profile to fill in the target…
+                </p>
+              )}
+              {guess === "done" && (
+                <p className="flex items-start gap-2 rounded-lg border border-pass/40 bg-pass/5 px-3 py-2 text-sm">
+                  <Sparkles className="mt-0.5 size-4 shrink-0 text-pass" aria-hidden />
+                  <span>
+                    <span className="font-medium">Filled in from your {mode === "linkedin" ? "LinkedIn" : "resume"}.</span> Aiming somewhere else? Change it, then
+                    press Grade it.
+                  </span>
+                </p>
+              )}
               <fieldset className="space-y-2">
                 <legend className="pb-2 text-sm font-medium">Target industry</legend>
                 <div id="target-industry" className="flex flex-wrap gap-1.5">
                   {INDUSTRIES.map((i) =>
-                    pill(i.label, industry === i.id, () => {
-                      if (industry !== i.id) setJob("");
-                      setIndustry(i.id);
-                    })
+                    pill(i.label, industry === i.id, () => pickIndustry(i.id))
                   )}
                 </div>
               </fieldset>
@@ -430,11 +486,11 @@ export default function Home() {
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">Target job</legend>
                   <div className="flex flex-wrap gap-1.5">
-                    {industryJobs.map((j) => pill(j, job === j, () => setJob(j)))}
+                    {industryJobs.map((j) => pill(j, job === j, () => pickJob(j)))}
                     <input
                       aria-label="Other job"
                       value={industryJobs.includes(job) ? "" : job}
-                      onChange={(e) => setJob(e.target.value)}
+                      onChange={(e) => pickJob(e.target.value)}
                       placeholder="Other job"
                       maxLength={80}
                       className="min-h-8 w-36 rounded-md border border-border bg-transparent px-2.5 text-[13px] outline-none focus:border-foreground"
@@ -448,11 +504,11 @@ export default function Home() {
                     Location <span className="font-normal text-muted-foreground">(optional, sets how tough the benchmark is)</span>
                   </legend>
                   <div className="flex flex-wrap gap-1.5">
-                    {LOCATIONS.map((l) => pill(l, location === l, () => setLocation(location === l ? "" : l)))}
+                    {LOCATIONS.map((l) => pill(l, location === l, () => pickLocation(location === l ? "" : l)))}
                     <input
                       aria-label="Other location"
                       value={LOCATIONS.includes(location) ? "" : location}
-                      onChange={(e) => setLocation(e.target.value)}
+                      onChange={(e) => pickLocation(e.target.value)}
                       placeholder="Other city"
                       maxLength={60}
                       className="min-h-8 w-32 rounded-md border border-border bg-transparent px-2.5 text-[13px] outline-none focus:border-foreground"

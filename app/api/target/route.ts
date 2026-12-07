@@ -1,0 +1,104 @@
+// Reads a resume or LinkedIn and guesses the target (industry, job, location) so the picker
+// starts filled in. Only a starting point: the page never grades on it, he confirms or changes it.
+// Profiles are never logged or stored.
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { z } from "zod";
+import { NextResponse } from "next/server";
+import { INDUSTRIES, LOCATIONS } from "@/lib/targets";
+
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
+
+const hits = new Map<string, number[]>();
+function limited(ip: string) {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > 10;
+}
+
+const requestSchema = z
+  .object({ text: z.string().max(60000).optional(), pdfBase64: z.string().max(4_200_000).optional() })
+  .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, { message: "Nothing to read." });
+
+const guessSchema = z.object({
+  industryId: z.string().describe(`One id: ${INDUSTRIES.map((i) => i.id).join(", ")}.`),
+  job: z.string().describe("Exactly one job from that industry's list."),
+  location: z.string().describe(`One of: ${LOCATIONS.join("; ")}. Or his own US city if none fits. Empty string if unknown.`),
+});
+
+const SYSTEM = `You read a resume or LinkedIn profile and guess the job he is going for next, as a starting point he will check.
+Pick from these lists only:
+${INDUSTRIES.map((i) => `- ${i.id} (${i.label}): ${i.jobs.join(" | ")}`).join("\n")}
+Locations: ${LOCATIONS.join("; ")}.
+How to guess, strongest signal first:
+1. A stated goal: an objective, "seeking", "aspiring", "recruiting for", "incoming", "open to" roles, or a headline naming a target.
+2. The direction of his most recent roles, internships, projects and coursework.
+3. His major or current field.
+Startups means a venture-backed company of any sector; big tech means a large tech company. If his roles are at startups, pick startups.
+location: the city he is in, studies in or says he is moving to, mapped to the nearest listed metro (Cambridge MA → Boston, Brooklyn → New York City, Palo Alto → San Francisco Bay Area). "Remote" only if he says so. Empty if there's no clue.
+Return only JSON that matches the schema.`;
+
+async function pdfText(b64: string) {
+  try {
+    const { extractText, getDocumentProxy } = await import("unpdf");
+    const pdf = await getDocumentProxy(new Uint8Array(Buffer.from(b64, "base64")));
+    return (await extractText(pdf, { mergePages: true })).text;
+  } catch {
+    return "";
+  }
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+export async function POST(req: Request) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "Server is missing GEMINI_API_KEY." }, { status: 500 });
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  if (limited(ip)) return NextResponse.json({ error: "Too many runs. Wait a minute." }, { status: 429 });
+
+  let body;
+  try {
+    body = requestSchema.parse(await req.json());
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof z.ZodError ? e.issues[0]?.message : "Bad request." }, { status: 400 });
+  }
+  const text = (body.text?.trim() || (body.pdfBase64 ? await pdfText(body.pdfBase64) : "")).slice(0, 20000);
+  const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = text
+    ? [{ text: `PROFILE:\n"""\n${text}\n"""` }]
+    : [{ inlineData: { mimeType: "application/pdf", data: body.pdfBase64! } }, { text: "PROFILE: the attached PDF." }];
+
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
+  const json = z.toJSONSchema(guessSchema) as Record<string, unknown>;
+  delete json.$schema;
+  for (const model of MODELS) {
+    try {
+      const res = await ai.models.generateContent({
+        model,
+        contents: [{ role: "user", parts }],
+        config: {
+          systemInstruction: SYSTEM,
+          responseMimeType: "application/json",
+          responseJsonSchema: json,
+          temperature: 0,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          abortSignal: AbortSignal.timeout(15_000),
+        },
+      });
+      const g = guessSchema.parse(JSON.parse(res.text ?? ""));
+      const ind = INDUSTRIES.find((i) => i.id === g.industryId) ?? INDUSTRIES.find((i) => norm(i.label) === norm(g.industryId));
+      if (!ind) continue;
+      const job = ind.jobs.find((j) => norm(j) === norm(g.job));
+      if (!job) continue;
+      const loc = g.location.trim();
+      const location = [...LOCATIONS].find((c) => norm(c) === norm(loc)) ?? (loc.length > 1 && loc.length <= 60 ? loc : "");
+      return NextResponse.json({ industry: ind.id, job, location });
+    } catch {
+      // Next model. Profiles are not logged.
+    }
+  }
+  return NextResponse.json({ error: "Couldn't guess a target." }, { status: 502 });
+}

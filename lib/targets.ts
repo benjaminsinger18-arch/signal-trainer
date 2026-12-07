@@ -102,7 +102,9 @@ export const LOCATIONS = [
   "Seattle",
   "Washington, DC",
   "Austin",
-  "Dallas",
+  "Denver",
+  "Houston",
+  "Atlanta",
   "Remote",
 ];
 
