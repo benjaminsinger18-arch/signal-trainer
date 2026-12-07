@@ -1,3 +1,4 @@
+import { suiteCovers } from "./suites";
 // Splits LinkedIn text into its sections. Handles both layouts people bring:
 // text copied off the profile page, and LinkedIn's "Save to PDF" export
 // (sidebar first: Contact, Top Skills, Languages... then name, headline, Summary).
@@ -208,6 +209,7 @@ function stem(w: string) {
 function has(hay: string, term: string) {
   const t = term.toLowerCase().trim();
   if (!t) return false;
+  if (suiteCovers(t, hay)) return true;
   // Whole phrase, with an optional plural "s".
   if (new RegExp(`(^|[^a-z0-9])${esc(t)}s?([^a-z0-9]|$)`, "i").test(hay)) return true;
   // Or every word of it, stemmed, on one line.

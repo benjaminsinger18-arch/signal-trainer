@@ -15,6 +15,7 @@ import { factLines, parseResume } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
 import { measuredPillars } from "@/lib/measures";
+import { suiteCovers } from "@/lib/suites";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -121,7 +122,7 @@ function honestSkills(after: string, plain: string) {
   const m = after.match(/^((?:technical\s+)?skills|technical|tools)\s*:\s*(.+)$/i);
   if (!m || !plain) return after;
   const items = m[2].replace(/\.$/, "").split(/\s*[,;]\s*/).filter(Boolean);
-  const kept = items.filter((t) => inText(t.replace(/\(.*?\)/g, "").trim(), plain));
+  const kept = items.filter((t) => inText(t.replace(/\(.*?\)/g, "").trim(), plain) || suiteCovers(t.replace(/\(.*?\)/g, "").trim(), plain));
   return kept.length ? `${m[1]}: ${kept.join(", ")}` : "";
 }
 
