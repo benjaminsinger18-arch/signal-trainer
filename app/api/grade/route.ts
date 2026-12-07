@@ -80,6 +80,21 @@ const TITLE_WORD = /\b(analyst|associate|consultant|manager|director|engineer|sp
 const LABELS = new Set(INDUSTRIES.flatMap((i) => [i.label, ...i.jobs]).map((l) => l.toLowerCase()));
 const isSkill = (t: string) => !TITLE_WORD.test(t) && !t.includes("&") && !LABELS.has(t.trim().toLowerCase());
 
+// "They have, you don't yet" items his profile already proves: [what the item claims, what proves it].
+const PROOF: [RegExp, RegExp][] = [
+  [
+    /\b(side project|software|ai|app|tool|product|saas|agent)\b/i,
+    /\b(built|launched|shipped|created|developed|co-?founded|founded|released)\b[^.\n]{0,80}\b(ai|app|software|tool|platform|website|agent|agents|product|widget|saas|bot)\b|\b(ai|app|software|tool|platform|agent|widget|bot)\b[^.\n]{0,60}\b(built|launched|shipped|created|developed)\b/i,
+  ],
+  [/\b(founded|started|launched) (a |an |his own )?(company|startup|business|venture)\b|\bfounder\b/i, /\b(co-?)?found(er|ed)\b/i],
+  [/\bcertif/i, /\bcertif/i],
+  [/\b(published|publication|paper)\b/i, /\b(published|publication|journal)\b/i],
+];
+function alreadyHas(item: string, text: string) {
+  if (!text) return false;
+  return PROOF.some(([claim, proof]) => claim.test(item) && proof.test(text));
+}
+
 function scoreOverall(g: Grade, mode: Mode) {
   const pillars = PILLARS[mode];
   let total = pillars.reduce((s, p) => s + pillarOf(g, p.key).score * (p.weight / 100), 0);
@@ -235,7 +250,7 @@ export async function POST(req: Request) {
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
   const aim = targetBlock(body.target, body.industry, body.job);
-  parts.push({ text: buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode) });
+  parts.push({ text: buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined) });
   const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
   // Only the plan pass writes search terms, so only it sees the O*NET list.
   const planParts = onet ? [...parts, { text: onet.prompt }] : parts;
@@ -368,7 +383,14 @@ export async function POST(req: Request) {
         a.after = "";
       }
     }
-    parsed.roadmap = parsed.roadmap.slice(0, 5);
+    // Never "pin X to Featured" when X is already pinned.
+    const pinned = (t: string) => {
+      if (!li?.featured || !/\b(pin|featured?)\b/i.test(t)) return false;
+      const what = t.replace(/\b(pin|pinned|add|to|the|your|a|an|in|on|featured?|section|project|post|link|this|weekend)\b/gi, " ");
+      return what.split(/\W+/).filter((w) => w.length >= 4).some((w) => inText(w, li.featured));
+    };
+    parsed.roadmap = parsed.roadmap.filter((r) => !pinned(r.action)).slice(0, 5);
+    if (parsed.stretch?.action && pinned(parsed.stretch.action)) parsed.stretch = { ...parsed.stretch, action: "", how: "" };
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
     if ("overall" in parsed) {
       // Facts sections are rewritten, never cut: deleting a school's description leaves a hole.
@@ -459,7 +481,8 @@ export async function POST(req: Request) {
     if ("aboutOpening" in parsed && parsed.aboutOpening) parsed.aboutOpening.after = bracketGuesses(parsed.aboutOpening.after, plain);
     // Full grades and re-aims both carry a benchmark.
     if ("benchmark" in parsed && parsed.benchmark) {
-      parsed.benchmark.has = parsed.benchmark.has.slice(0, 3);
+      // The model keeps listing things he already has. Drop any item his own text proves.
+      parsed.benchmark.has = parsed.benchmark.has.filter((h) => !alreadyHas(h, plain)).slice(0, 3);
       // The stage comes from his dates, not the model.
       const b = parsed.benchmark;
       for (const k of ["stage", "major", "school", "experience", "missing", "location", "marketWhy", "source"] as const) delete b[k];

@@ -142,7 +142,8 @@ export function buildUserPrompt(
   text: string | undefined,
   craft?: string,
   weakLines?: number,
-  mode: Mode = "resume"
+  mode: Mode = "resume",
+  featured?: string
 ) {
   const unit = mode === "linkedin" ? "experience lines" : "bullets";
   return [
@@ -152,6 +153,7 @@ export function buildUserPrompt(
     craft
       ? `RULE CHECKS (computed by the server; the counts are exact):\n${craft}\nSome of these are judgments on text that a rule can get wrong: ${DISPUTABLE.join(", ")}. If one misjudged his profile (e.g. a URL he chose flagged as random, a headline with a real role flagged as having none), list it in disputes with the exact text that shows it's fine, and don't write a fix or a startHere item for it. Don't dispute a check just to raise the grade.`
       : "",
+    featured ? `ALREADY IN FEATURED (never tell him to pin these again):\n${featured.slice(0, 600)}` : "",
     target,
     text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.",
     "Grade it. Return only JSON that matches the schema.",
