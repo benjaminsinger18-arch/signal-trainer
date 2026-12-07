@@ -5,7 +5,7 @@ import type { Grade } from "./schema";
 
 const line = (s: string) => s.replace(/\s+/g, " ").trim();
 
-export function buildAiPrompt(grade: Grade, target: string, profileText?: string): string {
+export function buildAiPrompt(grade: Grade, target: string, profileText?: string, agent = false): string {
   const li = grade.mode === "linkedin" && "headline" in grade ? grade : null;
   const what = li ? "LinkedIn profile" : "resume";
   const out: string[] = [];
@@ -19,6 +19,13 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
     "- Anything in [brackets] is a number or detail only I know. Before you finish, ask me for each one in a single short list, then fill them in.",
     "- Keep lines marked KEEP exactly as they are.",
     "- Keep my voice: short, concrete, no buzzwords.",
+    ...(agent
+      ? [
+          li
+            ? "- You're running in a folder on my computer. Write the finished profile to linkedin-updates.md, one block per LinkedIn section, ready to paste."
+            : "- You're running in a folder on my computer. Find my resume file here (.docx, .md, .tex, .txt or similar). Save a backup copy first, then edit it in place and keep its formatting. If it's a PDF, write the revised text to resume-revised.md instead.",
+        ]
+      : []),
     li
       ? "- When done, give me each LinkedIn section (Headline, About, each Experience entry, Skills) as its own block, ready to paste into LinkedIn. Headline max 220 characters."
       : "- When done, give me the full revised resume, same section order, ready to paste into my document. Keep it to one page if it is one page now.",
@@ -93,17 +100,32 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
   if (profileText && profileText.trim().length > 40) {
     out.push(`MY CURRENT ${what.toUpperCase()}:`, "<<<", profileText.trim(), ">>>");
   } else {
-    out.push(`I'll attach my current ${what} next. Wait for it before you start.`);
+    out.push(agent ? `My current ${what} is the file in this folder.` : `I'll attach my current ${what} next. Wait for it before you start.`);
   }
 
   return out.join("\n");
 }
 
-// Chat apps that take a prefilled prompt in the URL. Long prompts go by clipboard instead.
-export const AI_APPS = [
-  { id: "chatgpt", name: "ChatGPT", url: (q: string) => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
-  { id: "claude", name: "Claude", url: (q: string) => `https://claude.ai/new?q=${encodeURIComponent(q)}` },
-] as const;
+// Chat apps. Those with prefill take the prompt in the URL; the rest get it from the clipboard.
+export const AI_APPS: { id: string; name: string; url: (q: string) => string; prefill: boolean }[] = [
+  { id: "chatgpt", name: "ChatGPT", url: (q) => `https://chatgpt.com/?q=${encodeURIComponent(q)}`, prefill: true },
+  { id: "claude", name: "Claude", url: (q) => `https://claude.ai/new?q=${encodeURIComponent(q)}`, prefill: true },
+  { id: "gemini", name: "Gemini", url: () => "https://gemini.google.com/app", prefill: false },
+  { id: "copilot", name: "Copilot", url: (q) => `https://copilot.microsoft.com/?q=${encodeURIComponent(q)}`, prefill: true },
+  { id: "perplexity", name: "Perplexity", url: (q) => `https://www.perplexity.ai/?q=${encodeURIComponent(q)}`, prefill: true },
+  { id: "grok", name: "Grok", url: (q) => `https://grok.com/?q=${encodeURIComponent(q)}`, prefill: true },
+  { id: "lechat", name: "Le Chat", url: (q) => `https://chat.mistral.ai/chat?q=${encodeURIComponent(q)}`, prefill: true },
+];
 
 // Past this, browsers and the apps start cutting the URL. The prompt goes on the clipboard instead.
 export const MAX_URL_PROMPT = 6000;
+
+export const FIXES_FILE = "signal-check-fixes.md";
+const ASK = `Read ${FIXES_FILE} in this folder and do what it says. Ask me for anything in [brackets].`;
+// Coding agents run in a folder: download the fixes file there, then run one command.
+export const CODE_AGENTS = [
+  { id: "claude-code", name: "Claude Code", cmd: `claude "${ASK}"` },
+  { id: "codex", name: "Codex", cmd: `codex "${ASK}"` },
+  { id: "gemini-cli", name: "Gemini CLI", cmd: `gemini -i "${ASK}"` },
+  { id: "cursor", name: "Cursor", cmd: `cursor-agent "${ASK}"` },
+];
