@@ -1,0 +1,117 @@
+"use client";
+
+// LinkedIn import: three icon steps. Drag the bookmarklet up once, open his profile from
+// a pasted link, click the bookmark there. The bookmarklet sends the page back here.
+import { useEffect, useState, type RefObject } from "react";
+import { ArrowUp, Bookmark, Check, ExternalLink, MousePointerClick } from "lucide-react";
+
+const LinkedInLogo = () => (
+  <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+    <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+  </svg>
+);
+
+const DRAGGED = "st-bookmark-dragged";
+const LINK = "st-linkedin-link";
+
+// "linkedin.com/in/jane-doe-12?x" or a bare slug → https://www.linkedin.com/in/jane-doe-12/
+export function profileUrl(raw: string) {
+  const s = raw.trim();
+  if (!s) return "https://www.linkedin.com/in/me/";
+  const m = s.match(/linkedin\.com\/in\/([^/?#\s]+)/i) ?? (/^[\w-]{3,100}$/.test(s) ? [s, s] : null);
+  return m ? `https://www.linkedin.com/in/${m[1]}/` : null;
+}
+
+function Step({ n, icon, tint, label, done, children }: { n: number; icon: React.ReactNode; tint: string; label: string; done?: boolean; children: React.ReactNode }) {
+  return (
+    <li className={`flex flex-col gap-3 bg-card p-4 transition-opacity ${done ? "opacity-60" : ""}`}>
+      <div className="flex items-center gap-2.5">
+        <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `color-mix(in oklab, ${tint} 14%, transparent)`, color: tint }}>
+          {icon}
+          <span
+            className={`absolute -right-1.5 -top-1.5 inline-flex size-5 items-center justify-center rounded-full text-[11px] font-semibold ring-2 ring-card ${done ? "bg-pass text-white" : "bg-foreground text-background"}`}
+          >
+            {done ? <Check className="size-3" strokeWidth={3} aria-label="Done" /> : n}
+          </span>
+        </span>
+        <span className="font-medium">{label}</span>
+      </div>
+      {children}
+    </li>
+  );
+}
+
+export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject<HTMLAnchorElement | null>; onNote: (n: string) => void }) {
+  const [dragged, setDragged] = useState(false);
+  const [link, setLink] = useState("");
+  const [bad, setBad] = useState(false);
+
+  useEffect(() => {
+    setDragged(localStorage.getItem(DRAGGED) === "1");
+    setLink(localStorage.getItem(LINK) ?? "");
+  }, []);
+
+  const open = () => {
+    const url = profileUrl(link);
+    if (!url) return setBad(true);
+    localStorage.setItem(LINK, link.trim());
+    window.open(url, "_blank", "noopener");
+  };
+
+  return (
+    <ol className="grid gap-px overflow-hidden rounded-lg border border-border bg-border text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+      <Step n={1} done={dragged} tint="#2e6be6" label="Drag to bar" icon={<ArrowUp className="size-5" strokeWidth={2.25} aria-hidden />}>
+        <a
+          ref={bookmarkRef}
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            onNote("Drag it to your bookmarks bar.");
+          }}
+          onDragStart={() => {
+            localStorage.setItem(DRAGGED, "1");
+            setDragged(true);
+          }}
+          title="Drag to your bookmarks bar"
+          className="inline-flex min-h-10 cursor-grab items-center whitespace-nowrap justify-center gap-2 rounded-md bg-foreground px-3 text-sm font-medium text-background transition-opacity hover:opacity-90 active:cursor-grabbing"
+        >
+          <Bookmark className="size-4" aria-hidden /> Grade my LinkedIn
+        </a>
+      </Step>
+
+      <Step n={2} tint="#0a66c2" label="Open profile" icon={<LinkedInLogo />}>
+        <form
+          className="flex gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            open();
+          }}
+        >
+          <input
+            value={link}
+            onChange={(e) => {
+              setLink(e.target.value);
+              setBad(false);
+            }}
+            placeholder="linkedin.com/in/you"
+            aria-label="Your LinkedIn link"
+            aria-invalid={bad}
+            className={`min-h-10 w-full min-w-0 rounded-md border bg-transparent px-2.5 text-sm outline-none focus:border-foreground ${bad ? "border-destructive" : "border-input"}`}
+          />
+          <button
+            type="submit"
+            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-input px-3 font-medium transition-colors hover:bg-secondary"
+          >
+            Open <ExternalLink className="size-3.5" aria-hidden />
+          </button>
+        </form>
+      </Step>
+
+      <Step n={3} tint="#7a4fe0" label="Click it" icon={<MousePointerClick className="size-5" strokeWidth={2.25} aria-hidden />}>
+        <span className="inline-flex min-h-10 items-center gap-2 self-start whitespace-nowrap rounded-md border border-dashed border-input px-3 text-muted-foreground">
+          <Bookmark className="size-4" aria-hidden /> Grade my LinkedIn
+        </span>
+      </Step>
+    </ol>
+  );
+}
