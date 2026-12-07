@@ -363,7 +363,9 @@ export async function POST(req: Request) {
     parsed.roadmap = parsed.roadmap.slice(0, 5);
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
     if ("overall" in parsed) {
-      parsed.cut = parsed.cut.slice(0, 6);
+      // Facts sections are rewritten, never cut: deleting a school's description leaves a hole.
+      const facts = li ? li.education : factText;
+      parsed.cut = parsed.cut.filter((c) => !(facts && inText(c.text, facts))).slice(0, 6);
       parsed.sections = parsed.sections.slice(0, 6);
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)

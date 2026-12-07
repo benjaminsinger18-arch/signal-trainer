@@ -8,6 +8,7 @@ export type LinkedInParts = {
   activity: string;
   recommendations: string;
   experience: string;
+  education: string;
   // Text he wrote himself and can edit: headline, About, Experience, Projects, Volunteering, Honors.
   // Not posts, comments, recommendations others wrote, or LinkedIn's sidebars.
   own: string;
@@ -170,6 +171,7 @@ export function parseLinkedIn(text: string): LinkedInParts {
     activity: body("activity"),
     recommendations: body("recommendations"),
     experience: body("experience") || body("projects"),
+    education: body("education"),
     own: [headline ?? "", body("about"), body("experience"), body("projects"), body("volunteering"), body("honors")].filter(Boolean).join("\n"),
     skills,
     // "Skills (44)" says how many there are even though the page shows only two.
