@@ -78,6 +78,8 @@ export const PILLARS: Record<Mode, readonly PillarDef[]> = { resume: RESUME_PILL
 
 // The rule checks' share of the grade. Same for both modes.
 export const CHECKS_WEIGHT = 20;
+// LinkedIn: share of Findability that is search-term coverage on his profile.
+export const SKILLS_SHARE = 0.2;
 
 
 // Profile signals the server reads off the copied page (lib/linkedin.ts: detectSignals).

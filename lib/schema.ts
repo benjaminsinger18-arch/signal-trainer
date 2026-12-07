@@ -71,8 +71,8 @@ const aboutFix = z.object({
 });
 const keywords = z
   .array(z.string())
-  .min(8)
-  .describe("8 to 12 search terms a recruiter would type to find someone for this target: job titles, functions, tools, certifications. 1 to 3 words each, most important first.");
+  .min(6)
+  .describe("8 to 12 skills a recruiter would search for this target: tools, software, methods, certifications. No job titles, functions or industries. 1 to 3 words each, most important first.");
 
 export const linkedinTargetSchema = targetSchema.extend({ headline: headlineFix, keywords });
 

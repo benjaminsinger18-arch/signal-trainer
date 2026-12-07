@@ -10,7 +10,7 @@ import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
-import { CHECKS_WEIGHT, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
+import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { Place } from "@/lib/linkedin";
 import { GradeMark, ScoreBar, scoreColor } from "./score-gauge";
 
@@ -162,8 +162,9 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
 function KeywordsSection({ g }: { g: LinkedInGrade }) {
   if (!g.keywordMap?.length) return null;
   const found = g.keywordMap.filter((k) => k.in.length).length;
+  const missing = g.keywordMap.filter((k) => !k.in.length).map((k) => k.term);
   return (
-    <Section title="Search terms" note={`${found}/${g.keywordMap.length} on your profile`}>
+    <Section title="Search terms" note={`${found}/${g.keywordMap.length} on your profile · ${Math.round(SKILLS_SHARE * 100)}% of Findability`}>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -199,6 +200,17 @@ function KeywordsSection({ g }: { g: LinkedInGrade }) {
           </tbody>
         </table>
       </div>
+      {missing.length > 0 ? (
+        <div className="flex items-start gap-3">
+          <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+          <p className="flex-1 font-medium leading-relaxed">
+            Add to Skills, if you use them: {missing.join(", ")}
+          </p>
+          <CopyButton text={missing.join(", ")} />
+        </div>
+      ) : (
+        <NoChanges />
+      )}
     </Section>
   );
 }

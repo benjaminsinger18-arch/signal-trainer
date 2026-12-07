@@ -9,8 +9,8 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, CHECKS_WEIGHT, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS } from "@/lib/pillars";
-import { targetBlock } from "@/lib/targets";
+import { A_GRADE, CHECKS_WEIGHT, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS } from "@/lib/pillars";
+import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import { factLines, parseResume } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
@@ -75,6 +75,11 @@ function letter(score: number) {
 
 // Overall = model judgment on five pillars, anchored by rule checks the model can't move.
 // Weights live in lib/pillars.ts.
+// Search terms are skills only: titles, functions and industries aren't skills he can list.
+const TITLE_WORD = /\b(analyst|associate|consultant|manager|director|engineer|specialist|representative|rep|executive|intern|coordinator|officer|vp|head|lead|founder|partner|banker|trader|developer|scientist|designer|recruiter)s?\b/i;
+const LABELS = new Set(INDUSTRIES.flatMap((i) => [i.label, ...i.jobs]).map((l) => l.toLowerCase()));
+const isSkill = (t: string) => !TITLE_WORD.test(t) && !t.includes("&") && !LABELS.has(t.trim().toLowerCase());
+
 function scoreOverall(g: Grade, mode: Mode) {
   const pillars = PILLARS[mode];
   let total = pillars.reduce((s, p) => s + pillarOf(g, p.key).score * (p.weight / 100), 0);
@@ -400,7 +405,7 @@ export async function POST(req: Request) {
         h.keep = true;
         h.options = [];
       }
-      parsed.keywords = parsed.keywords.slice(0, 12);
+      parsed.keywords = parsed.keywords.filter(isSkill).slice(0, 12);
       // The model's copy of his headline only counts if it's really in the text.
       const quoted = plain && h.current && inText(h.current, plain) ? h.current : null;
       if (li) {
@@ -506,6 +511,12 @@ export async function POST(req: Request) {
           g.score = Math.round(g.score * (1 - share) + m.score * share);
         }
       }
+    }
+    // LinkedIn: search-term coverage is a fixed share of Findability.
+    if ("overall" in parsed && "keywordMap" in parsed && parsed.keywordMap?.length) {
+      const f = pillarOf(parsed, "findability");
+      const cov = (100 * parsed.keywordMap.filter((k) => k.in.length).length) / parsed.keywordMap.length;
+      f.score = Math.round(f.score * (1 - SKILLS_SHARE) + cov * SKILLS_SHARE);
     }
     if ("overall" in parsed) {
       scoreOverall(parsed, mode);
