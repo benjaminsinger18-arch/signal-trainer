@@ -9,7 +9,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, CHECKS_WEIGHT, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS } from "@/lib/pillars";
+import { A_GRADE, CHECKS_WEIGHT, SKILLS_SHARE, VERIFIED_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import { factLines, parseResume } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
@@ -179,6 +179,7 @@ export async function POST(req: Request) {
   }
 
   const mode = body.mode;
+  const verified = body.images?.verified;
   const calls = partsFor(mode, body.focus);
 
   // Photo and banner: fetch what the bookmarklet pointed at, or use the screenshot. "none"
@@ -557,6 +558,16 @@ export async function POST(req: Request) {
       const f = pillarOf(parsed, "findability");
       const cov = (100 * parsed.keywordMap.filter((k) => k.in.length).length) / parsed.keywordMap.length;
       f.score = Math.round(f.score * (1 - SKILLS_SHARE) + cov * SKILLS_SHARE);
+    }
+    // LinkedIn: the verified badge is a fixed share of Credibility. Unknown (pasted text) counts neither way.
+    if ("overall" in parsed && mode === "linkedin" && typeof verified === "boolean") {
+      const c = pillarOf(parsed, "credibility");
+      c.score = Math.round(c.score * (1 - VERIFIED_SHARE) + (verified ? 100 : 0) * VERIFIED_SHARE);
+      parsed.craft?.checks.push(
+        verified
+          ? { label: "Verified", value: "Yes", status: "good", tip: "Counts toward Credibility." }
+          : { label: "Verified", value: "No", status: "bad", tip: "Verify with a work email or ID: Edit profile → Verifications. Counts toward Credibility." }
+      );
     }
     if ("overall" in parsed) {
       scoreOverall(parsed, mode);

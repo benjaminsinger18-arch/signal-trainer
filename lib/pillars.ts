@@ -60,7 +60,7 @@ export const LINKEDIN_PILLARS = [
     name: "Credibility",
     weight: 10,
     short: "Others vouch for you.",
-    what: "Proof that comes from other people. Named employers and schools, honors, certifications, recommendations.",
+    what: "Proof that comes from other people. Named employers and schools, honors, certifications, recommendations, LinkedIn verification.",
   },
   {
     key: "story",
@@ -80,13 +80,15 @@ export const PILLARS: Record<Mode, readonly PillarDef[]> = { resume: RESUME_PILL
 export const CHECKS_WEIGHT = 20;
 // LinkedIn: share of Findability that is search-term coverage on his profile.
 export const SKILLS_SHARE = 0.2;
+// LinkedIn: share of Credibility that is the verified badge, when the bookmarklet can see it.
+export const VERIFIED_SHARE = 0.1;
 
 
 // Profile signals the server reads off the copied page (lib/linkedin.ts: detectSignals).
 // Not found = not counted either way. Photo and banner are separate checks, judged from images.
 export const SIGNALS = [
   { key: "featured", label: "Featured", points: 6, what: "Something pinned in Featured.", tip: "Nothing pinned. Pin one thing a stranger can judge in 60 seconds." },
-  { key: "recommendation", label: "Recommendations", points: 5, what: "At least one recommendation received.", tip: "None yet. Ask a manager, name the project, offer a draft." },
+  { key: "recommendation", label: "Recommendations", points: 5, youngPoints: 2, what: "At least one recommendation received.", tip: "None yet. Ask a manager, name the project, offer a draft." },
   { key: "connections", label: "Connections", points: 3, what: "500+ connections.", tip: "Under 500. Connect with everyone you've worked with." },
   { key: "posted", label: "Recent posts", points: 5, what: "Posted or shared in the last 30 days.", tip: "Nothing in 30 days. Post about one thing you built." },
   { key: "openToWork", label: "Open to Work", points: 5, what: "The Open to Work frame or card is on. Costs points.", tip: "The green frame reads as desperate. Turn it off.", negative: true },
