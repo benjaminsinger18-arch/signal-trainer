@@ -50,6 +50,7 @@ Rules:
 - aboutOpening: copy his first ~265 characters of About exactly and rate it against the BAR. If it clears the bar, leave after empty. Otherwise write a first-person opening that stands alone above the fold. Use only facts on his profile; brackets are for missing numbers, never for invented roles or activities.
 - keywords: skills a recruiter searches for this target (tools, software, methods, certifications), not job titles, functions or industries. The server checks where each one appears.
 - rewrites: only experience lines and job titles below the BAR, aimed at the target. Do not repeat the headline here.
+- Posts, comments and Activity are never rewritten, cut or critiqued. Only whether he posts counts, and the server checks that.
 - sections: grade the LinkedIn sections he has (Headline, About, Experience, Education, Skills, Honors, Projects...).
 - Roadmap items create new proof or visibility for the target: ship a project and pin it to Featured, post about it, ask a named manager for a recommendation, cold-message a named number of people in the field. "Update your LinkedIn" is not a roadmap item.`;
 

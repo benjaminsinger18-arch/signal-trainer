@@ -375,6 +375,8 @@ export async function POST(req: Request) {
       .filter((r) => r.beforeScore < KEEP_AT && r.afterScore >= r.beforeScore + MIN_GAIN)
       // Education, coursework and Skills lines are facts: never rewritten as action bullets.
       .filter((r) => !isFact(r.before))
+      // LinkedIn: only text he wrote on his profile. Posts stay as they are.
+      .filter((r) => !li || inText(r.before, li.own))
       .slice(0, 8);
     if ("aboutOpening" in parsed && parsed.aboutOpening) {
       const a = parsed.aboutOpening;
@@ -395,8 +397,13 @@ export async function POST(req: Request) {
     if ("overall" in parsed) {
       // Facts sections are rewritten, never cut: deleting a school's description leaves a hole.
       const facts = li ? li.education : factText;
-      parsed.cut = parsed.cut.filter((c) => !(facts && inText(c.text, facts))).slice(0, 6);
-      parsed.sections = parsed.sections.slice(0, 6);
+      parsed.cut = parsed.cut.filter((c) => !(facts && inText(c.text, facts)) && (!li || inText(c.text, li.own))).slice(0, 6);
+      // Posts are graded only on whether he posts (a check), never on what they say.
+      // A section with nothing to change is a full score.
+      parsed.sections = parsed.sections
+        .filter((x) => !(li && /activity|post/i.test(x.name)))
+        .map((x) => (/^keep\b/i.test(x.fix.trim()) ? { ...x, score: 100, fix: "No changes needed." } : x))
+        .slice(0, 6);
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)
         PILLARS[mode].forEach((p) => {
@@ -409,9 +416,13 @@ export async function POST(req: Request) {
         .map((s) => {
           const before = s.before && inText(s.before, plain) ? s.before : "";
           // Rewrites of his own lines can't add numbers or tools he never gave.
-          return { ...s, before, after: honestSkills(before ? bracketGuesses(s.after, plain) : s.after, plain) };
+          return { ...s, before, after: honestSkills(before ? bracketGuesses(s.after, plain) : s.after, plain), post: Boolean(li && before && !inText(before, li.own)) };
         })
-        .filter((s) => s.after.trim());
+        .filter((s) => s.after.trim() && !s.post)
+        .map((s) => {
+          delete (s as { post?: boolean }).post;
+          return s;
+        });
     }
     if (mode === "linkedin" && "headline" in parsed && parsed.headline && parsed.keywords) {
       const h = parsed.headline;
