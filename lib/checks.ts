@@ -450,9 +450,11 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   }
 
   // Weak phrases and buzzwords: 8 each
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const weakCount = (text.match(WEAK) ?? []).length;
-  const weak = [...new Set((text.match(WEAK) ?? []).map((w) => w.toLowerCase()))];
+  // Only his own words: posts, comments and other people's recommendations aren't his to fix.
+  const own = p.own || text;
+  const lines = own.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const weakCount = (own.match(WEAK) ?? []).length;
+  const weak = [...new Set((own.match(WEAK) ?? []).map((w) => w.toLowerCase()))];
   add(
     {
       label: "Weak phrases",
@@ -464,7 +466,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
     P("linkedin", "Weak phrases") * Math.max(0, 1 - weakCount / 5),
     P("linkedin", "Weak phrases")
   );
-  const buzzAll = [...(text.match(BUZZ) ?? []), ...(text.match(LI_BUZZ) ?? [])];
+  const buzzAll = [...(own.match(BUZZ) ?? []), ...(own.match(LI_BUZZ) ?? [])];
   const buzz = [...new Set(buzzAll.map((w) => w.toLowerCase()))];
   add(
     {

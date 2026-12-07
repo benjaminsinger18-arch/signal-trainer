@@ -8,6 +8,9 @@ export type LinkedInParts = {
   activity: string;
   recommendations: string;
   experience: string;
+  // Text he wrote himself and can edit: headline, About, Experience, Projects, Volunteering, Honors.
+  // Not posts, comments, recommendations others wrote, or LinkedIn's sidebars.
+  own: string;
   skills: string[];
   skillCount: number; // at least this many: the named skills plus the most any one role hides behind "+N skills"
   url: string | null;
@@ -167,6 +170,7 @@ export function parseLinkedIn(text: string): LinkedInParts {
     activity: body("activity"),
     recommendations: body("recommendations"),
     experience: body("experience") || body("projects"),
+    own: [headline ?? "", body("about"), body("experience"), body("projects"), body("volunteering"), body("honors")].filter(Boolean).join("\n"),
     skills,
     // "Skills (44)" says how many there are even though the page shows only two.
     skillCount: Math.max(skills.length + hidden, Number(text.match(/^\s*skills \((\d+)\)\s*$/im)?.[1] ?? 0)),
