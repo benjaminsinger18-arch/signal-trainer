@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { FileUp, X, RotateCw, Compass, Bookmark, Loader2 } from "lucide-react";
+import { FileUp, X, RotateCw, Compass, Loader2 } from "lucide-react";
 import { TextShimmer } from "@/components/text-shimmer";
 import { ContinuousTabs } from "@/components/continuous-tabs";
 import { ShimmerButton } from "@/components/shimmer-button";
@@ -11,6 +11,7 @@ import { Results } from "@/components/results";
 import { HowGraded } from "@/components/how-graded";
 import { FitFinder } from "@/components/fit-finder";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
+import { LinkedInImport } from "@/components/linkedin-import";
 import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { INDUSTRIES, LOCATIONS, targetText } from "@/lib/targets";
@@ -399,39 +400,7 @@ export default function Home() {
               />
             </div>
 
-            {mode === "linkedin" && (
-              <div className="rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
-                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="font-semibold">Skip the copy-paste</p>
-                  <a
-                    ref={bookmarkRef}
-                    href="#"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setNote("Drag it to your bookmarks bar.");
-                    }}
-                    title="Drag me to your bookmarks bar"
-                    className="inline-flex min-h-10 shrink-0 cursor-grab items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90 active:cursor-grabbing"
-                  >
-                    <Bookmark className="size-4" aria-hidden /> Grade my LinkedIn
-                  </a>
-                </div>
-                <ol className="grid gap-px border-t border-border bg-border text-sm sm:grid-cols-3">
-                  {[
-                    ["Drag", "to bookmarks bar"],
-                    ["Open", "your LinkedIn"],
-                    ["Click", "the bookmark"],
-                  ].map(([verb, rest], i) => (
-                    <li key={verb} className="flex items-baseline gap-2 bg-card px-4 py-2.5">
-                      <span className="font-mono text-xs text-muted-foreground">{i + 1}</span>
-                      <span>
-                        <span className="font-medium">{verb}</span> <span className="text-muted-foreground">{rest}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
+            {mode === "linkedin" && <LinkedInImport bookmarkRef={bookmarkRef} onNote={setNote} />}
 
             <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1">
               <label htmlFor="profile" className="text-sm font-medium">
