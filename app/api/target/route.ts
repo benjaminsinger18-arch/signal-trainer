@@ -21,7 +21,7 @@ function limited(ip: string) {
 }
 
 const requestSchema = z
-  .object({ text: z.string().max(60000).optional(), pdfBase64: z.string().max(4_200_000).optional() })
+  .object({ text: z.string().max(400000).optional(), pdfBase64: z.string().max(4_200_000).optional() })
   .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, { message: "Nothing to read." });
 
 const guessSchema = z.object({
@@ -74,7 +74,11 @@ export async function POST(req: Request) {
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const json = z.toJSONSchema(guessSchema) as Record<string, unknown>;
   delete json.$schema;
+  // Stay under the 30s function limit: a slow model gets cut off and the next one tries.
+  const end = Date.now() + 26_000;
   for (const model of MODELS) {
+    const left = end - Date.now();
+    if (left < 3000) break;
     try {
       const res = await ai.models.generateContent({
         model,
@@ -85,7 +89,7 @@ export async function POST(req: Request) {
           responseJsonSchema: json,
           temperature: 0,
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-          abortSignal: AbortSignal.timeout(15_000),
+          abortSignal: AbortSignal.timeout(Math.min(12_000, left)),
         },
       });
       const g = guessSchema.parse(JSON.parse(res.text ?? ""));

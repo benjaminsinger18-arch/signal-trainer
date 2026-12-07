@@ -137,9 +137,14 @@ export default function Home() {
       const k = await profileKey(["target", contentOf(mode, src.text, src.pdfBase64)]);
       let g = cachedTarget(k);
       if (!g) {
-        const res = await fetch("/api/target", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(src) });
-        g = await res.json();
-        if (!res.ok) return;
+        // The server reads 20k characters at most; a whole LinkedIn page can be far longer.
+        const send = src.text ? { text: src.text.slice(0, 20000) } : src;
+        const res = await fetch("/api/target", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(send), signal: AbortSignal.timeout(30_000) });
+        g = await res.json().catch(() => null);
+        if (!res.ok || !g) {
+          guessedFor.current = "";
+          return;
+        }
         cacheTarget(k, g!);
       }
       if (!g || picked.current) return;
@@ -148,7 +153,8 @@ export default function Home() {
       setLocation(g.location ?? "");
       setAutoGrade(true);
     } catch {
-      // No guess: he picks the target himself.
+      // No guess: he picks the target himself, or the next edit tries again.
+      guessedFor.current = "";
     } finally {
       setGuessing(false);
     }
