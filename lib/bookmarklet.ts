@@ -1,7 +1,7 @@
 // "Grade my LinkedIn" bookmarklet. Runs on the user's own LinkedIn profile, in their
 // logged-in browser: scrolls so every section loads (LinkedIn now scrolls inside <main>,
 // not the page, so it scrolls whichever box scrolls furthest), opens "see more", reads the page
-// text, then opens Signal Check with the text in the URL fragment (#linkedin=...).
+// text, then opens Signal Trainer with the text in the URL fragment (#linkedin=...).
 // The fragment never leaves the browser, and LinkedIn's CSP blocks sending data out
 // with fetch, so navigating is the only way across. It also passes the addresses of
 // the profile photo and banner (&photo=...&banner=...), so the server can rate them.
@@ -17,7 +17,7 @@ const O=${JSON.stringify(origin)};
 if(!/(^|\\.)linkedin\\.com$/.test(location.hostname)||!/^\\/in\\//.test(location.pathname)){alert("Open your LinkedIn profile (linkedin.com/in/...) and click Grade my LinkedIn again.");return}
 const d=document.createElement("div");
 d.style.cssText="position:fixed;z-index:2147483647;top:16px;right:16px;background:#111;color:#fff;padding:12px 16px;border-radius:8px;font:14px system-ui;box-shadow:0 4px 12px rgba(0,0,0,.3)";
-d.textContent="Signal Check: reading your profile...";
+d.textContent="Signal Trainer: reading your profile...";
 document.body.appendChild(d);
 const w=ms=>new Promise(r=>setTimeout(r,ms));
 let el=document.scrollingElement||document.documentElement;
@@ -29,7 +29,7 @@ await w(400);
 el.scrollTo(0,0);
 const m=document.querySelector("main")||document.body;
 const t=(m.innerText||"").replace(/[ \\t]+\\n/g,"\\n").replace(/\\n{3,}/g,"\\n\\n").trim().slice(0,${MAX_CHARS});
-if(t.length<100){d.textContent="Signal Check: couldn't read this page. Copy and paste it instead.";return}
+if(t.length<100){d.textContent="Signal Trainer: couldn't read this page. Copy and paste it instead.";return}
 const src=[...m.querySelectorAll("img")].map(i=>i.currentSrc||i.src||"");
 const ph=src.find(s=>/profile-(display|framed)photo/.test(s));
 const bn=src.find(s=>/profile-displaybackgroundimage/.test(s));
@@ -37,7 +37,7 @@ const ghost=[...m.querySelectorAll("img")].some(i=>/ghost/i.test((i.className||"
 let x="";
 if(ph)x="&photo="+encodeURIComponent(ph)+"&banner="+(bn?encodeURIComponent(bn):"none");
 else if(ghost)x="&photo=none"+(bn?"&banner="+encodeURIComponent(bn):"");
-d.textContent="Signal Check: opening...";
+d.textContent="Signal Trainer: opening...";
 location.href=O+"/#${HASH_KEY}="+encodeURIComponent(t)+x+"&v=${BOOKMARKLET_VERSION}";
 })();`;
 
