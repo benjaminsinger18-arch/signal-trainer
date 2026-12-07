@@ -13,6 +13,7 @@ import type { HistoryEntry } from "@/lib/history";
 import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { Place } from "@/lib/linkedin";
 import { GradeMark, ScoreBar, scoreColor } from "./score-gauge";
+import { inkOf } from "@/lib/ink";
 
 const PLACES: { key: Place; label: string }[] = [
   { key: "headline", label: "Headline" },
@@ -72,19 +73,37 @@ export function SectionMark({ icon: Icon, tone }: { icon: LucideIcon; tone: stri
   );
 }
 
-function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
-  const [Icon, tone] = SECTION_ICON[title] ?? [Target, "bg-red-100 text-red-600"];
+// The sheet's left margin holds each section's name, the way a grader writes in the margin.
+export const SHEET_COLS = "lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-x-14";
+
+export function Section({ title, note, mark, children }: { title: string; note?: string; mark?: [LucideIcon, string]; children: React.ReactNode }) {
+  const [Icon, tone] = mark ?? SECTION_ICON[title] ?? [Target, "bg-red-100 text-red-600"];
   return (
-    <section className="space-y-4 border-t border-border pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight">
-          <SectionMark icon={Icon} tone={tone} />
-          {title}
-        </h2>
-        {note && <p className="text-sm text-muted-foreground">{note}</p>}
-      </div>
-      {children}
+    <section className={`grid gap-4 border-t border-border pt-8 ${SHEET_COLS}`}>
+      <header className="flex items-start gap-3 lg:flex-col lg:gap-2.5">
+        <SectionMark icon={Icon} tone={tone} />
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold leading-snug tracking-tight">{title}</h2>
+          {note && <p className="text-sm leading-snug text-muted-foreground">{note}</p>}
+        </div>
+      </header>
+      <div className="min-w-0 space-y-4">{children}</div>
     </section>
+  );
+}
+
+// A pillar's name in its own ink.
+function PillarTag({ name, mode }: { name: string; mode: "resume" | "linkedin" }) {
+  const p = BY_MODE[mode].find((x) => x.name.toLowerCase() === name.trim().toLowerCase());
+  if (!p) return <span className="text-xs text-muted-foreground">Raises {name}</span>;
+  const { color, icon: Icon } = inkOf(p.key);
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+      style={{ color, background: `color-mix(in srgb, ${color} 12%, transparent)` }}
+    >
+      <Icon className="size-3" aria-hidden /> {p.name}
+    </span>
   );
 }
 
@@ -189,7 +208,7 @@ function KeywordsSection({ g }: { g: LinkedInGrade }) {
                     <td key={p.key} className="px-2 py-2 text-center">
                       <span
                         className={`inline-block size-2.5 rounded-full ${hit ? "" : "border border-border"}`}
-                        style={hit ? { background: "var(--pass)" } : undefined}
+                        style={hit ? { background: inkOf("findability").color } : undefined}
                         aria-label={hit ? `In ${p.label}` : `Not in ${p.label}`}
                       />
                     </td>
@@ -260,25 +279,34 @@ function Progress({ grade, previous }: { grade: Grade; previous: HistoryEntry })
   const moved = pillars.filter((p) => p.d !== 0);
   const when = new Date(previous.at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return (
-    <div className="space-y-2 rounded-lg bg-secondary px-4 py-3 text-sm">
+    <div className={`grid gap-2 text-sm ${SHEET_COLS}`}>
+      <p className={`font-hand text-3xl font-bold leading-none ${d > 0 ? "text-pass" : d < 0 ? "text-pen" : "text-muted-foreground"}`}>
+        {d > 0 ? `+${d}` : d === 0 ? "±0" : d}
+      </p>
+      <div className="space-y-2">
       <p>
-        <span className="text-muted-foreground">Last time ({when}):</span> <span className="tabular-nums">{previous.score}</span> → <Score value={now} />{" "}
-        <span className={`font-semibold tabular-nums ${d > 0 ? "text-pass" : d < 0 ? "text-pen" : "text-muted-foreground"}`}>
-          {d > 0 ? `+${d}` : d === 0 ? "no change" : d}
-        </span>
+        <span className="text-muted-foreground">Last time ({when}):</span> <span className="tabular-nums">{previous.score}</span> → <Score value={now} />
       </p>
       {moved.length > 0 && (
-        <p className="text-muted-foreground">
-          {moved.map((p, i) => (
-            <span key={p.name}>
-              {i > 0 && " · "}
-              {p.name} <span className={p.d > 0 ? "text-pass" : "text-pen"}>{p.d > 0 ? `+${p.d}` : p.d}</span>
-            </span>
-          ))}
+        <p className="flex flex-wrap gap-1.5">
+          {moved.map((p) => {
+            const key = BY_MODE[grade.mode ?? "resume"].find((x) => x.name === p.name)?.key;
+            const color = key ? inkOf(key).color : "var(--foreground)";
+            return (
+              <span
+                key={p.name}
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+                style={{ color, background: `color-mix(in srgb, ${color} 12%, transparent)` }}
+              >
+                {p.name} <span className="tabular-nums">{p.d > 0 ? `+${p.d}` : p.d}</span>
+              </span>
+            );
+          })}
         </p>
       )}
       {fixed.length > 0 && <p><span className="font-medium text-pass">Fixed:</span> {fixed.join(", ")}</p>}
       {open.length > 0 && <p><span className="font-medium text-pen">Still open:</span> {open.join(", ")}</p>}
+      </div>
     </div>
   );
 }
@@ -302,24 +330,32 @@ export function Results({
   const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
 
   return (
-    <article className="space-y-10 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
+    <article className="relative space-y-10 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
+      {/* The legal-pad margin rule: section names live left of it, the marking right of it. */}
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[calc(2.5rem+180px+1.75rem)] hidden w-px bg-margin lg:block" />
       {/* Verdict */}
-      <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
+      <header className={`grid items-center gap-6 ${SHEET_COLS}`}>
         <GradeMark grade={grade.overall.grade} score={grade.overall.score} />
         <div className="space-y-5">
           <p className="text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
-            {PILLARS.map((p) => (
-              <div key={p.key} className="grid grid-cols-[96px_1fr_32px] items-center gap-3 text-sm">
-                <dt className="text-muted-foreground">{p.name}</dt>
+            {PILLARS.map((p) => {
+              const { color, icon: Icon } = inkOf(p.key);
+              return (
+              <div key={p.key} className="grid grid-cols-[120px_1fr_32px] items-center gap-3 text-sm">
+                <dt className="flex items-center gap-2 font-medium">
+                  <Icon className="size-4 shrink-0" style={{ color }} aria-hidden />
+                  {p.name}
+                </dt>
                 <dd>
-                  <ScoreBar score={pillarOf(grade, p.key).score} />
+                  <ScoreBar score={pillarOf(grade, p.key).score} color={color} />
                 </dd>
                 <dd className="text-right">
                   <Score value={pillarOf(grade, p.key).score} />
                 </dd>
               </div>
-            ))}
+              );
+            })}
           </dl>
         </div>
       </header>
@@ -341,7 +377,7 @@ export function Results({
                 <div className="space-y-2">
                   <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-semibold">{s.change}</span>
-                    <span className="text-xs text-muted-foreground">Raises {s.lifts}</span>
+                    <PillarTag name={s.lifts} mode={grade.mode ?? "resume"} />
                   </p>
                   <Change before={s.before} after={s.after} />
                 </div>
@@ -353,29 +389,28 @@ export function Results({
 
       <AiHandoff grade={grade} target={target} profileText={profileText} />
 
-      {li && (
-        <div className="grid gap-10 lg:grid-cols-2">
-          <HeadlineSection g={li} dim={dim} />
-          <AboutSection g={li} />
-        </div>
-      )}
+      {li && <HeadlineSection g={li} dim={dim} />}
+      {li && <AboutSection g={li} />}
 
       {/* Pillars */}
       <Section title="Why">
         <div className="divide-y divide-border">
           {PILLARS.map((p) => {
             const g = pillarOf(grade, p.key);
+            const { color, icon: Icon } = inkOf(p.key);
             return (
               <div key={p.key} className="grid gap-2 py-5 first:pt-0 md:grid-cols-[140px_1fr] md:gap-6">
-                <p className="flex items-baseline justify-between text-sm md:flex-col md:justify-start md:gap-1">
-                  <span className="font-semibold">{p.name}</span>
+                <p className="flex items-center justify-between text-sm md:flex-col md:items-start md:justify-start md:gap-1">
+                  <span className="flex items-center gap-2 font-semibold" style={{ color }}>
+                    <Icon className="size-4" aria-hidden /> {p.name}
+                  </span>
                   <Score value={g.score} />
                 </p>
                 <div className="space-y-2">
                   <p className="text-[15px] leading-relaxed">{g.why}</p>
                   {g.evidence.slice(0, 2).map((e, i) => (
-                    <p key={i} className="border-l-2 border-pen/40 pl-3 text-sm text-muted-foreground">
-                      &ldquo;{e}&rdquo;
+                    <p key={i} className="text-sm leading-relaxed">
+                      <span className="marked">&ldquo;{e}&rdquo;</span>
                     </p>
                   ))}
                   {g.fix && (
@@ -411,16 +446,16 @@ export function Results({
                   )}
                 </span>
                 {c.info ? null : c.sameAs && c.status !== "good" ? (
-                  <p className="col-start-2 mt-1 text-sm text-muted-foreground sm:col-span-3">Fixed by the change under {c.sameAs}.</p>
+                  <p className="col-start-2 mt-1 text-sm text-muted-foreground sm:col-end-5">Fixed by the change under {c.sameAs}.</p>
                 ) : c.fix && c.status !== "good" ? (
-                  <div className="col-start-2 mt-2 sm:col-span-3">
+                  <div className="col-start-2 mt-2 sm:col-end-5">
                     <Change before={c.fix.before} after={c.fix.after} />
                   </div>
                 ) : c.examples && c.examples.length > 0 && c.status !== "good" && (
-                  <ul className="col-start-2 mt-2 space-y-1 sm:col-span-3">
+                  <ul className="col-start-2 mt-2 space-y-1 sm:col-end-5">
                     {c.examples.map((e, i) => (
-                      <li key={i} className="border-l-2 border-pen/40 pl-3 text-muted-foreground">
-                        {e}
+                      <li key={i}>
+                        <span className="marked">{e}</span>
                       </li>
                     ))}
                   </ul>
@@ -432,7 +467,6 @@ export function Results({
       )}
 
       <div className={`space-y-10 ${dim}`}>
-        <div className={li ? "grid gap-10 lg:grid-cols-2" : ""}>
         {/* Target fit */}
         <Section title={target} note={`Fit ${grade.targetFit.score}/100`}>
           <ScoreBar score={grade.targetFit.score} />
@@ -446,9 +480,6 @@ export function Results({
           </ul>
         </Section>
         {li && <KeywordsSection g={li} />}
-        </div>
-
-        <div className="grid gap-10 lg:grid-cols-2">
 
         {/* Rewrites */}
         <Section title="Rewrites" note={grade.rewrites.length ? (li ? "Experience lines. Fill the brackets" : "Fill the brackets") : undefined}>
@@ -489,11 +520,9 @@ export function Results({
             </div>
           )}
         </Section>
-        </div>
       </div>
 
       {/* Cut + sections */}
-      <div className="grid gap-10 md:grid-cols-2">
         <Section title="Cut">
           {grade.cut.length === 0 && <NoChanges />}
           <ul className="space-y-2">
@@ -514,12 +543,11 @@ export function Results({
                   <Score value={s.score} />
                 </p>
                 <ScoreBar score={s.score} />
-                <p className="text-sm text-muted-foreground">{s.fix}</p>
+                {/^keep\b/i.test(s.fix.trim()) ? <NoChanges /> : <p className="text-sm text-muted-foreground">{s.fix}</p>}
               </li>
             ))}
           </ul>
         </Section>
-      </div>
 
       {/* Benchmark */}
       {/* Missing only if the benchmark call failed; the grade still stands. */}

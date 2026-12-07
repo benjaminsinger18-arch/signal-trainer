@@ -150,6 +150,15 @@
   --pen: #d92d20;
   --pass: #067647;
   --warn: #b54708;
+  /* One ink per pillar. */
+  --ink-blue: #2e6be6;
+  --ink-violet: #7a4fe0;
+  --ink-teal: #0e8c83;
+  --ink-amber: #c77a0a;
+  --ink-pink: #d6407f;
+  /* Highlighter for quoted evidence, and the legal-pad margin rule. */
+  --marker: #fff0a0;
+  --margin: #f4b8b0;
 }
 
 @theme inline {
@@ -157,6 +166,16 @@
   --color-pass: var(--pass);
   --color-warn: var(--warn);
   --font-hand: var(--font-caveat);
+  --color-marker: var(--marker);
+  --color-margin: var(--margin);
+}
+
+/* Quoted words from his profile, highlighted the way a grader would. */
+.marked {
+  background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 88%, transparent 88%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.15em;
 }
 
 body {

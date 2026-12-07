@@ -6,7 +6,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Download, MessageSquare, Sparkles, Terminal } from "lucide-react";
-import { SectionMark } from "./results";
+import { Section } from "./results";
 import { CopyButton } from "./copy-button";
 import type { Grade } from "@/lib/schema";
 import { AI_APPS, CODE_AGENTS, FIXES_FILE, MAX_URL_PROMPT, buildAiPrompt } from "@/lib/ai-prompt";
@@ -41,14 +41,8 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
   }
 
   return (
-    <section className="space-y-6 border-t border-border pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight">
-          <SectionMark icon={Sparkles} tone="bg-fuchsia-100 text-fuchsia-600" />
-          Fix it with AI
-        </h2>
-      </div>
-
+    <Section title="Fix it with AI" mark={[Sparkles, "bg-fuchsia-100 text-fuchsia-600"]}>
+      <div className="space-y-6">
       {/* Chat apps: one quiet bar, every app a real link. */}
       <div className="space-y-2">
         <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><MessageSquare className="size-4 text-fuchsia-600" aria-hidden /> Chat</p>
@@ -123,6 +117,7 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
         <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Prompt</summary>
         <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-card p-4 text-xs leading-relaxed">{prompt}</pre>
       </details>
-    </section>
+      </div>
+    </Section>
   );
 }

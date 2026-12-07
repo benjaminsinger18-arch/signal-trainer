@@ -2,7 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { FileUp, X, RotateCw, Compass, Bookmark } from "lucide-react";
+import {
+  FileUp, X, RotateCw, Compass, Bookmark, FileText, Landmark, Briefcase, Cpu, Rocket, ShoppingBag, HeartPulse, Factory, Building2,
+  Clapperboard, Scale, type LucideIcon,
+} from "lucide-react";
+
+// One mark and one ink per industry, so the picker reads at a glance.
+const INDUSTRY_MARK: Record<string, [LucideIcon, string]> = {
+  finance: [Landmark, "#2e6be6"],
+  consulting: [Briefcase, "#7a4fe0"],
+  bigtech: [Cpu, "#0e8c83"],
+  startups: [Rocket, "#d6407f"],
+  consumer: [ShoppingBag, "#c77a0a"],
+  healthcare: [HeartPulse, "#d92d20"],
+  industrial: [Factory, "#475467"],
+  realestate: [Building2, "#067647"],
+  media: [Clapperboard, "#b54708"],
+  public: [Scale, "#1d4ed8"],
+};
 import { ContinuousTabs } from "@/components/continuous-tabs";
 import { ShimmerButton } from "@/components/shimmer-button";
 import { GradingProgress } from "@/components/grading-progress";
@@ -162,6 +179,20 @@ export default function Home() {
     setLocation(l);
   };
 
+  // Dev only: ?fixture=resume|linkedin loads a saved grade from public/__fixtures (gitignored).
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    const f = new URLSearchParams(window.location.search).get("fixture");
+    if (!f) return;
+    fetch(`/__fixtures/${f}-grade.json`)
+      .then((r) => r.json())
+      .then((g) => {
+        setMode(f === "linkedin" ? "linkedin" : "resume");
+        setGradedTarget("GTM (Sales, Partnerships, Success) at a venture-backed startup");
+        setGrade({ ...g, mode: f === "linkedin" ? "linkedin" : "resume" });
+      });
+  }, []);
+
   useEffect(() => {
     if (!autoGrade) return;
     setAutoGrade(false);
@@ -315,19 +346,23 @@ export default function Home() {
 
   const targetChanged = grade && target && (target !== gradedTarget || location.trim() !== gradedLocation);
 
-  const pill = (label: string, active: boolean, onClick: () => void) => (
-    <button
-      key={label}
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`min-h-8 cursor-pointer rounded-md border px-2.5 text-[13px] transition-colors ${
-        active ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-input hover:text-foreground"
-      }`}
-    >
-      {label}
-    </button>
-  );
+  const pill = (label: string, active: boolean, onClick: () => void, mark?: [LucideIcon, string]) => {
+    const Icon = mark?.[0];
+    return (
+      <button
+        key={label}
+        type="button"
+        aria-pressed={active}
+        onClick={onClick}
+        className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-[13px] transition-colors ${
+          active ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-input hover:text-foreground"
+        }`}
+      >
+        {Icon && <Icon className="size-3.5 shrink-0" style={active ? undefined : { color: mark![1] }} aria-hidden />}
+        {label}
+      </button>
+    );
+  };
   const industryJobs = INDUSTRIES.find((i) => i.id === industry)?.jobs ?? [];
 
   return (
@@ -379,8 +414,23 @@ export default function Home() {
             <div className="flex">
               <ContinuousTabs
                 tabs={[
-                  { id: "resume", label: "Resume" },
-                  { id: "linkedin", label: "LinkedIn" },
+                  {
+                    id: "resume",
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <FileText className="size-4" aria-hidden /> Resume
+                      </span>
+                    ),
+                  },
+                  {
+                    id: "linkedin",
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/ai/linkedin.svg" alt="" aria-hidden className="size-4" /> LinkedIn
+                      </span>
+                    ),
+                  },
                 ]}
                 defaultActiveId="resume"
                 activeId={mode}
@@ -493,7 +543,7 @@ export default function Home() {
                 <legend className="pb-2 text-sm font-medium">Target industry</legend>
                 <div id="target-industry" className="flex flex-wrap gap-1.5">
                   {INDUSTRIES.map((i) =>
-                    pill(i.label, industry === i.id, () => pickIndustry(i.id))
+                    pill(i.label, industry === i.id, () => pickIndustry(i.id), INDUSTRY_MARK[i.id])
                   )}
                 </div>
               </fieldset>

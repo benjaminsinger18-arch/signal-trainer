@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect, type FC } from "react";
+import { useState, useEffect, type FC, type ReactNode } from "react";
 import { motion, LayoutGroup } from "motion/react";
 
 /* ---------- Types ---------- */
 interface TabItem {
     id: string;
-    label: string;
+    label: ReactNode;
 }
 
 interface ContinuousTabsProps {
