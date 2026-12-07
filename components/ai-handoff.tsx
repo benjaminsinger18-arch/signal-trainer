@@ -5,11 +5,11 @@
 // rebuilt with the site's own tokens and no new dependencies.
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Download, MessageSquare, Sparkles, Terminal } from "lucide-react";
+import { ArrowUpRight, MessageSquare, Sparkles, Terminal } from "lucide-react";
 import { Section } from "./results";
 import { CopyButton } from "./copy-button";
 import type { Grade } from "@/lib/schema";
-import { AI_APPS, CODE_AGENTS, FIXES_FILE, MAX_URL_PROMPT, buildAiPrompt } from "@/lib/ai-prompt";
+import { AI_APPS, CODE_AGENTS, agentCommand, buildAiPrompt } from "@/lib/ai-prompt";
 
 function Logo({ id }: { id: string }) {
   // eslint-disable-next-line @next/next/no-img-element
@@ -19,26 +19,8 @@ function Logo({ id }: { id: string }) {
 export function AiHandoff({ grade, target, profileText }: { grade: Grade; target: string; profileText?: string }) {
   const prompt = useMemo(() => buildAiPrompt(grade, target, profileText), [grade, target, profileText]);
   const agentPrompt = useMemo(() => buildAiPrompt(grade, target, profileText, true), [grade, target, profileText]);
-  const [note, setNote] = useState<string | null>(null);
   const [agent, setAgent] = useState(CODE_AGENTS[0].id);
-  const cmd = CODE_AGENTS.find((a) => a.id === agent)!.cmd;
-  const fits = prompt.length <= MAX_URL_PROMPT;
-
-  // Real links open the tab; the click also puts the prompt on the clipboard as a fallback.
-  function opened(app: (typeof AI_APPS)[number]) {
-    navigator.clipboard?.writeText(prompt).catch(() => {});
-    setNote(app.prefill && fits ? null : "Copied. Paste it in.");
-  }
-
-  function download() {
-    const blob = new Blob([agentPrompt], { type: "text/markdown" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = FIXES_FILE;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    setNote(null);
-  }
+  const cmd = useMemo(() => agentCommand(CODE_AGENTS.find((a) => a.id === agent)!.run, agentPrompt), [agent, agentPrompt]);
 
   return (
     <Section title="Fix it with AI" mark={[Sparkles, "bg-fuchsia-100 text-fuchsia-600"]}>
@@ -51,10 +33,9 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
             {AI_APPS.map((a, i) => (
               <a
                 key={a.id}
-                href={a.url(a.prefill && fits ? prompt : "")}
+                href={a.url(prompt)}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => opened(a)}
                 className={`group inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-medium transition-colors hover:bg-secondary ${i ? "border-l border-border" : ""}`}
               >
                 <Logo id={a.id} />
@@ -63,7 +44,6 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
               </a>
             ))}
           </div>
-          <CopyButton text={prompt} />
         </div>
       </div>
 
@@ -71,13 +51,6 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><Terminal className="size-4 text-fuchsia-600" aria-hidden /> Coding agent</p>
-          <button
-            type="button"
-            onClick={download}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium underline-offset-2 hover:underline"
-          >
-            <Download className="size-3.5" aria-hidden /> {FIXES_FILE}
-          </button>
         </div>
         <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
           <div role="tablist" aria-label="Coding agent" className="flex h-9 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-b border-border px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -104,19 +77,13 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
           <div className="flex min-h-11 items-center gap-2 pl-3.5 pr-1.5">
             <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[13px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <span className="select-none text-muted-foreground">$ </span>
-              {cmd}
+              {cmd.shown}
             </code>
-            <CopyButton text={cmd} />
+            <CopyButton text={cmd.full} />
           </div>
         </div>
       </div>
 
-      {note && <p className="text-sm text-muted-foreground">{note}</p>}
-      {!profileText && <p className="text-xs text-muted-foreground">Attach your PDF.</p>}
-      <details className="text-sm">
-        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Prompt</summary>
-        <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-card p-4 text-xs leading-relaxed">{prompt}</pre>
-      </details>
       </div>
     </Section>
   );

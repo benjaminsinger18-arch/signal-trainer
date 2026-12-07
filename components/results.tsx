@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowRight, CircleCheck, Eye, Flag, Heading, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
+  ArrowRight, CircleCheck, Eye, Flag, IdCard, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
   Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
@@ -52,7 +52,7 @@ function NoChanges() {
 
 // Each section gets its own mark and color. Anything not listed is the target section.
 const SECTION_ICON: Record<string, [LucideIcon, string]> = {
-  Headline: [Heading, "bg-sky-100 text-sky-600"],
+  Headline: [IdCard, "bg-sky-100 text-sky-600"],
   "Above the fold": [Eye, "bg-emerald-100 text-emerald-600"],
   "Search terms": [Search, "bg-blue-100 text-blue-600"],
   "Start here": [Flag, "bg-amber-100 text-amber-600"],
@@ -543,7 +543,7 @@ export function Results({
                   <Score value={s.score} />
                 </p>
                 <ScoreBar score={s.score} />
-                {/^keep\b/i.test(s.fix.trim()) ? <NoChanges /> : <p className="text-sm text-muted-foreground">{s.fix}</p>}
+                {/^(keep\b|no changes needed)/i.test(s.fix.trim()) ? <NoChanges /> : <p className="text-sm text-muted-foreground">{s.fix}</p>}
               </li>
             ))}
           </ul>

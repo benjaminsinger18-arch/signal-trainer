@@ -90,7 +90,7 @@ const gradeBase = z.object({
     .array(
       z.object({
         name: z.string().describe("One or two words."),
-        score: z.number().min(0).max(100),
+        score: z.number().min(0).max(100).describe("100 when nothing needs to change."),
         fix: z.string().describe("Max 30 words. The exact change for this section with the new text or the thing to add. Name lines."),
       })
     )

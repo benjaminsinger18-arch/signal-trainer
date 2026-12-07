@@ -22,8 +22,8 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
     ...(agent
       ? [
           li
-            ? "- You're running in a folder on my computer. Write the finished profile to linkedin-updates.md, one block per LinkedIn section, ready to paste."
-            : "- You're running in a folder on my computer. Find my resume file here (.docx, .md, .tex, .txt or similar). Save a backup copy first, then edit it in place and keep its formatting. If it's a PDF, write the revised text to resume-revised.md instead.",
+            ? "- You're running on my computer. Write the finished profile to linkedin-updates.md in my Downloads folder, one block per LinkedIn section, ready to paste."
+            : "- You're running on my computer. Find my resume: look in Downloads, Documents and Desktop for the newest .docx, .pdf, .md, .tex or .txt with resume or CV in the name. If there's more than one, ask me which. Save a backup copy next to it first, then edit it in place and keep its formatting. If it's a PDF, write the revised text to resume-revised.md next to it instead.",
         ]
       : []),
     li
@@ -97,13 +97,12 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
     ""
   );
 
-  if (profileText && profileText.trim().length > 40) {
-    out.push(`MY CURRENT ${what.toUpperCase()}:`, "<<<", profileText.trim(), ">>>");
-  } else {
-    out.push(agent ? `My current ${what} is the file in this folder.` : `I'll attach my current ${what} next. Wait for it before you start.`);
-  }
-
-  return out.join("\n");
+  const ask = agent ? "" : `Before you start, ask me to paste or attach my current ${what}.`;
+  const profile = profileText && profileText.trim().length > 40 ? [`MY CURRENT ${what.toUpperCase()}:`, "<<<", profileText.trim(), ">>>"] : [];
+  const full = [...out, ...(profile.length ? profile : [ask])].join("\n");
+  // A chat link can only carry so much: past that, the AI asks for the profile instead.
+  if (agent || full.length <= MAX_URL_PROMPT) return full;
+  return [...out, ask].join("\n").slice(0, MAX_URL_PROMPT);
 }
 
 // Chat apps. Those with prefill take the prompt in the URL; the rest get it from the clipboard.
@@ -111,7 +110,6 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
 export const AI_APPS: { id: string; name: string; url: (q: string) => string; prefill: boolean }[] = [
   { id: "chatgpt", name: "ChatGPT", url: (q) => `https://chatgpt.com/?q=${encodeURIComponent(q)}`, prefill: true },
   { id: "claude", name: "Claude", url: (q) => `https://claude.ai/new?q=${encodeURIComponent(q)}`, prefill: true },
-  { id: "gemini", name: "Gemini", url: () => "https://gemini.google.com/app", prefill: false },
   { id: "copilot", name: "Copilot", url: (q) => `https://copilot.microsoft.com/?q=${encodeURIComponent(q)}`, prefill: true },
   { id: "perplexity", name: "Perplexity", url: (q) => `https://www.perplexity.ai/?q=${encodeURIComponent(q)}`, prefill: true },
   { id: "grok", name: "Grok", url: (q) => `https://grok.com/?q=${encodeURIComponent(q)}`, prefill: true },
@@ -120,12 +118,28 @@ export const AI_APPS: { id: string; name: string; url: (q: string) => string; pr
 // Past this, browsers and the apps start cutting the URL. The prompt goes on the clipboard instead.
 export const MAX_URL_PROMPT = 6000;
 
-export const FIXES_FILE = "signal-check-fixes.md";
-const ASK = `Read ${FIXES_FILE} in this folder and do what it says. Ask me for anything in [brackets].`;
-// Coding agents run in a folder: download the fixes file there, then run one command.
+export const FIXES_FILE = "/tmp/signal-check-fixes.md";
+const ASK = `Read ${FIXES_FILE} and do what it says. Ask me for anything in [brackets].`;
+// One paste: the command writes the fixes file itself, then starts the agent. No download.
 export const CODE_AGENTS = [
-  { id: "claude-code", name: "Claude Code", logo: "claude", cmd: `claude "${ASK}"` },
-  { id: "codex", name: "Codex", logo: "chatgpt", cmd: `codex "${ASK}"` },
-  { id: "gemini-cli", name: "Gemini CLI", logo: "gemini", cmd: `gemini -i "${ASK}"` },
-  { id: "cursor", name: "Cursor", logo: "cursor", cmd: `cursor-agent "${ASK}"` },
+  { id: "claude-code", name: "Claude Code", logo: "claude", run: `claude "${ASK}"` },
+  { id: "codex", name: "Codex", logo: "chatgpt", run: `codex "${ASK}"` },
+  { id: "gemini-cli", name: "Gemini CLI", logo: "gemini", run: `gemini -i "${ASK}"` },
+  { id: "cursor", name: "Cursor", logo: "cursor", run: `cursor-agent "${ASK}"` },
 ];
+
+const b64 = (t: string) => {
+  const bytes = new TextEncoder().encode(t);
+  let bin = "";
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin);
+};
+
+// The full command to paste, and a short form to show.
+export function agentCommand(run: string, fixes: string) {
+  const data = b64(fixes);
+  return {
+    full: `echo '${data}' | base64 -d > ${FIXES_FILE} && ${run}`,
+    shown: `echo '${data.slice(0, 10)}…' | base64 -d > ${FIXES_FILE} && ${run}`,
+  };
+}
