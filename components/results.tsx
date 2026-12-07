@@ -2,6 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { CopyButton } from "./copy-button";
+import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
@@ -234,11 +235,13 @@ export function Results({
   target,
   retargeting,
   previous,
+  profileText,
 }: {
   grade: Grade;
   target: string;
   retargeting: boolean;
   previous?: HistoryEntry | null;
+  profileText?: string;
 }) {
   const you = grade.overall.score;
   const PILLARS = BY_MODE[grade.mode ?? "resume"];
@@ -294,6 +297,8 @@ export function Results({
           </ol>
         </Section>
       )}
+
+      <AiHandoff grade={grade} target={target} profileText={profileText} />
 
       {li && (
         <div className="grid gap-10 lg:grid-cols-2">

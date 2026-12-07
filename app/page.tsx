@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { FileUp, X, RotateCw, Compass } from "lucide-react";
+import { FileUp, X, RotateCw, Compass, Bookmark } from "lucide-react";
 import { ContinuousTabs } from "@/components/continuous-tabs";
 import { ShimmerButton } from "@/components/shimmer-button";
 import { GradingProgress } from "@/components/grading-progress";
@@ -319,9 +319,38 @@ export default function Home() {
               />
             </div>
 
+            {mode === "linkedin" && (
+              <div className="space-y-4 rounded-xl border-2 border-pass/60 bg-pass/5 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-pass px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">Fastest</span>
+                  <p className="text-base font-semibold">Skip the copy-paste. Grade it in one click.</p>
+                </div>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <a
+                    ref={bookmarkRef}
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setNote("Drag the button to your bookmarks bar (don't click it here), then click it on your LinkedIn profile.");
+                    }}
+                    title="Drag me to your bookmarks bar"
+                    className="inline-flex min-h-12 shrink-0 cursor-grab items-center justify-center gap-2 rounded-lg bg-foreground px-5 text-base font-semibold text-background shadow-md ring-4 ring-pass/25 transition-transform hover:-translate-y-0.5 active:cursor-grabbing"
+                  >
+                    <Bookmark className="size-4" aria-hidden /> Grade my LinkedIn
+                  </a>
+                  <ol className="space-y-1 text-sm">
+                    <li><span className="font-semibold text-pass">1.</span> <span className="font-medium">Drag</span> the button to your bookmarks bar <span className="text-muted-foreground">(Cmd+Shift+B shows it)</span></li>
+                    <li><span className="font-semibold text-pass">2.</span> Open your own LinkedIn profile</li>
+                    <li><span className="font-semibold text-pass">3.</span> <span className="font-medium">Click the bookmark.</span> It reads everything, photo and banner too</li>
+                  </ol>
+                </div>
+                <p className="text-xs text-muted-foreground">Added it before? Drag it again to update. Works on a computer, not a phone.</p>
+              </div>
+            )}
+
             <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1">
               <label htmlFor="profile" className="text-sm font-medium">
-                {COPY[mode].label}
+                {mode === "linkedin" ? "Or paste it" : COPY[mode].label}
               </label>
               {file ? (
                 <div className="flex min-h-12 items-center justify-between rounded-lg border border-pass/40 bg-pass/5 px-4 text-sm">
@@ -378,25 +407,6 @@ export default function Home() {
               )}
             </div>
 
-            {mode === "linkedin" && (
-              <div className="flex flex-col gap-3 rounded-lg border border-dashed border-input px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-muted-foreground">
-                  <span className="font-medium text-foreground">Skip the copy-paste.</span> Drag this to your bookmarks bar, then click it on your
-                  own LinkedIn profile. It grades your photo and banner too. Added it before? Drag it again to update.
-                </p>
-                <a
-                  ref={bookmarkRef}
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setNote("Drag the button to your bookmarks bar, then click it on your LinkedIn profile.");
-                  }}
-                  className="inline-flex min-h-10 shrink-0 cursor-grab items-center justify-center rounded-md bg-foreground px-4 font-medium text-background"
-                >
-                  Grade my LinkedIn
-                </a>
-              </div>
-            )}
           </div>
 
           {/* Right: the job, the button, and progress */}
@@ -522,7 +532,7 @@ export default function Home() {
         <div ref={resultsRef} className="scroll-mt-8 [&:not(:empty)]:pb-24">
           {grade && (
             <div className="mt-10">
-              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} />
+              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} profileText={file?.pdfBase64 ? undefined : profileText} />
             </div>
           )}
         </div>
