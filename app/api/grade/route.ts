@@ -64,14 +64,14 @@ const BUDGET_MS = 55_000;
 
 
 function letter(score: number) {
-  // US scale above 60 (87 is a B+). Below it the letters keep going, 10 points each:
-  // F 50s, G 40s, H 30s, I 20s, J 10s, K under 10. So 52 is an F-, 31 an H-.
-  const s = Math.max(0, Math.min(100, Math.round(score)));
+  // Each ten splits 0-3.99 minus, 4-6.99 plain, 7-9.99 plus: 90-93.99 A-, 94-96.99 A, 97-100 A+.
+  // Below 60 the letters keep going, 10 points each: F 50s, G 40s, H 30s, I 20s, J 10s, K under 10.
+  const s = Math.max(0, Math.min(100, score));
   if (s >= 97) return "A+";
   const tens = Math.min(9, Math.floor(s / 10));
   const base = tens >= 6 ? "DCBA"[tens - 6] : "KJIHGF"[tens];
-  const ones = s % 10;
-  return base + (ones >= 7 ? "+" : ones >= 3 ? "" : "-");
+  const ones = s - tens * 10;
+  return base + (ones >= 7 ? "+" : ones >= 4 ? "" : "-");
 }
 
 // Overall = model judgment on five pillars, anchored by rule checks the model can't move.
