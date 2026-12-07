@@ -1,43 +1,44 @@
 "use client";
 
 import {
-  AlignLeft, ArrowRight, Award, BadgeAlert, CircleCheck, Contact, FileText, Hash, Image as ImageIcon, LayoutList,
-  Link2, ListChecks, Maximize, Megaphone, MessageSquareWarning, Mic, PanelTop, GalleryHorizontal, Pin, Rss, Ruler, TextQuote, User, Users, Zap,
+  ArrowRight, Award, BadgeAlert, Camera, CircleCheck, Contact, Eye, FileText, Hash, Heading, Image as ImageIcon, LayoutList,
+  Link2, Maximize, Megaphone, MessageSquareWarning, Mic, Rss, Ruler, ScrollText, Star, User, Users, Wrench, Zap,
   type LucideIcon,
 } from "lucide-react";
 
-const CHECK_ICON: Record<string, LucideIcon> = {
-  "Action verbs": Zap,
-  Numbers: Hash,
-  "Weak phrases": MessageSquareWarning,
-  Buzzwords: Megaphone,
-  Length: FileText,
-  "Space use": Maximize,
-  Structure: LayoutList,
-  Contact: Contact,
-  "Bullet length": Ruler,
-  "First person": User,
-  Headline: TextQuote,
-  "Above the fold": PanelTop,
-  "About length": AlignLeft,
-  Voice: Mic,
-  Skills: ListChecks,
-  "Custom URL": Link2,
-  Photo: ImageIcon,
-  Banner: GalleryHorizontal,
-  Featured: Pin,
-  Recommendations: Award,
-  Connections: Users,
-  "Recent posts": Rss,
-  "Open to Work": BadgeAlert,
-  "Whole page": FileText,
+// One icon and color per check, so rows tell apart at a glance.
+const CHECK_ICON: Record<string, [LucideIcon, string]> = {
+  "Action verbs": [Zap, "bg-amber-100 text-amber-600"],
+  Numbers: [Hash, "bg-blue-100 text-blue-600"],
+  "Weak phrases": [MessageSquareWarning, "bg-orange-100 text-orange-600"],
+  Buzzwords: [Megaphone, "bg-pink-100 text-pink-600"],
+  Length: [FileText, "bg-slate-200 text-slate-600"],
+  "Space use": [Maximize, "bg-teal-100 text-teal-600"],
+  Structure: [LayoutList, "bg-indigo-100 text-indigo-600"],
+  Contact: [Contact, "bg-cyan-100 text-cyan-700"],
+  "Bullet length": [Ruler, "bg-lime-100 text-lime-700"],
+  "First person": [User, "bg-violet-100 text-violet-600"],
+  Headline: [Heading, "bg-sky-100 text-sky-600"],
+  "Above the fold": [Eye, "bg-emerald-100 text-emerald-600"],
+  "About length": [ScrollText, "bg-indigo-100 text-indigo-600"],
+  Voice: [Mic, "bg-violet-100 text-violet-600"],
+  Skills: [Wrench, "bg-amber-100 text-amber-700"],
+  "Custom URL": [Link2, "bg-cyan-100 text-cyan-700"],
+  Photo: [Camera, "bg-rose-100 text-rose-600"],
+  Banner: [ImageIcon, "bg-fuchsia-100 text-fuchsia-600"],
+  Featured: [Star, "bg-yellow-100 text-yellow-600"],
+  Recommendations: [Award, "bg-orange-100 text-orange-600"],
+  Connections: [Users, "bg-blue-100 text-blue-600"],
+  "Recent posts": [Rss, "bg-red-100 text-red-500"],
+  "Open to Work": [BadgeAlert, "bg-red-100 text-red-600"],
+  "Whole page": [FileText, "bg-slate-200 text-slate-600"],
 };
 import { CopyButton } from "./copy-button";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
-import { PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
+import { CHECKS_WEIGHT, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { Place } from "@/lib/linkedin";
 import { GradeMark, ScoreBar, scoreColor } from "./score-gauge";
 
@@ -224,9 +225,28 @@ function Progress({ grade, previous, target }: { grade: Grade; previous: History
   const checks = grade.craft?.checks ?? [];
   const fixed = checks.filter((c) => c.status === "good" && previous.checks[c.label] && previous.checks[c.label] !== "good").map((c) => c.label);
   const open = checks.filter((c) => !c.info && c.status !== "good" && previous.checks[c.label] && previous.checks[c.label] !== "good").map((c) => c.label);
-  const pillars = BY_MODE[grade.mode ?? "resume"]
-    .map((p) => ({ name: p.name, d: pillarOf(grade, p.key).score - (previous.pillars[p.key] ?? pillarOf(grade, p.key).score) }))
-    .filter((p) => p.d !== 0);
+  // Each part's move in overall points (its change × its weight), rounded so they add up to the total change.
+  const parts = BY_MODE[grade.mode ?? "resume"].map((p) => {
+    const cur = pillarOf(grade, p.key).score;
+    return { name: p.name, raw: ((cur - (previous.pillars[p.key] ?? cur)) * p.weight) / 100 };
+  });
+  if (grade.craft && previous.craft !== undefined)
+    parts.push({ name: "Checks", raw: ((grade.craft.score - previous.craft) * CHECKS_WEIGHT) / 100 });
+  const pillars = parts.map((p) => ({ ...p, d: Math.trunc(p.raw) }));
+  let left = d - pillars.reduce((s, p) => s + p.d, 0);
+  for (const p of [...pillars].sort((a, b) => Math.abs(b.raw - b.d) - Math.abs(a.raw - a.d))) {
+    if (left === 0) break;
+    const step = Math.sign(left);
+    if (Math.sign(p.raw - p.d) === step || p.raw === p.d) continue;
+    p.d += step;
+    left -= step;
+  }
+  for (const p of [...pillars].sort((a, b) => Math.abs(b.raw) - Math.abs(a.raw))) {
+    if (left === 0) break;
+    p.d += Math.sign(left);
+    left -= Math.sign(left);
+  }
+  const moved = pillars.filter((p) => p.d !== 0);
   const when = new Date(previous.at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return (
     <div className="space-y-2 rounded-lg bg-secondary px-4 py-3 text-sm">
@@ -239,9 +259,9 @@ function Progress({ grade, previous, target }: { grade: Grade; previous: History
           <span className="text-muted-foreground"> · last target: {previous.target}</span>
         )}
       </p>
-      {pillars.length > 0 && (
+      {moved.length > 0 && (
         <p className="text-muted-foreground">
-          {pillars.map((p, i) => (
+          {moved.map((p, i) => (
             <span key={p.name}>
               {i > 0 && " · "}
               {p.name} <span className={p.d > 0 ? "text-pass" : "text-pen"}>{p.d > 0 ? `+${p.d}` : p.d}</span>
@@ -368,17 +388,23 @@ export function Results({
         <Section title="Checks" note={`Craft ${grade.craft.score}/100`}>
           <ul className="divide-y divide-border">
             {grade.craft.checks.map((c) => (
-              <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_160px_1fr_1fr] sm:items-baseline">
+              <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_180px_1fr_1fr] sm:items-baseline">
                 <span
                   className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center"
                   style={{ background: c.info ? "var(--border)" : DOT[c.status] }}
                   aria-label={c.info ? "not scored" : c.status}
                 />
-                <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="inline-flex items-center gap-2 font-medium">
                   {c.label}
                   {(() => {
-                    const Icon = CHECK_ICON[c.label];
-                    return Icon ? <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /> : null;
+                    const hit = CHECK_ICON[c.label];
+                    if (!hit) return null;
+                    const [Icon, tone] = hit;
+                    return (
+                      <span className={`inline-flex size-6 shrink-0 items-center justify-center rounded-md ${tone}`} aria-hidden>
+                        <Icon className="size-3.5" strokeWidth={2.25} />
+                      </span>
+                    );
                   })()}
                 </span>
                 <span className="col-start-2 tabular-nums text-muted-foreground sm:col-start-auto">{c.value}</span>

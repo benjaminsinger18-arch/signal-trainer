@@ -13,7 +13,8 @@ import type { Grade, Mode, TargetGrade } from "@/lib/schema";
 import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { INDUSTRIES, LOCATIONS, targetText } from "@/lib/targets";
-import { lastGrade, saveGrade, type HistoryEntry } from "@/lib/history";
+import { cacheGrade, cachedGrade, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
+import { parseLinkedIn } from "@/lib/linkedin";
 
 
 const TITLE: Record<Mode, string> = { resume: "Grade your resume.", linkedin: "Grade your LinkedIn." };
@@ -178,28 +179,44 @@ export default function Home() {
     setErrorFix(null);
     setRun({ id: Date.now(), mode: m, focus, pdf: !o && Boolean(file?.pdfBase64), done: false });
     try {
-      const res = await fetch("/api/grade", {
+      const body = {
+        mode: m,
+        focus,
+        target: t,
+        location: location.trim() || undefined,
+        industry: industry || undefined,
+        job: job.trim() || undefined,
+        text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
+        pdfBase64: o ? undefined : file?.pdfBase64,
+        force: opts?.force || undefined,
+        images: m === "linkedin" ? (o?.images ?? images) : undefined,
+        screenshotBase64: m === "linkedin" && !o ? screenshot?.data : undefined,
+      };
+      // What the grade depends on. LinkedIn: only the parts he wrote, so post ages,
+      // sidebars and image links don't count as a change.
+      let key: string | null = null;
+      if (focus === "full") {
+        const content = body.pdfBase64
+          ? body.pdfBase64
+          : m === "linkedin" && body.text
+            ? { ...parseLinkedIn(body.text), activity: "" }
+            : (body.text ?? "").replace(/\s+/g, " ").trim();
+        key = await profileKey([m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64)]);
+      }
+      const hit = key ? cachedGrade(m, key) : null;
+      const res = hit
+        ? null
+        : await fetch("/api/grade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: m,
-          focus,
-          target: t,
-          location: location.trim() || undefined,
-          industry: industry || undefined,
-          job: job.trim() || undefined,
-          text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
-          pdfBase64: o ? undefined : file?.pdfBase64,
-          force: opts?.force || undefined,
-          images: m === "linkedin" ? (o?.images ?? images) : undefined,
-          screenshotBase64: m === "linkedin" && !o ? screenshot?.data : undefined,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+            body: JSON.stringify(body),
+          });
+      const data = hit ?? (await res!.json());
+      if (res && !res.ok) {
         if (data.kind === "wrongTab" || data.kind === "notProfile") setErrorFix({ kind: data.kind, switchTo: data.switchTo });
         throw new Error(data.error ?? "Broke. Try again.");
       }
+      if (key && !hit) cacheGrade(m, key, data as Grade);
       // He switched tabs while this ran: file the result under its own tab, not the one on screen.
       if (modeRef.current !== m) {
         const s = stash.current[m];
