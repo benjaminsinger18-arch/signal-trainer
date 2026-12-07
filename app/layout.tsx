@@ -7,7 +7,7 @@ const sans = Schibsted_Grotesk({ variable: "--font-geist", subsets: ["latin"] })
 const hand = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
-  title: "Signal Check",
+  title: "Signal Trainer",
   description: "Grade your resume on signal, agency, ownership. Then fix it.",
 };
 

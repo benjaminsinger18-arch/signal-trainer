@@ -12,7 +12,7 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
 
   out.push(
     `You are editing my ${what} for this target job: ${target}.`,
-    `Signal Check graded it ${grade.overall.score}/100 (${grade.overall.grade}). Verdict: ${line(grade.overall.verdict)}`,
+    `Signal Trainer graded it ${grade.overall.score}/100 (${grade.overall.grade}). Verdict: ${line(grade.overall.verdict)}`,
     "",
     "Apply the changes below. Rules:",
     "- Use my real facts only. Never invent employers, titles, dates, tools or numbers.",
@@ -93,7 +93,7 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
   }
 
   out.push(
-    `When it's done, I'll paste it back into Signal Check (${typeof window !== "undefined" ? window.location.origin : "signal-check"}) to re-grade.`,
+    `When it's done, I'll paste it back into Signal Trainer (${typeof window !== "undefined" ? window.location.origin : "signal-trainer"}) to re-grade.`,
     ""
   );
 
@@ -118,7 +118,7 @@ export const AI_APPS: { id: string; name: string; url: (q: string) => string; pr
 // Past this, browsers and the apps start cutting the URL. The prompt goes on the clipboard instead.
 export const MAX_URL_PROMPT = 6000;
 
-export const FIXES_FILE = "/tmp/signal-check-fixes.md";
+export const FIXES_FILE = "/tmp/signal-trainer-fixes.md";
 const ASK = `Read ${FIXES_FILE} and do what it says. Ask me for anything in [brackets].`;
 // One paste: the command writes the fixes file itself, then starts the agent. No download.
 export const CODE_AGENTS = [

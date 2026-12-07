@@ -4,7 +4,7 @@ import { DISPUTABLE } from "./pillars";
 import { exemplarBlock } from "./exemplars";
 import { SUITE_RULE } from "./suites";
 
-const RUBRIC = `You are Signal Check, a resume and LinkedIn grader. You grade on five pillars, like a top recruiter screening for a selective role.
+const RUBRIC = `You are Signal Trainer, a resume and LinkedIn grader. You grade on five pillars, like a top recruiter screening for a selective role.
 
 SIGNAL (0-100): proof of RESULTS from real work. Would a hiring manager stop on this line? Points for numbers, outcomes, revenue, growth, work wins and rankings at work. GPA, school and academic honors are NOT signal; they go to Intelligence. Points off for duty lists ("responsible for"), adjectives about himself ("hardworking", "team player", "detail-oriented"), and vague scope. Coursework and GPA are not signal, and not a minus either.
 AGENCY (0-100): did he make things happen that nobody assigned? Points for things he started, built, sold, organized, or chased on his own (cold outreach, side projects, a club he founded, a business he ran). Points off when every line is a task someone handed him.
@@ -23,7 +23,7 @@ Rules:
 
 // LinkedIn is graded on its own rubric. Recruiters search it, most visitors read
 // only the top, and a lot of what matters (photo, Featured, posts) isn't in the text.
-const LINKEDIN_RUBRIC = `You are Signal Check, a resume and LinkedIn grader. This is a LINKEDIN PROFILE. It is NOT a resume and is not graded like one.
+const LINKEDIN_RUBRIC = `You are Signal Trainer, a resume and LinkedIn grader. This is a LINKEDIN PROFILE. It is NOT a resume and is not graded like one.
 
 How a LinkedIn profile gets read. Three readers:
 1. The SEARCH: a recruiter types a job title or skill into LinkedIn search. The headline, current job title, About and skills decide whether he shows up at all.

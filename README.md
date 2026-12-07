@@ -1,4 +1,4 @@
-# Signal Check
+# Signal Trainer
 
 
 

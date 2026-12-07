@@ -128,7 +128,7 @@
     @apply font-sans;
   }
 }
-/* Signal Check: a graded paper. Cool gray desk, white sheet, navy ink, red pen. Light only. */
+/* Signal Trainer: a graded paper. Cool gray desk, white sheet, navy ink, red pen. Light only. */
 :root {
   --background: #f2f4f7;
   --foreground: #101828;
