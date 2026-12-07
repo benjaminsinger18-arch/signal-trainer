@@ -1,6 +1,37 @@
 "use client";
 
-import { ArrowRight, CircleCheck } from "lucide-react";
+import {
+  AlignLeft, ArrowRight, Award, BadgeAlert, CircleCheck, Contact, FileText, Hash, Image as ImageIcon, LayoutList,
+  Link2, ListChecks, Maximize, Megaphone, MessageSquareWarning, Mic, PanelTop, GalleryHorizontal, Pin, Rss, Ruler, TextQuote, User, Users, Zap,
+  type LucideIcon,
+} from "lucide-react";
+
+const CHECK_ICON: Record<string, LucideIcon> = {
+  "Action verbs": Zap,
+  Numbers: Hash,
+  "Weak phrases": MessageSquareWarning,
+  Buzzwords: Megaphone,
+  Length: FileText,
+  "Space use": Maximize,
+  Structure: LayoutList,
+  Contact: Contact,
+  "Bullet length": Ruler,
+  "First person": User,
+  Headline: TextQuote,
+  "Above the fold": PanelTop,
+  "About length": AlignLeft,
+  Voice: Mic,
+  Skills: ListChecks,
+  "Custom URL": Link2,
+  Photo: ImageIcon,
+  Banner: GalleryHorizontal,
+  Featured: Pin,
+  Recommendations: Award,
+  Connections: Users,
+  "Recent posts": Rss,
+  "Open to Work": BadgeAlert,
+  "Whole page": FileText,
+};
 import { CopyButton } from "./copy-button";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
@@ -337,13 +368,19 @@ export function Results({
         <Section title="Checks" note={`Craft ${grade.craft.score}/100`}>
           <ul className="divide-y divide-border">
             {grade.craft.checks.map((c) => (
-              <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_120px_1fr_1fr] sm:items-baseline">
+              <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_160px_1fr_1fr] sm:items-baseline">
                 <span
                   className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center"
                   style={{ background: c.info ? "var(--border)" : DOT[c.status] }}
                   aria-label={c.info ? "not scored" : c.status}
                 />
-                <span className="font-medium">{c.label}</span>
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  {c.label}
+                  {(() => {
+                    const Icon = CHECK_ICON[c.label];
+                    return Icon ? <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /> : null;
+                  })()}
+                </span>
                 <span className="col-start-2 tabular-nums text-muted-foreground sm:col-start-auto">{c.value}</span>
                 <span className="col-start-2 sm:col-start-auto">
                   {c.tip}
