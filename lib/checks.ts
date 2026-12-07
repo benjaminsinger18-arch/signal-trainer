@@ -6,6 +6,7 @@ import { CHECKS, CHECKS_WEIGHT, SIGNALS, pts as P } from "./pillars";
 import type { Layout } from "./layout";
 import { parseResume, type ResumeParts } from "./resume";
 import { RANGES } from "./exemplars";
+import { readStage } from "./stage";
 import { customUrl, DATE_LINE, detectSignals, parseLinkedIn, type LinkedInParts } from "./linkedin";
 
 const VERBS = new Set(
@@ -512,14 +513,17 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   // Read off the copied page: connections, Featured, recommendations, posts, Open to Work.
   // Anything the text doesn't show isn't counted either way.
   const { signals, values, fullPage } = detectSignals(text, p);
+  // Students and new grads rarely have recommendations yet, so a missing one costs less.
+  const young = /^(College|Incoming|Recent graduate|1 year )/.test(readStage(text).label);
   for (const e of SIGNALS) {
     const v = signals[e.key];
+    const points = young && "youngPoints" in e ? e.youngPoints : e.points;
     if (v === undefined) continue;
     if ("negative" in e && e.negative) {
       // Only ever found when it's on.
-      if (v) add({ label: e.label, value: "On", status: "bad", tip: e.tip }, -e.points, 0);
+      if (v) add({ label: e.label, value: "On", status: "bad", tip: e.tip }, -points, 0);
     } else {
-      add({ label: e.label, value: values[e.key] ?? (v ? "Yes" : "None"), status: v ? "good" : "bad", tip: v ? "Counts." : e.tip }, v ? e.points : 0, e.points);
+      add({ label: e.label, value: values[e.key] ?? (v ? "Yes" : "None"), status: v ? "good" : "bad", tip: v ? "Counts." : e.tip }, v ? points : 0, points);
     }
   }
   // Photo and banner, rated by AI from the images. No images: not counted either way.
