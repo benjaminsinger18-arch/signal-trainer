@@ -2,7 +2,7 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
-import { peerBlock, peerProfile } from "@/lib/stage";
+import { peerBlock, peerProfile, yearsOut } from "@/lib/stage";
 import { marketFor, socFor } from "@/lib/markets";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
@@ -393,7 +393,12 @@ export async function POST(req: Request) {
       const what = t.replace(/\b(pin|pinned|add|to|the|your|a|an|in|on|featured?|section|project|post|link|this|weekend)\b/gi, " ");
       return what.split(/\W+/).filter((w) => w.length >= 4).some((w) => inText(w, li.featured));
     };
-    parsed.roadmap = parsed.roadmap.filter((r) => !pinned(r.action)).slice(0, 5);
+    // Under ~3 years of work almost no one has a recommendation: don't send him to get one.
+    const early = (yearsOut(plain) ?? 99) < 3;
+    const recAsk = (t: string) => early && /\brecommendation/i.test(t);
+    parsed.roadmap = parsed.roadmap.filter((r) => !pinned(r.action) && !recAsk(r.action)).slice(0, 5);
+    if ("startHere" in parsed) parsed.startHere = parsed.startHere.filter((x) => !recAsk(JSON.stringify(x)));
+    if (parsed.stretch?.action && recAsk(parsed.stretch.action)) parsed.stretch = { ...parsed.stretch, action: "", how: "" };
     if (parsed.stretch?.action && pinned(parsed.stretch.action)) parsed.stretch = { ...parsed.stretch, action: "", how: "" };
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
     if ("overall" in parsed) {

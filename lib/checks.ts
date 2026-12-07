@@ -6,7 +6,7 @@ import { CHECKS, CHECKS_WEIGHT, SIGNALS, pts as P } from "./pillars";
 import type { Layout } from "./layout";
 import { parseResume, type ResumeParts } from "./resume";
 import { RANGES } from "./exemplars";
-import { readStage } from "./stage";
+import { yearsOut } from "./stage";
 import { customUrl, DATE_LINE, detectSignals, parseLinkedIn, type LinkedInParts } from "./linkedin";
 
 const VERBS = new Set(
@@ -513,11 +513,12 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   // Read off the copied page: connections, Featured, recommendations, posts, Open to Work.
   // Anything the text doesn't show isn't counted either way.
   const { signals, values, fullPage } = detectSignals(text, p);
-  // Students and new grads rarely have recommendations yet, so a missing one costs less.
-  const young = /^(College|Incoming|Recent graduate|1 year )/.test(readStage(text).label);
+  // Almost no one has a recommendation before ~3 years of work, so until then it isn't scored.
+  const years = yearsOut(text);
   for (const e of SIGNALS) {
     const v = signals[e.key];
-    const points = young && "youngPoints" in e ? e.youngPoints : e.points;
+    if ("minYears" in e && years !== null && years < e.minYears) continue;
+    const points = e.points;
     if (v === undefined) continue;
     if ("negative" in e && e.negative) {
       // Only ever found when it's on.
