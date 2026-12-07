@@ -56,6 +56,14 @@ export function readStage(text: string, now = new Date()): Stage {
   return { label: years < 1 ? "Recent graduate" : `${years} year${years === 1 ? "" : "s"} out of school`, known: true };
 }
 
+// Years since school: students and recent grads are 0. Null when there's no graduation date.
+export function yearsOut(text: string, now = new Date()): number | null {
+  const s = readStage(text, now);
+  if (!s.known) return null;
+  const m = s.label.match(/^(\d+) years? out/);
+  return m ? Number(m[1]) : 0;
+}
+
 // The major, as written: "BS Finance", "B.A. in Economics", "Bachelor of Science - BS, Finance",
 // "Major: Computer Science", "Finance major". Null when the page doesn't say.
 const FIELD = String.raw`([A-Z][A-Za-z]+(?:\s+(?:and|&)\s+[A-Z][A-Za-z]+|\s+[A-Z][A-Za-z]+){0,3})`;

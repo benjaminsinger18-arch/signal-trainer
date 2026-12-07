@@ -216,7 +216,7 @@ export default function Home() {
       let key: string | null = null;
       if (focus === "full") {
         const content = contentOf(m, body.text, body.pdfBase64);
-        key = await profileKey(["g3", m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64), body.images?.verified]);
+        key = await profileKey(["g4", m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64), body.images?.verified]);
       }
       const hit = key ? cachedGrade(m, key) : null;
       const res = hit

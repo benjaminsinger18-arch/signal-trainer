@@ -88,7 +88,7 @@ export const VERIFIED_SHARE = 0.1;
 // Not found = not counted either way. Photo and banner are separate checks, judged from images.
 export const SIGNALS = [
   { key: "featured", label: "Featured", points: 6, what: "Something pinned in Featured.", tip: "Nothing pinned. Pin one thing a stranger can judge in 60 seconds." },
-  { key: "recommendation", label: "Recommendations", points: 5, youngPoints: 2, what: "At least one recommendation received.", tip: "None yet. Ask a manager, name the project, offer a draft." },
+  { key: "recommendation", label: "Recommendations", points: 5, minYears: 3, what: "At least one recommendation received. Not scored under 3 years out of school.", tip: "None yet. Ask a manager, name the project, offer a draft." },
   { key: "connections", label: "Connections", points: 3, what: "500+ connections.", tip: "Under 500. Connect with everyone you've worked with." },
   { key: "posted", label: "Recent posts", points: 5, what: "Posted or shared in the last 30 days.", tip: "Nothing in 30 days. Post about one thing you built." },
   { key: "openToWork", label: "Open to Work", points: 5, what: "The Open to Work frame or card is on. Costs points.", tip: "The green frame reads as desperate. Turn it off.", negative: true },
