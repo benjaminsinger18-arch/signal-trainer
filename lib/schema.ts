@@ -97,7 +97,7 @@ const gradeBase = z.object({
             clarity: z.number().int().min(0).max(25).describe("Clear, tight wording, 0 to 25."),
             completeness: z.number().int().min(0).max(25).describe("Nothing important missing, 0 to 25."),
           })
-          .describe("Rate each part exactly, any whole number. 25 on all four means nothing needs to change."),
+          .describe("Rate each part as an exact whole number. Don't round to 5 or 10: use values like 13, 17, 22, 24. 25 on all four means nothing needs to change."),
         score: z.number().min(0).max(100).describe("Leave 0. The server adds up parts."),
         fix: z.string().describe("Max 30 words. The exact change for this section with the new text or the thing to add. Name lines."),
       })
