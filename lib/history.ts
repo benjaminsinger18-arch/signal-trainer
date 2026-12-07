@@ -1,5 +1,6 @@
 // Past grades, kept in this browser only, so a regrade can show what moved.
 import type { Grade, Mode } from "./schema";
+import { parseLinkedIn } from "./linkedin";
 import { PILLARS, pillarOf } from "./pillars";
 
 export type HistoryEntry = {
@@ -13,10 +14,11 @@ export type HistoryEntry = {
 
 const key = (mode: Mode) => `sc-history-${mode}`;
 
-export function lastGrade(mode: Mode): HistoryEntry | null {
+// Last grade against the same target: a different target is a different test.
+export function lastGrade(mode: Mode, target: string): HistoryEntry | null {
   try {
     const list = JSON.parse(localStorage.getItem(key(mode)) ?? "[]") as HistoryEntry[];
-    return list[list.length - 1] ?? null;
+    return list.filter((e) => e.target === target).pop() ?? null;
   } catch {
     return null;
   }
@@ -61,5 +63,29 @@ export function cacheGrade(mode: Mode, k: string, g: Grade) {
     const list = (JSON.parse(localStorage.getItem(cacheKey(mode)) ?? "[]") as { k: string; g: Grade }[]).filter((e) => e.k !== k);
     list.push({ k, g });
     localStorage.setItem(cacheKey(mode), JSON.stringify(list.slice(-5)));
+  } catch {}
+}
+
+// What a grade depends on. LinkedIn: only the parts he wrote, so post ages,
+// sidebars and image links don't count as a change.
+export function contentOf(mode: Mode, text?: string, pdfBase64?: string): unknown {
+  if (pdfBase64) return pdfBase64;
+  if (mode === "linkedin" && text) return { ...parseLinkedIn(text), activity: "" };
+  return (text ?? "").replace(/\s+/g, " ").trim();
+}
+
+type Target = { industry: string; job: string; location?: string };
+export function cachedTarget(k: string): Target | null {
+  try {
+    return (JSON.parse(localStorage.getItem("sc-target") ?? "{}") as Record<string, Target>)[k] ?? null;
+  } catch {
+    return null;
+  }
+}
+export function cacheTarget(k: string, t: Target) {
+  try {
+    const all = JSON.parse(localStorage.getItem("sc-target") ?? "{}") as Record<string, Target>;
+    all[k] = t;
+    localStorage.setItem("sc-target", JSON.stringify(Object.fromEntries(Object.entries(all).slice(-10))));
   } catch {}
 }

@@ -107,6 +107,7 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
 }
 
 // Chat apps. Those with prefill take the prompt in the URL; the rest get it from the clipboard.
+// Logos from svgl.app, in public/ai.
 export const AI_APPS: { id: string; name: string; url: (q: string) => string; prefill: boolean }[] = [
   { id: "chatgpt", name: "ChatGPT", url: (q) => `https://chatgpt.com/?q=${encodeURIComponent(q)}`, prefill: true },
   { id: "claude", name: "Claude", url: (q) => `https://claude.ai/new?q=${encodeURIComponent(q)}`, prefill: true },
@@ -123,8 +124,8 @@ export const FIXES_FILE = "signal-check-fixes.md";
 const ASK = `Read ${FIXES_FILE} in this folder and do what it says. Ask me for anything in [brackets].`;
 // Coding agents run in a folder: download the fixes file there, then run one command.
 export const CODE_AGENTS = [
-  { id: "claude-code", name: "Claude Code", cmd: `claude "${ASK}"` },
-  { id: "codex", name: "Codex", cmd: `codex "${ASK}"` },
-  { id: "gemini-cli", name: "Gemini CLI", cmd: `gemini -i "${ASK}"` },
-  { id: "cursor", name: "Cursor", cmd: `cursor-agent "${ASK}"` },
+  { id: "claude-code", name: "Claude Code", logo: "claude", cmd: `claude "${ASK}"` },
+  { id: "codex", name: "Codex", logo: "chatgpt", cmd: `codex "${ASK}"` },
+  { id: "gemini-cli", name: "Gemini CLI", logo: "gemini", cmd: `gemini -i "${ASK}"` },
+  { id: "cursor", name: "Cursor", logo: "cursor", cmd: `cursor-agent "${ASK}"` },
 ];

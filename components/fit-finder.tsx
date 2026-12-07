@@ -46,7 +46,7 @@ function PickCard({ p, top }: { p: FitPick; top?: boolean }) {
     <div className={`space-y-3 rounded-xl border p-5 ${top ? "border-foreground" : "border-border"}`}>
       <div className="flex items-start justify-between gap-4">
         <div>
-          {top && <p className="pb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Best fit</p>}
+          {top && <p className="pb-1 text-sm font-medium text-amber-600">Best fit</p>}
           <p className={`font-semibold tracking-tight ${top ? "text-2xl" : "text-lg"}`}>{p.job}</p>
           <p className="text-sm text-muted-foreground">
             {industryLabel(p.industryId)} · {p.city}

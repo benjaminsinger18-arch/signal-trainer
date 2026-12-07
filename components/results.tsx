@@ -1,38 +1,10 @@
 "use client";
 
 import {
-  ArrowRight, Award, BadgeAlert, Camera, CircleCheck, Contact, Eye, FileText, Hash, Heading, Image as ImageIcon, LayoutList,
-  Link2, Maximize, Megaphone, MessageSquareWarning, Mic, Rss, Ruler, ScrollText, Star, User, Users, Wrench, Zap,
-  type LucideIcon,
+  ArrowRight, CircleCheck, Eye, Flag, Heading, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
+  Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
-// One icon and color per check, so rows tell apart at a glance.
-const CHECK_ICON: Record<string, [LucideIcon, string]> = {
-  "Action verbs": [Zap, "bg-amber-100 text-amber-600"],
-  Numbers: [Hash, "bg-blue-100 text-blue-600"],
-  "Weak phrases": [MessageSquareWarning, "bg-orange-100 text-orange-600"],
-  Buzzwords: [Megaphone, "bg-pink-100 text-pink-600"],
-  Length: [FileText, "bg-slate-200 text-slate-600"],
-  "Space use": [Maximize, "bg-teal-100 text-teal-600"],
-  Structure: [LayoutList, "bg-indigo-100 text-indigo-600"],
-  Contact: [Contact, "bg-cyan-100 text-cyan-700"],
-  "Bullet length": [Ruler, "bg-lime-100 text-lime-700"],
-  "First person": [User, "bg-violet-100 text-violet-600"],
-  Headline: [Heading, "bg-sky-100 text-sky-600"],
-  "Above the fold": [Eye, "bg-emerald-100 text-emerald-600"],
-  "About length": [ScrollText, "bg-indigo-100 text-indigo-600"],
-  Voice: [Mic, "bg-violet-100 text-violet-600"],
-  Skills: [Wrench, "bg-amber-100 text-amber-700"],
-  "Custom URL": [Link2, "bg-cyan-100 text-cyan-700"],
-  Photo: [Camera, "bg-rose-100 text-rose-600"],
-  Banner: [ImageIcon, "bg-fuchsia-100 text-fuchsia-600"],
-  Featured: [Star, "bg-yellow-100 text-yellow-600"],
-  Recommendations: [Award, "bg-orange-100 text-orange-600"],
-  Connections: [Users, "bg-blue-100 text-blue-600"],
-  "Recent posts": [Rss, "bg-red-100 text-red-500"],
-  "Open to Work": [BadgeAlert, "bg-red-100 text-red-600"],
-  "Whole page": [FileText, "bg-slate-200 text-slate-600"],
-};
 import { CopyButton } from "./copy-button";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
@@ -77,11 +49,38 @@ function NoChanges() {
   );
 }
 
+// Each section gets its own mark and color. Anything not listed is the target section.
+const SECTION_ICON: Record<string, [LucideIcon, string]> = {
+  Headline: [Heading, "bg-sky-100 text-sky-600"],
+  "Above the fold": [Eye, "bg-emerald-100 text-emerald-600"],
+  "Search terms": [Search, "bg-blue-100 text-blue-600"],
+  "Start here": [Flag, "bg-amber-100 text-amber-600"],
+  Why: [Lightbulb, "bg-yellow-100 text-yellow-600"],
+  Checks: [ListChecks, "bg-green-100 text-green-700"],
+  Rewrites: [PenLine, "bg-violet-100 text-violet-600"],
+  "Do next": [Rocket, "bg-indigo-100 text-indigo-600"],
+  Cut: [Scissors, "bg-rose-100 text-rose-600"],
+  "By section": [LayoutList, "bg-teal-100 text-teal-600"],
+  Benchmark: [Trophy, "bg-orange-100 text-orange-600"],
+};
+
+export function SectionMark({ icon: Icon, tone }: { icon: LucideIcon; tone: string }) {
+  return (
+    <span className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${tone}`} aria-hidden>
+      <Icon className="size-4" strokeWidth={2.25} />
+    </span>
+  );
+}
+
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  const [Icon, tone] = SECTION_ICON[title] ?? [Target, "bg-red-100 text-red-600"];
   return (
     <section className="space-y-4 border-t border-border pt-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight">
+          <SectionMark icon={Icon} tone={tone} />
+          {title}
+        </h2>
         {note && <p className="text-sm text-muted-foreground">{note}</p>}
       </div>
       {children}
@@ -219,7 +218,7 @@ function Change({ before, after }: { before?: string; after: string }) {
 }
 
 // Since the last run in this browser: what moved, what's fixed, what's still open.
-function Progress({ grade, previous, target }: { grade: Grade; previous: HistoryEntry; target: string }) {
+function Progress({ grade, previous }: { grade: Grade; previous: HistoryEntry }) {
   const now = grade.overall.score;
   const d = now - previous.score;
   const checks = grade.craft?.checks ?? [];
@@ -255,9 +254,6 @@ function Progress({ grade, previous, target }: { grade: Grade; previous: History
         <span className={`font-semibold tabular-nums ${d > 0 ? "text-pass" : d < 0 ? "text-pen" : "text-muted-foreground"}`}>
           {d > 0 ? `+${d}` : d === 0 ? "no change" : d}
         </span>
-        {previous.target && previous.target !== target && (
-          <span className="text-muted-foreground"> · last target: {previous.target}</span>
-        )}
       </p>
       {moved.length > 0 && (
         <p className="text-muted-foreground">
@@ -316,7 +312,7 @@ export function Results({
         </div>
       </header>
 
-      {previous && <Progress grade={grade} previous={previous} target={target} />}
+      {previous && <Progress grade={grade} previous={previous} />}
 
       {/* The three biggest changes, ready to paste */}
       {grade.startHere?.length === 0 && (
@@ -388,25 +384,13 @@ export function Results({
         <Section title="Checks" note={`Craft ${grade.craft.score}/100`}>
           <ul className="divide-y divide-border">
             {grade.craft.checks.map((c) => (
-              <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_180px_1fr_1fr] sm:items-baseline">
+              <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_140px_1fr_1fr] sm:items-baseline">
                 <span
                   className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center"
                   style={{ background: c.info ? "var(--border)" : DOT[c.status] }}
                   aria-label={c.info ? "not scored" : c.status}
                 />
-                <span className="inline-flex items-center gap-2 font-medium">
-                  {c.label}
-                  {(() => {
-                    const hit = CHECK_ICON[c.label];
-                    if (!hit) return null;
-                    const [Icon, tone] = hit;
-                    return (
-                      <span className={`inline-flex size-6 shrink-0 items-center justify-center rounded-md ${tone}`} aria-hidden>
-                        <Icon className="size-3.5" strokeWidth={2.25} />
-                      </span>
-                    );
-                  })()}
-                </span>
+                <span className="font-medium">{c.label}</span>
                 <span className="col-start-2 tabular-nums text-muted-foreground sm:col-start-auto">{c.value}</span>
                 <span className="col-start-2 sm:col-start-auto">
                   {c.tip}
@@ -487,7 +471,7 @@ export function Results({
           </ol>
           {grade.stretch?.action && (
             <div className="rounded-md border border-pen/40 px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-pen">Bigger goal</p>
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-pen"><Mountain className="size-4" aria-hidden /> Bigger goal</p>
               <p className="mt-1 font-medium">{grade.stretch.action}</p>
               {grade.stretch.how && <p className="mt-1 text-sm text-muted-foreground">{grade.stretch.how}</p>}
             </div>

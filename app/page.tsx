@@ -13,8 +13,7 @@ import type { Grade, Mode, TargetGrade } from "@/lib/schema";
 import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { INDUSTRIES, LOCATIONS, targetText } from "@/lib/targets";
-import { cacheGrade, cachedGrade, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
-import { parseLinkedIn } from "@/lib/linkedin";
+import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
 
 
 const TITLE: Record<Mode, string> = { resume: "Grade your resume.", linkedin: "Grade your LinkedIn." };
@@ -131,9 +130,16 @@ export default function Home() {
     if (picked.current || !key || guessedFor.current === key) return;
     guessedFor.current = key;
     try {
-      const res = await fetch("/api/target", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(src) });
-      const g = await res.json();
-      if (!res.ok || picked.current) return;
+      // Same profile, same guess: a re-guess could land on another target and move the grade.
+      const k = await profileKey(["target", contentOf(mode, src.text, src.pdfBase64)]);
+      let g = cachedTarget(k);
+      if (!g) {
+        const res = await fetch("/api/target", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(src) });
+        g = await res.json();
+        if (!res.ok) return;
+        cacheTarget(k, g!);
+      }
+      if (!g || picked.current) return;
       setIndustry(g.industry);
       setJob(g.job);
       setLocation(g.location ?? "");
@@ -168,6 +174,7 @@ export default function Home() {
     if (file || text.trim().length < 300) return;
     const t = setTimeout(() => guessTarget({ text }), 900);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, file]);
 
   // Overrides let the bookmarklet grade before React state has caught up.
@@ -196,11 +203,7 @@ export default function Home() {
       // sidebars and image links don't count as a change.
       let key: string | null = null;
       if (focus === "full") {
-        const content = body.pdfBase64
-          ? body.pdfBase64
-          : m === "linkedin" && body.text
-            ? { ...parseLinkedIn(body.text), activity: "" }
-            : (body.text ?? "").replace(/\s+/g, " ").trim();
+        const content = contentOf(m, body.text, body.pdfBase64);
         key = await profileKey([m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64)]);
       }
       const hit = key ? cachedGrade(m, key) : null;
@@ -222,7 +225,7 @@ export default function Home() {
         const s = stash.current[m];
         if (s) {
           if (focus === "full") {
-            s.previous = lastGrade(m);
+            s.previous = lastGrade(m, t);
             saveGrade(m, data as Grade, t);
             s.grade = data as Grade;
           } else if (s.grade) s.grade = { ...s.grade, ...(data as TargetGrade) };
@@ -233,7 +236,7 @@ export default function Home() {
         return;
       }
       if (focus === "full") {
-        setPrevious(lastGrade(m));
+        setPrevious(lastGrade(m, t));
         saveGrade(m, data as Grade, t);
         setGrade(data as Grade);
         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
