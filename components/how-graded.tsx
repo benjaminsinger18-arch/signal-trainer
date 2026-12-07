@@ -51,7 +51,7 @@ export function HowGraded({ mode }: { mode: Mode }) {
 
       <div className="space-y-8 border-t border-border px-5 pb-6 pt-5 sm:px-6 lg:absolute lg:right-0 lg:top-full lg:z-30 lg:mt-2 lg:max-h-[75vh] lg:w-[min(760px,80vw)] lg:overflow-y-auto lg:rounded-2xl lg:border lg:bg-card lg:shadow-[0_12px_40px_rgba(16,24,40,0.14)]">
         <p className="text-muted-foreground">{INTRO[mode]}</p>
-        <p className="text-muted-foreground">High bar. Lines that clear it are marked Keep. No rewrites for the sake of it.</p>
+        <p className="text-muted-foreground">High bar. No rewrites for their own sake.</p>
 
         <p className="text-xs text-muted-foreground">
           Benchmark and search terms use public data: who got the job (Extern intern profile studies), how competitive each city is (U.S. Bureau of Labor

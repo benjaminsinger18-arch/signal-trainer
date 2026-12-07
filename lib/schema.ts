@@ -30,8 +30,8 @@ export const rewrite = z.object({
 });
 
 export const roadmapItem = z.object({
-  action: z.string().describe("Max 16 words. A specific thing to go do or build."),
-  how: z.string().describe("Max 30 words. Concrete steps: counts, tools, who to contact, what to ship, how it lands on the resume."),
+  action: z.string().describe("Max 10 words, one line. A specific thing to go do or build, with a count or name."),
+  how: z.string().describe("Max 20 words. Concrete steps: counts, tools, who, what to ship."),
   timeframe: z.string().describe("Max 3 words. e.g. 'This weekend', '2 weeks'."),
   proves: z.string().describe("Max 6 words. What it proves to the target employer."),
 });
@@ -43,7 +43,7 @@ export const targetSchema = z.object({
     gaps: z.array(z.string()).describe("0 to 5 missing proofs for this target, max 12 words each: the gap + how to close it."),
   }),
   rewrites: z.array(rewrite).describe("Only lines below the BAR (rated under 8), up to 8, weakest first. Empty when every line clears it."),
-  roadmap: z.array(roadmapItem).min(4).describe("4 or 5 actions, biggest impact first, mix of this week and this month."),
+  roadmap: z.array(roadmapItem).min(4).describe("Exactly 4 actions, biggest impact first, mix of this week and this month."),
   // Always one bigger goal, even for an A: what the very best candidates for this target have done.
   stretch: roadmapItem.describe("One bigger next goal: something the top 1% of candidates for this target have done and he hasn't yet. Hard but real at his stage, 1 to 6 months, with concrete steps."),
 });

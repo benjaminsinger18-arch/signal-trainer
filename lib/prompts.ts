@@ -147,8 +147,8 @@ export function buildUserPrompt(
   const unit = mode === "linkedin" ? "experience lines" : "bullets";
   return [
     weakLines
-      ? `LENGTH: the rule checks count about ${weakLines} ${unit} without a strong verb or a number. Rewrite each one below the BAR (max 8). Roadmap: 4 or 5 items. Gaps: up to 5, only real ones.`
-      : `LENGTH: rewrite each ${mode === "linkedin" ? "line" : "bullet"} below the BAR (max 8), none if all clear it. Roadmap: 4 or 5 items. Gaps: up to 5, only real ones.`,
+      ? `LENGTH: the rule checks count about ${weakLines} ${unit} without a strong verb or a number. Rewrite each one below the BAR (max 8). Roadmap: 4 items. Gaps: up to 5, only real ones.`
+      : `LENGTH: rewrite each ${mode === "linkedin" ? "line" : "bullet"} below the BAR (max 8), none if all clear it. Roadmap: 4 items. Gaps: up to 5, only real ones.`,
     craft
       ? `RULE CHECKS (computed by the server; the counts are exact):\n${craft}\nSome of these are judgments on text that a rule can get wrong: ${DISPUTABLE.join(", ")}. If one misjudged his profile (e.g. a URL he chose flagged as random, a headline with a real role flagged as having none), list it in disputes with the exact text that shows it's fine, and don't write a fix or a startHere item for it. Don't dispute a check just to raise the grade.`
       : "",

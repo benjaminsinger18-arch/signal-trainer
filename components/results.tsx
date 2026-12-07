@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
@@ -36,6 +36,15 @@ function peerPhrase(b: { stage?: string; major?: string; school?: string; experi
   return `top-10% ${who}${b.experience ? `, with ${b.experience.replace(/, one current$/, "")}` : ""}`;
 }
 
+// Shown wherever nothing needs to change.
+function NoChanges() {
+  return (
+    <p className="flex items-center gap-1.5 text-sm font-medium text-pass">
+      <CircleCheck className="size-4" aria-hidden /> No changes needed
+    </p>
+  );
+}
+
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4 border-t border-border pt-8">
@@ -64,7 +73,7 @@ function HeadlineSection({ g, dim }: { g: LinkedInGrade; dim: string }) {
         {g.headline.keep ? (
           <>
             <p className="font-medium leading-relaxed">{g.headline.current}</p>
-            <p className="text-sm text-pass">Keep. Clears the bar. {g.headline.problem}</p>
+            <NoChanges />
           </>
         ) : (
           <>
@@ -96,7 +105,7 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
       {a.current && !a.after ? (
         <>
           <p className="leading-relaxed">{a.current}</p>
-          <p className={`text-sm ${a.keep ? "text-pass" : "text-pen"}`}>{a.keep ? "Keep. Clears the bar. " : ""}{a.problem}</p>
+          {a.keep ? <NoChanges /> : <p className="text-sm text-pen">{a.problem}</p>}
         </>
       ) : (
         <>
@@ -141,11 +150,6 @@ function KeywordsSection({ g }: { g: LinkedInGrade }) {
               <tr key={k.term}>
                 <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`}>
                   {k.term}
-                  {k.onet && (
-                    <sup className="ml-0.5 text-muted-foreground" aria-label="from O*NET">
-                      †
-                    </sup>
-                  )}
                 </td>
                 {PLACES.map((p) => {
                   const hit = k.in.includes(p.key);
@@ -164,15 +168,6 @@ function KeywordsSection({ g }: { g: LinkedInGrade }) {
           </tbody>
         </table>
       </div>
-      {g.keywordMap.some((k) => k.onet) && (
-        <p className="text-xs text-muted-foreground">
-          † A real title or in-demand tool for this job from{" "}
-          <a href="https://www.onetonline.org/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
-            O*NET
-          </a>
-          , the U.S. Department of Labor&apos;s job database.
-        </p>
-      )}
     </Section>
   );
 }
@@ -275,7 +270,7 @@ export function Results({
       {/* The three biggest changes, ready to paste */}
       {grade.startHere?.length === 0 && (
         <Section title="Start here">
-          <p className="text-sm text-pass">Nothing urgent. Work the roadmap.</p>
+          <NoChanges />
         </Section>
       )}
       {grade.startHere?.length > 0 && (
@@ -403,7 +398,7 @@ export function Results({
 
         {/* Rewrites */}
         <Section title="Rewrites" note={grade.rewrites.length ? (li ? "Experience lines. Fill the brackets" : "Fill the brackets") : undefined}>
-          {grade.rewrites.length === 0 && <p className="text-sm text-pass">Every line clears the bar. Keep them.</p>}
+          {grade.rewrites.length === 0 && <NoChanges />}
           <ul className="space-y-6">
             {grade.rewrites.map((r, i) => (
               <li key={i} className="space-y-2">
@@ -421,17 +416,14 @@ export function Results({
 
         {/* Roadmap: a real sequence, so it's numbered */}
         <Section title="Do next">
-          <ol className="space-y-4">
-            {grade.roadmap.map((r, i) => (
+          <ol className="space-y-3">
+            {grade.roadmap.slice(0, 4).map((r, i) => (
               <li key={i} className="grid grid-cols-[28px_1fr] gap-3">
                 <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
-                <div>
-                  <p className="font-medium">{r.action}</p>
-                  {r.how && <p className="mt-1 text-[15px] leading-relaxed">{r.how}</p>}
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {r.timeframe}. {r.proves}
-                  </p>
-                </div>
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="font-medium">{r.action}</span>
+                  <span className="text-xs text-muted-foreground">{r.timeframe}</span>
+                </p>
               </li>
             ))}
           </ol>
@@ -439,10 +431,7 @@ export function Results({
             <div className="rounded-md border border-pen/40 px-4 py-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-pen">Bigger goal</p>
               <p className="mt-1 font-medium">{grade.stretch.action}</p>
-              {grade.stretch.how && <p className="mt-1 text-[15px] leading-relaxed">{grade.stretch.how}</p>}
-              <p className="mt-1 text-sm text-muted-foreground">
-                {grade.stretch.timeframe}. {grade.stretch.proves}
-              </p>
+              {grade.stretch.how && <p className="mt-1 text-sm text-muted-foreground">{grade.stretch.how}</p>}
             </div>
           )}
         </Section>
@@ -452,7 +441,7 @@ export function Results({
       {/* Cut + sections */}
       <div className="grid gap-10 md:grid-cols-2">
         <Section title="Cut">
-          {grade.cut.length === 0 && <p className="text-sm text-pass">Nothing to cut.</p>}
+          {grade.cut.length === 0 && <NoChanges />}
           <ul className="space-y-2">
             {grade.cut.map((c, i) => (
               <li key={i} className="text-sm">

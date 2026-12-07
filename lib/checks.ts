@@ -139,7 +139,7 @@ export function craftReport(
     label: "Weak phrases",
     value: weakCount ? weak.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
     status: weakCount === 0 ? "good" : weakCount <= 2 ? "ok" : "bad",
-    tip: weakCount ? "Helped = didn't own it. Say what you did." : "Clean.",
+    tip: weakCount ? "Helped = didn't own it. Say what you did." : "No changes needed.",
     examples: show(weakLines),
   });
   pts.push(P("resume", "Weak phrases") * Math.max(0, 1 - weakCount / 5));
@@ -148,7 +148,7 @@ export function craftReport(
     label: "Buzzwords",
     value: buzz.length ? buzz.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
     status: buzz.length === 0 ? "good" : buzz.length === 1 ? "ok" : "bad",
-    tip: buzz.length ? "Show it, don't claim it." : "Clean.",
+    tip: buzz.length ? "Show it, don't claim it." : "No changes needed.",
     examples: show(buzzLines),
   });
   pts.push(P("resume", "Buzzwords") * Math.max(0, 1 - buzz.length / 3));
@@ -460,7 +460,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       label: "Weak phrases",
       value: weakCount ? weak.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
       status: weakCount === 0 ? "good" : weakCount <= 2 ? "ok" : "bad",
-      tip: weakCount ? "Helped = didn't own it. Say what you did." : "Clean.",
+      tip: weakCount ? "Helped = didn't own it. Say what you did." : "No changes needed.",
       examples: show(lines.filter((l) => new RegExp(WEAK.source, "i").test(l))),
     },
     P("linkedin", "Weak phrases") * Math.max(0, 1 - weakCount / 5),
@@ -473,7 +473,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       label: "Buzzwords",
       value: buzz.length ? buzz.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
       status: buzz.length === 0 ? "good" : buzz.length === 1 ? "ok" : "bad",
-      tip: buzz.length ? "Show it, don't claim it." : "Clean.",
+      tip: buzz.length ? "Show it, don't claim it." : "No changes needed.",
       examples: show(lines.filter((l) => new RegExp(BUZZ.source, "i").test(l) || new RegExp(LI_BUZZ.source, "i").test(l))),
     },
     P("linkedin", "Buzzwords") * Math.max(0, 1 - buzz.length / 3),
