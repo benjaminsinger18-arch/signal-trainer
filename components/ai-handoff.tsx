@@ -21,7 +21,7 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
   // Real links open the tab; the click also puts the prompt on the clipboard as a fallback.
   function opened(app: (typeof AI_APPS)[number]) {
     navigator.clipboard?.writeText(prompt).catch(() => {});
-    setNote(app.prefill && fits ? `${app.name} opened with the prompt filled in.` : `Prompt copied. Paste it into ${app.name}.`);
+    setNote(app.prefill && fits ? null : "Copied. Paste it in.");
   }
 
   function download() {
@@ -31,13 +31,13 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
     a.download = FIXES_FILE;
     a.click();
     URL.revokeObjectURL(a.href);
-    setNote(`Saved ${FIXES_FILE}. Put it in the folder with your ${grade.mode === "linkedin" ? "notes" : "resume"} and run the command there.`);
+    setNote(null);
   }
 
   return (
     <section className="space-y-6 border-t border-border pt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-xl font-semibold tracking-tight">Have your AI make the changes</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Fix it with AI</h2>
       </div>
 
       {/* Chat apps: one quiet bar, every app a real link. */}
@@ -102,13 +102,12 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
             <CopyButton text={cmd} />
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">Download the file into the folder with your {grade.mode === "linkedin" ? "notes" : "resume"}, then run the command there.</p>
       </div>
 
       {note && <p className="text-sm text-muted-foreground">{note}</p>}
-      {!profileText && <p className="text-xs text-muted-foreground">You uploaded a PDF, so attach it in the chat too.</p>}
+      {!profileText && <p className="text-xs text-muted-foreground">Attach your PDF.</p>}
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">View prompt</summary>
+        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Prompt</summary>
         <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-card p-4 text-xs leading-relaxed">{prompt}</pre>
       </details>
     </section>

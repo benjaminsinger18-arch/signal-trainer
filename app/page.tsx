@@ -18,8 +18,8 @@ import { lastGrade, saveGrade, type HistoryEntry } from "@/lib/history";
 
 const TITLE: Record<Mode, string> = { resume: "Grade your resume.", linkedin: "Grade your LinkedIn." };
 const SUB: Record<Mode, string> = {
-  resume: "Scored like a recruiter would, for the job you want.",
-  linkedin: "Scored the way recruiters find you: search, headline, the top of About.",
+  resume: "Scored like a recruiter would.",
+  linkedin: "Scored the way recruiters find you.",
 };
 
 const COPY: Record<Mode, { label: string; placeholder: string; hint: string }> = {
@@ -30,7 +30,7 @@ const COPY: Record<Mode, { label: string; placeholder: string; hint: string }> =
   },
   linkedin: {
     label: "LinkedIn",
-    placeholder: "Open your profile, Cmd+A, Cmd+C, paste it here.",
+    placeholder: "Cmd+A, Cmd+C on your profile, paste here.",
     hint: "Or Resources → Save to PDF, drop it here",
   },
 };
@@ -249,8 +249,8 @@ export default function Home() {
     setNote(
       // Old bookmarks differ only in missing the images: if they came through, it's up to date enough.
       profile.outdated && !profile.images.photo && !profile.images.banner
-        ? "Profile loaded. Your Grade my LinkedIn bookmark is an old copy, so your photo and banner weren't included. Drag the Grade my LinkedIn button to your bookmarks bar again to replace it. Check the target we filled in, then press Grade it."
-        : "Profile loaded from LinkedIn. Check the target we filled in (change it if you're aiming somewhere else), then press Grade it."
+        ? "Old bookmark: photo and banner skipped. Drag Grade my LinkedIn to your bookmarks bar again."
+        : null
     );
     setTimeout(() => document.querySelector<HTMLButtonElement>("#target-industry button")?.focus(), 50);
     // Runs once, on arrival.
@@ -367,16 +367,13 @@ export default function Home() {
             {mode === "linkedin" && (
               <div className="rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
                 <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-semibold">Skip the copy-paste</p>
-                    <p className="text-sm text-muted-foreground">Grade your LinkedIn in one click, photo and banner included.</p>
-                  </div>
+                  <p className="font-semibold">Skip the copy-paste</p>
                   <a
                     ref={bookmarkRef}
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                      setNote("Drag the button to your bookmarks bar (don't click it here), then click it on your LinkedIn profile.");
+                      setNote("Drag it to your bookmarks bar.");
                     }}
                     title="Drag me to your bookmarks bar"
                     className="inline-flex min-h-10 shrink-0 cursor-grab items-center justify-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90 active:cursor-grabbing"
@@ -386,8 +383,8 @@ export default function Home() {
                 </div>
                 <ol className="grid gap-px border-t border-border bg-border text-sm sm:grid-cols-3">
                   {[
-                    ["Drag", "the button to your bookmarks bar"],
-                    ["Open", "your own LinkedIn profile"],
+                    ["Drag", "to bookmarks bar"],
+                    ["Open", "your LinkedIn"],
                     ["Click", "the bookmark"],
                   ].map(([verb, rest], i) => (
                     <li key={verb} className="flex items-baseline gap-2 bg-card px-4 py-2.5">
@@ -470,15 +467,14 @@ export default function Home() {
             <div className="space-y-4">
               {guess === "reading" && (
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Sparkles className="size-4 animate-pulse" aria-hidden /> Reading your profile to fill in the target…
+                  <Sparkles className="size-4 animate-pulse" aria-hidden /> Reading your profile…
                 </p>
               )}
               {guess === "done" && (
                 <p className="flex items-start gap-2 text-sm text-muted-foreground">
                   <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <span>
-                    <span className="font-medium text-foreground">Filled in from your {mode === "linkedin" ? "LinkedIn" : "resume"}.</span> Aiming somewhere else? Change it, then
-                    press Grade it.
+Guessed from your {mode === "linkedin" ? "LinkedIn" : "resume"}. Change if wrong.
                   </span>
                 </p>
               )}
@@ -509,7 +505,7 @@ export default function Home() {
               {job.trim().length > 1 && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">
-                    Location <span className="font-normal text-muted-foreground">(optional, sets how tough the benchmark is)</span>
+                    Location <span className="font-normal text-muted-foreground">(optional)</span>
                   </legend>
                   <div className="flex flex-wrap gap-1.5">
                     {LOCATIONS.map((l) => pill(l, location === l, () => pickLocation(location === l ? "" : l)))}

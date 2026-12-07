@@ -124,7 +124,6 @@ function KeywordsSection({ g }: { g: LinkedInGrade }) {
   const found = g.keywordMap.filter((k) => k.in.length).length;
   return (
     <Section title="Search terms" note={`${found}/${g.keywordMap.length} on your profile`}>
-      <p className="text-sm text-muted-foreground">What a recruiter types to find someone for this job, and where it shows up on yours.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -446,7 +445,6 @@ export function Results({
               </p>
             </div>
           )}
-          <p className="text-sm text-muted-foreground">Make the changes, then grade it again. You&apos;ll see what moved.</p>
         </Section>
         </div>
       </div>
@@ -506,8 +504,7 @@ export function Results({
             <p className="text-sm text-muted-foreground">
               <>
                   Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark)}</span> aiming for {target}
-                  {grade.benchmark.location ? (grade.benchmark.location === "Remote" ? ", remote" : ` in ${grade.benchmark.location}`) : ""}. Your grade is against an extremely
-                  strong but realistic candidate for the job, whatever your year. The peer score is where the top 10% at your point are.
+                  {grade.benchmark.location ? (grade.benchmark.location === "Remote" ? ", remote" : ` in ${grade.benchmark.location}`) : ""}.
                   {grade.benchmark.missing?.length ? (
                     <span className="mt-1 block">
                       Add {grade.benchmark.missing.join(", ")} for a closer match{grade.benchmark.stage === UNKNOWN_STAGE ? " (e.g. “Expected May 2027”)" : ""}.
@@ -516,7 +513,7 @@ export function Results({
               </>
             </p>
           )}
-          <p className="text-sm font-medium">What they have by now that you don&apos;t yet</p>
+          <p className="text-sm font-medium">They have, you don&apos;t yet</p>
           <ul className="-mt-2 list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
             {grade.benchmark.has.map((h, i) => (
               <li key={i}>{h}</li>

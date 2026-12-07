@@ -36,12 +36,12 @@ export function PhotoInput({
     const noPhoto = images.photo === "none";
     const noBanner = images.banner === "none";
     const msg = noPhoto && noBanner
-      ? "No photo or custom banner on your LinkedIn. Both cost points."
+      ? "No photo or banner. Both cost points."
       : noPhoto
-      ? "No photo on your LinkedIn. That costs points. Your banner is graded."
+      ? "No photo. Costs points."
       : noBanner
-      ? "Photo came from LinkedIn and is graded. No custom banner, which costs points."
-      : "Photo and banner came from LinkedIn. They're graded too.";
+      ? "No custom banner. Costs points."
+      : "Photo and banner graded.";
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Check className="size-4 shrink-0 text-pass" aria-hidden /> {msg}
@@ -65,7 +65,7 @@ export function PhotoInput({
       ) : (
         <>
           <span className="text-muted-foreground">
-            <span className="font-medium text-foreground">Photo &amp; banner.</span> Add a screenshot of your profile&apos;s top to grade them.
+            <span className="font-medium text-foreground">Photo &amp; banner</span> (screenshot of your profile top)
           </span>
           <button
             type="button"

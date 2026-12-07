@@ -114,7 +114,6 @@ export const AI_APPS: { id: string; name: string; url: (q: string) => string; pr
   { id: "copilot", name: "Copilot", url: (q) => `https://copilot.microsoft.com/?q=${encodeURIComponent(q)}`, prefill: true },
   { id: "perplexity", name: "Perplexity", url: (q) => `https://www.perplexity.ai/?q=${encodeURIComponent(q)}`, prefill: true },
   { id: "grok", name: "Grok", url: (q) => `https://grok.com/?q=${encodeURIComponent(q)}`, prefill: true },
-  { id: "lechat", name: "Le Chat", url: (q) => `https://chat.mistral.ai/chat?q=${encodeURIComponent(q)}`, prefill: true },
 ];
 
 // Past this, browsers and the apps start cutting the URL. The prompt goes on the clipboard instead.
