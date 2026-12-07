@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import {
   FileUp, X, RotateCw, Compass, Bookmark, FileText, Landmark, Briefcase, Cpu, Rocket, ShoppingBag, HeartPulse, Factory, Building2,
-  Clapperboard, Scale, type LucideIcon,
+  Clapperboard, Scale, Loader2, type LucideIcon,
 } from "lucide-react";
+import { TextShimmer } from "@/components/text-shimmer";
 
 // One mark and one ink per industry, so the picker reads at a glance.
 const INDUSTRY_MARK: Record<string, [LucideIcon, string]> = {
@@ -104,6 +105,7 @@ export default function Home() {
   // Set once a guess lands: grade right away on it. He can change the target and grade again.
   const [autoGrade, setAutoGrade] = useState(false);
   const guessedFor = useRef("");
+  const [guessing, setGuessing] = useState(false);
   const [gradedTarget, setGradedTarget] = useState("");
   const [gradedLocation, setGradedLocation] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
@@ -146,6 +148,7 @@ export default function Home() {
     const key = (src.pdfBase64 ?? src.text ?? "").slice(0, 2000);
     if (picked.current || !key || guessedFor.current === key) return;
     guessedFor.current = key;
+    setGuessing(true);
     try {
       // Same profile, same guess: a re-guess could land on another target and move the grade.
       const k = await profileKey(["target", contentOf(mode, src.text, src.pdfBase64)]);
@@ -163,6 +166,8 @@ export default function Home() {
       setAutoGrade(true);
     } catch {
       // No guess: he picks the target himself.
+    } finally {
+      setGuessing(false);
     }
   }
   const pickIndustry = (id: string) => {
@@ -540,8 +545,16 @@ export default function Home() {
             {/* Target: industry, then job, then an optional location. Each step opens the next. */}
             <div className="space-y-4">
               <fieldset className="space-y-2">
-                <legend className="pb-2 text-sm font-medium">Target industry</legend>
-                <div id="target-industry" className="flex flex-wrap gap-1.5">
+                <legend className="flex items-center gap-2 pb-2 text-sm font-medium">
+                  Target industry
+                  {guessing && (
+                    <span className="inline-flex items-center gap-1.5 font-normal" role="status">
+                      <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden />
+                      <TextShimmer className="text-sm">Reading your profile</TextShimmer>
+                    </span>
+                  )}
+                </legend>
+                <div id="target-industry" className={`flex flex-wrap gap-1.5 transition-opacity ${guessing ? "animate-pulse opacity-50" : ""}`}>
                   {INDUSTRIES.map((i) =>
                     pill(i.label, industry === i.id, () => pickIndustry(i.id), INDUSTRY_MARK[i.id])
                   )}

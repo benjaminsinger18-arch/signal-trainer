@@ -15,6 +15,7 @@ import { factLines, parseResume } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
 import { measuredPillars } from "@/lib/measures";
+import { suiteCovers } from "@/lib/suites";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -121,7 +122,7 @@ function honestSkills(after: string, plain: string) {
   const m = after.match(/^((?:technical\s+)?skills|technical|tools)\s*:\s*(.+)$/i);
   if (!m || !plain) return after;
   const items = m[2].replace(/\.$/, "").split(/\s*[,;]\s*/).filter(Boolean);
-  const kept = items.filter((t) => inText(t.replace(/\(.*?\)/g, "").trim(), plain));
+  const kept = items.filter((t) => inText(t.replace(/\(.*?\)/g, "").trim(), plain) || suiteCovers(t.replace(/\(.*?\)/g, "").trim(), plain));
   return kept.length ? `${m[1]}: ${kept.join(", ")}` : "";
 }
 
@@ -402,7 +403,12 @@ export async function POST(req: Request) {
       // A section with nothing to change is a full score.
       parsed.sections = parsed.sections
         .filter((x) => !(li && /activity|post/i.test(x.name)))
-        .map((x) => (/^keep\b/i.test(x.fix.trim()) ? { ...x, score: 100, fix: "No changes needed." } : x))
+        // The score is the sum of four 0-25 parts, so it lands on any whole number, not just fives.
+        .map((x) => {
+          const p = x.parts;
+          const score = p ? Math.max(0, Math.min(100, Math.round(p.relevance + p.proof + p.clarity + p.completeness))) : x.score;
+          return /^keep\b/i.test(x.fix.trim()) ? { ...x, score: 100, fix: "No changes needed." } : { ...x, score };
+        })
         .slice(0, 6);
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)
