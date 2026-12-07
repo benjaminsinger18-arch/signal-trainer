@@ -83,7 +83,7 @@ function pillarsShape<K extends string>(keys: readonly { key: K }[]) {
 const gradeBase = z.object({
   overall: z.object({
     score: z.number().min(0).max(100),
-    grade: z.string().describe("Letter grade A+ to F. The server recomputes score and grade."),
+    grade: z.string().describe("Letter grade. The server recomputes score and grade."),
     verdict: z.string().describe("Max 10 words. What a recruiter thinks in 6 seconds."),
   }),
   sections: z

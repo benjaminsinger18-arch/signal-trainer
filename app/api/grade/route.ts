@@ -63,11 +63,14 @@ const BUDGET_MS = 55_000;
 
 
 function letter(score: number) {
-  // The common US scale: 87 is a B+, under 60 is an F.
-  const bands: [number, string][] = [
-    [97, "A+"], [93, "A"], [90, "A-"], [87, "B+"], [83, "B"], [80, "B-"], [77, "C+"], [73, "C"], [70, "C-"], [67, "D+"], [63, "D"], [60, "D-"],
-  ];
-  return bands.find(([min]) => score >= min)?.[1] ?? "F";
+  // US scale above 60 (87 is a B+). Below it the letters keep going, 10 points each:
+  // F 50s, G 40s, H 30s, I 20s, J 10s, K under 10. So 52 is an F-, 31 an H-.
+  const s = Math.max(0, Math.min(100, Math.round(score)));
+  if (s >= 97) return "A+";
+  const tens = Math.min(9, Math.floor(s / 10));
+  const base = tens >= 6 ? "DCBA"[tens - 6] : "KJIHGF"[tens];
+  const ones = s % 10;
+  return base + (ones >= 7 ? "+" : ones >= 3 ? "" : "-");
 }
 
 // Overall = model judgment on five pillars, anchored by rule checks the model can't move.
