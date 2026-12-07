@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { FileUp, X, RotateCw, Compass, Bookmark, Sparkles } from "lucide-react";
+import { FileUp, X, RotateCw, Compass, Bookmark } from "lucide-react";
 import { ContinuousTabs } from "@/components/continuous-tabs";
 import { ShimmerButton } from "@/components/shimmer-button";
 import { GradingProgress } from "@/components/grading-progress";
@@ -83,8 +83,9 @@ export default function Home() {
   const [location, setLocation] = useState("");
   const target = targetText(industry, job);
   // The target starts as a guess read from the profile. Once he picks anything himself, it's his.
-  const [guess, setGuess] = useState<"reading" | "done" | null>(null);
   const picked = useRef(false);
+  // Set once a guess lands: grade right away on it. He can change the target and grade again.
+  const [autoGrade, setAutoGrade] = useState(false);
   const guessedFor = useRef("");
   const [gradedTarget, setGradedTarget] = useState("");
   const [gradedLocation, setGradedLocation] = useState("");
@@ -123,40 +124,43 @@ export default function Home() {
     }
   }
 
-  // Fill the picker from the profile. Never grades: he checks it, then presses Grade it.
+  // Fill the picker from the profile, then grade on it. He can change the target and grade again.
   async function guessTarget(src: { text?: string; pdfBase64?: string }) {
     const key = (src.pdfBase64 ?? src.text ?? "").slice(0, 2000);
     if (picked.current || !key || guessedFor.current === key) return;
     guessedFor.current = key;
-    setGuess("reading");
     try {
       const res = await fetch("/api/target", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(src) });
       const g = await res.json();
-      if (!res.ok || picked.current) return setGuess(null);
+      if (!res.ok || picked.current) return;
       setIndustry(g.industry);
       setJob(g.job);
       setLocation(g.location ?? "");
-      setGuess("done");
+      setAutoGrade(true);
     } catch {
-      setGuess(null);
+      // No guess: he picks the target himself.
     }
   }
   const pickIndustry = (id: string) => {
     picked.current = true;
-    setGuess(null);
     if (industry !== id) setJob("");
     setIndustry(id);
   };
   const pickJob = (j: string) => {
     picked.current = true;
-    setGuess(null);
     setJob(j);
   };
   const pickLocation = (l: string) => {
     picked.current = true;
-    setGuess(null);
     setLocation(l);
   };
+
+  useEffect(() => {
+    if (!autoGrade) return;
+    setAutoGrade(false);
+    if (!loading) call("full");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoGrade]);
 
   // A pasted profile: guess once he stops typing.
   useEffect(() => {
@@ -244,8 +248,8 @@ export default function Home() {
     setImages(profile.images);
     setScreenshot(null);
     setGrade(null);
-    // The target is only guessed from the profile (the paste effect fills it in), never graded on:
-    // the job he wants may differ from what his profile says, so he checks it first.
+    // The target is guessed from the profile (the paste effect fills it in) and graded right away;
+    // he can change it and grade again.
     setNote(
       // Old bookmarks differ only in missing the images: if they came through, it's up to date enough.
       profile.outdated && !profile.images.photo && !profile.images.banner
@@ -465,19 +469,6 @@ export default function Home() {
 
             {/* Target: industry, then job, then an optional location. Each step opens the next. */}
             <div className="space-y-4">
-              {guess === "reading" && (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Sparkles className="size-4 animate-pulse" aria-hidden /> Reading your profile…
-                </p>
-              )}
-              {guess === "done" && (
-                <p className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
-                  <span>
-Guessed from your {mode === "linkedin" ? "LinkedIn" : "resume"}. Change if wrong.
-                  </span>
-                </p>
-              )}
               <fieldset className="space-y-2">
                 <legend className="pb-2 text-sm font-medium">Target industry</legend>
                 <div id="target-industry" className="flex flex-wrap gap-1.5">

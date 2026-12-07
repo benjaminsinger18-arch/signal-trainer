@@ -1,5 +1,5 @@
-// Reads a resume or LinkedIn and guesses the target (industry, job, location) so the picker
-// starts filled in. Only a starting point: the page never grades on it, he confirms or changes it.
+// Reads a resume or LinkedIn and guesses the target (industry, job, location). The page fills
+// the picker and grades on it; he can change it and grade again.
 // Profiles are never logged or stored.
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
