@@ -85,6 +85,20 @@ export const SOC: Record<string, string[]> = {
   "Fundraising & Development": ["131131"],
   Communications: ["273031"],
   "Finance & Accounting": ["132011"],
+  "Risk Advisory": ["131041"],
+  "Forensic Accounting": ["132011"],
+  Cybersecurity: ["151211"],
+  HR: ["131111"],
+  "Product Development": ["131161"],
+  "Store Operations": ["131081"],
+  "Medical Affairs": ["191042"],
+  "Environmental & Safety": ["131041"],
+  Procurement: ["131020"],
+  "Communications & PR": ["273031"],
+  "Business Development": ["413091"],
+  "Social Media": ["131161"],
+  "Data & Evaluation": ["152051"],
+  "Grants Management": ["131131"],
 };
 
 // A job's codes. A typed-in job uses every code in its industry.
