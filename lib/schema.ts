@@ -97,7 +97,7 @@ const gradeBase = z.object({
     .describe("One entry per section on the profile, max 6."),
   cut: z
     .array(z.object({ text: z.string().describe("Exact line or phrase to delete."), reason: z.string().describe("Max 8 words.") }))
-    .describe("Up to 6 things to delete: filler, buzzwords, irrelevant jobs, objective statements, weak skills."),
+    .describe("Up to 6 things to delete: filler, buzzwords, irrelevant jobs, objective statements, weak skills. Never posts or Activity, never a short interests line, never personal details that answer a question asking for them. Empty if nothing hurts him."),
   fixes: z
     .array(
       z.object({

@@ -454,6 +454,7 @@ export function Results({
       {/* Cut + sections */}
       <div className="grid gap-10 md:grid-cols-2">
         <Section title="Cut">
+          {grade.cut.length === 0 && <p className="text-sm text-pass">Nothing to cut.</p>}
           <ul className="space-y-2">
             {grade.cut.map((c, i) => (
               <li key={i} className="text-sm">
