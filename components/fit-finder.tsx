@@ -9,7 +9,7 @@ import { TextShimmer } from "@/components/text-shimmer";
 import { AGES, EDUCATION, MOVE, SALARY, SLIDERS, WORK, answered, type FitAnswers, type FitPick, type FitResult } from "@/lib/fit";
 import { INDUSTRIES, LOCATIONS } from "@/lib/targets";
 
-const KEY = "signal-check-fit";
+const KEY = "signal-trainer-fit";
 
 function Pill({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
