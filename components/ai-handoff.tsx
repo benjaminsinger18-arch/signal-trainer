@@ -76,7 +76,7 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
           </button>
         </div>
         <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
-          <div role="tablist" aria-label="Coding agent" className="flex h-9 items-center gap-0.5 overflow-x-auto border-b border-border px-1.5">
+          <div role="tablist" aria-label="Coding agent" className="flex h-9 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-b border-border px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {CODE_AGENTS.map((a) => {
               const on = a.id === agent;
               return (
@@ -89,7 +89,7 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
                   className={`relative h-7 shrink-0 cursor-pointer rounded-md px-2 font-mono text-xs transition-colors ${on ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   {a.name}
-                  {on && <span aria-hidden className="absolute inset-x-2 -bottom-[5px] h-px bg-foreground" />}
+                  {on && <span aria-hidden className="absolute inset-x-2 -bottom-1 h-px bg-foreground" />}
                 </button>
               );
             })}
