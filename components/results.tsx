@@ -335,9 +335,9 @@ export function Results({
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[calc(2.5rem+180px+1.75rem)] hidden w-px bg-margin lg:block" />
       {/* Verdict */}
       <header className={`grid items-center gap-6 ${SHEET_COLS}`}>
-        <div className="relative w-[180px] shrink-0 justify-self-center pb-5 lg:justify-self-auto">
-          <SignalMeter score={grade.overall.score} className="w-40" />
-          <div className="absolute -right-2 bottom-0">
+        <div className="flex w-[180px] shrink-0 flex-col justify-self-center lg:justify-self-auto">
+          <SignalMeter score={grade.overall.score} className="w-full" />
+          <div className="-mt-3 self-end">
             <GradeMark grade={grade.overall.grade} score={grade.overall.score} size="sm" />
           </div>
         </div>
