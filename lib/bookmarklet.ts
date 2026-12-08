@@ -9,7 +9,7 @@
 export const HASH_KEY = "linkedin";
 // Bumped whenever the bookmarklet's code changes. A saved bookmark keeps the code from the
 // day it was dragged, so the page checks this and asks old bookmarks to be replaced.
-export const BOOKMARKLET_VERSION = 5;
+export const BOOKMARKLET_VERSION = 6;
 export const MAX_CHARS = 58_000;
 
 const SOURCE = (origin: string) => `(async()=>{
@@ -20,6 +20,11 @@ d.style.cssText="position:fixed;z-index:2147483647;top:16px;right:16px;backgroun
 d.textContent="Signal Trainer: reading your profile...";
 document.body.appendChild(d);
 const w=ms=>new Promise(r=>setTimeout(r,ms));
+let vs="",vk=0;
+const vt=document.querySelector('main a[componentkey^="ProfileVerificationTriggerRef"],main button[componentkey^="ProfileVerificationTriggerRef"]');
+if(vt){try{vt.click();let L=[];for(let i=0;i<12&&!L.length;i++){await w(250);L=document.body.innerText.match(/Verified using[^\\n]*/g)||[]}
+for(const l of L)vs+=/government|identity|passport|driver|CLEAR|Persona/i.test(l)?"i":/education|school|student/i.test(l)?"e":"w";vk=L.length?1:-1;
+const dn=[...document.querySelectorAll("button")].find(b=>/^\\s*Done\\s*$/.test(b.innerText||""));if(dn)dn.click();else document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));await w(800)}catch(e){}}
 let el=document.scrollingElement||document.documentElement;
 for(const e of document.querySelectorAll("main,body>div,body>div>div")){if(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight-e.clientHeight>el.scrollHeight-el.clientHeight)el=e}
 let last=-1;
@@ -38,14 +43,11 @@ let x="";
 if(ph)x="&photo="+encodeURIComponent(ph)+"&banner="+(bn?encodeURIComponent(bn):"none");
 else if(ghost)x="&photo=none"+(bn?"&banner="+encodeURIComponent(bn):"");
 x+="&verified="+(m.querySelector('[componentkey^="ProfileVerificationTriggerRef"],svg[aria-label*="verifications" i]')?1:0);
-const vt=m.querySelector('a[componentkey^="ProfileVerificationTriggerRef"],button[componentkey^="ProfileVerificationTriggerRef"]');
-let vs="";
-if(vt){vt.click();let L=[];for(let i=0;i<12&&!L.length;i++){await w(250);L=(document.body.innerText.match(/Verified using[^\n]*/g)||[])}
-for(const l of L)vs+=/government|identity|passport|driver|CLEAR|Persona/i.test(l)?"i":/education|school|student/i.test(l)?"e":"w";
-const dn=[...document.querySelectorAll("button")].find(b=>/^\s*Done\s*$/.test(b.innerText||""));if(dn)dn.click();else document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
-x+="&verifs="+(L.length?vs:"-")}
+if(vt&&vk)x+="&verifs="+(vk>0?vs:"-");
+const U=O+"/#${HASH_KEY}="+encodeURIComponent(t)+x+"&v=${BOOKMARKLET_VERSION}";
 d.textContent="Signal Trainer: opening...";
-location.href=O+"/#${HASH_KEY}="+encodeURIComponent(t)+x+"&v=${BOOKMARKLET_VERSION}";
+location.href=U;
+setTimeout(()=>{d.textContent="";const a=document.createElement("a");a.href=U;a.textContent="Open Signal Trainer →";a.style.cssText="color:#fff;text-decoration:underline;font-weight:600";d.appendChild(a)},3000);
 })();`;
 
 export function bookmarkletHref(origin: string) {
