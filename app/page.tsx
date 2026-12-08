@@ -31,6 +31,7 @@ import type { Grade, Mode, TargetGrade } from "@/lib/schema";
 import { LinkedInImport } from "@/components/linkedin-import";
 import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
+import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 import { INDUSTRIES, LOCATIONS, targetText } from "@/lib/targets";
 import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
 
@@ -250,7 +251,7 @@ export default function Home() {
       let key: string | null = null;
       if (focus === "full") {
         const content = contentOf(m, body.text, body.pdfBase64);
-        key = await profileKey(["g4", m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64), body.images?.verified]);
+        key = await profileKey(["g4", m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64), body.images?.verified, body.images?.verifs]);
       }
       const hit = key ? cachedGrade(m, key) : null;
       const res = hit
@@ -330,10 +331,8 @@ export default function Home() {
     // The target is guessed from the profile (the paste effect fills it in) and graded right away;
     // he can change it and grade again.
     setNote(
-      // Old bookmarks differ only in missing the images: if they came through, it's up to date enough.
-      profile.outdated && !profile.images.photo && !profile.images.banner
-        ? "Old bookmark: photo and banner skipped. Drag Grade my LinkedIn to your bookmarks bar again."
-        : null
+      // Old bookmarks miss newer reads (images, verifications): ask for the new one.
+      profile.outdated ? "Old bookmark. Drag Grade my LinkedIn to your bookmarks bar again." : null
     );
     setTimeout(() => document.querySelector<HTMLButtonElement>("#target-industry button")?.focus(), 50);
     // Runs once, on arrival.
@@ -670,6 +669,17 @@ export default function Home() {
             </div>
           )}
         </div>
+        <footer className="pb-6 pt-10 text-center text-[11px] text-muted-foreground">
+          <details className="inline-block">
+            <summary className="cursor-pointer list-none hover:text-foreground [&::-webkit-details-marker]:hidden">Sources</summary>
+            <ul className="mt-2 space-y-0.5">
+              <li>Extern intern profile studies</li>
+              <li>U.S. Bureau of Labor Statistics, May 2025</li>
+              <li>O*NET 31.0 Database by USDOL/ETA, CC BY 4.0</li>
+              <li>Model resumes: {EXEMPLAR_SOURCES.join(", ")}</li>
+            </ul>
+          </details>
+        </footer>
         </div>
       </main>
     </MotionConfig>
