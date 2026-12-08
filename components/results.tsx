@@ -12,7 +12,7 @@ import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
 import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { Place } from "@/lib/linkedin";
-import { GradeMark, ScoreBar, scoreColor } from "./score-gauge";
+import { GradeMark, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
 
 const PLACES: { key: Place; label: string }[] = [
   { key: "headline", label: "Headline" },
@@ -305,8 +305,13 @@ export function Results({
     <article className="space-y-10 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
       {/* Verdict */}
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
-        <GradeMark grade={grade.overall.grade} score={grade.overall.score} />
-        <div className="space-y-5">
+        <div className="relative shrink-0 self-center pb-4 pr-10 sm:self-auto">
+          <SignalMeter score={grade.overall.score} className="w-48 sm:w-56" />
+          <div className="absolute bottom-0 right-0">
+            <GradeMark grade={grade.overall.grade} score={grade.overall.score} size="sm" />
+          </div>
+        </div>
+        <div className="min-w-0 flex-1 space-y-5">
           <p className="text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
             {PILLARS.map((p) => (
