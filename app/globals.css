@@ -160,20 +160,7 @@
 }
 
 body {
-  background: transparent;
-}
-
-/* Background blobs (components/background.tsx). */
-@keyframes bg-vertical { 0% { transform: translateY(-50%); } 50% { transform: translateY(50%); } 100% { transform: translateY(-50%); } }
-@keyframes bg-circle { 0% { transform: rotate(0deg); } 50% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
-@keyframes bg-horizontal { 0% { transform: translateX(-50%) translateY(-10%); } 50% { transform: translateX(50%) translateY(10%); } 100% { transform: translateX(-50%) translateY(-10%); } }
-.animate-bg-1 { animation: bg-vertical 30s ease infinite; }
-.animate-bg-2 { animation: bg-circle 20s reverse infinite; }
-.animate-bg-3 { animation: bg-circle 40s linear infinite; }
-.animate-bg-4 { animation: bg-horizontal 40s ease infinite; }
-.animate-bg-5 { animation: bg-circle 20s ease infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .animate-bg-1, .animate-bg-2, .animate-bg-3, .animate-bg-4, .animate-bg-5 { animation: none; }
+  background: var(--background);
 }
 
 :focus-visible {
