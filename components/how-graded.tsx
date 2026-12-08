@@ -4,10 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { CHECKS, CHECKS_WEIGHT, PILLARS, checkShare, type Mode } from "@/lib/pillars";
-// Categorical slots 1-5 of the dataviz reference palette (validated; every slice has a labeled row).
-const INK: Record<string, string> = Object.fromEntries(
-  [...PILLARS.resume, ...PILLARS.linkedin].map((p, i) => [p.key, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"][i % 5]])
-);
+// The app's pillar inks (same as the LinkedIn steps and the redesign's lib/ink.ts).
+const INK: Record<string, string> = {
+  signal: "#2e6be6", findability: "#2e6be6",
+  agency: "#00927e", hook: "#00927e",
+  ownership: "#7a4fe0", proof: "#7a4fe0",
+  intelligence: "#c77a0a", credibility: "#c77a0a",
+  presentation: "#d6407f", story: "#d6407f",
+};
 
 // One slice of the grade: a pillar or a rule check.
 type Slice = { id: string; name: string; share: number; color: string };
@@ -15,7 +19,6 @@ type Slice = { id: string; name: string; share: number; color: string };
 const C = 120; // center
 const R_OUT = 104;
 const R_IN = 66;
-const POP = 7; // how far a hovered slice moves out
 
 function pct(n: number) {
   return `${Math.round(n * 10) / 10}%`;
@@ -59,8 +62,8 @@ export function HowGraded({ mode }: { mode: Mode }) {
         id: c.label,
         name: c.label,
         share: c.share,
-        // One hue for all checks, two alternating steps so neighbors stay apart.
-        color: `color-mix(in oklab, var(--foreground) ${i % 2 ? 38 : 58}%, var(--card))`,
+        // One hue for all checks (the app's pass green), two alternating steps so neighbors stay apart.
+        color: i % 2 ? "#3fae7a" : "#067647",
       })),
   ];
   const pillarTotal = pillars.reduce((s, p) => s + p.weight, 0);
@@ -72,7 +75,6 @@ export function HowGraded({ mode }: { mode: Mode }) {
     at += (s.share / 100) * 2 * Math.PI;
     return { ...s, a0, a1: at };
   });
-  const checksStart = (pillarTotal / 100) * 2 * Math.PI;
   const shown = placed.find((s) => s.id === active);
 
   // On wide screens it floats over the page, so close it on an outside click or Escape.
@@ -92,7 +94,6 @@ export function HowGraded({ mode }: { mode: Mode }) {
 
   const hover = (id: string) => ({
     onMouseEnter: () => setActive(id),
-    onMouseLeave: () => setActive(null),
     onFocus: () => setActive(id),
     onBlur: () => setActive(null),
   });
@@ -125,9 +126,9 @@ export function HowGraded({ mode }: { mode: Mode }) {
             className="size-72 shrink-0 overflow-visible"
             role="img"
             aria-label={`Pillars ${pct(pillarTotal)}, checks ${pct(CHECKS_WEIGHT)}`}
+            onMouseLeave={() => setActive(null)}
           >
             {placed.map((s) => {
-              const mid = (s.a0 + s.a1) / 2;
               const on = active === s.id;
               return (
                 <motion.path
@@ -138,29 +139,30 @@ export function HowGraded({ mode }: { mode: Mode }) {
                   strokeWidth={2}
                   strokeLinejoin="round"
                   initial={false}
-                  animate={{ x: on ? POP * Math.sin(mid) : 0, y: on ? -POP * Math.cos(mid) : 0, opacity: active && !on ? 0.35 : 1 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  animate={{ opacity: active && !on ? 0.35 : 1 }}
+                  transition={{ duration: 0.15 }}
                   onMouseEnter={() => setActive(s.id)}
-                  onMouseLeave={() => setActive(null)}
                   className="cursor-pointer"
                 />
               );
             })}
-            {/* Bracket over the checks block, so the 20% reads as one piece. */}
-            <path d={arc(checksStart + 0.015, 2 * Math.PI - 0.015, R_OUT + 13, R_OUT + 10)} fill="var(--foreground)" opacity={0.45} />
-            <text x={C} y={C - 10} textAnchor="middle" className="fill-muted-foreground text-[12px]">
-              {shown ? shown.name : "Grade"}
-            </text>
-            <text x={C} y={C + 20} textAnchor="middle" className="fill-foreground text-[30px] font-semibold tabular-nums">
-              {shown ? pct(shown.share) : "100%"}
-            </text>
+            {shown && (
+              <>
+                <text x={C} y={C - 10} textAnchor="middle" className="fill-muted-foreground text-[12px]">
+                  {shown.name}
+                </text>
+                <text x={C} y={C + 20} textAnchor="middle" className="fill-foreground text-[30px] font-semibold tabular-nums">
+                  {pct(shown.share)}
+                </text>
+              </>
+            )}
           </svg>
 
           <div className="w-full min-w-0 flex-1">
             <h3 className="mb-1 flex items-baseline justify-between px-1.5 text-sm font-semibold">
               Pillars <span className="tabular-nums text-muted-foreground">{pct(pillarTotal)}</span>
             </h3>
-            <ul className="text-sm">
+            <ul className="text-sm" onMouseLeave={() => setActive(null)}>
               {pillars.map((p) => {
                 return row(p.key, p.name, p.short, <span className="size-2.5 shrink-0 rounded-full" style={{ background: INK[p.key] }} aria-hidden />, pct(p.weight));
               })}
@@ -172,7 +174,7 @@ export function HowGraded({ mode }: { mode: Mode }) {
           <h3 className="mb-1 flex items-baseline justify-between px-1.5 text-sm font-semibold">
             Checks <span className="tabular-nums text-muted-foreground">{pct(CHECKS_WEIGHT)}</span>
           </h3>
-          <ul className="grid gap-x-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-4 text-sm sm:grid-cols-2 lg:grid-cols-3" onMouseLeave={() => setActive(null)}>
             {checks.map((c) =>
               row(
                 c.label,
