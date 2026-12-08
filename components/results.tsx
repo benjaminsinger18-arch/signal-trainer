@@ -12,7 +12,7 @@ import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
 import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { Place } from "@/lib/linkedin";
-import { GradeMark, ScoreBar, scoreColor } from "./score-gauge";
+import { GradeMark, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
 import { inkOf } from "@/lib/ink";
 
 const PLACES: { key: Place; label: string }[] = [
@@ -335,8 +335,13 @@ export function Results({
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[calc(2.5rem+180px+1.75rem)] hidden w-px bg-margin lg:block" />
       {/* Verdict */}
       <header className={`grid items-center gap-6 ${SHEET_COLS}`}>
-        <GradeMark grade={grade.overall.grade} score={grade.overall.score} />
-        <div className="space-y-5">
+        <div className="relative w-[180px] shrink-0 justify-self-center pb-5 lg:justify-self-auto">
+          <SignalMeter score={grade.overall.score} className="w-40" />
+          <div className="absolute -right-2 bottom-0">
+            <GradeMark grade={grade.overall.grade} score={grade.overall.score} size="sm" />
+          </div>
+        </div>
+        <div className="min-w-0 space-y-5">
           <p className="text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
             {PILLARS.map((p) => {
