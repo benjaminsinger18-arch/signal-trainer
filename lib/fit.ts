@@ -4,8 +4,20 @@
 import { z } from "zod";
 import { INDUSTRIES, LOCATIONS } from "./targets";
 
-export const AGES = ["Under 18", "18-22", "23-26", "27-34", "35+"] as const;
-export const EDUCATION = ["High school", "In college", "Bachelor's", "Master's or PhD", "Other"] as const;
+export const AGES = ["Under 18", "18-22", "23-26", "27-34", "35-44", "45-54", "55+"] as const;
+export const EDUCATION = [
+  "High school",
+  "Trade school",
+  "Community college",
+  "In college",
+  "Associate's",
+  "Bachelor's",
+  "Bootcamp",
+  "In grad school",
+  "Master's",
+  "Doctorate",
+  "Other",
+] as const;
 export const MOVE = ["Yes", "Maybe", "No"] as const;
 export const SALARY = ["Under $60K", "$60-100K", "$100-150K", "$150-250K", "$250K+"] as const;
 export const WORK = [
