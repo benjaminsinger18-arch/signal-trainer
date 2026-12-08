@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#101828"/>
-  <g transform="translate(10 10) scale(1.8333)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="10"/>
-    <circle cx="12" cy="12" r="6"/>
-    <circle cx="12" cy="12" r="2"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="54" x2="0" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#14532d"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#ffffff"/>
+  <g fill="none" stroke="url(#g)" stroke-width="6.5" stroke-linecap="round">
+    <path d="M23.51 40.51A12 12 0 0 1 40.49 40.51"/>
+    <path d="M16.09 33.09A22.5 22.5 0 0 1 47.91 33.09"/>
+    <path d="M8.67 25.67A33 33 0 0 1 55.33 25.67"/>
   </g>
+  <circle cx="32" cy="49" r="4.6" fill="#14532d"/>
 </svg>
