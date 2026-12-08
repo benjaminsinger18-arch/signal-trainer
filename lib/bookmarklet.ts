@@ -9,7 +9,7 @@
 export const HASH_KEY = "linkedin";
 // Bumped whenever the bookmarklet's code changes. A saved bookmark keeps the code from the
 // day it was dragged, so the page checks this and asks old bookmarks to be replaced.
-export const BOOKMARKLET_VERSION = 4;
+export const BOOKMARKLET_VERSION = 5;
 export const MAX_CHARS = 58_000;
 
 const SOURCE = (origin: string) => `(async()=>{
@@ -38,6 +38,12 @@ let x="";
 if(ph)x="&photo="+encodeURIComponent(ph)+"&banner="+(bn?encodeURIComponent(bn):"none");
 else if(ghost)x="&photo=none"+(bn?"&banner="+encodeURIComponent(bn):"");
 x+="&verified="+(m.querySelector('[componentkey^="ProfileVerificationTriggerRef"],svg[aria-label*="verifications" i]')?1:0);
+const vt=m.querySelector('a[componentkey^="ProfileVerificationTriggerRef"],button[componentkey^="ProfileVerificationTriggerRef"]');
+let vs="";
+if(vt){vt.click();let L=[];for(let i=0;i<12&&!L.length;i++){await w(250);L=(document.body.innerText.match(/Verified using[^\n]*/g)||[])}
+for(const l of L)vs+=/government|identity|passport|driver|CLEAR|Persona/i.test(l)?"i":/education|school|student/i.test(l)?"e":"w";
+const dn=[...document.querySelectorAll("button")].find(b=>/^\s*Done\s*$/.test(b.innerText||""));if(dn)dn.click();else document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+x+="&verifs="+(L.length?vs:"-")}
 d.textContent="Signal Trainer: opening...";
 location.href=O+"/#${HASH_KEY}="+encodeURIComponent(t)+x+"&v=${BOOKMARKLET_VERSION}";
 })();`;
@@ -48,7 +54,8 @@ export function bookmarkletHref(origin: string) {
 
 // What the bookmarklet found for each image: an address, "none" (it can tell there isn't
 // one), or nothing (it couldn't tell, so the check is skipped).
-export type ProfileImages = { photo?: string; banner?: string; verified?: boolean };
+// verifs: one letter per LinkedIn verification found: i = identity, w = workplace, e = school. Empty = none.
+export type ProfileImages = { photo?: string; banner?: string; verified?: boolean; verifs?: string };
 export type FromBookmarklet = { text: string; images: ProfileImages; outdated: boolean };
 
 // Read and clear #linkedin=...&photo=...&banner=... so a reload doesn't regrade.
@@ -69,6 +76,7 @@ export function takeProfileFromHash(): FromBookmarklet | null {
       const [k, v] = f.split("=");
       if ((k === "photo" || k === "banner") && v) images[k] = v === "none" ? "none" : decodeURIComponent(v);
       if (k === "verified") images.verified = v === "1";
+      if (k === "verifs" && /^(-|[iwe]{1,6})$/.test(v ?? "")) images.verifs = v === "-" ? "" : v;
       if (k === "v") version = Number(v) || 1;
     }
   } catch {

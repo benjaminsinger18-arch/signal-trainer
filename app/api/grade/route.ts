@@ -2,7 +2,7 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
-import { peerBlock, peerProfile, yearsOut } from "@/lib/stage";
+import { peerBlock, peerProfile, readStage, yearsOut } from "@/lib/stage";
 import { marketFor, socFor } from "@/lib/markets";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
@@ -180,6 +180,7 @@ export async function POST(req: Request) {
 
   const mode = body.mode;
   const verified = body.images?.verified;
+  const verifs = body.images?.verifs;
   const calls = partsFor(mode, body.focus);
 
   // Photo and banner: fetch what the bookmarklet pointed at, or use the screenshot. "none"
@@ -568,11 +569,29 @@ export async function POST(req: Request) {
     if ("overall" in parsed && mode === "linkedin" && typeof verified === "boolean") {
       const c = pillarOf(parsed, "credibility");
       c.score = Math.round(c.score * (1 - VERIFIED_SHARE) + (verified ? 100 : 0) * VERIFIED_SHARE);
-      parsed.craft?.checks.push(
-        verified
-          ? { label: "Verified", value: "Yes", status: "good", tip: "Counts toward Credibility." }
-          : { label: "Verified", value: "No", status: "bad", tip: "Verify with a work email or ID: Edit profile → Verifications. Counts toward Credibility." }
-      );
+      const have = verifs;
+      if (typeof have === "string") {
+        // Every verification he can get: ID always, workplace with a current role, school while a student or once verified.
+        const can = [
+          { k: "i", name: "Identity" },
+          ...(/\bPresent\b/i.test(plain) || have.includes("w") ? [{ k: "w", name: "Workplace" }] : []),
+          ...(/^(College|Incoming)/.test(readStage(plain).label) || have.includes("e") ? [{ k: "e", name: "School" }] : []),
+        ];
+        const got = can.filter((v) => have.includes(v.k));
+        const missing = can.filter((v) => !have.includes(v.k)).map((v) => v.name);
+        parsed.craft?.checks.push({
+          label: "Verifications",
+          value: `${got.length}/${can.length}`,
+          status: missing.length === 0 ? "good" : got.length ? "ok" : "bad",
+          tip: missing.length ? `Missing: ${missing.join(", ")}. Edit profile → Verifications.` : "All you can get.",
+        });
+      } else {
+        parsed.craft?.checks.push(
+          verified
+            ? { label: "Verified", value: "Yes", status: "good", tip: "Counts toward Credibility." }
+            : { label: "Verified", value: "No", status: "bad", tip: "Verify with a work email or ID: Edit profile → Verifications. Counts toward Credibility." }
+        );
+      }
     }
     if ("overall" in parsed) {
       scoreOverall(parsed, mode);

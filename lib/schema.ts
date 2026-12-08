@@ -238,7 +238,7 @@ export const requestSchema = z
     force: z.boolean().optional(), // "Grade anyway": skip the is-this-a-profile check
     // LinkedIn photo and banner: addresses from the bookmarklet ("none" = it saw there isn't one),
     // or a screenshot of the top of the profile.
-    images: z.object({ photo: z.string().max(2000).optional(), banner: z.string().max(2000).optional(), verified: z.boolean().optional() }).optional(),
+    images: z.object({ photo: z.string().max(2000).optional(), banner: z.string().max(2000).optional(), verified: z.boolean().optional(), verifs: z.string().regex(/^[iwe]{0,6}$/).optional() }).optional(),
     screenshotBase64: z.string().max(3_000_000).optional(),
   })
   .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, {
