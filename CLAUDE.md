@@ -5,3 +5,6 @@ Do not add "Co-Authored-By: Claude", "Generated with Claude Code", or any Claude
 
 ## Minimal wording
 Hard rule: no extra language in UI. Labels, verbs, numbers only. Delete helper or explanatory lines, do not shorten them. When a thing needs no change, show "✓ No changes needed", never "Keep".
+
+## Never forget anything (hard rule)
+Do every part of every request. Every named source counts ("X, or Y, or Z" means check all of them). Before starting, list each ask; before replying, re-read the messages and tick each item. While the `redesign` branch exists, every change pushed to `main` is also merged into `redesign` and pushed, in the same turn.
