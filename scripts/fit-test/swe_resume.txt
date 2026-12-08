@@ -1,0 +1,26 @@
+Jordan Lee
+jordan.lee@example.com | (555) 201-4433 | github.com/jlee-dev | San Francisco, CA
+
+EDUCATION
+University of Michigan, B.S. Computer Science, GPA 3.8/4.0 — May 2025
+Coursework: Distributed Systems, Operating Systems, Databases, Algorithms
+
+EXPERIENCE
+Stripe — Software Engineering Intern, Payments Infrastructure (May 2024 – Aug 2024)
+• Built a Go service that batches ledger writes, cutting p99 write latency from 180ms to 45ms across 2B daily events
+• Designed a Kafka-based retry queue that recovered $1.2M/month in previously dropped payment webhooks
+• Wrote 140 integration tests and a load-testing harness adopted by 3 other teams
+
+Datadog — Software Engineering Intern, Metrics Pipeline (May 2023 – Aug 2023)
+• Rewrote a Python aggregation job in Rust, reducing compute cost 38% ($210K/year)
+• Added PostgreSQL partitioning to the alerts store, speeding dashboard queries 6x
+
+PROJECTS
+RaftKV — distributed key-value store in Go implementing Raft consensus; 1,800 GitHub stars
+• Linearizable reads at 40K ops/sec on a 5-node cluster; Jepsen-tested for partitions
+
+LEADERSHIP
+Michigan Hackers — President (2023–2025): grew membership from 120 to 450; ran a 600-person hackathon with $40K sponsorship
+
+SKILLS
+Go, Rust, Python, Java, SQL, PostgreSQL, Kafka, Kubernetes, Docker, AWS, gRPC, Terraform
