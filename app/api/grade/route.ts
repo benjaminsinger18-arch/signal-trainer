@@ -308,7 +308,7 @@ export async function POST(req: Request) {
         if (!m) return;
         const c = new AbortController();
         ctrls.push(c);
-        callModel(m, part, schema, AbortSignal.any([c.signal, AbortSignal.timeout(Math.max(1_000, Math.min(PER_CALL_MS, left())))]))
+        callModel(m, part, schema, AbortSignal.any([c.signal, req.signal, AbortSignal.timeout(Math.max(1_000, Math.min(PER_CALL_MS, left())))]))
           .then((r) => {
             if (done) return;
             done = true;
@@ -336,7 +336,7 @@ export async function POST(req: Request) {
 
   async function generate(part: Part, schema: z.ZodType) {
     let lastErr: unknown;
-    for (let round = 0; left() > 9_000 && round < 4; round++) {
+    for (let round = 0; left() > 9_000 && round < 4 && !req.signal.aborted; round++) {
       try {
         return await hedged(part, schema, round);
       } catch (e) {
@@ -348,9 +348,9 @@ export async function POST(req: Request) {
       }
     }
     for (const model of slow) {
-      if (left() < 5_000) break;
+      if (left() < 5_000 || req.signal.aborted) break;
       try {
-        return await callModel(model, part, schema, AbortSignal.timeout(Math.min(PER_CALL_MS, left())));
+        return await callModel(model, part, schema, AbortSignal.any([req.signal, AbortSignal.timeout(Math.min(PER_CALL_MS, left()))]));
       } catch (e) {
         lastErr = e;
         console.warn(`${part}: ${model} failed:`, describe(e));

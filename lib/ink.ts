@@ -8,13 +8,13 @@ export type Ink = { color: string; icon: LucideIcon };
 
 export const INK: Record<string, Ink> = {
   signal: { color: "var(--ink-blue)", icon: TrendingUp },
-  agency: { color: "var(--ink-violet)", icon: Zap },
-  ownership: { color: "var(--ink-teal)", icon: KeyRound },
+  agency: { color: "var(--ink-teal)", icon: Zap },
+  ownership: { color: "var(--ink-violet)", icon: KeyRound },
   intelligence: { color: "var(--ink-amber)", icon: Brain },
   presentation: { color: "var(--ink-pink)", icon: LayoutTemplate },
   findability: { color: "var(--ink-blue)", icon: Search },
-  hook: { color: "var(--ink-violet)", icon: Magnet },
-  proof: { color: "var(--ink-teal)", icon: BadgeCheck },
+  hook: { color: "var(--ink-teal)", icon: Magnet },
+  proof: { color: "var(--ink-violet)", icon: BadgeCheck },
   credibility: { color: "var(--ink-amber)", icon: ShieldCheck },
   story: { color: "var(--ink-pink)", icon: BookOpen },
 };

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import {
   FileUp, X, RotateCw, Compass, FileText, Landmark, Briefcase, Cpu, Rocket, ShoppingBag, HeartPulse, Factory, Building2,
-  Clapperboard, Scale, Loader2, type LucideIcon,
+  Clapperboard, Scale, Loader2, Square, type LucideIcon,
 } from "lucide-react";
 import { TextShimmer } from "@/components/text-shimmer";
 
@@ -127,6 +127,7 @@ export default function Home() {
   const bookmarkRef = useRef<HTMLAnchorElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const profileText = file?.text ?? text;
   const hasProfile = Boolean(file?.pdfBase64 || profileText.trim().length > 40);
@@ -224,6 +225,8 @@ export default function Home() {
   async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string; images?: ProfileImages }, opts?: { mode?: Mode; force?: boolean }) {
     const m = o?.mode ?? opts?.mode ?? mode;
     const t = (o?.target ?? target).trim();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
     setLoading(focus);
     setError(null);
     setErrorFix(null);
@@ -256,8 +259,10 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
+            signal: ctrl.signal,
           });
       const data = hit ?? (await res!.json());
+      if (ctrl.signal.aborted) return;
       if (res && !res.ok) {
         if (data.kind === "wrongTab" || data.kind === "notProfile") setErrorFix({ kind: data.kind, switchTo: data.switchTo });
         throw new Error(data.error ?? "Broke. Try again.");
@@ -291,11 +296,22 @@ export default function Home() {
       setRun((r) => (r ? { ...r, done: true } : r));
       setTimeout(() => setRun(null), 700);
     } catch (e) {
+      if (ctrl.signal.aborted) return;
       if (modeRef.current === m) setError((e as Error).message);
       setRun(null);
     } finally {
-      setLoading(null);
+      if (abortRef.current === ctrl) {
+        abortRef.current = null;
+        setLoading(null);
+      }
     }
+  }
+
+  function stop() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(null);
+    setRun(null);
   }
 
   // Arrived from the "Grade my LinkedIn" bookmarklet: load the profile, grade it if we know the target.
@@ -581,6 +597,15 @@ export default function Home() {
               >
                 {loading === "full" ? "Grading…" : "Grade it"}
               </ShimmerButton>
+              {loading && (
+                <button
+                  type="button"
+                  onClick={stop}
+                  className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-input px-5 text-sm font-medium transition-colors hover:bg-secondary"
+                >
+                  <Square className="size-3.5 fill-current" aria-hidden /> Stop
+                </button>
+              )}
               {targetChanged && (
                 <button
                   type="button"
