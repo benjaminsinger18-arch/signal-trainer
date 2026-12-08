@@ -8,3 +8,6 @@ Hard rule: no extra language in UI. Labels, verbs, numbers only. Delete helper o
 
 ## Never forget anything (hard rule)
 Do every part of every request. Every named source counts ("X, or Y, or Z" means check all of them). Before starting, list each ask; before replying, re-read the messages and tick each item. While the `redesign` branch exists, every change pushed to `main` is also merged into `redesign` and pushed, in the same turn.
+
+## Test end to end before shipping (hard rule)
+Before pushing, run the real flow in the browser with the shipped code (e.g. generate the bookmarklet from lib/bookmarklet.ts and run that exact code on a LinkedIn profile, then confirm the profile lands here). Print code built as strings and check escapes and syntax. After pushing, confirm the Vercel deploy and the live site.
