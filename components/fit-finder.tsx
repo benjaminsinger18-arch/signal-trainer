@@ -127,10 +127,12 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(KEY);
-      // Salary was removed from the form: drop it from answers saved before.
+      // Drop answers saved under old options (salary, "35+", "Master's or PhD").
       if (saved) {
         const { salary: _salary, ...rest } = JSON.parse(saved) as FitAnswers;
         void _salary;
+        if (rest.age && !AGES.includes(rest.age)) delete rest.age;
+        if (rest.education && !EDUCATION.includes(rest.education)) delete rest.education;
         setA(rest);
       }
       const r = sessionStorage.getItem(`${KEY}-result`);
