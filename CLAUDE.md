@@ -11,3 +11,6 @@ Do every part of every request. Every named source counts ("X, or Y, or Z" means
 
 ## Test end to end before shipping (hard rule)
 Before pushing, run the real flow in the browser with the shipped code (e.g. generate the bookmarklet from lib/bookmarklet.ts and run that exact code on a LinkedIn profile, then confirm the profile lands here). Print code built as strings and check escapes and syntax. After pushing, confirm the Vercel deploy and the live site.
+
+## Never touch the user's browser window (hard rule)
+Never resize, minimize, maximize or move the window (no resize_window). Test mobile widths in a fixed-width iframe (e.g. 390px) inside your own tab. Work only in your own tab and close it after.

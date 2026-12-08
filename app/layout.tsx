@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Caveat, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
+import { Background } from "@/components/background";
 
 // One family for everything, plus a red-pen hand for the grade marks only.
 const sans = Schibsted_Grotesk({ variable: "--font-geist", subsets: ["latin"] });
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${sans.variable} ${hand.variable}`}>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        <Background />
+        {children}
+      </body>
     </html>
   );
 }
