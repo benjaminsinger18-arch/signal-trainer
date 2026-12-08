@@ -96,7 +96,7 @@ export const SIGNALS = [
 
 // Every rule check, what it looks at, and its points. checks.ts scores with these
 // numbers and "How it's graded" shows them, so the two can't drift apart.
-export type CheckDef = { label: string; what: string; points: number; penalty?: boolean };
+export type CheckDef = { label: string; what: string; points: number; penalty?: boolean; ai?: boolean };
 
 export const RESUME_CHECKS: CheckDef[] = [
   { label: "Action verbs", what: "Work bullets (Experience, Leadership, Projects) that open with a strong verb. Education and Skills lines are facts and aren't checked.", points: 20 },
@@ -130,8 +130,8 @@ export const LINKEDIN_CHECKS: CheckDef[] = [
   { label: "Skills", what: "Skills listed, mostly tools and methods, not soft skills.", points: 5 },
   { label: "Custom URL", what: "linkedin.com/in/yourname, without LinkedIn's random digits.", points: 2 },
   // Judged by AI from the images (bookmarklet or screenshot). Left out when there are no images.
-  { label: "Photo", what: "AI looks at it: your face clear and filling most of the frame, good light, dressed for your field, plain background. LinkedIn reports profiles with a photo get 21× more views.", points: 8 },
-  { label: "Banner", what: "AI looks at it: a custom banner (not LinkedIn's default), relevant to your target, not cluttered.", points: 3 },
+  { label: "Photo", what: "AI looks at it: your face clear and filling most of the frame, good light, dressed for your field, plain background. LinkedIn reports profiles with a photo get 21× more views.", points: 8, ai: true },
+  { label: "Banner", what: "AI looks at it: a custom banner (not LinkedIn's default), relevant to your target, not cluttered.", points: 3, ai: true },
   ...SIGNALS.map((s) => ({ label: s.label, what: s.what, points: s.points, penalty: "negative" in s && s.negative })),
 ];
 
