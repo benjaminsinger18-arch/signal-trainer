@@ -1,0 +1,41 @@
+Jordan Lee
+Backend Engineer | Distributed systems in Go & Rust | Ex-Stripe Payments Infra, Ex-Datadog | Built RaftKV (1.8K★)
+San Francisco Bay Area · Contact info
+500+ connections
+About
+I build backend systems that move money and metrics reliably. At Stripe I cut p99 ledger write latency from 180ms to 45ms across 2B daily events and built a Kafka retry queue that recovers $1.2M/month in dropped webhooks. At Datadog I rewrote an aggregation job in Rust and saved $210K/year. On the side I built RaftKV, a Jepsen-tested Raft key-value store in Go with 1,800 GitHub stars.
+Featured
+RaftKV: a Raft key-value store in Go
+Activity
+Jordan Lee posted this • 2w
+Wrote up how we cut ledger write latency 4x with batching.
+Experience
+Software Engineering Intern
+Stripe · Internship
+May 2024 - Aug 2024 · 4 mos
+San Francisco, California
+Payments Infrastructure. Built a Go service that batches ledger writes, cutting p99 write latency from 180ms to 45ms across 2B daily events. Designed a Kafka-based retry queue that recovered $1.2M/month in dropped payment webhooks.
+Software Engineering Intern
+Datadog · Internship
+May 2023 - Aug 2023 · 4 mos
+New York, New York
+Rewrote a Python aggregation job in Rust, reducing compute cost 38% ($210K/year). Added PostgreSQL partitioning to the alerts store, speeding dashboard queries 6x.
+Education
+University of Michigan
+Bachelor of Science - BS, Computer Science
+2021 - 2025
+Grade: 3.8. Activities and societies: Michigan Hackers (President)
+Licenses & certifications
+AWS Certified Solutions Architect – Associate
+Amazon Web Services (AWS)
+Skills
+Go
+Rust
+Distributed Systems
+Kafka
+Kubernetes
+PostgreSQL
+gRPC
+Terraform
+Recommendations
+Interests

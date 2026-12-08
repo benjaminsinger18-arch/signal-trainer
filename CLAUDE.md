@@ -1,5 +1,7 @@
 # Notes for Claude Code
 
+**If NEXT.md exists, read it first: it is the to-do list to work on next.**
+
 ## Never credit Claude
 Do not add "Co-Authored-By: Claude", "Generated with Claude Code", or any Claude author identity to commits, pull requests, issues, release notes or docs. Commits use the repo owner's own git identity. (Enforced in .claude/settings.json: "attribution": {"commit": "", "pr": ""}.)
 
