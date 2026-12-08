@@ -39,8 +39,10 @@ export const fitRequestSchema = z.object({
   city: text(80),
   move: z.enum(MOVE).optional(),
   salary: z.enum(SALARY).optional(),
-  places: z.array(z.enum(["Anywhere", ...LOCATIONS] as [string, ...string[]])).max(11).optional(),
+  places: z.array(z.enum(["Anywhere", ...LOCATIONS] as [string, ...string[]])).max(LOCATIONS.length + 1).optional(),
+  placesOther: text(80),
   work: z.array(z.enum(WORK)).max(WORK.length).optional(),
+  workOther: text(80),
   style: z.partialRecord(z.enum(SLIDERS.map((s) => s.key) as [SliderKey, ...SliderKey[]]), z.number().int().min(1).max(5)).optional(),
   passions: text(600),
   other: text(600),
@@ -76,7 +78,7 @@ export type FitPick = z.infer<typeof pick>;
 export type FitResult = z.infer<typeof fitResponseSchema>;
 
 export const FIT_SYSTEM = `You are a frank, practical career adviser. From what someone says about their goals and how they like to work, you suggest where they'd fit: an industry, a job in it, and a city.
-- Pick ONLY from the lists given: an industry id, a job from that industry's list (exact text), and a city from the city list, "Remote", or their current city if they won't move. Never invent a job or a city.
+- Pick ONLY from the lists given: an industry id, a job from that industry's list (exact text), and a city from the city list, "Remote", a place they typed under "Other places they'd like to live", or their current city if they won't move. Never invent a job or a city.
 - Judge by fit with what they said: the kind of work, how they like to work and be managed, their salary goal, where they want to live, and what drives them. Say how each style answer points somewhere (e.g. "fully autonomous" fits startups more than big banks).
 - Salary: use general knowledge of typical pay, phrased as approximate. If their goal is unlikely in a pick, say so in tradeoff.
 - Never contradict or misstate an answer: if they lean "All-in" on hours, don't call them balance-seeking. Read each slider line exactly.
@@ -105,7 +107,9 @@ export function buildFitPrompt(a: FitAnswers) {
     a.move && `Open to moving: ${a.move}`,
     a.salary && `Salary goal in about 5 years: ${a.salary}`,
     a.places?.length && `Would like to live: ${a.places.join(", ")}`,
+    a.placesOther && `Other places they'd like to live: """${a.placesOther}"""`,
     a.work?.length && `Kinds of work they enjoy: ${a.work.join(", ")}`,
+    a.workOther && `Other work they enjoy: """${a.workOther}"""`,
     style && `How they like to work:\n${style}`,
     a.passions && `Passionate about: """${a.passions}"""`,
     a.other && `Anything else: """${a.other}"""`,

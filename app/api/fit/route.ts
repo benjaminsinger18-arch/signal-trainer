@@ -24,13 +24,13 @@ function limited(ip: string) {
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 // Only picks that exist in the ranker's lists reach the page.
-function valid(p: FitPick, cap: number, ownCity?: string): FitPick | null {
+function valid(p: FitPick, cap: number, extra: string[]): FitPick | null {
   const ind = INDUSTRIES.find((i) => i.id === p.industryId) ?? INDUSTRIES.find((i) => norm(i.label) === norm(p.industryId));
   if (!ind) return null;
   const job = ind.jobs.find((j) => norm(j) === norm(p.job));
   if (!job) return null;
   const city =
-    [...LOCATIONS].find((c) => norm(c) === norm(p.city)) ?? (ownCity && norm(ownCity) === norm(p.city) ? ownCity : null);
+    [...LOCATIONS, ...extra].find((c) => norm(c) === norm(p.city)) ?? null;
   if (!city) return null;
   return { ...p, industryId: ind.id, job, city, fit: Math.round(Math.max(0, Math.min(cap, p.fit))), why: p.why.slice(0, 3) };
 }
@@ -67,8 +67,9 @@ export async function POST(req: Request) {
         },
       });
       const out = fitResponseSchema.parse(JSON.parse(res.text ?? ""));
-      const own = body.move === "No" ? body.city : undefined;
-      const picks = [out.top, ...out.alternates].map((p) => valid(p, fitCap(answered(body)), own)).filter((p): p is FitPick => Boolean(p));
+      // Beyond the list: his own city if he won't move, and places he typed in.
+      const extra = [body.move === "No" ? body.city : undefined, ...(body.placesOther ?? "").split(/[,;\n]/)].map((c) => c?.trim()).filter((c): c is string => Boolean(c));
+      const picks = [out.top, ...out.alternates].map((p) => valid(p, fitCap(answered(body)), extra)).filter((p): p is FitPick => Boolean(p));
       if (!picks.length) continue; // nothing usable: try the next model
       return NextResponse.json({ top: picks[0], alternates: picks.slice(1, 3) });
     } catch {

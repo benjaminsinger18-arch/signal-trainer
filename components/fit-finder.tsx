@@ -5,38 +5,41 @@
 // values sent to the API are the full labels in lib/fit.ts.
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft, BarChart3, BookOpen, Cake, Cog, Compass, Crown, DollarSign, Flame, FlaskConical, Globe, GraduationCap, Hammer,
+  ArrowLeft, BarChart3, BookOpen, Cake, Cog, Compass, Crown, Flame, FlaskConical, Globe, GraduationCap, Hammer,
   HandHeart, Heart, Laptop, LifeBuoy, MapPin, Megaphone, MessageSquare, Microscope, Network, Palette, Rocket, Rows3, Scale,
   Shield, SlidersHorizontal, Target, TrendingUp, Trophy, Truck, User, Users, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { ShimmerButton } from "@/components/shimmer-button";
-import { AGES, EDUCATION, MOVE, SALARY, SLIDERS, WORK, answered, type FitAnswers, type FitPick, type FitResult, type SliderKey } from "@/lib/fit";
+import { AGES, EDUCATION, MOVE, SLIDERS, WORK, answered, type FitAnswers, type FitPick, type FitResult, type SliderKey } from "@/lib/fit";
 import { INDUSTRIES, LOCATIONS } from "@/lib/targets";
 
 const KEY = "signal-trainer-fit";
 
-// Short label + icon for each answer; the value sent stays the full label.
-const WORK_UI: Record<(typeof WORK)[number], [LucideIcon, string]> = {
-  "Building things": [Hammer, "Build"],
-  "Analyzing numbers": [BarChart3, "Numbers"],
-  "Persuading and selling": [Megaphone, "Sell"],
-  "Creating and design": [Palette, "Design"],
-  Research: [FlaskConical, "Research"],
-  "Organizing and operations": [Cog, "Operations"],
-  "Helping people": [HandHeart, "Help people"],
-  "Leading teams": [Crown, "Lead"],
-};
-const SLIDER_UI: Record<SliderKey, [[LucideIcon, string], [LucideIcon, string]]> = {
-  pace: [[Zap, "Fast"], [Microscope, "Careful"]],
-  guidance: [[LifeBuoy, "Guided"], [Rocket, "Autonomous"]],
-  structure: [[Rows3, "Flat"], [Network, "Hierarchy"]],
-  team: [[Users, "Team"], [User, "Solo"]],
-  risk: [[Shield, "Stable"], [TrendingUp, "Upside"]],
-  hours: [[Scale, "Balanced"], [Flame, "All-in"]],
-};
-const PLACE_ICON: Record<string, LucideIcon> = { Anywhere: Globe, Remote: Laptop };
+// Same inks as the rest of the app (LinkedIn steps, pillar colors).
+const C = { blue: "#2e6be6", violet: "#7a4fe0", teal: "#00927e", amber: "#c77a0a", pink: "#d6407f", green: "#067647", red: "#d92d20" };
 
-function Pill({ label, icon: Icon, active, onClick }: { label: string; icon?: LucideIcon; active: boolean; onClick: () => void }) {
+// Short label + icon for each answer; the value sent stays the full label.
+const WORK_UI: Record<(typeof WORK)[number], [LucideIcon, string, string]> = {
+  "Building things": [Hammer, "Build", C.amber],
+  "Analyzing numbers": [BarChart3, "Numbers", C.blue],
+  "Persuading and selling": [Megaphone, "Sell", C.red],
+  "Creating and design": [Palette, "Design", C.pink],
+  Research: [FlaskConical, "Research", C.violet],
+  "Organizing and operations": [Cog, "Operations", C.teal],
+  "Helping people": [HandHeart, "Help people", C.green],
+  "Leading teams": [Crown, "Lead", C.amber],
+};
+const SLIDER_UI: Record<SliderKey, [[LucideIcon, string, string], [LucideIcon, string, string]]> = {
+  pace: [[Zap, "Fast", C.amber], [Microscope, "Careful", C.blue]],
+  guidance: [[LifeBuoy, "Guided", C.teal], [Rocket, "Autonomous", C.violet]],
+  structure: [[Rows3, "Flat", C.green], [Network, "Hierarchy", C.blue]],
+  team: [[Users, "Team", C.pink], [User, "Solo", C.violet]],
+  risk: [[Shield, "Stable", C.teal], [TrendingUp, "Upside", C.green]],
+  hours: [[Scale, "Balanced", C.blue], [Flame, "All-in", C.red]],
+};
+const PLACE_ICON: Record<string, [LucideIcon, string]> = { Anywhere: [Globe, C.blue], Remote: [Laptop, C.violet] };
+
+function Pill({ label, icon: Icon, color, active, onClick }: { label: string; icon?: LucideIcon; color?: string; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -46,17 +49,17 @@ function Pill({ label, icon: Icon, active, onClick }: { label: string; icon?: Lu
         active ? "border-foreground bg-foreground text-background" : "border-border bg-card text-muted-foreground hover:border-input hover:text-foreground"
       }`}
     >
-      {Icon && <Icon className="size-3.5" aria-hidden />}
+      {Icon && <Icon className="size-3.5" style={active ? undefined : { color }} aria-hidden />}
       {label}
     </button>
   );
 }
 
-function Field({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) {
+function Field({ icon: Icon, color, label, children }: { icon: LucideIcon; color: string; label: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-2">
       <legend className="inline-flex items-center gap-1.5 pb-1 text-sm font-medium">
-        <Icon className="size-4 text-muted-foreground" aria-hidden />
+        <Icon className="size-4" style={{ color }} aria-hidden />
         {label}
       </legend>
       {children}
@@ -64,10 +67,10 @@ function Field({ icon: Icon, label, children }: { icon: LucideIcon; label: strin
   );
 }
 
-function Title({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
+function Title({ icon: Icon, color, children }: { icon: LucideIcon; color: string; children: React.ReactNode }) {
   return (
     <h2 className="inline-flex items-center gap-2 font-semibold tracking-tight">
-      <span className="inline-flex size-7 items-center justify-center rounded-lg bg-foreground text-background">
+      <span className="inline-flex size-8 items-center justify-center rounded-lg" style={{ background: `color-mix(in oklab, ${color} 14%, transparent)`, color }}>
         <Icon className="size-4" aria-hidden />
       </span>
       {children}
@@ -124,7 +127,12 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(KEY);
-      if (saved) setA(JSON.parse(saved));
+      // Salary was removed from the form: drop it from answers saved before.
+      if (saved) {
+        const { salary: _salary, ...rest } = JSON.parse(saved) as FitAnswers;
+        void _salary;
+        setA(rest);
+      }
       const r = sessionStorage.getItem(`${KEY}-result`);
       if (r) setResult(JSON.parse(r));
     } catch {}
@@ -179,62 +187,61 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
 
       <section className="grid gap-8 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-7 lg:grid-cols-2 lg:gap-10">
         <div className="space-y-6">
-          <Title icon={User}>About you</Title>
-          <Field icon={Cake} label="Age">
+          <Title icon={User} color={C.blue}>About you</Title>
+          <Field icon={Cake} color={C.pink} label="Age">
             {pills(a.age, AGES, (v) => set({ age: v }))}
           </Field>
-          <Field icon={GraduationCap} label="School">
+          <Field icon={GraduationCap} color={C.blue} label="School">
             {pills(a.education, EDUCATION, (v) => set({ education: v }))}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field icon={BookOpen} label="Major">
+            <Field icon={BookOpen} color={C.violet} label="Major">
               <input aria-label="Major or background" value={a.field ?? ""} maxLength={120} onChange={(e) => set({ field: e.target.value })} placeholder="Economics" className={input} />
             </Field>
-            <Field icon={MapPin} label="Home">
+            <Field icon={MapPin} color={C.red} label="Home">
               <input aria-label="Where you live now" value={a.city ?? ""} maxLength={80} onChange={(e) => set({ city: e.target.value })} placeholder="Columbus, OH" className={input} />
             </Field>
           </div>
-          <Field icon={Truck} label="Move?">
+          <Field icon={Truck} color={C.teal} label="Move?">
             {pills(a.move, MOVE, (v) => set({ move: v }))}
           </Field>
 
           <div className="pt-2">
-            <Title icon={Target}>Goals</Title>
+            <Title icon={Target} color={C.amber}>Goals</Title>
           </div>
-          <Field icon={DollarSign} label="Salary in 5 yrs">
-            {pills(a.salary, SALARY, (v) => set({ salary: v }))}
-          </Field>
-          <Field icon={Globe} label="Live where">
+          <Field icon={Globe} color={C.blue} label="Live">
             <div className="flex flex-wrap gap-1.5">
               {["Anywhere", ...LOCATIONS].map((l) => (
-                <Pill key={l} label={l} icon={PLACE_ICON[l]} active={!!a.places?.includes(l)} onClick={() => set({ places: toggle(a.places, l) })} />
+                <Pill key={l} label={l} icon={PLACE_ICON[l]?.[0]} color={PLACE_ICON[l]?.[1]} active={!!a.places?.includes(l)} onClick={() => set({ places: toggle(a.places, l) })} />
               ))}
+              <input aria-label="Other places" value={a.placesOther ?? ""} maxLength={80} onChange={(e) => set({ placesOther: e.target.value })} placeholder="Other" className="min-h-8 w-36 rounded-md border border-border bg-card px-2.5 text-[13px] outline-none focus:border-foreground" />
             </div>
           </Field>
-          <Field icon={Heart} label="Work you enjoy">
+          <Field icon={Heart} color={C.pink} label="Work you enjoy">
             <div className="flex flex-wrap gap-1.5">
               {WORK.map((w) => {
-                const [Icon, label] = WORK_UI[w];
-                return <Pill key={w} label={label} icon={Icon} active={!!a.work?.includes(w)} onClick={() => set({ work: toggle(a.work, w) })} />;
+                const [Icon, label, color] = WORK_UI[w];
+                return <Pill key={w} label={label} icon={Icon} color={color} active={!!a.work?.includes(w)} onClick={() => set({ work: toggle(a.work, w) })} />;
               })}
+              <input aria-label="Other work" value={a.workOther ?? ""} maxLength={80} onChange={(e) => set({ workOther: e.target.value })} placeholder="Other" className="min-h-8 w-36 rounded-md border border-border bg-card px-2.5 text-[13px] outline-none focus:border-foreground" />
             </div>
           </Field>
         </div>
 
         <div className="space-y-6">
-          <Title icon={SlidersHorizontal}>How you work</Title>
+          <Title icon={SlidersHorizontal} color={C.violet}>How you work</Title>
           <div className="space-y-5">
             {SLIDERS.map((s) => {
               const v = a.style?.[s.key];
-              const [[LIcon, lLabel], [RIcon, rLabel]] = SLIDER_UI[s.key];
+              const [[LIcon, lLabel, lColor], [RIcon, rLabel, rColor]] = SLIDER_UI[s.key];
               return (
                 <div key={s.key} className="space-y-1.5">
                   <div className="flex justify-between gap-3 text-sm">
                     <span className={`inline-flex items-center gap-1.5 ${v && v < 3 ? "font-medium" : "text-muted-foreground"}`}>
-                      <LIcon className="size-4" aria-hidden /> {lLabel}
+                      <LIcon className="size-4" style={{ color: lColor }} aria-hidden /> {lLabel}
                     </span>
                     <span className={`inline-flex items-center gap-1.5 ${v && v > 3 ? "font-medium" : "text-muted-foreground"}`}>
-                      {rLabel} <RIcon className="size-4" aria-hidden />
+                      {rLabel} <RIcon className="size-4" style={{ color: rColor }} aria-hidden />
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -267,9 +274,9 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
           </div>
 
           <div className="pt-2">
-            <Title icon={Flame}>What drives you</Title>
+            <Title icon={Flame} color={C.pink}>What drives you</Title>
           </div>
-          <Field icon={Heart} label="Passions">
+          <Field icon={Heart} color={C.red} label="Passions">
             <textarea
               aria-label="What are you passionate about?"
               value={a.passions ?? ""}
@@ -280,7 +287,7 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
               className={`${input} resize-none py-2`}
             />
           </Field>
-          <Field icon={MessageSquare} label="Else">
+          <Field icon={MessageSquare} color={C.teal} label="Else">
             <textarea
               aria-label="Anything else?"
               value={a.other ?? ""}
