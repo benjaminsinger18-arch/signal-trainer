@@ -4,6 +4,7 @@
 // a pasted link, click the bookmark there. The bookmarklet sends the page back here.
 import { useEffect, useState, type RefObject } from "react";
 import { ArrowUp, Bookmark, Check, ExternalLink, MousePointerClick } from "lucide-react";
+import { BOOKMARKLET_VERSION } from "@/lib/bookmarklet";
 
 const LinkedInLogo = () => (
   <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
@@ -11,7 +12,8 @@ const LinkedInLogo = () => (
   </svg>
 );
 
-const DRAGGED = "st-bookmark-dragged";
+// Versioned: a new bookmarklet clears the ✓ until the new one is dragged.
+const DRAGGED = `st-bookmark-dragged-v${BOOKMARKLET_VERSION}`;
 const LINK = "st-linkedin-link";
 
 // "linkedin.com/in/jane-doe-12?x" or a bare slug → https://www.linkedin.com/in/jane-doe-12/
@@ -24,7 +26,7 @@ export function profileUrl(raw: string) {
 
 function Step({ n, icon, tint, label, done, children }: { n: number; icon: React.ReactNode; tint: string; label: string; done?: boolean; children: React.ReactNode }) {
   return (
-    <li className={`flex flex-col gap-3 bg-card p-4 transition-opacity ${done ? "opacity-60" : ""}`}>
+    <li className="flex flex-col gap-3 bg-card p-4">
       <div className="flex items-center gap-2.5">
         <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `color-mix(in oklab, ${tint} 14%, transparent)`, color: tint }}>
           {icon}
