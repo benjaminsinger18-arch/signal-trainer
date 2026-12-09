@@ -96,7 +96,7 @@ export function GradeLine({ grade, score, className = "mx-auto w-52 sm:w-60" }: 
           {grade}
         </motion.span>
       </div>
-      <CountUp to={score} delay={0.4} className="font-hand text-5xl font-bold leading-none text-pen tabular-nums" />
+      <CountUp to={score} delay={0.4} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
     </div>
   );
 }
