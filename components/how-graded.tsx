@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
-import { CHECKS, CHECKS_WEIGHT, PILLARS, checkShare, type Mode } from "@/lib/pillars";
+import { CHECKS, CHECKS_WEIGHT, FIT_FLOOR, FIT_FULL, FIT_STEP, PILLARS, checkShare, type Mode } from "@/lib/pillars";
+
+const FIT_TIP = `Grade × fit. ${FIT_FULL}+: ×1. −${FIT_STEP}% per point under ${FIT_FULL}. Floor ×${FIT_FLOOR}.`;
 // The app's pillar inks (same as the LinkedIn steps and the redesign's lib/ink.ts).
 const INK: Record<string, string> = {
   signal: "#2e6be6", findability: "#2e6be6",
@@ -191,6 +193,11 @@ export function HowGraded({ mode }: { mode: Mode }) {
             )}
           </ul>
         </div>
+
+        {/* Fit: not a slice. It scales the whole grade. */}
+        <ul className="text-sm" onMouseLeave={() => setActive(null)}>
+          {row("fit", "Fit", FIT_TIP, <span className="size-2.5 shrink-0 rounded-sm border border-foreground" aria-hidden />, `×${FIT_FLOOR}–1`)}
+        </ul>
       </div>
     </details>
   );

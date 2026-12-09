@@ -243,6 +243,9 @@ function Progress({ grade, previous }: { grade: Grade; previous: HistoryEntry })
   });
   if (grade.craft && previous.craft !== undefined)
     parts.push({ name: "Checks", raw: ((grade.craft.score - previous.craft) * CHECKS_WEIGHT) / 100 });
+  // Fit scales the whole grade: its move is what the scaling took off now vs. last time.
+  if (grade.overall.raw !== undefined && previous.raw !== undefined)
+    parts.push({ name: "Fit", raw: grade.overall.score - grade.overall.raw - (previous.score - previous.raw) });
   const pillars = parts.map((p) => ({ ...p, d: Math.trunc(p.raw) }));
   let left = d - pillars.reduce((s, p) => s + p.d, 0);
   for (const p of [...pillars].sort((a, b) => Math.abs(b.raw - b.d) - Math.abs(a.raw - a.d))) {
@@ -325,6 +328,17 @@ export function Results({
                 </dd>
               </div>
             ))}
+            {grade.fit && (
+              <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3 text-sm">
+                <dt className="text-muted-foreground">Fit</dt>
+                <dd>
+                  <ScoreBar score={grade.fit.score} />
+                </dd>
+                <dd className="text-right">
+                  <Score value={grade.fit.score} />
+                </dd>
+              </div>
+            )}
           </dl>
         </div>
       </header>

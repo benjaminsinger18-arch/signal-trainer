@@ -104,9 +104,24 @@ BANNER: points for a custom image tied to his target field or work (a city skyli
 fix: one concrete change in plain words ("Crop so your face fills more of the frame", "Swap the beach photo for a headshot against a plain wall"). Never comment on looks, body, age, race or anything he can't reasonably change.
 If an image wasn't given, return null for it.`;
 
-export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "scores" | "plan" | "benchmark" | "visuals" = "plan") {
+// Fit is judged alone, so profile quality can't leak into it (and it can't leak into quality).
+const fitRubric = (what: string) => `You judge one thing: how squarely this ${what} is aimed at the TARGET job. Not how good it is. A weak profile aimed exactly at the job scores high; an excellent profile aimed at another job scores low.
+FIT RUBRIC (whole numbers, use the full range):
+- 90-100: aimed at this exact job. Headline/summary, titles, experience, projects and skills point at this role and industry.
+- 75-89: same function, not tailored. The right kind of work, but generic or aimed at a nearby flavor of the role or another industry.
+- 50-74: adjacent function. Overlapping skills (e.g. data analyst for product management, sales for marketing), but the profile is built for a different role.
+- 25-49: different function. Some transferable skills, but built for another career.
+- 0-24: unrelated.
+why: max 12 words, plain, naming what points toward or away from the target.`;
+
+export function buildFitPrompt(target: string, text: string | undefined) {
+  return [target, text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.", "Return only JSON that matches the schema."].join("\n\n");
+}
+
+export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "scores" | "plan" | "benchmark" | "visuals" | "fit" = "plan") {
   const li = mode === "linkedin";
   if (part === "visuals") return VISUALS;
+  if (part === "fit") return fitRubric(li ? "LinkedIn profile" : "resume");
   // The benchmark pass needs the scale, not the feedback rules.
   if (part === "benchmark")
     return [li ? LINKEDIN_RUBRIC : RUBRIC, BENCHMARK].join("\n\n");

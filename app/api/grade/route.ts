@@ -7,9 +7,9 @@ import { marketFor, socFor } from "@/lib/markets";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
-import { buildBenchmarkPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
+import { buildBenchmarkPrompt, buildFitPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, CHECKS_WEIGHT, SKILLS_SHARE, VERIFIED_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS } from "@/lib/pillars";
+import { A_GRADE, CHECKS_WEIGHT, SKILLS_SHARE, VERIFIED_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitScore, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import { factLines, parseResume } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
@@ -63,19 +63,8 @@ function describe(e: unknown) {
 const BUDGET_MS = 55_000;
 
 
-function letter(score: number) {
-  // Each ten splits 0-3.99 minus, 4-6.99 plain, 7-9.99 plus: 90-93.99 A-, 94-96.99 A, 97-100 A+.
-  // Below 60 the letters keep going, 10 points each: F 50s, G 40s, H 30s, I 20s, J 10s, K under 10.
-  const s = Math.max(0, Math.min(100, score));
-  if (s >= 97) return "A+";
-  const tens = Math.min(9, Math.floor(s / 10));
-  const base = tens >= 6 ? "DCBA"[tens - 6] : "KJIHGF"[tens];
-  const ones = s - tens * 10;
-  return base + (ones >= 7 ? "+" : ones >= 4 ? "" : "-");
-}
-
-// Overall = model judgment on five pillars, anchored by rule checks the model can't move.
-// Weights live in lib/pillars.ts.
+// Overall = model judgment on five pillars, anchored by rule checks the model can't move,
+// then scaled by target fit. Weights live in lib/pillars.ts.
 // Search terms are skills only: titles, functions and industries aren't skills he can list.
 const TITLE_WORD = /\b(analyst|associate|consultant|manager|director|engineer|specialist|representative|rep|executive|intern|coordinator|officer|vp|head|lead|founder|partner|banker|trader|developer|scientist|designer|recruiter)s?\b/i;
 const LABELS = new Set(INDUSTRIES.flatMap((i) => [i.label, ...i.jobs]).map((l) => l.toLowerCase()));
@@ -103,7 +92,9 @@ function scoreOverall(g: Grade, mode: Mode) {
   // (Presentation for a resume, Story for LinkedIn).
   const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
   total += (g.craft ? g.craft.score : fallback) * (CHECKS_WEIGHT / 100);
-  g.overall.score = Math.round(total);
+  // Unscaled, kept so a re-aim can rescale it with the new fit.
+  g.overall.raw = Math.round(total);
+  g.overall.score = g.fit ? fitScore(total, g.fit.score) : g.overall.raw;
   g.overall.grade = letter(g.overall.score);
 }
 
@@ -255,20 +246,23 @@ export async function POST(req: Request) {
   const aim = targetBlock(body.target, body.industry, body.job);
   parts.push({ text: buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined) });
   const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
+  // The fit pass sees only the target and the profile.
+  const fitParts = [...pdfPart, { text: buildFitPrompt(aim, modelText) }];
   // Only the plan pass writes search terms, so only it sees the O*NET list.
   const planParts = onet ? [...parts, { text: onet.prompt }] : parts;
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
 
+  const STEADY = new Set<Part>(["scores", "benchmark", "fit"]);
   const configFor = (part: Part, schema: z.ZodType) => ({
     systemInstruction: buildSystemPrompt(mode, body.focus, part),
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
-    // Scores and the peer benchmark stay steady run to run (temperature 0, fixed seed); the
-    // writing passes vary.
-    temperature: part === "scores" || part === "benchmark" ? 0 : 0.8,
-    ...(part === "scores" || part === "benchmark" ? { seed: 7 } : {}),
+    // Scores, fit and the peer benchmark stay steady run to run (temperature 0, fixed seed);
+    // the writing passes vary.
+    temperature: STEADY.has(part) ? 0 : 0.8,
+    ...(STEADY.has(part) ? { seed: 7 } : {}),
     thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
   });
 
@@ -281,7 +275,7 @@ export async function POST(req: Request) {
   async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal) {
     const res = await ai.models.generateContent({
       model,
-      contents: [{ role: "user", parts: part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : parts }],
+      contents: [{ role: "user", parts: part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : part === "fit" ? fitParts : parts }],
       config: { ...configFor(part, schema), abortSignal: signal },
     });
     const out = schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
@@ -300,7 +294,7 @@ export async function POST(req: Request) {
       // Scores: the speed backup asks the same model again (same seed, same answer), since
       // another model scores differently. The other model only steps in after a failure (next round).
       const lead = racers[first % racers.length];
-      const order = part === "scores" || part === "benchmark" ? [lead, lead] : [lead, ...racers.filter((_, k) => k !== first % racers.length)];
+      const order = STEADY.has(part) ? [lead, lead] : [lead, ...racers.filter((_, k) => k !== first % racers.length)];
       const ctrls: AbortController[] = [];
       const errs: unknown[] = [];
       let done = false;
@@ -402,6 +396,8 @@ export async function POST(req: Request) {
     if (parsed.stretch?.action && recAsk(parsed.stretch.action)) parsed.stretch = { ...parsed.stretch, action: "", how: "" };
     if (parsed.stretch?.action && pinned(parsed.stretch.action)) parsed.stretch = { ...parsed.stretch, action: "", how: "" };
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
+    // One fit number everywhere: the steady fit pass, not the writing pass's guess.
+    if (parsed.fit) parsed.targetFit.score = parsed.fit.score;
     if ("overall" in parsed) {
       // Facts sections are rewritten, never cut: deleting a school's description leaves a hole.
       const facts = li ? li.education : factText;

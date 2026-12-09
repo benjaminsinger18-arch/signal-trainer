@@ -7,6 +7,7 @@ export type HistoryEntry = {
   at: string;
   target: string;
   score: number;
+  raw?: number; // before the fit scaling
   pillars: Record<string, number>;
   craft?: number;
   checks: Record<string, "good" | "ok" | "bad">;
@@ -31,6 +32,7 @@ export function saveGrade(mode: Mode, g: Grade, target: string) {
       at: new Date().toISOString(),
       target,
       score: g.overall.score,
+      raw: g.overall.raw,
       pillars: Object.fromEntries(PILLARS[mode].map((p) => [p.key, pillarOf(g, p.key).score])),
       craft: g.craft?.score,
       checks: Object.fromEntries((g.craft?.checks ?? []).map((c) => [c.label, c.status])),
