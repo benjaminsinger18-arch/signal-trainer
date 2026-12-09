@@ -2,7 +2,7 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
-import { peerBlock, peerProfile, readStage, yearsOut } from "@/lib/stage";
+import { peerBlock, peerProfile, yearsOut } from "@/lib/stage";
 import { marketFor, socFor } from "@/lib/markets";
 import { applyLocation, locationBar } from "@/lib/location";
 import { nicheBlock } from "@/lib/niches";
@@ -11,7 +11,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, CHECKS_WEIGHT, SKILLS_SHARE, VERIFIED_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitScore, letter } from "@/lib/pillars";
+import { A_GRADE, CHECKS_WEIGHT, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitScore, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import { factLines, parseResume } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
@@ -172,8 +172,6 @@ export async function POST(req: Request) {
   }
 
   const mode = body.mode;
-  const verified = body.images?.verified;
-  const verifs = body.images?.verifs;
   const calls = partsFor(mode, body.focus);
 
   // Photo and banner: fetch what the bookmarklet pointed at, or use the screenshot. "none"
@@ -566,34 +564,6 @@ export async function POST(req: Request) {
       const f = pillarOf(parsed, "findability");
       const cov = (100 * parsed.keywordMap.filter((k) => k.in.length).length) / parsed.keywordMap.length;
       f.score = Math.round(f.score * (1 - SKILLS_SHARE) + cov * SKILLS_SHARE);
-    }
-    // LinkedIn: the verified badge is a fixed share of Credibility. Unknown (pasted text) counts neither way.
-    if ("overall" in parsed && mode === "linkedin" && typeof verified === "boolean") {
-      const c = pillarOf(parsed, "credibility");
-      c.score = Math.round(c.score * (1 - VERIFIED_SHARE) + (verified ? 100 : 0) * VERIFIED_SHARE);
-      const have = verifs;
-      if (typeof have === "string") {
-        // Every verification he can get: ID always, workplace with a current role, school while a student or once verified.
-        const can = [
-          { k: "i", name: "Identity" },
-          ...(/\bPresent\b/i.test(plain) || have.includes("w") ? [{ k: "w", name: "Workplace" }] : []),
-          ...(/^(College|Incoming)/.test(readStage(plain).label) || have.includes("e") ? [{ k: "e", name: "School" }] : []),
-        ];
-        const got = can.filter((v) => have.includes(v.k));
-        const missing = can.filter((v) => !have.includes(v.k)).map((v) => v.name);
-        parsed.craft?.checks.push({
-          label: "Verifications",
-          value: `${got.length}/${can.length}`,
-          status: missing.length === 0 ? "good" : got.length ? "ok" : "bad",
-          tip: missing.length ? `Missing: ${missing.join(", ")}. Edit profile → Verifications.` : "All you can get.",
-        });
-      } else {
-        parsed.craft?.checks.push(
-          verified
-            ? { label: "Verified", value: "Yes", status: "good", tip: "Counts toward Credibility." }
-            : { label: "Verified", value: "No", status: "bad", tip: "Verify with a work email or ID: Edit profile → Verifications. Counts toward Credibility." }
-        );
-      }
     }
     if ("overall" in parsed) {
       scoreOverall(parsed, mode);

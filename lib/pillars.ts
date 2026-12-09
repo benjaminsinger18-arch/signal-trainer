@@ -60,7 +60,7 @@ export const LINKEDIN_PILLARS = [
     name: "Credibility",
     weight: 10,
     short: "Others vouch for you.",
-    what: "Proof that comes from other people. Named employers and schools, honors, certifications, recommendations, LinkedIn verification.",
+    what: "Proof that comes from other people. Named employers and schools, honors, certifications, recommendations.",
   },
   {
     key: "story",
@@ -80,8 +80,6 @@ export const PILLARS: Record<Mode, readonly PillarDef[]> = { resume: RESUME_PILL
 export const CHECKS_WEIGHT = 20;
 // LinkedIn: share of Findability that is search-term coverage on his profile.
 export const SKILLS_SHARE = 0.2;
-// LinkedIn: share of Credibility that is the verified badge, when the bookmarklet can see it.
-export const VERIFIED_SHARE = 0.1;
 
 
 // Profile signals the server reads off the copied page (lib/linkedin.ts: detectSignals).

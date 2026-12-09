@@ -20,11 +20,6 @@ d.style.cssText="position:fixed;z-index:2147483647;top:16px;right:16px;backgroun
 d.textContent="Signal Trainer: reading your profile...";
 document.body.appendChild(d);
 const w=ms=>new Promise(r=>setTimeout(r,ms));
-let vs="",vk=0;
-const vt=document.querySelector('main a[componentkey^="ProfileVerificationTriggerRef"],main button[componentkey^="ProfileVerificationTriggerRef"]');
-if(vt){try{vt.click();let L=[];for(let i=0;i<12&&!L.length;i++){await w(250);L=document.body.innerText.match(/Verified using[^\\n]*/g)||[]}
-for(const l of L)vs+=/government|identity|passport|driver|CLEAR|Persona/i.test(l)?"i":/education|school|student/i.test(l)?"e":"w";vk=L.length?1:-1;
-const dn=[...document.querySelectorAll("button")].find(b=>/^\\s*Done\\s*$/.test(b.innerText||""));if(dn)dn.click();else document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));await w(800)}catch(e){}}
 let el=document.scrollingElement||document.documentElement;
 for(const e of document.querySelectorAll("main,body>div,body>div>div")){if(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight-e.clientHeight>el.scrollHeight-el.clientHeight)el=e}
 let last=-1;
@@ -42,8 +37,6 @@ const ghost=[...m.querySelectorAll("img")].some(i=>/ghost/i.test((i.className||"
 let x="";
 if(ph)x="&photo="+encodeURIComponent(ph)+"&banner="+(bn?encodeURIComponent(bn):"none");
 else if(ghost)x="&photo=none"+(bn?"&banner="+encodeURIComponent(bn):"");
-x+="&verified="+(m.querySelector('[componentkey^="ProfileVerificationTriggerRef"],svg[aria-label*="verifications" i]')?1:0);
-if(vt&&vk)x+="&verifs="+(vk>0?vs:"-");
 const U=O+"/#${HASH_KEY}="+encodeURIComponent(t)+x+"&v=${BOOKMARKLET_VERSION}";
 d.textContent="Signal Trainer: opening...";
 location.href=U;
@@ -56,8 +49,7 @@ export function bookmarkletHref(origin: string) {
 
 // What the bookmarklet found for each image: an address, "none" (it can tell there isn't
 // one), or nothing (it couldn't tell, so the check is skipped).
-// verifs: one letter per LinkedIn verification found: i = identity, w = workplace, e = school. Empty = none.
-export type ProfileImages = { photo?: string; banner?: string; verified?: boolean; verifs?: string };
+export type ProfileImages = { photo?: string; banner?: string };
 export type FromBookmarklet = { text: string; images: ProfileImages; outdated: boolean };
 
 // Read and clear #linkedin=...&photo=...&banner=... so a reload doesn't regrade.
@@ -77,8 +69,6 @@ export function takeProfileFromHash(): FromBookmarklet | null {
     for (const f of fields) {
       const [k, v] = f.split("=");
       if ((k === "photo" || k === "banner") && v) images[k] = v === "none" ? "none" : decodeURIComponent(v);
-      if (k === "verified") images.verified = v === "1";
-      if (k === "verifs" && /^(-|[iwe]{1,6})$/.test(v ?? "")) images.verifs = v === "-" ? "" : v;
       if (k === "v") version = Number(v) || 1;
     }
   } catch {
