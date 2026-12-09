@@ -39,21 +39,15 @@ import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrad
 
 
 const TITLE: Record<Mode, string> = { resume: "Grade your resume.", linkedin: "Grade your LinkedIn." };
-const SUB: Record<Mode, string> = {
-  resume: "Scored like a recruiter would.",
-  linkedin: "Scored the way recruiters find you.",
-};
 
-const COPY: Record<Mode, { label: string; placeholder: string; hint: string }> = {
+const COPY: Record<Mode, { label: string; placeholder: string }> = {
   resume: {
     label: "Resume",
     placeholder: "Paste it.",
-    hint: "Or drop a PDF or .docx",
   },
   linkedin: {
     label: "LinkedIn",
     placeholder: "Cmd+A, Cmd+C on your profile, paste here.",
-    hint: "Or Resources → Save to PDF, drop it here",
   },
 };
 
@@ -444,7 +438,6 @@ export default function Home() {
               <br />
               Then fix it.
             </h1>
-            <p className="max-w-xl text-lg text-muted-foreground">{SUB[mode]}</p>
           </div>
           <div className="flex flex-col gap-3">
             <HowGraded mode={mode} />
@@ -535,8 +528,7 @@ export default function Home() {
                     rows={10}
                     className="w-full resize-y rounded-t-lg lg:min-h-0 lg:flex-1 lg:resize-none bg-transparent p-4 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none"
                   />
-                  <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-sm text-muted-foreground">
-                    <span>{COPY[mode].hint}</span>
+                  <div className="flex items-center justify-end gap-3 border-t border-border px-4 py-2 text-sm text-muted-foreground">
                     <button
                       type="button"
                       onClick={() => inputRef.current?.click()}
