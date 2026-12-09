@@ -1,8 +1,9 @@
 // Usage: node run.mjs <baseUrl> [caseFilter]
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 const base = process.argv[2];
 const only = process.argv[3];
-const dir = new URL(".", import.meta.url).pathname;
+const dir = fileURLToPath(new URL(".", import.meta.url));
 const P = { finance: "a financial services firm", bigtech: "a large tech company", startups: "a venture-backed startup", consumer: "a consumer or retail company", healthcare: "a healthcare or life sciences company" };
 const cases = [
   ["swe_resume", "resume", "bigtech", "Backend Engineering"],
