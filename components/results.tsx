@@ -392,7 +392,7 @@ export function Results({
         </Section>
       )}
       {grade.startHere?.length > 0 && (
-        <Section title="Start here" note="Biggest gains first">
+        <Section title="Start here">
           <ol className="space-y-6">
             {grade.startHere.map((s, i) => (
               <li key={i} className="grid grid-cols-[28px_1fr] gap-3">
