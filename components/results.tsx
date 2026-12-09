@@ -2,7 +2,7 @@
 
 import {
   ArrowRight, CircleCheck, Eye, Flag, IdCard, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
-  Target, Trophy, type LucideIcon,
+  Crosshair, Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
 import { CopyButton } from "./copy-button";
@@ -14,6 +14,7 @@ import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib
 import type { Place } from "@/lib/linkedin";
 import { GradeLine, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
 import { quipFor, rankFor } from "@/lib/quips";
+import { inkOf } from "@/lib/ink";
 
 const PLACES: { key: Place; label: string }[] = [
   { key: "headline", label: "Headline" },
@@ -318,20 +319,29 @@ export function Results({
         <div className="min-w-0 flex-1 space-y-5">
           <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
-            {PILLARS.map((p) => (
-              <div key={p.key} className="grid grid-cols-[96px_1fr_32px] items-center gap-3 text-sm">
-                <dt className="text-muted-foreground">{p.name}</dt>
-                <dd>
-                  <ScoreBar score={pillarOf(grade, p.key).score} />
-                </dd>
-                <dd className="text-right">
-                  <Score value={pillarOf(grade, p.key).score} />
-                </dd>
-              </div>
-            ))}
+            {PILLARS.map((p) => {
+              const { color, icon: Icon } = inkOf(p.key);
+              return (
+                <div key={p.key} className="grid grid-cols-[120px_1fr_32px] items-center gap-3 text-sm">
+                  <dt className="flex items-center gap-2 text-muted-foreground">
+                    <Icon className="size-4 shrink-0" style={{ color }} aria-hidden />
+                    {p.name}
+                  </dt>
+                  <dd>
+                    <ScoreBar score={pillarOf(grade, p.key).score} />
+                  </dd>
+                  <dd className="text-right">
+                    <Score value={pillarOf(grade, p.key).score} />
+                  </dd>
+                </div>
+              );
+            })}
             {grade.fit && (
-              <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3 text-sm">
-                <dt className="text-muted-foreground">Fit</dt>
+              <div className="grid grid-cols-[120px_1fr_32px] items-center gap-3 text-sm">
+                <dt className="flex items-center gap-2 text-muted-foreground">
+                  <Crosshair className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  Fit
+                </dt>
                 <dd>
                   <ScoreBar score={grade.fit.score} />
                 </dd>

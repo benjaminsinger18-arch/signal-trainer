@@ -148,6 +148,11 @@
   --input: #d0d5dd;
   --ring: #101828;
   --pen: #d92d20;
+  --ink-blue: #2e6be6;
+  --ink-violet: #7a4fe0;
+  --ink-teal: #00927e;
+  --ink-amber: #c77a0a;
+  --ink-pink: #d6407f;
   --pass: #067647;
   --warn: #b54708;
 }
