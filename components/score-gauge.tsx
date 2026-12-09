@@ -67,11 +67,11 @@ export function SignalMeter({ score, className = "" }: { score: number; classNam
 }
 
 // Under the signal: letter bottom left, number bottom right, same size, stoplight color.
-export function GradeLine({ grade, score }: { grade: string; score: number }) {
-  const cls = "text-5xl font-bold leading-none tracking-tight tabular-nums sm:text-6xl";
+export function GradeLine({ grade, score, className = "mx-auto w-52 sm:w-60", size = "text-5xl sm:text-6xl" }: { grade: string; score: number; className?: string; size?: string }) {
+  const cls = `${size} font-bold leading-none tracking-tight tabular-nums`;
   const color = scoreColor(score);
   return (
-    <div className="mx-auto flex w-52 items-center justify-between sm:w-60" style={{ color }} aria-label={`Grade ${grade}, ${score} out of 100`}>
+    <div className={`flex items-center justify-between ${className}`} style={{ color }} aria-label={`Grade ${grade}, ${score} out of 100`}>
       <motion.span
         className={cls}
         initial={{ opacity: 0, scale: 0.8 }}

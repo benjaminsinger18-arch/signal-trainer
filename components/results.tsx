@@ -343,7 +343,7 @@ export function Results({
           <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{rankFor(grade.overall.score)}</p>
           <p className="text-balance text-center text-2xl font-bold leading-tight tracking-tight">{quipFor(grade.overall.score)}</p>
           <SignalMeter score={grade.overall.score} className="w-full" />
-          <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
+          <GradeLine grade={grade.overall.grade} score={grade.overall.score} className="w-full" size="text-5xl" />
         </div>
         <div className="min-w-0 space-y-5">
           <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{grade.overall.verdict}</p>
