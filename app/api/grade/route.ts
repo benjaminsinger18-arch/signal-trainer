@@ -402,6 +402,8 @@ export async function POST(req: Request) {
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
     // One fit number everywhere: the steady fit pass, not the writing pass's guess.
     if (parsed.fit) parsed.targetFit.score = parsed.fit.score;
+    // A retarget rescales in the browser: send this place's bar with it.
+    if (!("overall" in parsed)) parsed.location = bar;
     if ("overall" in parsed) {
       // Facts sections are rewritten, never cut: deleting a school's description leaves a hole.
       const facts = li ? li.education : factText;

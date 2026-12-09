@@ -193,13 +193,18 @@ export function fitScore(raw: number, fit: number) {
 }
 
 // A re-aim brings a new fit: rescale the grade from its unscaled score (server and browser).
-type Scaled = { overall: { score: number; grade: string; raw?: number } };
-export function withFit<G extends Scaled, T extends { fit?: { score: number } }>(g: G, t: T): G {
+type Bar = { factor: number; points: number } | null;
+type Scaled = { overall: { score: number; grade: string; raw?: number; location?: Bar } };
+export function withFit<G extends Scaled, T extends { fit?: { score: number }; location?: Bar }>(g: G, t: T): G {
   const merged = { ...g, ...t } as G;
   if (!t.fit) return merged;
   const raw = g.overall.raw ?? g.overall.score;
-  const score = fitScore(raw, t.fit.score);
-  return { ...merged, overall: { ...g.overall, raw, score, grade: letter(score) } };
+  const fitted = fitScore(raw, t.fit.score);
+  // The place's bar comes with the retarget; an older response without one keeps the last grade's.
+  const bar = t.location !== undefined ? t.location : g.overall.location ?? null;
+  const score = bar ? Math.max(0, Math.min(100, Math.round(fitted * bar.factor))) : fitted;
+  const location = bar ? { ...bar, points: score - fitted } : null;
+  return { ...merged, overall: { ...g.overall, raw, score, grade: letter(score), location } };
 }
 
 // Rule checks whose verdict is a judgment on text, not a count. The model may dispute one

@@ -13,7 +13,7 @@ import type { HistoryEntry } from "@/lib/history";
 import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { Place } from "@/lib/linkedin";
 import { GradeLine, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
-import { quipFor } from "@/lib/quips";
+import { quipFor, rankFor } from "@/lib/quips";
 
 const PLACES: { key: Place; label: string }[] = [
   { key: "headline", label: "Headline" },
@@ -310,6 +310,7 @@ export function Results({
       {/* Verdict */}
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
         <div className="w-64 shrink-0 space-y-3 self-center sm:w-72 sm:self-auto">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{rankFor(grade.overall.score)}</p>
           <p className="text-balance text-center text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{quipFor(grade.overall.score)}</p>
           <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56" />
           <GradeLine grade={grade.overall.grade} score={grade.overall.score} />

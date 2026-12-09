@@ -1,3 +1,4 @@
+import type { LocationBar } from "@/lib/location";
 import { z } from "zod";
 import { LINKEDIN_PILLARS, RESUME_PILLARS, type LinkedInPillar, type Mode, type ResumePillar } from "./pillars";
 import type { KeywordHit } from "./linkedin";
@@ -234,7 +235,7 @@ type LinkedInServer = { keywordMap: KeywordHit[] };
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };
 export type Grade = ResumeGrade | LinkedInGrade;
-export type TargetGrade = z.infer<typeof targetSchema> & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>> & { fit?: Fit };
+export type TargetGrade = z.infer<typeof targetSchema> & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>> & { fit?: Fit; location?: LocationBar | null };
 export type PillarKey = ResumePillar | LinkedInPillar;
 
 export const requestSchema = z

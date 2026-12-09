@@ -2,7 +2,7 @@
 
 Read this first. Do every item; tick them off here (or delete this file) when shipped. Usual rules apply (CLAUDE.md): push main, merge into `redesign`, test end to end in the browser, check the deploy, log in the Obsidian note `Projects/Signal Trainer.md`.
 
-## 1. Target fit must move the grade (BIG, started, nothing shipped)
+## ✅ 1. Target fit must move the grade (BIG, started, nothing shipped)
 Recruiters want a resume/LinkedIn tailored to one industry and job. A strong but irrelevant profile must be knocked down hard.
 
 Baseline on live (2026-12-08, `scripts/fit-test/run.mjs`):
@@ -21,27 +21,27 @@ Planned fix:
 - Show a "Fit" row with the results bars and in "How it's graded".
 - Test: `node scripts/fit-test/run.mjs <baseUrl>` (fictional profiles). Matched targets should stay about where they are; mismatched ones should drop a lot (strong profile at fit 45 → about half).
 
-## 2. Remove "Re-aim"
+## ✅ 2. Remove "Re-aim"
 Changing the target or job re-grades automatically. No re-aim button.
 
-## 3. Sharper niches + location
+## ✅ 3. Sharper niches + location
 - Still too general: dig into specific industry/job niches so the grading is specific to each one.
 - Grade slightly differently by location. Research which industries are more competitive in which areas (e.g. finance in NYC, tech in the Bay Area) and use it.
 
-## 4. Wifi signal: blue, like a computer's wifi icon
+## ✅ 4. Wifi signal: blue, like a computer's wifi icon
 - Reference: the macOS menu-bar wifi icon: a white wifi symbol on a solid blue circle. Blue and white.
 - Make the signal blue, both on the results and in the tab icon (app/icon.svg, app/apple-icon.png): strong blue at the top, fading to weak blue at the bottom.
 - The signal fades in vibrancy as the score gets weaker.
 - Color by score in 5 bands of 20, like a stoplight from green to red (not just green and red).
 
-## 5. Ranking quips
+## ✅ 5. Ranking quips
 - Overall ranking names in signal (wifi/data) language: high signal = A range, "getting strong" = B range, and so on.
 - 10 fun quips, one per band (e.g. the worst: "might as well be on Mars"; 20-30: "you're not camping"). Use a dedicated creative sub-agent just to come up with the 10 quips.
 
-## 6. Results header layout
+## ✅ 6. Results header layout
 - Quip on top of the signal, and bigger.
 - Under the signal: letter grade bottom left, number score bottom right, evenly spaced, the same size as each other. The score is larger than it is now.
 
-## 7. "How it's graded" donut
+## ✅ 7. "How it's graded" donut
 - "Pillars 80%" doesn't add up for readers. Drop the Pillars/Checks headers; list every item so they visibly sum to 100%.
 - Give checks their own color scheme: at least 10 slightly different colors. The current check greens are too close to Hook's teal.
