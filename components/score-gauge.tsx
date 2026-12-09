@@ -3,10 +3,11 @@
 import { motion } from "motion/react";
 import { CountUp } from "./count-up";
 
+// Stoplight in 5 bands of 20: green, lime, yellow, orange, red. Used for numbers, bars and the grade.
+const STOPLIGHT = ["#d92d20", "#e04f16", "#ca8504", "#4d7c0f", "#067647"] as const;
+export const scoreBand = (score: number) => Math.max(0, Math.min(4, Math.floor(score / 20)));
 export function scoreColor(score: number) {
-  if (score >= 70) return "var(--pass)";
-  if (score >= 40) return "var(--warn)";
-  return "var(--pen)";
+  return STOPLIGHT[scoreBand(score)];
 }
 
 // How many of the 4 wifi arcs a score lights (the dot is always on).
@@ -14,12 +15,15 @@ export function signalBars(score: number) {
   return score >= 85 ? 4 : score >= 70 ? 3 : score >= 50 ? 2 : score >= 30 ? 1 : 0;
 }
 
-// Dark at the bottom, light at the top, in the score's hue (same look as the tab icon).
-const SIGNAL_INK = {
-  pass: ["#14532d", "#4ade80"],
-  warn: ["#7c2d12", "#fb923c"],
-  pen: ["#7f1d1d", "#f87171"],
-} as const;
+// The signal is blue, like the macOS wifi icon: strong blue at the top, weak blue at the bottom.
+// Weaker scores (same 5 bands) wash out the blue. [bottom, top]
+const SIGNAL_BLUE = [
+  ["#b9c3ce", "#8a9bb0"],
+  ["#aec3dc", "#6f8fb8"],
+  ["#a4c4ea", "#4f86c9"],
+  ["#97c3f5", "#2a7fe0"],
+  ["#8cc2ff", "#0a6cff"],
+] as const;
 
 const CX = 100;
 const CY = 156;
@@ -32,13 +36,13 @@ const arcPath = (r: number) => {
 // The main attraction: a wifi signal. Better score, more bars.
 export function SignalMeter({ score, className = "" }: { score: number; className?: string }) {
   const bars = signalBars(score);
-  const [dark, light] = SIGNAL_INK[score >= 70 ? "pass" : score >= 40 ? "warn" : "pen"];
+  const [weak, strong] = SIGNAL_BLUE[scoreBand(score)];
   return (
     <svg viewBox="-10 -2 220 172" className={className} role="img" aria-label={`Signal: ${bars} of 4 bars`}>
       <defs>
         <linearGradient id="signal-ink" x1="0" y1={CY} x2="0" y2={CY - RADII[3]} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={dark} />
-          <stop offset="1" stopColor={light} />
+          <stop offset="0" stopColor={weak} />
+          <stop offset="1" stopColor={strong} />
         </linearGradient>
       </defs>
       {RADII.map((r) => (
@@ -57,40 +61,26 @@ export function SignalMeter({ score, className = "" }: { score: number; classNam
           transition={{ delay: 0.25 + i * 0.18, duration: 0.35, ease: "easeOut" }}
         />
       ))}
-      <motion.circle cx={CX} cy={CY - 2} r={13} fill={dark} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ duration: 0.25 }} style={{ transformOrigin: `${CX}px ${CY - 2}px` }} />
+      <motion.circle cx={CX} cy={CY - 2} r={13} fill={weak} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ duration: 0.25 }} style={{ transformOrigin: `${CX}px ${CY - 2}px` }} />
     </svg>
   );
 }
 
-// A letter grade written in red pen, circled by hand. "sm" sits beside the signal.
-export function GradeMark({ grade, score, size = "lg" }: { grade: string; score: number; size?: "sm" | "lg" }) {
-  const sm = size === "sm";
+// Under the signal: letter bottom left, number bottom right, same size, stoplight color.
+export function GradeLine({ grade, score }: { grade: string; score: number }) {
+  const cls = "text-5xl font-bold leading-none tracking-tight tabular-nums sm:text-6xl";
+  const color = scoreColor(score);
   return (
-    <div
-      className={`relative inline-flex shrink-0 items-center justify-center ${sm ? "size-20" : "size-36 sm:size-44"}`}
-      aria-label={`Grade ${grade}, ${score} out of 100`}
-    >
-      <svg viewBox="0 0 200 200" className="absolute inset-0 size-full text-pen" aria-hidden>
-        <motion.path
-          d="M100 18 C 150 14, 186 52, 182 102 C 178 152, 140 186, 94 182 C 46 178, 14 142, 18 96 C 22 54, 58 22, 112 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="5"
-          strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
-        />
-      </svg>
+    <div className="mx-auto flex w-52 items-center justify-between sm:w-60" style={{ color }} aria-label={`Grade ${grade}, ${score} out of 100`}>
       <motion.span
-        initial={{ opacity: 0, scale: 0.8, rotate: -8 }}
-        animate={{ opacity: 1, scale: 1, rotate: -6 }}
+        className={cls}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.5, duration: 0.35 }}
-        className={`font-hand font-bold leading-none text-pen ${sm ? "text-4xl" : "text-7xl sm:text-8xl"}`}
       >
         {grade}
       </motion.span>
-      <CountUp to={score} delay={0.4} className={`absolute font-hand font-semibold text-pen ${sm ? "-bottom-2 -right-3 text-xl" : "-bottom-1 right-1 text-2xl"}`} />
+      <CountUp to={score} delay={0.4} className={cls} />
     </div>
   );
 }
