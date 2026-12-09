@@ -65,7 +65,7 @@ export function PhotoInput({
       ) : (
         <>
           <span className="text-muted-foreground">
-            <span className="font-medium text-foreground">Photo &amp; banner</span> (screenshot of your profile top)
+            <span className="font-medium text-foreground">Photo &amp; banner</span>
           </span>
           <button
             type="button"

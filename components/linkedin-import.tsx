@@ -98,7 +98,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
             placeholder="linkedin.com/in/you"
             aria-label="Your LinkedIn link"
             aria-invalid={bad}
-            className={`min-h-10 w-full min-w-0 rounded-md border bg-transparent px-2.5 text-sm outline-none focus:border-foreground ${bad ? "border-destructive" : "border-input"}`}
+            className={`min-h-10 w-full min-w-0 rounded-md border bg-transparent px-2.5 text-sm outline-none focus:border-foreground ${bad ? "border-pen" : "border-input"}`}
           />
           <button
             type="submit"
