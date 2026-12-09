@@ -168,6 +168,45 @@ export const MIN_GAIN = 2;
 // points at real problems and the bigger next goal.
 export const A_GRADE = 90;
 
+// Letter for an overall score. Each ten splits 0-3.99 minus, 4-6.99 plain, 7-9.99 plus:
+// 90-93.99 A-, 94-96.99 A, 97-100 A+. Below 60 the letters keep going, 10 points each:
+// F 50s, G 40s, H 30s, I 20s, J 10s, K under 10.
+export function letter(score: number) {
+  const s = Math.max(0, Math.min(100, score));
+  if (s >= 97) return "A+";
+  const tens = Math.min(9, Math.floor(s / 10));
+  const base = tens >= 6 ? "DCBA"[tens - 6] : "KJIHGF"[tens];
+  const ones = s - tens * 10;
+  return base + (ones >= 7 ? "+" : ones >= 4 ? "" : "-");
+}
+
+// Target fit scales the whole grade: a strong profile aimed at the wrong job is a weak
+// application. Full credit at FIT_FULL+, FIT_STEP% off per point below, never under FIT_FLOOR.
+export const FIT_FULL = 90;
+export const FIT_STEP = 1.2;
+export const FIT_FLOOR = 0.35;
+export function fitFactor(fit: number) {
+  return Math.max(FIT_FLOOR, Math.min(1, 1 - ((FIT_FULL - fit) * FIT_STEP) / 100));
+}
+export function fitScore(raw: number, fit: number) {
+  return Math.round(raw * fitFactor(fit));
+}
+
+// A re-aim brings a new fit: rescale the grade from its unscaled score (server and browser).
+type Bar = { factor: number; points: number } | null;
+type Scaled = { overall: { score: number; grade: string; raw?: number; location?: Bar } };
+export function withFit<G extends Scaled, T extends { fit?: { score: number }; location?: Bar }>(g: G, t: T): G {
+  const merged = { ...g, ...t } as G;
+  if (!t.fit) return merged;
+  const raw = g.overall.raw ?? g.overall.score;
+  const fitted = fitScore(raw, t.fit.score);
+  // The place's bar comes with the retarget; an older response without one keeps the last grade's.
+  const bar = t.location !== undefined ? t.location : g.overall.location ?? null;
+  const score = bar ? Math.max(0, Math.min(100, Math.round(fitted * bar.factor))) : fitted;
+  const location = bar ? { ...bar, points: score - fitted } : null;
+  return { ...merged, overall: { ...g.overall, raw, score, grade: letter(score), location } };
+}
+
 // Rule checks whose verdict is a judgment on text, not a count. The model may dispute one
 // with a quote from the profile; an accepted dispute stops scoring that check.
 export const DISPUTABLE = ["Custom URL", "Headline", "Above the fold", "Voice", "Buzzwords", "Weak phrases", "Action verbs", "Numbers", "Bullet length", "Structure"] as const;

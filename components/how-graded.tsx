@@ -3,18 +3,29 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
-import { CHECKS, CHECKS_WEIGHT, PILLARS, checkShare, type Mode } from "@/lib/pillars";
+import { CHECKS, FIT_FLOOR, FIT_FULL, FIT_STEP, PILLARS, checkShare, type Mode } from "@/lib/pillars";
+import { roundToTotal } from "@/lib/round100";
 import { inkOf } from "@/lib/ink";
 
-// One slice of the grade: a pillar or a rule check.
-type Slice = { id: string; name: string; share: number; color: string };
+const FIT_TIP = `Grade × fit. ${FIT_FULL}+: ×1. −${FIT_STEP}% per point under ${FIT_FULL}. Floor ×${FIT_FLOOR}.`;
+
+// Checks get their own olive family, far from every pillar ink (the old check
+// greens sat next to Hook's teal). Dark and light alternate so neighbors stay apart.
+const CHECK_INK = [
+  "#4d5b16", "#8a9a3a", "#55641a", "#8c9c33", "#58681e", "#93a53a", "#5f6e1f", "#9fae45",
+  "#667524", "#a9b84f", "#6b7a24", "#adbb5c", "#738331", "#b8c46a", "#7f8f2c", "#c3cc7e",
+];
+
+// One part of the grade: a pillar or a rule check. To add a part, push one more
+// Item into `parts` below; rounding, slices and rows follow.
+type Item = { id: string; name: string; tip: string; share: number; color: string };
 
 const C = 120; // center
 const R_OUT = 104;
 const R_IN = 66;
 
 function pct(n: number) {
-  return `${Math.round(n * 10) / 10}%`;
+  return `${n}%`;
 }
 
 function point(r: number, a: number) {
@@ -45,21 +56,18 @@ export function HowGraded({ mode }: { mode: Mode }) {
   const [active, setActive] = useState<string | null>(null);
   const ref = useRef<HTMLDetailsElement>(null);
 
-  const pillars = PILLARS[mode];
-  const checks = CHECKS[mode].map((c) => ({ ...c, share: checkShare(mode, c) }));
-  const slices: Slice[] = [
-    ...pillars.map((p) => ({ id: p.key, name: p.name, share: p.weight, color: inkOf(p.key).color })),
-    ...checks
+  const parts: Item[] = [
+    ...PILLARS[mode].map((p) => ({ id: p.key, name: p.name, tip: p.short, share: p.weight, color: inkOf(p.key).color })),
+    ...CHECKS[mode]
       .filter((c) => !c.penalty)
-      .map((c, i) => ({
-        id: c.label,
-        name: c.label,
-        share: c.share,
-        // One hue for all checks (the app's pass green), two alternating steps so neighbors stay apart.
-        color: i % 2 ? "#3fae7a" : "#067647",
-      })),
+      .map((c, i) => ({ id: c.label, name: c.label, tip: c.what, share: checkShare(mode, c), color: CHECK_INK[i % CHECK_INK.length] })),
   ];
-  const pillarTotal = pillars.reduce((s, p) => s + p.weight, 0);
+  // Tenths that add up to exactly 100 (whole numbers would round small checks to 0).
+  const tenths = roundToTotal(parts.map((p) => p.share * 10), 1000);
+  const slices = parts.map((p, i) => ({ ...p, share: tenths[i] / 10 }));
+  const penalties = CHECKS[mode]
+    .filter((c) => c.penalty)
+    .map((c) => ({ id: c.label, name: c.label, tip: c.what, share: Math.round(checkShare(mode, c) * 10) / 10 }));
 
   // Angles, clockwise from 12 o'clock.
   let at = 0;
@@ -118,7 +126,7 @@ export function HowGraded({ mode }: { mode: Mode }) {
             viewBox="0 0 240 240"
             className="size-72 shrink-0 overflow-visible"
             role="img"
-            aria-label={`Pillars ${pct(pillarTotal)}, checks ${pct(CHECKS_WEIGHT)}`}
+            aria-label={slices.map((s) => `${s.name} ${pct(s.share)}`).join(", ")}
             onMouseLeave={() => setActive(null)}
           >
             {placed.map((s) => {
@@ -139,52 +147,40 @@ export function HowGraded({ mode }: { mode: Mode }) {
                 />
               );
             })}
-            {shown && (
-              <>
-                <text x={C} y={C - 10} textAnchor="middle" className="fill-muted-foreground text-[12px]">
-                  {shown.name}
-                </text>
-                <text x={C} y={C + 20} textAnchor="middle" className="fill-foreground text-[30px] font-semibold tabular-nums">
-                  {pct(shown.share)}
-                </text>
-              </>
-            )}
+            <text x={C} y={C - 10} textAnchor="middle" className="fill-muted-foreground text-[12px]">
+              {shown ? shown.name : "Total"}
+            </text>
+            <text x={C} y={C + 20} textAnchor="middle" className="fill-foreground text-[30px] font-semibold tabular-nums">
+              {pct(shown ? shown.share : 100)}
+            </text>
           </svg>
 
           <div className="w-full min-w-0 flex-1">
-            <h3 className="mb-1 flex items-baseline justify-between px-1.5 text-sm font-semibold">
-              Pillars <span className="tabular-nums text-muted-foreground">{pct(pillarTotal)}</span>
-            </h3>
-            <ul className="text-sm" onMouseLeave={() => setActive(null)}>
-              {pillars.map((p) => {
-                const { icon: Icon, color } = inkOf(p.key);
-                return row(p.key, p.name, p.short, <Icon className="size-4 shrink-0" style={{ color }} aria-hidden />, pct(p.weight));
-              })}
+            <ul className="gap-x-4 text-sm sm:columns-2 [&>li]:break-inside-avoid" onMouseLeave={() => setActive(null)}>
+              {slices.map((s) => {
+                  const pillar = PILLARS[mode].some((p) => p.key === s.id);
+                  const Icon = pillar ? inkOf(s.id).icon : null;
+                  return row(s.id, s.name, s.tip, Icon ? <Icon className="size-4 shrink-0" style={{ color: s.color }} aria-hidden /> : <span className="size-2.5 shrink-0 rounded-full" style={{ background: s.color }} aria-hidden />, pct(s.share));
+                }
+              )}
             </ul>
+            <div className="mt-1 flex items-baseline justify-between border-t border-border px-1.5 pt-1.5 text-sm font-semibold">
+              Total <span className="tabular-nums">{pct(100)}</span>
+            </div>
+            {penalties.length > 0 && (
+              <ul className="mt-1 gap-x-4 text-sm sm:columns-2" onMouseLeave={() => setActive(null)}>
+                {penalties.map((c) =>
+                  row(c.id, c.name, c.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: "var(--pen)" }} aria-hidden />, `−${pct(c.share)}`, true)
+                )}
+              </ul>
+            )}
           </div>
         </div>
 
-        <div>
-          <h3 className="mb-1 flex items-baseline justify-between px-1.5 text-sm font-semibold">
-            Checks <span className="tabular-nums text-muted-foreground">{pct(CHECKS_WEIGHT)}</span>
-          </h3>
-          <ul className="grid gap-x-4 text-sm sm:grid-cols-2 lg:grid-cols-3" onMouseLeave={() => setActive(null)}>
-            {checks.map((c) =>
-              row(
-                c.label,
-                c.label,
-                c.what,
-                <span
-                  className="size-2.5 shrink-0 rounded-sm"
-                  style={{ background: c.penalty ? "var(--pen)" : placed.find((x) => x.id === c.label)?.color }}
-                  aria-hidden
-                />,
-                `${c.penalty ? "−" : ""}${pct(c.share)}`,
-                c.penalty
-              )
-            )}
-          </ul>
-        </div>
+        {/* Fit: not a slice. It scales the whole grade. */}
+        <ul className="text-sm" onMouseLeave={() => setActive(null)}>
+          {row("fit", "Fit", FIT_TIP, <span className="size-2.5 shrink-0 rounded-sm border border-foreground" aria-hidden />, `×${FIT_FLOOR}–1`)}
+        </ul>
       </div>
     </details>
   );

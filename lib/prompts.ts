@@ -19,6 +19,7 @@ Rules:
 - Be specific. Every point names the exact line, section, number or employer it is about. Never generic advice like "quantify your impact" without saying which line and what number.
 - Every fix is one of three things: a rewritten line, a deletion, or an action with a deadline.
 - Aim everything at his TARGET. When he picked it from the list (industry, job, location), use his words for it and never rename, narrow or swap it: "GTM (Sales, Partnerships, Success)" covers all three, so write for the whole family, not one of them. Only when the target is free text and broad ("Finance", "Tech") grade against the most common entry-level path in it and name 2 sharper targets in targetFit.summary.
+- NICHE BAR (when given): judge against it. Tools, proof and numbers that recruiters in this niche screen for count more than generic strengths; a strong line with none of them is worth less here. Name the missing niche tools, proof or numbers in fixes, gaps and roadmap.
 - Roadmap items create new proof for the target: ship a project, cold-email a named number of people in the field, start or lead something, get a measurable result. "Update your LinkedIn" is not a roadmap item.`;
 
 // LinkedIn is graded on its own rubric. Recruiters search it, most visitors read
@@ -47,6 +48,7 @@ Rules:
 - Be specific. Every point names the exact line, section, number or employer it is about.
 - Every fix is one of three things: a rewritten line, a deletion, or an action with a deadline.
 - Aim everything at his TARGET. When he picked it from the list (industry, job, location), use his words for it and never rename, narrow or swap it: "GTM (Sales, Partnerships, Success)" covers all three, so write for the whole family, not one of them. Only when the target is free text and broad ("Finance", "Tech") grade against the most common entry-level path in it and name 2 sharper targets in targetFit.summary.
+- NICHE BAR (when given): judge against it. Tools, proof and numbers that recruiters in this niche screen for count more than generic strengths; a strong line with none of them is worth less here. Name the missing niche tools, proof or numbers in fixes, gaps and roadmap.
 - headline: copy his current headline exactly and rate it against the BAR. If it clears the bar (8+), return no options and say in problem why it works. Otherwise write up to 3 options, each 100-220 characters and each rated, that put the target function first and add proof. Never give him a title, offer or employer he doesn't hold: no "Incoming", no "Analyst" if he isn't one. A student leads with the target field and his best proof (e.g. "Finance @ [School] | Investment banking recruiting | Built a $40M DCF for a live sell-side pitch"). No emojis, no "aspiring", no "passionate".
 - aboutOpening: copy his first ~265 characters of About exactly and rate it against the BAR. If it clears the bar, leave after empty. Otherwise write a first-person opening that stands alone above the fold. Use only facts on his profile; brackets are for missing numbers, never for invented roles or activities.
 - keywords: skills a recruiter searches for this target (tools, software, methods, certifications), not job titles, functions or industries. The server checks where each one appears.
@@ -104,9 +106,24 @@ BANNER: points for a custom image tied to his target field or work (a city skyli
 fix: one concrete change in plain words ("Crop so your face fills more of the frame", "Swap the beach photo for a headshot against a plain wall"). Never comment on looks, body, age, race or anything he can't reasonably change.
 If an image wasn't given, return null for it.`;
 
-export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "scores" | "plan" | "benchmark" | "visuals" = "plan") {
+// Fit is judged alone, so profile quality can't leak into it (and it can't leak into quality).
+const fitRubric = (what: string) => `You judge one thing: how squarely this ${what} is aimed at the TARGET job. Not how good it is. A weak profile aimed exactly at the job scores high; an excellent profile aimed at another job scores low.
+FIT RUBRIC (whole numbers, use the full range):
+- 90-100: aimed at this exact job. Headline/summary, titles, experience, projects and skills point at this role and industry.
+- 75-89: same function, not tailored. The right kind of work, but generic or aimed at a nearby flavor of the role or another industry.
+- 50-74: adjacent function. Overlapping skills (e.g. data analyst for product management, sales for marketing), but the profile is built for a different role.
+- 25-49: different function. Some transferable skills, but built for another career.
+- 0-24: unrelated.
+why: max 12 words, plain, naming what points toward or away from the target.`;
+
+export function buildFitPrompt(target: string, text: string | undefined) {
+  return [target, text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.", "Return only JSON that matches the schema."].join("\n\n");
+}
+
+export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "scores" | "plan" | "benchmark" | "visuals" | "fit" = "plan") {
   const li = mode === "linkedin";
   if (part === "visuals") return VISUALS;
+  if (part === "fit") return fitRubric(li ? "LinkedIn profile" : "resume");
   // The benchmark pass needs the scale, not the feedback rules.
   if (part === "benchmark")
     return [li ? LINKEDIN_RUBRIC : RUBRIC, BENCHMARK].join("\n\n");

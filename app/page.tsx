@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import {
-  FileUp, X, RotateCw, Compass, FileText, Landmark, Briefcase, Cpu, Rocket, ShoppingBag, HeartPulse, Factory, Building2,
+  FileUp, X, Compass, FileText, Landmark, Briefcase, Cpu, Rocket, ShoppingBag, HeartPulse, Factory, Building2,
   Clapperboard, Scale, Loader2, Square, type LucideIcon,
 } from "lucide-react";
 import { TextShimmer } from "@/components/text-shimmer";
@@ -32,7 +32,9 @@ import { LinkedInImport } from "@/components/linkedin-import";
 import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
+import { withFit } from "@/lib/pillars";
 import { INDUSTRIES, LOCATIONS, targetText } from "@/lib/targets";
+import { nichesFor } from "@/lib/niches";
 import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
 
 
@@ -100,8 +102,9 @@ export default function Home() {
   // The target is picked in steps: industry, then job, then (optional) location.
   const [industry, setIndustry] = useState("");
   const [job, setJob] = useState("");
+  const [niche, setNiche] = useState("");
   const [location, setLocation] = useState("");
-  const target = targetText(industry, job);
+  const target = targetText(industry, job, niche);
   // The target starts as a guess read from the profile. Once he picks anything himself, it's his.
   const picked = useRef(false);
   // Set once a guess lands: grade right away on it. He can change the target and grade again.
@@ -129,6 +132,9 @@ export default function Home() {
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // The target a running re-grade is for, and the last one that failed (not retried on its own).
+  const aimingFor = useRef("");
+  const failedAim = useRef("");
 
   const profileText = file?.text ?? text;
   const hasProfile = Boolean(file?.pdfBase64 || profileText.trim().length > 40);
@@ -170,6 +176,7 @@ export default function Home() {
       if (!g || picked.current) return;
       setIndustry(g.industry);
       setJob(g.job);
+      setNiche("");
       setLocation(g.location ?? "");
       setAutoGrade(true);
     } catch {
@@ -181,12 +188,20 @@ export default function Home() {
   }
   const pickIndustry = (id: string) => {
     picked.current = true;
-    if (industry !== id) setJob("");
+    if (industry !== id) {
+      setJob("");
+      setNiche("");
+    }
     setIndustry(id);
   };
   const pickJob = (j: string) => {
     picked.current = true;
+    if (j !== job) setNiche("");
     setJob(j);
+  };
+  const pickNiche = (n: string) => {
+    picked.current = true;
+    setNiche(n);
   };
   const pickLocation = (l: string) => {
     picked.current = true;
@@ -229,6 +244,7 @@ export default function Home() {
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setLoading(focus);
+    aimingFor.current = `${t}|${location.trim()}`;
     setError(null);
     setErrorFix(null);
     setRun({ id: Date.now(), mode: m, focus, pdf: !o && Boolean(file?.pdfBase64), done: false });
@@ -240,6 +256,7 @@ export default function Home() {
         location: location.trim() || undefined,
         industry: industry || undefined,
         job: job.trim() || undefined,
+        niche: niche.trim() || undefined,
         text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
         pdfBase64: o ? undefined : file?.pdfBase64,
         force: opts?.force || undefined,
@@ -251,7 +268,7 @@ export default function Home() {
       let key: string | null = null;
       if (focus === "full") {
         const content = contentOf(m, body.text, body.pdfBase64);
-        key = await profileKey(["g4", m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64), body.images?.verified, body.images?.verifs]);
+        key = await profileKey(["g5", m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64), body.images?.verified, body.images?.verifs]);
       }
       const hit = key ? cachedGrade(m, key) : null;
       const res = hit
@@ -277,7 +294,7 @@ export default function Home() {
             s.previous = lastGrade(m, t);
             saveGrade(m, data as Grade, t);
             s.grade = data as Grade;
-          } else if (s.grade) s.grade = { ...s.grade, ...(data as TargetGrade) };
+          } else if (s.grade) s.grade = withFit(s.grade, data as TargetGrade);
           s.gradedTarget = t;
           s.gradedLocation = location.trim();
         }
@@ -290,7 +307,7 @@ export default function Home() {
         setGrade(data as Grade);
         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
       } else {
-        setGrade((g) => (g ? { ...g, ...(data as TargetGrade) } : g));
+        setGrade((g) => (g ? withFit(g, data as TargetGrade) : g));
       }
       setGradedTarget(t);
       setGradedLocation(location.trim());
@@ -298,6 +315,7 @@ export default function Home() {
       setTimeout(() => setRun(null), 700);
     } catch (e) {
       if (ctrl.signal.aborted) return;
+      if (focus === "target") failedAim.current = `${t}|${location.trim()}`;
       if (modeRef.current === m) setError((e as Error).message);
       setRun(null);
     } finally {
@@ -373,6 +391,18 @@ export default function Home() {
 
   const targetChanged = grade && target && (target !== gradedTarget || location.trim() !== gradedLocation);
 
+  // A new target or location re-grades on its own once he stops picking.
+  useEffect(() => {
+    const aim = `${target}|${location.trim()}`;
+    if (!targetChanged || autoGrade || !hasProfile || loading === "full" || failedAim.current === aim || (loading === "target" && aimingFor.current === aim)) return;
+    const t = setTimeout(() => {
+      abortRef.current?.abort();
+      call("target");
+    }, 700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, location, gradedTarget, gradedLocation, loading, autoGrade, hasProfile]);
+
   const pill = (label: string, active: boolean, onClick: () => void, mark?: [LucideIcon, string]) => {
     const Icon = mark?.[0];
     return (
@@ -391,6 +421,7 @@ export default function Home() {
     );
   };
   const industryJobs = INDUSTRIES.find((i) => i.id === industry)?.jobs ?? [];
+  const jobNiches = nichesFor(industry, job);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -566,6 +597,16 @@ export default function Home() {
                   </div>
                 </fieldset>
               )}
+              {jobNiches.length > 0 && (
+                <fieldset className="space-y-2">
+                  <legend className="pb-2 text-sm font-medium">
+                    Niche <span className="font-normal text-muted-foreground">(optional)</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-1.5">
+                    {jobNiches.map((n) => pill(n, niche === n, () => pickNiche(niche === n ? "" : n)))}
+                  </div>
+                </fieldset>
+              )}
               {job.trim().length > 1 && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">
@@ -603,16 +644,6 @@ export default function Home() {
                   className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-input px-5 text-sm font-medium transition-colors hover:bg-secondary"
                 >
                   <Square className="size-3.5 fill-current" aria-hidden /> Stop
-                </button>
-              )}
-              {targetChanged && (
-                <button
-                  type="button"
-                  disabled={!!loading}
-                  onClick={() => call("target")}
-                  className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-input px-5 text-sm font-medium transition-colors hover:bg-secondary disabled:opacity-40"
-                >
-                  <RotateCw className="size-4" aria-hidden /> Re-aim
                 </button>
               )}
               {!hasProfile && <p className="text-sm text-muted-foreground">Paste or upload first.</p>}

@@ -2,7 +2,7 @@
 
 import {
   ArrowRight, CircleCheck, Eye, Flag, IdCard, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
-  Target, Trophy, type LucideIcon,
+  Crosshair, Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
 import { CopyButton } from "./copy-button";
@@ -12,8 +12,9 @@ import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
 import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { Place } from "@/lib/linkedin";
-import { GradeMark, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
+import { GradeLine, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
 import { inkOf } from "@/lib/ink";
+import { quipFor, rankFor } from "@/lib/quips";
 
 const PLACES: { key: Place; label: string }[] = [
   { key: "headline", label: "Headline" },
@@ -262,6 +263,9 @@ function Progress({ grade, previous }: { grade: Grade; previous: HistoryEntry })
   });
   if (grade.craft && previous.craft !== undefined)
     parts.push({ name: "Checks", raw: ((grade.craft.score - previous.craft) * CHECKS_WEIGHT) / 100 });
+  // Fit scales the whole grade: its move is what the scaling took off now vs. last time.
+  if (grade.overall.raw !== undefined && previous.raw !== undefined)
+    parts.push({ name: "Fit", raw: grade.overall.score - grade.overall.raw - (previous.score - previous.raw) });
   const pillars = parts.map((p) => ({ ...p, d: Math.trunc(p.raw) }));
   let left = d - pillars.reduce((s, p) => s + p.d, 0);
   for (const p of [...pillars].sort((a, b) => Math.abs(b.raw - b.d) - Math.abs(a.raw - a.d))) {
@@ -335,14 +339,14 @@ export function Results({
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[calc(2.5rem+180px+1.75rem)] hidden w-px bg-margin lg:block" />
       {/* Verdict */}
       <header className={`grid items-center gap-6 ${SHEET_COLS}`}>
-        <div className="flex w-[180px] shrink-0 flex-col justify-self-center lg:justify-self-auto">
+        <div className="flex w-[180px] shrink-0 flex-col gap-3 justify-self-center lg:justify-self-auto">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{rankFor(grade.overall.score)}</p>
+          <p className="text-balance text-center text-2xl font-bold leading-tight tracking-tight">{quipFor(grade.overall.score)}</p>
           <SignalMeter score={grade.overall.score} className="w-full" />
-          <div className="-mt-3 self-end">
-            <GradeMark grade={grade.overall.grade} score={grade.overall.score} size="sm" />
-          </div>
+          <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
         </div>
         <div className="min-w-0 space-y-5">
-          <p className="text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">{grade.overall.verdict}</p>
+          <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
             {PILLARS.map((p) => {
               const { color, icon: Icon } = inkOf(p.key);
@@ -361,6 +365,20 @@ export function Results({
               </div>
               );
             })}
+            {grade.fit && (
+              <div className="grid grid-cols-[120px_1fr_32px] items-center gap-3 text-sm">
+                <dt className="flex items-center gap-2 font-medium">
+                  <Crosshair className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  Fit
+                </dt>
+                <dd>
+                  <ScoreBar score={grade.fit.score} />
+                </dd>
+                <dd className="text-right">
+                  <Score value={grade.fit.score} />
+                </dd>
+              </div>
+            )}
           </dl>
         </div>
       </header>

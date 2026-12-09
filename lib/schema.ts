@@ -1,3 +1,4 @@
+import type { LocationBar } from "@/lib/location";
 import { z } from "zod";
 import { LINKEDIN_PILLARS, RESUME_PILLARS, type LinkedInPillar, type Mode, type ResumePillar } from "./pillars";
 import type { KeywordHit } from "./linkedin";
@@ -173,7 +174,17 @@ const resumeScores = scoresBase.extend(pillarsShape(RESUME_PILLARS));
 const linkedinScores = scoresBase.extend(pillarsShape(LINKEDIN_PILLARS));
 const linkedinPlan = linkedinTargetSchema.extend({ aboutOpening: aboutFix });
 
-export type Part = "scores" | "plan" | "benchmark" | "visuals";
+// Target fit, its own steady pass: how squarely the profile is aimed at this job. It scales
+// the overall grade (lib/pillars.ts fitFactor). Fit only, never quality.
+export const fitSchema = z.object({
+  fit: z.object({
+    score: z.number().int().min(0).max(100).describe("0-100 against the FIT RUBRIC. Fit to this target only, not quality."),
+    why: z.string().describe("Max 12 words. Why this fit."),
+  }),
+});
+export type Fit = z.infer<typeof fitSchema>["fit"];
+
+export type Part = "scores" | "plan" | "benchmark" | "visuals" | "fit";
 
 export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; schema: z.ZodType }[] {
   // A new target or location also gets a new benchmark.
@@ -181,11 +192,13 @@ export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; sc
     return [
       { part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : targetSchema },
       { part: "benchmark", schema: benchmarkPart },
+      { part: "fit", schema: fitSchema },
     ];
   return [
     { part: "scores", schema: mode === "linkedin" ? linkedinScores : resumeScores },
     { part: "plan", schema: mode === "linkedin" ? linkedinPlan : targetSchema },
     { part: "benchmark", schema: benchmarkPart },
+    { part: "fit", schema: fitSchema },
   ];
 }
 
@@ -215,13 +228,14 @@ export const visualsSchema = z.object({
 export type Visuals = z.infer<typeof visualsSchema>["visuals"];
 export type Pillar = z.infer<typeof pillar>;
 // measured: each pillar's rule-counted half and the AI's own score, before they were blended.
-type Server = { craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }> };
+// fit: the fit pass. overall.raw: the grade before fit scaled it.
+type Server = { craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number } };
 type LinkedInServer = { keywordMap: KeywordHit[] };
 // What the API returns: the model's grade plus server-computed fields.
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };
 export type Grade = ResumeGrade | LinkedInGrade;
-export type TargetGrade = z.infer<typeof targetSchema> & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>>;
+export type TargetGrade = z.infer<typeof targetSchema> & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>> & { fit?: Fit; location?: LocationBar | null };
 export type PillarKey = ResumePillar | LinkedInPillar;
 
 export const requestSchema = z
@@ -233,6 +247,7 @@ export const requestSchema = z
     location: z.string().trim().max(80).optional(),
     industry: z.string().max(20).optional(), // lib/targets.ts id, for the location's market tier
     job: z.string().max(80).optional(), // the picked job, for its BLS occupation codes
+    niche: z.string().max(80).optional(), // lib/niches.ts: the niche bar in the grading prompts
     text: z.string().max(60000).optional(),
     pdfBase64: z.string().max(4_200_000).optional(),
     force: z.boolean().optional(), // "Grade anyway": skip the is-this-a-profile check
