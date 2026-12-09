@@ -459,7 +459,6 @@ export default function Home() {
             >
               <Compass className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               <span>
-                <span className="text-muted-foreground">Not sure what to aim for? </span>
                 <span className="font-semibold">Find your fit →</span>
               </span>
             </button>
@@ -646,7 +645,6 @@ export default function Home() {
                   <Square className="size-3.5 fill-current" aria-hidden /> Stop
                 </button>
               )}
-              {!hasProfile && <p className="text-sm text-muted-foreground">Paste or upload first.</p>}
             </div>
 
             {error && (

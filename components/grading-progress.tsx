@@ -83,7 +83,6 @@ export function GradingProgress({
           );
         })}
       </ol>
-      {!done && t > 25 && <p className="text-sm text-muted-foreground">Taking longer than usual. Still working.</p>}
     </div>
   );
 }
