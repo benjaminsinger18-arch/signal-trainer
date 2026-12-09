@@ -87,6 +87,14 @@ function alreadyHas(item: string, text: string) {
   return PROOF.some(([claim, proof]) => claim.test(item) && proof.test(text));
 }
 
+// A section's score is the profile's ceiling minus what its fix is worth. The model rated parts
+// 0-25 and almost always said 25 (or 20), so sections read 100 under a 77 and one bullet cost 20.
+// Ceiling: a section with nothing to change sits a little above the overall, never at 100 under a C.
+function sectionScores(g: Grade) {
+  const ceiling = 100 - Math.round((100 - (g.overall.raw ?? g.overall.score)) * 0.4);
+  g.sections = g.sections.map((x) => ({ ...x, score: Math.max(0, ceiling - Math.round(x.gain ?? 0)) }));
+}
+
 function scoreOverall(g: Grade, mode: Mode) {
   const pillars = PILLARS[mode];
   let total = pillars.reduce((s, p) => s + pillarOf(g, p.key).score * (p.weight / 100), 0);
@@ -409,13 +417,8 @@ export async function POST(req: Request) {
       // Posts are graded only on whether he posts (a check), never on what they say.
       parsed.sections = parsed.sections
         .filter((x) => !(li && /activity|post/i.test(x.name)))
-        // The score is the sum of four 0-25 parts, so it lands on any whole number, not just fives.
-        .map((x) => {
-          const p = x.parts;
-          const score = p ? Math.max(0, Math.min(100, Math.round(p.relevance + p.proof + p.clarity + p.completeness))) : x.score;
-          // Nothing to change isn't a perfect score: it keeps its parts, so sections can't all read 100 under a 94.
-          return /^keep\b/i.test(x.fix.trim()) ? { ...x, score, fix: "No changes needed." } : { ...x, score };
-        })
+        // Scored after the overall (sectionScores): nothing to change means no points to gain.
+        .map((x) => (/^keep\b/i.test(x.fix.trim()) ? { ...x, gain: 0, fix: "No changes needed." } : x))
         .slice(0, 6);
       // Evidence must be his real words. Drop anything the model paraphrased or invented.
       if (plain)
@@ -567,6 +570,7 @@ export async function POST(req: Request) {
     }
     if ("overall" in parsed) {
       scoreOverall(parsed, mode);
+      sectionScores(parsed);
       if (bar) {
         const s = applyLocation(parsed.overall.score, bar);
         Object.assign(parsed.overall, { score: s, grade: letter(s), location: bar });
