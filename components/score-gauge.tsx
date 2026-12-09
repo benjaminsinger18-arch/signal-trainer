@@ -3,11 +3,15 @@
 import { motion } from "motion/react";
 import { CountUp } from "./count-up";
 
-// Stoplight in 5 bands of 20: green, lime, yellow, orange, red. Used for numbers, bars and the grade.
-const STOPLIGHT = ["#d92d20", "#e04f16", "#ca8504", "#4d7c0f", "#067647"] as const;
+// Stoplight, one color per 10 points: red -> orange -> yellow -> green. Used for numbers, bars and the grade.
+const STOPLIGHT = [
+  "#b91c1c", "#dc2626", "#ef4444", "#ea580c", "#f59e0b",
+  "#eab308", "#a3b20a", "#65a30d", "#22a34a", "#15803d",
+] as const;
+// The wifi blue fades in 5 bands of 20.
 export const scoreBand = (score: number) => Math.max(0, Math.min(4, Math.floor(score / 20)));
 export function scoreColor(score: number) {
-  return STOPLIGHT[scoreBand(score)];
+  return STOPLIGHT[Math.max(0, Math.min(9, Math.floor(score / 10)))];
 }
 
 // How many of the 4 wifi arcs a score lights (the dot is always on).
@@ -66,21 +70,33 @@ export function SignalMeter({ score, className = "" }: { score: number; classNam
   );
 }
 
-// Under the signal: letter bottom left, number bottom right, same size, stoplight color.
-export function GradeLine({ grade, score }: { grade: string; score: number }) {
-  const cls = "text-5xl font-bold leading-none tracking-tight tabular-nums sm:text-6xl";
-  const color = scoreColor(score);
+// Under the signal: letter bottom left in a red-pen circle, number bottom right, same red handwriting.
+export function GradeLine({ grade, score, className = "mx-auto w-52 sm:w-60" }: { grade: string; score: number; className?: string }) {
   return (
-    <div className="mx-auto flex w-52 items-center justify-between sm:w-60" style={{ color }} aria-label={`Grade ${grade}, ${score} out of 100`}>
-      <motion.span
-        className={cls}
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.5, duration: 0.35 }}
-      >
-        {grade}
-      </motion.span>
-      <CountUp to={score} delay={0.4} className={cls} />
+    <div className={`flex items-center justify-between ${className}`} aria-label={`Grade ${grade}, ${score} out of 100`}>
+      <div className="relative inline-flex size-20 shrink-0 items-center justify-center">
+        <svg viewBox="0 0 200 200" className="absolute inset-0 size-full text-pen" aria-hidden>
+          <motion.path
+            d="M100 18 C 150 14, 186 52, 182 102 C 178 152, 140 186, 94 182 C 46 178, 14 142, 18 96 C 22 54, 58 22, 112 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="6"
+            strokeLinecap="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
+          />
+        </svg>
+        <motion.span
+          initial={{ opacity: 0, scale: 0.8, rotate: -8 }}
+          animate={{ opacity: 1, scale: 1, rotate: -6 }}
+          transition={{ delay: 0.5, duration: 0.35 }}
+          className="font-hand text-5xl font-bold leading-none text-pen"
+        >
+          {grade}
+        </motion.span>
+      </div>
+      <CountUp to={score} delay={0.4} className="font-hand text-5xl font-bold leading-none text-pen tabular-nums" />
     </div>
   );
 }
