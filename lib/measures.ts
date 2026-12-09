@@ -62,15 +62,15 @@ export function measureResume(text: string): Record<string, Measure> {
       basis: `${quant} of ${bullets.length} bullets show a number, ${big} with % or $`,
     },
     agency: {
-      score: clamp(15 + 15 * Math.min(started, 5) + 20 * (own / n) - 3 * weak),
+      score: clamp(25 + 14 * Math.min(started, 5) + 20 * (own / n) - 3 * weak),
       basis: `${started} kinds of things started or built on his own`,
     },
     ownership: {
-      score: clamp(20 + 65 * (own / n) - 8 * weak),
+      score: clamp(30 + 70 * (own / n) - 8 * weak),
       basis: `${own} of ${bullets.length} bullets open with an ownership verb${weak ? `, ${weak} weak phrases` : ""}`,
     },
     intelligence: {
-      score: clamp(15 + gpaPts + 5 * Math.min(honors, 3) + 7 * wins + 2 * Math.min(tech, 5)),
+      score: clamp(20 + gpaPts + 5 * Math.min(honors, 3) + 7 * wins + 2 * Math.min(tech, 5)),
       basis: [Number.isNaN(gpa) ? "no GPA" : `GPA ${gpa}`, `${honors} honors`, `${wins} wins`, `${tech} technical skills`].join(", "),
     },
   };

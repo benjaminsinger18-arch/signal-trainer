@@ -11,7 +11,7 @@ import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
 import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
-import type { Place } from "@/lib/linkedin";
+import type { KeywordHit, Place } from "@/lib/linkedin";
 import { GradeLine, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
 import { inkOf } from "@/lib/ink";
 import { quipFor, rankFor } from "@/lib/quips";
@@ -179,18 +179,23 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
   );
 }
 
-function KeywordsSection({ g }: { g: LinkedInGrade }) {
+function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume" | "linkedin" } }) {
   if (!g.keywordMap?.length) return null;
+  const li = g.mode === "linkedin";
+  const places = li ? PLACES : PLACES.filter((p) => p.key === "experience" || p.key === "skills");
   const found = g.keywordMap.filter((k) => k.in.length).length;
   const missing = g.keywordMap.filter((k) => !k.in.length).map((k) => k.term);
   return (
-    <Section title="Search terms" note={`${found}/${g.keywordMap.length} on your profile · ${Math.round(SKILLS_SHARE * 100)}% of Findability`}>
+    <Section
+      title={li ? "Search terms" : "Skills"}
+      note={li ? `${found}/${g.keywordMap.length} on your profile · ${Math.round(SKILLS_SHARE * 100)}% of Findability` : `${found}/${g.keywordMap.length} on your resume`}
+    >
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-muted-foreground">
               <th className="py-2 pr-3 font-normal">Term</th>
-              {PLACES.map((p) => (
+              {places.map((p) => (
                 <th key={p.key} className="px-2 py-2 text-center font-normal">
                   {p.label}
                 </th>
@@ -203,7 +208,7 @@ function KeywordsSection({ g }: { g: LinkedInGrade }) {
                 <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`}>
                   {k.term}
                 </td>
-                {PLACES.map((p) => {
+                {places.map((p) => {
                   const hit = k.in.includes(p.key);
                   return (
                     <td key={p.key} className="px-2 py-2 text-center">
@@ -315,6 +320,55 @@ function Progress({ grade, previous }: { grade: Grade; previous: HistoryEntry })
   );
 }
 
+// A line from his own profile, marked like the teacher would: highlighter for what earns the
+// score, red-pen squiggle for what holds it back.
+function MarkedLine({ pillar, score, text, bad }: { pillar: string; score: number; text: string; bad: boolean }) {
+  const { color, icon: Icon } = inkOf(pillar);
+  const name = [...BY_MODE.resume, ...BY_MODE.linkedin].find((p) => p.key === pillar)?.name ?? pillar;
+  return (
+    <figure className="space-y-1.5">
+      <blockquote className="text-[15px] leading-relaxed text-foreground">
+        {bad ? (
+          <span className="underline decoration-pen decoration-wavy decoration-[1.5px] underline-offset-[5px]">&ldquo;{text}&rdquo;</span>
+        ) : (
+          <mark
+            className="rounded-[3px] px-1 py-0.5 text-foreground [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
+            style={{ background: `color-mix(in oklch, ${color} 16%, transparent)` }}
+          >
+            &ldquo;{text}&rdquo;
+          </mark>
+        )}
+      </blockquote>
+      <figcaption className="flex items-center gap-1.5 text-xs font-medium" style={{ color: bad ? "var(--pen)" : color }}>
+        <Icon className="size-3.5" aria-hidden />
+        {name} {score}
+      </figcaption>
+    </figure>
+  );
+}
+
+// Two lines from his profile that explain the grade: both strong for a high grade, both weak for a
+// low one, one of each in between. Layout pillars (Presentation, Story) quote headings, not work.
+function markedLines(grade: Grade, keys: readonly { key: string }[]) {
+  type Mark = { pillar: string; score: number; text: string; bad: boolean };
+  const seen = new Set<string>();
+  const ranked = keys
+    .filter((p) => p.key !== "presentation" && p.key !== "story")
+    .flatMap((p) => {
+      const g = pillarOf(grade, p.key);
+      return (g.evidence ?? []).filter((e) => e.split(/\s+/).length >= 5).map((text) => ({ pillar: p.key, score: g.score, text }));
+    })
+    .sort((a, b) => b.score - a.score)
+    .filter((x) => !seen.has(x.text) && seen.add(x.text));
+  const s = grade.overall.score;
+  const good = (x?: (typeof ranked)[number]): Mark | null => (x ? { ...x, bad: false } : null);
+  const bad = (x?: (typeof ranked)[number]): Mark | null => (x ? { ...x, bad: true } : null);
+  const last = ranked.length - 1;
+  if (s >= 85) return { top: good(ranked[0]), bottom: good(ranked.find((x) => x.pillar !== ranked[0]?.pillar) ?? ranked[1]) };
+  if (s < 70) return { top: bad(ranked[last]), bottom: last > 0 ? bad(ranked.slice(0, last).reverse().find((x) => x.pillar !== ranked[last].pillar) ?? ranked[last - 1]) : null };
+  return { top: good(ranked[0]), bottom: last > 0 ? bad(ranked[last]) : null };
+}
+
 export function Results({
   grade,
   target,
@@ -332,6 +386,7 @@ export function Results({
   const PILLARS = BY_MODE[grade.mode ?? "resume"];
   const li = grade.mode === "linkedin" && "headline" in grade ? grade : null;
   const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
+  const marks = markedLines(grade, PILLARS);
 
   return (
     <article className="relative space-y-10 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
@@ -346,6 +401,7 @@ export function Results({
           <GradeLine grade={grade.overall.grade} score={grade.overall.score} className="w-full" />
         </div>
         <div className="min-w-0 space-y-5">
+          {marks.top && <MarkedLine {...marks.top} />}
           <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
             {PILLARS.map((p) => {
@@ -380,6 +436,7 @@ export function Results({
               </div>
             )}
           </dl>
+          {marks.bottom && <MarkedLine {...marks.bottom} />}
         </div>
       </header>
 
@@ -436,11 +493,13 @@ export function Results({
                       <span className="marked">&ldquo;{e}&rdquo;</span>
                     </p>
                   ))}
-                  {g.fix && (
+                  {g.fix && !/^\s*keep\b/i.test(g.fix) ? (
                     <p className="flex items-start gap-2 text-sm font-medium">
                       <ArrowRight className="mt-0.5 size-4 shrink-0 text-pass" aria-hidden />
                       {g.fix}
                     </p>
+                  ) : (
+                    <NoChanges />
                   )}
                 </div>
               </div>
@@ -502,7 +561,7 @@ export function Results({
             ))}
           </ul>
         </Section>
-        {li && <KeywordsSection g={li} />}
+        <KeywordsSection g={grade} />
 
         {/* Rewrites */}
         <Section title="Rewrites" note={grade.rewrites.length ? (li ? "Experience lines. Fill the brackets" : "Fill the brackets") : undefined}>
