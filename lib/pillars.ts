@@ -10,25 +10,26 @@ export type PillarDef = {
   name: string;
   weight: number; // share of the overall grade, in %
   short: string; // header legend
+  def: string; // one-sentence definition, 150 characters max ("How it's graded" tooltip)
   what: string; // "How it's graded"
 };
 
 export const RESUME_PILLARS = [
-  { key: "signal", name: "Signal", weight: 22, short: "Numbers. Wins.", what: "Proof you got results. Numbers, wins, outcomes from real work." },
-  { key: "agency", name: "Agency", weight: 17, short: "What you started.", what: "Things you started that nobody assigned." },
-  { key: "ownership", name: "Ownership", weight: 17, short: "What you owned.", what: "Outcomes you answered for. Your call, your result." },
+  { key: "signal", name: "Signal", weight: 22, def: "Signal is concrete proof of results from real work: measurable numbers, wins and outcomes.", short: "Numbers. Wins.", what: "Proof you got results. Numbers, wins, outcomes from real work." },
+  { key: "agency", name: "Agency", weight: 17, def: "Agency is undertaking self-started projects and unassigned tasks that nobody else requested or required.", short: "What you started.", what: "Things you started that nobody assigned." },
+  { key: "ownership", name: "Ownership", weight: 17, def: "Ownership is being fully responsible for decisions and the outcomes they produce.", short: "What you owned.", what: "Outcomes you answered for. Your call, your result." },
   {
     key: "intelligence",
     name: "Intelligence",
     weight: 14,
-    short: "GPA. Rigor. Skills.",
+    def: "Intelligence is proof of mental sharpness apart from results: academic rigor, honors, selective programs and hard skills.", short: "GPA. Rigor. Skills.",
     what: "Proof you're sharp, separate from results. GPA, honors, selective programs, case comps, hard skills.",
   },
   {
     key: "presentation",
     name: "Presentation",
     weight: 10,
-    short: "Scans in 6 seconds.",
+    def: "Presentation is how easily a resume can be scanned: one page, a clear layout and the strongest points placed first.", short: "Scans in 6 seconds.",
     what: "Can a recruiter scan it in 6 seconds. One page, verbs first, best stuff on top.",
   },
 ] as const satisfies readonly PillarDef[];
@@ -38,35 +39,35 @@ export const LINKEDIN_PILLARS = [
     key: "findability",
     name: "Findability",
     weight: 20,
-    short: "Shows up in search.",
+    def: "Findability measures how easily a profile shows up in recruiter searches using targeted words, titles, and skills.", short: "Shows up in search.",
     what: "Would a recruiter searching for your target find you? The words they type, in your headline, About, job titles and skills.",
   },
   {
     key: "hook",
     name: "Hook",
     weight: 20,
-    short: "Headline + first 3 lines.",
+    def: "Hook is a profile's headline and opening text that instantly communicates identity, a core achievement, and evidence.", short: "Headline + first 3 lines.",
     what: "Most visitors read your headline and the top of About, then leave. Does that say who you are, one result, one proof?",
   },
   {
     key: "proof",
     name: "Proof",
     weight: 22,
-    short: "Outcomes, not duties.",
+    def: "Proof is evidence that backs up a profile's claims: measurable results, owned projects and concrete outcomes.", short: "Outcomes, not duties.",
     what: "Experience written as results with numbers. Things you started and owned. Projects that back up the claims.",
   },
   {
     key: "credibility",
     name: "Credibility",
     weight: 10,
-    short: "Others vouch for you.",
+    def: "Credibility is validation from others: recognized employers and schools, honors, credentials and recommendations.", short: "Others vouch for you.",
     what: "Proof that comes from other people. Named employers and schools, honors, certifications, recommendations.",
   },
   {
     key: "story",
     name: "Story",
     weight: 8,
-    short: "One clear direction.",
+    def: "Story is how a headline, summary, work history, and skills all point toward a single professional focus.", short: "One clear direction.",
     what: "Headline, About, experience and skills point the same way. About sounds like you.",
   },
 ] as const satisfies readonly PillarDef[];
@@ -181,8 +182,8 @@ export function letter(score: number) {
 // Target fit scales the whole grade: a strong profile aimed at the wrong job is a weak
 // application. Full credit at FIT_FULL+, FIT_STEP% off per point below, never under FIT_FLOOR.
 export const FIT_FULL = 90;
-export const FIT_STEP = 1.2;
-export const FIT_FLOOR = 0.35;
+export const FIT_STEP = 0.6;
+export const FIT_FLOOR = 0.6;
 export function fitFactor(fit: number) {
   return Math.max(FIT_FLOOR, Math.min(1, 1 - ((FIT_FULL - fit) * FIT_STEP) / 100));
 }

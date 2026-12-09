@@ -66,6 +66,7 @@ SECTIONS, and what each one is:
 - Education: school, degree, dates, GPA (if 3.5+), honors, relevant coursework. FACTS, NOT BULLETS. Never apply verb, number or length rules to these lines and never rewrite them as action bullets. Coursework relevant to the target is normal for a student; only suggest cutting it when the page is full and a stronger line needs the space, and say which line goes there.
 - Experience, Leadership/Activities, Projects: the only place for work bullets. Each bullet: strong verb, what he did, scale or result.
 - Skills (or Skills & Interests): tools, languages, certifications, grouped by category on one or two lines. Facts. Already present if there is a Skills heading, whatever it's called.
+keywords: skills a recruiter screens for this target (tools, software, methods, certifications), not job titles, functions or industries. The server checks where each one appears.
 rewrites: only work bullets (Experience, Leadership, Projects) below the BAR. Never Education, coursework, Skills or header lines.
 Section grades (sections) judge each section by its own job. A section that already matches the real model resumes gets a fix of "Keep." and no change.`;
 
@@ -80,6 +81,10 @@ const FEEDBACK = `FEEDBACK RULES (people use this to improve, then grade again):
 - cut: only standalone filler whose removal leaves nothing missing. Never cut an entry's description, an Education line (school, degree, study abroad and its description), Skills or Honors: if it's weak, rewrite it in startHere or rewrites instead. Only text he can still edit that hurts him for the target. Never cut posts, comments or Activity: they are dated history, and an old post about plans at the time it was written (e.g. "after I return from study abroad") is accurate for its date, not outdated. Never cut personal details that answer a question or prompt asking for them (a post replying to "tell us about yourself", an icebreaker), and keep one short interests line at the end of an About or a resume's Interests line: recruiters use them as conversation starters. Cut personal text only when it pushes out work proof (e.g. it opens the About or takes up the headline). Empty is fine.
 - startHere: up to 3 changes that would raise the grade most, biggest first, each with the new text or the exact action. Never include something that already clears the BAR or a rule check marked good. Never suggest adding a section that already exists, or reformatting Education, coursework or Skills lines into action bullets.
 - RESULTS THAT FIT THE SETTING: suggest only outcomes that can really happen where the work was done. Government, public policy, think tank, research, academic and nonprofit work has no customers, pilots, adoption, revenue or deals: never suggest "adopted for pilot", "rolled out", "implemented by", "clients", "revenue" or "saved $" there. Use what that work really produces: briefed or presented to [who], memo or report delivered to [office or team], cited in [publication or decision], [N] sources or cases analyzed, findings used in [report or testimony]. Same for school projects and coursework: no fake customers or launches.
+- LOWER BAR FOR NUMBERS OUTSIDE BUSINESS: research, policy, academic, club and volunteer lines are judged on scope and rigor (team size, sources or cases, who saw it, how many, what share agreed), not revenue. A line that already gives scope and an audience (e.g. "presented 3 interventions to a panel of 25 experts, 70-90% endorsement") clears the BAR: never ask it for more metrics or a business outcome.
+- NEVER INVENT RESULTS: any outcome he didn't write (endorsed, approved, adopted, piloted, won, sold, secured, promoted, published) is a question in brackets, e.g. "[what the panel decided]", never a claim. Never use "Sold" for work that wasn't sales.
+- PILLAR FIX: "Keep" only when that pillar is 90 or higher. Under 90, the fix is a real change: his line with new wording, or the exact thing to add and where.
+- CALIBRATION: score what's already strong generously (most of a strong profile reads 88-95), and spend the effort on fixes: every pillar under 90 and every section that loses points gets a specific change he can make today.
 - HONESTY: use only facts in the profile. Any number that isn't in the profile goes in [brackets]. Never write a line claiming a title, deal, model, skill or result he hasn't shown. Titles: only ones he has held; a student is not an "Analyst" (lead with "Finance @ [School]" and the target, e.g. "Investment banking recruiting"). When he hasn't done the thing yet, the fix is an action to go do it ("Build a DCF of [company] this weekend and pin it to Featured"), not a line saying he did. Never write a new role, project, company or entry for him (no made-up project names, tools or users). To fill space, name what kind of real thing to add and its shape ("Add a project you built: name | dates, then 2 bullets: what you built, for whom, the result"), with empty brackets for his details.`;
 
 // When a line is good enough. Without this the grader always finds one more tweak, so a
@@ -133,17 +138,17 @@ export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "s
   // A full grade is two calls at once; each writes only its half.
   if (focus === "full" && part === "scores")
     parts.push(
-      `THIS PASS: return only overall, the pillar scores, sections, cut, fixes and startHere. Another pass writes targetFit, rewrites and the roadmap${li ? ", the headline options, the About opening and keywords" : ""}.`
+      `THIS PASS: return only overall, the pillar scores, sections, cut, fixes and startHere. Another pass writes targetFit, rewrites and the roadmap${li ? ", the headline options, the About opening and keywords" : " and keywords"}.`
     );
   else if (focus === "full")
     parts.push(
-      `THIS PASS: return only targetFit, rewrites, roadmap, stretch${li ? ", headline, aboutOpening and keywords" : ""}. Another pass scores the pillars and writes the check fixes.`
+      `THIS PASS: return only targetFit, rewrites, roadmap, stretch${li ? ", headline, aboutOpening and keywords" : " and keywords"}. Another pass scores the pillars and writes the check fixes.`
     );
   else
     parts.push(
       li
         ? "Return only the target-specific parts (targetFit, rewrites, roadmap, stretch, headline, keywords). The pillar scores are already done."
-        : "Return only the target-specific parts (targetFit, rewrites, roadmap, stretch). The pillar scores are already done."
+        : "Return only the target-specific parts (targetFit, rewrites, roadmap, stretch, keywords). The pillar scores are already done."
     );
   return parts.join("\n\n");
 }

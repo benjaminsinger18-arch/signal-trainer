@@ -206,7 +206,7 @@ function stem(w: string) {
   return w.length > 5 ? w.slice(0, w.length - 3) : w;
 }
 
-function has(hay: string, term: string) {
+export function has(hay: string, term: string) {
   const t = term.toLowerCase().trim();
   if (!t) return false;
   if (suiteCovers(t, hay)) return true;

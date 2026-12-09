@@ -13,7 +13,8 @@ import { buildBenchmarkPrompt, buildFitPrompt, buildSystemPrompt, buildUserPromp
 import { craftReport, inText } from "@/lib/checks";
 import { A_GRADE, CHECKS_WEIGHT, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitScore, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
-import { factLines, parseResume } from "@/lib/resume";
+import type { KeywordHit } from "@/lib/linkedin";
+import { factLines, parseResume, resumeKeywordCoverage } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
 import { measuredPillars } from "@/lib/measures";
@@ -90,9 +91,49 @@ function alreadyHas(item: string, text: string) {
 // A section's score is the profile's ceiling minus what its fix is worth. The model rated parts
 // 0-25 and almost always said 25 (or 20), so sections read 100 under a 77 and one bullet cost 20.
 // Ceiling: a section with nothing to change sits a little above the overall, never at 100 under a C.
-function sectionScores(g: Grade) {
-  const ceiling = 100 - Math.round((100 - (g.overall.raw ?? g.overall.score)) * 0.4);
-  g.sections = g.sections.map((x) => ({ ...x, score: Math.max(0, ceiling - Math.round(x.gain ?? 0)) }));
+// Each section's ceiling comes from the pillars it shows, so sections with nothing to change
+// still differ (Education follows Intelligence, Experience follows Signal/Agency/Ownership).
+const SECTION_PILLARS: Record<Mode, [RegExp, string[]][]> = {
+  resume: [
+    [/header|contact/i, ["presentation"]],
+    [/education|course/i, ["intelligence"]],
+    [/experience|work|employment/i, ["signal", "agency", "ownership"]],
+    [/project|leader|activit|volunteer|research/i, ["agency", "ownership"]],
+    [/skill|award|honor|certif|interest/i, ["intelligence", "presentation"]],
+  ],
+  linkedin: [
+    [/headline/i, ["hook", "findability"]],
+    [/about|summary/i, ["hook", "story"]],
+    [/experience|project/i, ["proof"]],
+    [/education|honor|award|certif|recommend|licen/i, ["credibility"]],
+    [/skill/i, ["findability"]],
+  ],
+};
+function sectionScores(g: Grade, mode: Mode) {
+  const raw = g.overall.raw ?? g.overall.score;
+  g.sections = g.sections.map((x) => {
+    const keys = SECTION_PILLARS[mode].find(([re]) => re.test(x.name))?.[1];
+    const base = keys ? keys.reduce((s, k) => s + pillarOf(g, k).score, 0) / keys.length : raw;
+    // A section with nothing to change sits a little above its pillars, never at 100 under a C.
+    const ceiling = 100 - Math.round((100 - base) * 0.6);
+    return { ...x, score: Math.max(0, ceiling - Math.round(x.gain ?? 0)) };
+  });
+}
+
+// Results the model wrote that aren't in his text: an endorsement, approval, pilot or sale he never
+// mentioned is made up, even without a number. Bracketed text is a question for him, so it's fine.
+const CLAIMS = [
+  /\bendors/i, /\bapprov/i, /\badopt/i, /\bpilot/i, /\bunanimous/i, /\brolled out\b/i, /\bimplemented by\b/i,
+  /\bfunded\b/i, /\bawarded\b/i, /\bwon\b|\bwinning\b/i, /\bpromot(ed|ion)\b/i, /\bsecur(ed|ing)\b/i, /\bselected\b/i,
+  /\bpublished\b/i, /\bcited\b/i, /\bsold\b/i, /\bsigned\b/i, /\bclosed\b/i, /\bpraised\b/i, /\brecogni[sz]ed\b/i, /\bhired\b/i,
+  /\bused (to|by|in|for)\b/i, /\bresult(ed|ing) in\b/i, /\bled to\b/i, /\binform(ed|ing)\b/i, /\binfluenc/i, /\bshaped\b/i,
+];
+function inventsClaim(after: string, plain: string) {
+  if (!plain || !after) return false;
+  // "influencing [which decision]" asks him; only a claim outside brackets counts.
+  // Number brackets ("Sold [3] plans") don't excuse the verb before them.
+  const open = after.replace(/(\S+\s+){0,2}\[[^\]]*[a-z]{3}[^\]]*\]/gi, " ").replace(/\[[^\]]*\]/g, " ");
+  return CLAIMS.some((re) => re.test(open) && !re.test(plain));
 }
 
 function scoreOverall(g: Grade, mode: Mode) {
@@ -118,13 +159,29 @@ function bracketGuesses(s: string, plain: string) {
   return s.replace(NUM, (m) => (have.has(norm(m)) ? m : `[${m.trim()}]`));
 }
 
+// The job a line belongs to: its bullet run, so a rewrite can't borrow "15%" from another job.
+const BULLET = /^\s*[•●▪◦■\-–*·➢►]/;
+function entryOf(before: string, plain: string) {
+  if (!before || !plain) return plain;
+  const lines = plain.split("\n");
+  const key = before.replace(BULLET, "").trim().slice(0, 40).toLowerCase();
+  const i = lines.findIndex((l) => l.toLowerCase().includes(key));
+  if (i < 0) return before;
+  let a = i, b = i;
+  while (a > 0 && BULLET.test(lines[a - 1])) a--;
+  while (b < lines.length - 1 && BULLET.test(lines[b + 1])) b++;
+  return lines.slice(Math.max(0, a - 1), b + 1).join("\n");
+}
+
 // A suggested Skills line may only name tools already on his resume.
-function honestSkills(after: string, plain: string) {
+function honestSkills(after: string, plain: string, before?: string) {
   const m = after.match(/^((?:technical\s+)?skills|technical|tools)\s*:\s*(.+)$/i);
   if (!m || !plain) return after;
   const items = m[2].replace(/\.$/, "").split(/\s*[,;]\s*/).filter(Boolean);
   const kept = items.filter((t) => inText(t.replace(/\(.*?\)/g, "").trim(), plain) || suiteCovers(t.replace(/\(.*?\)/g, "").trim(), plain));
-  return kept.length ? `${m[1]}: ${kept.join(", ")}` : "";
+  // A Skills line shorter than the one he has isn't a fix.
+  const had = before?.split(":").slice(1).join(":").split(/\s*[,;]\s*/).filter(Boolean).length ?? 0;
+  return kept.length && kept.length >= had ? `${m[1]}: ${kept.join(", ")}` : "";
 }
 
 async function pdfText(b64: string): Promise<{ text: string; pages: number | null; layout: Layout | null }> {
@@ -384,6 +441,8 @@ export async function POST(req: Request) {
       .filter((r) => !isFact(r.before))
       // LinkedIn: only text he wrote on his profile. Posts stay as they are.
       .filter((r) => !li || inText(r.before, li.own))
+      // No made-up endorsements, approvals, pilots or sales.
+      .filter((r) => !inventsClaim(r.after, entryOf(r.before, plain)))
       .slice(0, 8);
     if ("aboutOpening" in parsed && parsed.aboutOpening) {
       const a = parsed.aboutOpening;
@@ -432,9 +491,9 @@ export async function POST(req: Request) {
         .map((s) => {
           const before = s.before && inText(s.before, plain) ? s.before : "";
           // Rewrites of his own lines can't add numbers or tools he never gave.
-          return { ...s, before, after: honestSkills(before ? bracketGuesses(s.after, plain) : s.after, plain), post: Boolean(li && before && !inText(before, li.own)) };
+          return { ...s, before, after: honestSkills(before ? bracketGuesses(s.after, entryOf(before, plain)) : s.after, plain, before), post: Boolean(li && before && !inText(before, li.own)) };
         })
-        .filter((s) => s.after.trim() && !s.post)
+        .filter((s) => s.after.trim() && !s.post && !inventsClaim(s.after, entryOf(s.before, plain)))
         .map((s) => {
           delete (s as { post?: boolean }).post;
           return s;
@@ -464,6 +523,12 @@ export async function POST(req: Request) {
         if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, quoted, null, visuals);
       } else parsed.keywordMap = [];
     }
+    // Resume: the same skills table, found in work bullets or the Skills section.
+    if (mode === "resume" && "keywords" in parsed && Array.isArray(parsed.keywords)) {
+      parsed.keywords = parsed.keywords.filter(isSkill).slice(0, 12);
+      const r = parsed as { keywordMap?: KeywordHit[]; keywords: string[] };
+      r.keywordMap = plain ? resumeKeywordCoverage(r.keywords, plain).map((k) => (onet?.has(k.term) ? { ...k, onet: true } : k)) : [];
+    }
     // The model can overrule a rule that misjudged his text (a URL he chose read as random),
     // but only on judgment checks and only by quoting his real words. The check then counts
     // as passed, and nothing tells him to fix it.
@@ -486,13 +551,13 @@ export async function POST(req: Request) {
         // The model sometimes copies the whole rule line ("Weak phrases: ... (ok). Problem: ...").
         const name = f.check.trim().toLowerCase();
         const c = parsed.craft.checks.find((x) => name === x.label.toLowerCase() || name.startsWith(x.label.toLowerCase() + ":"));
-        if (!c || c.status === "good" || c.info || c.fix || c.sameAs || !f.after.trim()) continue;
+        if (!c || c.status === "good" || c.info || c.fix || c.sameAs || !f.after.trim() || inventsClaim(f.after, entryOf(f.before, plain))) continue;
         const before = f.before && inText(f.before, plain) ? f.before : "";
         // One change often fixes several checks (a new About opening). Show it once.
         const first = parsed.craft.checks.find((x) => x.fix && x.fix.after.trim() === f.after.trim());
         if (first) c.sameAs = first.label;
         else if (mode === "resume" && isFact(before)) continue;
-        else c.fix = { before, after: honestSkills(before ? bracketGuesses(f.after, plain) : f.after, plain) };
+        else c.fix = { before, after: honestSkills(before ? bracketGuesses(f.after, entryOf(before, plain)) : f.after, plain, before) };
       }
       // The About opening rewrite covers the top of About if the model left that check bare.
       const fc = parsed.craft.checks.find((x) => x.label === "Above the fold");
@@ -503,7 +568,7 @@ export async function POST(req: Request) {
       if (hc && hc.status !== "good" && !hc.fix && "headline" in parsed && parsed.headline?.options?.[0])
         hc.fix = { before: parsed.headline.current && inText(parsed.headline.current, plain) ? parsed.headline.current : "", after: parsed.headline.options[0].text };
     }
-    parsed.rewrites = parsed.rewrites.map((r) => ({ ...r, after: bracketGuesses(r.after, plain) }));
+    parsed.rewrites = parsed.rewrites.map((r) => ({ ...r, after: bracketGuesses(r.after, entryOf(r.before, plain)) }));
     if ("headline" in parsed && parsed.headline) parsed.headline.options = parsed.headline.options.map((o) => ({ ...o, text: bracketGuesses(o.text, plain) }));
     if ("aboutOpening" in parsed && parsed.aboutOpening) parsed.aboutOpening.after = bracketGuesses(parsed.aboutOpening.after, plain);
     // Full grades and re-aims both carry a benchmark.
@@ -563,14 +628,22 @@ export async function POST(req: Request) {
       }
     }
     // LinkedIn: search-term coverage is a fixed share of Findability.
-    if ("overall" in parsed && "keywordMap" in parsed && parsed.keywordMap?.length) {
+    if (mode === "linkedin" && "overall" in parsed && "keywordMap" in parsed && parsed.keywordMap?.length) {
       const f = pillarOf(parsed, "findability");
       const cov = (100 * parsed.keywordMap.filter((k) => k.in.length).length) / parsed.keywordMap.length;
       f.score = Math.round(f.score * (1 - SKILLS_SHARE) + cov * SKILLS_SHARE);
     }
     if ("overall" in parsed) {
+      // "Keep it" and a middling score don't go together: a pillar with nothing to change is 90+.
+      PILLARS[mode].forEach((p) => {
+        const g = pillarOf(parsed, p.key);
+        if (/^\s*(keep|no change|nothing to change)/i.test(g.fix ?? "")) {
+          g.score = Math.max(g.score, 90);
+          g.fix = "";
+        }
+      });
       scoreOverall(parsed, mode);
-      sectionScores(parsed);
+      sectionScores(parsed, mode);
       if (bar) {
         const s = applyLocation(parsed.overall.score, bar);
         Object.assign(parsed.overall, { score: s, grade: letter(s), location: bar });

@@ -52,7 +52,7 @@ function Tip({ text }: { text: string }) {
   return (
     <span
       role="tooltip"
-      className="pointer-events-none absolute inset-x-0 bottom-full z-10 mb-1 hidden rounded-md bg-foreground px-2.5 py-1.5 text-xs leading-snug text-background shadow-md group-hover:block group-focus-visible:block"
+      className="pointer-events-none absolute left-0 top-full z-20 mt-1 hidden w-64 max-w-[80vw] rounded-md bg-foreground px-2.5 py-1.5 text-xs leading-snug text-background shadow-md group-hover:block group-focus-visible:block"
     >
       {text}
     </span>
@@ -64,7 +64,7 @@ export function HowGraded({ mode }: { mode: Mode }) {
   const ref = useRef<HTMLDetailsElement>(null);
 
   const parts: Item[] = [
-    ...PILLARS[mode].map((p) => ({ id: p.key, name: p.name, tip: p.short, share: p.weight, color: INK[p.key] })),
+    ...PILLARS[mode].map((p) => ({ id: p.key, name: p.name, tip: p.def, share: p.weight, color: INK[p.key] })),
     ...CHECKS[mode]
       .filter((c) => !c.penalty)
       .map((c, i) => ({ id: c.label, name: c.label, tip: c.what, share: checkShare(mode, c), color: CHECK_INK[i % CHECK_INK.length] })),

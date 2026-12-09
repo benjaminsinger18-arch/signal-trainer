@@ -76,6 +76,7 @@ const keywords = z
   .describe("8 to 12 skills a recruiter would search for this target: tools, software, methods, certifications. No job titles, functions or industries. 1 to 3 words each, most important first.");
 
 export const linkedinTargetSchema = targetSchema.extend({ headline: headlineFix, keywords });
+export const resumeTargetSchema = targetSchema.extend({ keywords });
 
 function pillarsShape<K extends string>(keys: readonly { key: K }[]) {
   return Object.fromEntries(keys.map((p) => [p.key, pillar])) as Record<K, typeof pillar>;
@@ -159,7 +160,7 @@ const gradeBase = z.object({
   }),
 });
 
-export const gradeSchema = gradeBase.extend(pillarsShape(RESUME_PILLARS));
+export const gradeSchema = gradeBase.extend(pillarsShape(RESUME_PILLARS)).extend({ keywords: keywords.optional() });
 export const linkedinGradeSchema = gradeBase
   .extend(pillarsShape(LINKEDIN_PILLARS))
   .extend({ headline: headlineFix, aboutOpening: aboutFix, keywords });
@@ -190,13 +191,13 @@ export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; sc
   // A new target or location also gets a new benchmark.
   if (focus === "target")
     return [
-      { part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : targetSchema },
+      { part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : resumeTargetSchema },
       { part: "benchmark", schema: benchmarkPart },
       { part: "fit", schema: fitSchema },
     ];
   return [
     { part: "scores", schema: mode === "linkedin" ? linkedinScores : resumeScores },
-    { part: "plan", schema: mode === "linkedin" ? linkedinPlan : targetSchema },
+    { part: "plan", schema: mode === "linkedin" ? linkedinPlan : resumeTargetSchema },
     { part: "benchmark", schema: benchmarkPart },
     { part: "fit", schema: fitSchema },
   ];
@@ -232,7 +233,7 @@ export type Pillar = z.infer<typeof pillar>;
 type Server = { craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number } };
 type LinkedInServer = { keywordMap: KeywordHit[] };
 // What the API returns: the model's grade plus server-computed fields.
-export type ResumeGrade = z.infer<typeof gradeSchema> & Server & { mode: "resume" };
+export type ResumeGrade = z.infer<typeof gradeSchema> & Server & Partial<LinkedInServer> & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };
 export type Grade = ResumeGrade | LinkedInGrade;
 export type TargetGrade = z.infer<typeof targetSchema> & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>> & { fit?: Fit; location?: LocationBar | null };

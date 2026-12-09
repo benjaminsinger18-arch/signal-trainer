@@ -1,3 +1,4 @@
+import { has, type KeywordHit, type Place } from "./linkedin";
 // Splits resume text into sections, entries and bullets, so each rule only looks at the
 // part it applies to. Education lines ("GPA 3.87 | Summa Cum Laude"), coursework and
 // skills are facts, not bullets: verb, number and length rules never see them.
@@ -173,4 +174,18 @@ export function parseResume(text: string): ResumeParts {
 // Lines that belong to Education, Skills or Coursework: never rewritten as action bullets.
 export function factLines(p: ResumeParts) {
   return p.sections.filter((s) => ["education", "skills", "coursework", "honors"].includes(s.kind)).flatMap((s) => s.lines);
+}
+
+// Where each target skill shows up on a resume: work bullets or the Skills section. Server-side,
+// so it can't be made up. Same shape as LinkedIn's search terms.
+export function resumeKeywordCoverage(terms: string[], text: string): KeywordHit[] {
+  const p = parseResume(text);
+  const lines = (kinds: SectionKind[]) => p.sections.filter((s) => kinds.includes(s.kind)).flatMap((s) => s.lines).join("\n");
+  const where: Partial<Record<Place, string>> = { experience: lines(WORK), skills: lines(["skills", "coursework", "education"]) };
+  // No headings found: search the whole page as experience.
+  if (!p.sections.length) where.experience = text;
+  return [...new Set(terms.map((t) => t.trim()).filter(Boolean))].slice(0, 12).map((term) => ({
+    term,
+    in: (Object.keys(where) as Place[]).filter((k) => has(where[k] ?? "", term)),
+  }));
 }
