@@ -128,7 +128,7 @@ const CITY_ALIASES: Record<string, string[]> = {
   Philadelphia: ["philadelphia", "philly"],
 };
 
-function cityFor(loc: string): string | null {
+export function cityFor(loc: string): string | null {
   const n = loc.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
   for (const [city, names] of Object.entries(CITY_ALIASES))
     if (city.toLowerCase() === n || names.some((a) => n === a || (a.length > 3 && n.includes(a)) || n.startsWith(a + " "))) return city;

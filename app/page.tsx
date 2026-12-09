@@ -16,6 +16,7 @@ import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 import { INDUSTRIES, LOCATIONS, targetText } from "@/lib/targets";
+import { nichesFor } from "@/lib/niches";
 import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
 
 
@@ -83,8 +84,9 @@ export default function Home() {
   // The target is picked in steps: industry, then job, then (optional) location.
   const [industry, setIndustry] = useState("");
   const [job, setJob] = useState("");
+  const [niche, setNiche] = useState("");
   const [location, setLocation] = useState("");
-  const target = targetText(industry, job);
+  const target = targetText(industry, job, niche);
   // The target starts as a guess read from the profile. Once he picks anything himself, it's his.
   const picked = useRef(false);
   // Set once a guess lands: grade right away on it. He can change the target and grade again.
@@ -153,6 +155,7 @@ export default function Home() {
       if (!g || picked.current) return;
       setIndustry(g.industry);
       setJob(g.job);
+      setNiche("");
       setLocation(g.location ?? "");
       setAutoGrade(true);
     } catch {
@@ -164,12 +167,20 @@ export default function Home() {
   }
   const pickIndustry = (id: string) => {
     picked.current = true;
-    if (industry !== id) setJob("");
+    if (industry !== id) {
+      setJob("");
+      setNiche("");
+    }
     setIndustry(id);
   };
   const pickJob = (j: string) => {
     picked.current = true;
+    if (j !== job) setNiche("");
     setJob(j);
+  };
+  const pickNiche = (n: string) => {
+    picked.current = true;
+    setNiche(n);
   };
   const pickLocation = (l: string) => {
     picked.current = true;
@@ -209,6 +220,7 @@ export default function Home() {
         location: location.trim() || undefined,
         industry: industry || undefined,
         job: job.trim() || undefined,
+        niche: niche.trim() || undefined,
         text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
         pdfBase64: o ? undefined : file?.pdfBase64,
         force: opts?.force || undefined,
@@ -356,6 +368,7 @@ export default function Home() {
     </button>
   );
   const industryJobs = INDUSTRIES.find((i) => i.id === industry)?.jobs ?? [];
+  const jobNiches = nichesFor(industry, job);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -513,6 +526,16 @@ export default function Home() {
                       maxLength={80}
                       className="min-h-8 w-36 rounded-md border border-border bg-transparent px-2.5 text-[13px] outline-none focus:border-foreground"
                     />
+                  </div>
+                </fieldset>
+              )}
+              {jobNiches.length > 0 && (
+                <fieldset className="space-y-2">
+                  <legend className="pb-2 text-sm font-medium">
+                    Niche <span className="font-normal text-muted-foreground">(optional)</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-1.5">
+                    {jobNiches.map((n) => pill(n, niche === n, () => pickNiche(niche === n ? "" : n)))}
                   </div>
                 </fieldset>
               )}

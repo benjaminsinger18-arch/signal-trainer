@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
 import { peerBlock, peerProfile, readStage, yearsOut } from "@/lib/stage";
 import { marketFor, socFor } from "@/lib/markets";
+import { applyLocation, locationBar } from "@/lib/location";
+import { nicheBlock } from "@/lib/niches";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
@@ -189,6 +191,8 @@ export async function POST(req: Request) {
   const sent: { photo?: string; banner?: string } = body.images ?? {};
   const location: string | undefined = body.location || undefined;
   const market = marketFor(body.industry, body.job, location);
+  // How competitive the industry is in this city moves the grade a little (lib/location.ts).
+  const bar = locationBar(body.industry, location);
   // Real numbers on who got this job, when a study covers it (lib/benchmarks.ts).
   const cohort = cohortFor(body.industry, body.job);
   // The job's real titles and in-demand tools from O*NET, for the LinkedIn search terms.
@@ -252,7 +256,7 @@ export async function POST(req: Request) {
   // see his year or school, so those can't move the grade.
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
-  const aim = targetBlock(body.target, body.industry, body.job);
+  const aim = [targetBlock(body.target, body.industry, body.job, body.niche), nicheBlock(body.industry, body.job, body.niche)].filter(Boolean).join("\n\n");
   parts.push({ text: buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined) });
   const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
   // Only the plan pass writes search terms, so only it sees the O*NET list.
@@ -595,6 +599,10 @@ export async function POST(req: Request) {
     }
     if ("overall" in parsed) {
       scoreOverall(parsed, mode);
+      if (bar) {
+        const s = applyLocation(parsed.overall.score, bar);
+        Object.assign(parsed.overall, { score: s, grade: letter(s), location: bar });
+      }
       // An A is an A: drop wording polish (rewrites, line edits, fixes for minor checks) and
       // keep only real problems. The stretch goal still points somewhere bigger.
       if (parsed.overall.score >= A_GRADE) {
