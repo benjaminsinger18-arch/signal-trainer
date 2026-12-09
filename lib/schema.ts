@@ -91,15 +91,15 @@ const gradeBase = z.object({
     .array(
       z.object({
         name: z.string().describe("One or two words."),
-        parts: z
-          .object({
-            relevance: z.number().int().min(0).max(25).describe("Fit to the target, 0 to 25."),
-            proof: z.number().int().min(0).max(25).describe("Specific results and evidence, 0 to 25."),
-            clarity: z.number().int().min(0).max(25).describe("Clear, tight wording, 0 to 25."),
-            completeness: z.number().int().min(0).max(25).describe("Nothing important missing, 0 to 25."),
-          })
-          .describe("Rate each part as an exact whole number. Don't round to 5 or 10: use values like 13, 17, 22, 24. Same absolute bar as the overall grade: 25 means the best real applicant for this target could not do better there. A section can need no change and still score in the 80s or 90s; all four at 25 is almost never right."),
-        score: z.number().min(0).max(100).describe("Leave 0. The server adds up parts."),
+        gain: z
+          .number()
+          .int()
+          .min(0)
+          .max(40)
+          .describe(
+            "Points (out of 100) this section would gain if the fix were made. Exact whole number, not a multiple of 5. 0 = nothing to change. 1-3 = a small tweak to one line (add a tool, number or result to one bullet). 4-8 = several lines need work, or one strong line is missing. 9-20 = missing something a recruiter expects for this target. 21-40 = the section hurts him.",
+          ),
+        score: z.number().min(0).max(100).describe("Leave 0. The server sets it from gain."),
         fix: z.string().describe("Max 30 words. The exact change for this section with the new text or the thing to add. Name lines."),
       })
     )
