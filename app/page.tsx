@@ -234,12 +234,12 @@ export default function Home() {
       };
       // What the grade depends on. LinkedIn: only the parts he wrote, so post ages,
       // sidebars and image links don't count as a change.
-      let key: string | null = null;
-      if (focus === "full") {
-        const content = contentOf(m, body.text, body.pdfBase64);
-        key = await profileKey(["g5", m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64), body.images?.verified, body.images?.verifs]);
-      }
-      const hit = key ? cachedGrade(m, key) : null;
+      // A retarget is cached too: same profile + same target = same fit, never a new roll.
+      const content = contentOf(m, body.text, body.pdfBase64);
+      // LinkedIn is v6: verifications left the grade. The two nulls hold old slots so saved resume grades still match.
+      const v = m === "linkedin" ? 6 : 5;
+      const key = await profileKey([(focus === "full" ? "g" : "t") + v, m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64), null, null, ...(body.niche ? [body.niche] : [])]);
+      const hit = cachedGrade<Grade | TargetGrade>(m, key);
       const res = hit
         ? null
         : await fetch("/api/grade", {
@@ -254,7 +254,7 @@ export default function Home() {
         if (data.kind === "wrongTab" || data.kind === "notProfile") setErrorFix({ kind: data.kind, switchTo: data.switchTo });
         throw new Error(data.error ?? "Broke. Try again.");
       }
-      if (key && !hit) cacheGrade(m, key, data as Grade);
+      if (!hit) cacheGrade(m, key, data as Grade | TargetGrade);
       // He switched tabs while this ran: file the result under its own tab, not the one on screen.
       if (modeRef.current !== m) {
         const s = stash.current[m];
@@ -318,7 +318,7 @@ export default function Home() {
     // The target is guessed from the profile (the paste effect fills it in) and graded right away;
     // he can change it and grade again.
     setNote(
-      // Old bookmarks miss newer reads (images, verifications): ask for the new one.
+      // Old bookmarks miss newer reads (images): ask for the new one.
       profile.outdated ? "Old bookmark. Drag Grade my LinkedIn to your bookmarks bar again." : null
     );
     setTimeout(() => document.querySelector<HTMLButtonElement>("#target-industry button")?.focus(), 50);

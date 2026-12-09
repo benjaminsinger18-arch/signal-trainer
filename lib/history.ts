@@ -51,20 +51,21 @@ export async function profileKey(parts: unknown): Promise<string> {
   return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export function cachedGrade(mode: Mode, k: string): Grade | null {
+export function cachedGrade<G = Grade>(mode: Mode, k: string): G | null {
   try {
-    const list = JSON.parse(localStorage.getItem(cacheKey(mode)) ?? "[]") as { k: string; g: Grade }[];
+    const list = JSON.parse(localStorage.getItem(cacheKey(mode)) ?? "[]") as { k: string; g: G }[];
     return list.find((e) => e.k === k)?.g ?? null;
   } catch {
     return null;
   }
 }
 
-export function cacheGrade(mode: Mode, k: string, g: Grade) {
+export function cacheGrade<G = Grade>(mode: Mode, k: string, g: G) {
   try {
-    const list = (JSON.parse(localStorage.getItem(cacheKey(mode)) ?? "[]") as { k: string; g: Grade }[]).filter((e) => e.k !== k);
+    const list = (JSON.parse(localStorage.getItem(cacheKey(mode)) ?? "[]") as { k: string; g: G }[]).filter((e) => e.k !== k);
     list.push({ k, g });
-    localStorage.setItem(cacheKey(mode), JSON.stringify(list.slice(-5)));
+    // Room for many targets per profile, so flipping back to one never re-rolls it.
+    localStorage.setItem(cacheKey(mode), JSON.stringify(list.slice(-40)));
   } catch {}
 }
 
