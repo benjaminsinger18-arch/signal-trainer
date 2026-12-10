@@ -13,7 +13,7 @@ import { AI_APPS, CODE_AGENTS, agentCommand, buildAiPrompt } from "@/lib/ai-prom
 
 function Logo({ id }: { id: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/ai/${id}.svg`} alt="" aria-hidden className="size-4 shrink-0 object-contain" />;
+  return <img src={`/ai/${id}.svg`} alt="" aria-hidden className="relative size-4 shrink-0 object-contain" />;
 }
 
 export function AiHandoff({ grade, target, profileText }: { grade: Grade; target: string; profileText?: string }) {
@@ -31,25 +31,23 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
         </h2>
       </div>
 
-      {/* Chat apps: one quiet bar, every app a real link. */}
+      {/* Chat apps: a full grid (6 apps: 2, 3 or 6 across), every app a real link. */}
       <div className="space-y-2">
         <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><MessageSquare className="size-4 text-fuchsia-600" aria-hidden /> Chat</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex flex-wrap items-stretch overflow-hidden rounded-2xl border border-white/70 bg-white/55">
-            {AI_APPS.map((a, i) => (
-              <a
-                key={a.id}
-                href={a.url(prompt)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-medium transition-colors hover:bg-secondary ${i ? "border-l border-white/70" : ""}`}
-              >
-                <Logo id={a.id} />
-                {a.name}
-                <ArrowUpRight className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden />
-              </a>
-            ))}
-          </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {AI_APPS.map((a) => (
+            <a
+              key={a.id}
+              href={a.url(prompt)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-white/70 bg-white/55 px-3 text-sm font-medium transition-colors hover:bg-secondary"
+            >
+              <Logo id={a.id} />
+              <span className="truncate">{a.name}</span>
+              <ArrowUpRight className="ml-auto size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden />
+            </a>
+          ))}
         </div>
       </div>
 
@@ -59,7 +57,7 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
           <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><Terminal className="size-4 text-fuchsia-600" aria-hidden /> Coding agent</p>
         </div>
         <div className="overflow-hidden rounded-2xl border border-white/70 bg-white/55">
-          <div role="tablist" aria-label="Coding agent" className="flex h-9 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-b border-white/70 px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div role="tablist" aria-label="Coding agent" className="grid grid-cols-2 gap-1 border-b border-white/70 p-1.5 sm:grid-cols-4">
             {CODE_AGENTS.map((a) => {
               const on = a.id === agent;
               return (
@@ -69,13 +67,12 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
                   role="tab"
                   aria-selected={on}
                   onClick={() => setAgent(a.id)}
-                  className={`relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 font-mono text-xs transition-colors ${on ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`relative inline-flex h-8 min-w-0 cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-lg px-2 font-mono text-xs transition-colors ${on ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  <span className={on ? "" : "opacity-60 grayscale"}>
-                    <Logo id={a.logo} />
-                  </span>
-                  {a.name}
-                  {on && <span aria-hidden className="absolute inset-x-2 -bottom-1 h-px bg-foreground" />}
+                  <span aria-hidden className={`absolute inset-0 transition-opacity ${on ? "opacity-15" : "opacity-0"}`} style={{ background: a.accent }} />
+                  <Logo id={a.logo} />
+                  <span className="relative truncate">{a.name}</span>
+                  <span aria-hidden className={`absolute inset-x-0 bottom-0 h-0.5 transition-opacity ${on ? "opacity-100" : "opacity-40"}`} style={{ background: a.accent }} />
                 </button>
               );
             })}

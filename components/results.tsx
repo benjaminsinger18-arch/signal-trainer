@@ -368,7 +368,7 @@ export function Results({
   const marks = markedLines(grade, PILLARS);
   const quip = quipFor(grade.overall.score, `${profileText ?? ""}|${target}`);
   const scoreCard = (
-        <div className="mx-auto w-64 space-y-3 sm:w-72 xl:w-full">
+        <div className="mx-auto w-64 space-y-3 sm:w-72">
           <p className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: scoreColor(grade.overall.score) }}>
             {rankFor(grade.overall.score)}
           </p>
@@ -376,22 +376,15 @@ export function Results({
             {quip}
           </p>
           <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56" />
-          <GradeLine grade={grade.overall.grade} score={grade.overall.score} exact={grade.overall.exact} />
+          <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
         </div>
   );
 
   return (
-    <div className="xl:grid xl:grid-cols-[19rem_minmax(0,1fr)_19rem] xl:items-start xl:gap-6">
-      {/* Wide screens: the AI handoff and the score stay in view on both sides while he reads. */}
-      <aside className="hidden xl:sticky xl:top-6 xl:block xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
-        <div className="panel rounded-3xl p-5 [&>section]:border-t-0 [&>section]:pt-0">
-          <AiHandoff grade={grade} target={target} profileText={profileText} />
-        </div>
-      </aside>
     <article className="panel space-y-10 rounded-3xl p-5 sm:p-10">
       {/* Verdict */}
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
-        <div className="shrink-0 self-center sm:self-auto xl:hidden">{scoreCard}</div>
+        <div className="shrink-0 self-center sm:self-auto">{scoreCard}</div>
         <div className="min-w-0 flex-1 space-y-5">
           <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
@@ -464,9 +457,7 @@ export function Results({
         </Section>
       )}
 
-      <div className="xl:hidden">
-        <AiHandoff grade={grade} target={target} profileText={profileText} />
-      </div>
+      <AiHandoff grade={grade} target={target} profileText={profileText} />
 
       {li && (
         <div className="grid gap-10 lg:grid-cols-2">
@@ -700,9 +691,5 @@ export function Results({
         </Section>
       )}
     </article>
-      <aside className="hidden xl:sticky xl:top-6 xl:block">
-        <div className="panel rounded-3xl p-5">{scoreCard}</div>
-      </aside>
-    </div>
   );
 }
