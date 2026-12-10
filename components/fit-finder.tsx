@@ -9,7 +9,8 @@ import {
   HandHeart, Heart, Laptop, LifeBuoy, MapPin, Megaphone, MessageSquare, Microscope, Network, Palette, Rocket, Rows3, Scale,
   Shield, SlidersHorizontal, Target, TrendingUp, Trophy, Truck, User, Users, X, Zap, type LucideIcon,
 } from "lucide-react";
-import { ShimmerButton } from "@/components/shimmer-button";
+import { GlassButton } from "@/components/liquid-glass";
+import { PlainButton } from "@/components/plain-button";
 import { AGES, EDUCATION, MOVE, SLIDERS, WORK, answered, type FitAnswers, type FitPick, type FitResult, type SliderKey } from "@/lib/fit";
 import { INDUSTRIES, LOCATIONS } from "@/lib/targets";
 
@@ -41,17 +42,18 @@ const PLACE_ICON: Record<string, [LucideIcon, string]> = { Anywhere: [Globe, C.b
 
 function Pill({ label, icon: Icon, color, active, onClick }: { label: string; icon?: LucideIcon; color?: string; active: boolean; onClick: () => void }) {
   return (
-    <button
+    <PlainButton
       type="button"
+      size="sm"
+      material="tinted"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-[13px] transition-colors ${
-        active ? "border-foreground bg-foreground text-background" : "border-border bg-card text-muted-foreground hover:border-input hover:text-foreground"
-      }`}
+      iconPosition="start"
+      icon={Icon ? <Icon className="size-3.5" style={active ? undefined : { color }} aria-hidden /> : undefined}
+      className={active ? "bg-[#2e6be6] text-white" : "bg-white/80 text-foreground"}
     >
-      {Icon && <Icon className="size-3.5" style={active ? undefined : { color }} aria-hidden />}
       {label}
-    </button>
+    </PlainButton>
   );
 }
 
@@ -78,7 +80,7 @@ function Title({ icon: Icon, color, children }: { icon: LucideIcon; color: strin
   );
 }
 
-const input = "min-h-9 w-full rounded-md border border-border bg-transparent px-2.5 text-sm outline-none focus:border-foreground";
+const input = "min-h-9 w-full rounded-2xl border border-white/70 bg-white/55 px-2.5 text-sm outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10";
 
 function industryLabel(id: string) {
   return INDUSTRIES.find((i) => i.id === id)?.label ?? id;
@@ -86,7 +88,7 @@ function industryLabel(id: string) {
 
 function PickCard({ p, top }: { p: FitPick; top?: boolean }) {
   return (
-    <div className={`space-y-3 rounded-xl border bg-card p-5 ${top ? "border-foreground" : "border-border"}`}>
+    <div className={`panel space-y-3 p-5 ${top ? "rounded-3xl border-foreground" : "rounded-2xl"}`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           {top && <Trophy className="mb-1 size-5 text-amber-500" aria-label="Best fit" />}
@@ -150,7 +152,7 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
   const toggle = <T extends string>(list: T[] | undefined, v: T) => (list?.includes(v) ? list.filter((x) => x !== v) : [...(list ?? []), v]);
   // One pick from a list; clicking the picked one again unpicks it.
   const pills = <T extends string>(value: T | undefined, options: readonly T[], onChange: (v: T | undefined) => void) => (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {options.map((o) => (
         <Pill key={o} label={o} active={value === o} onClick={() => onChange(value === o ? undefined : o)} />
       ))}
@@ -187,7 +189,7 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
         <Compass className="size-9 sm:size-11" aria-hidden /> Find your fit.
       </h1>
 
-      <section className="grid gap-8 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-7 lg:grid-cols-2 lg:gap-10">
+      <section className="panel grid gap-8 rounded-3xl p-5 sm:p-7 lg:grid-cols-2 lg:gap-10">
         <div className="space-y-6">
           <Title icon={User} color={C.blue}>About you</Title>
           <Field icon={Cake} color={C.pink} label="Age">
@@ -212,20 +214,20 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
             <Title icon={Target} color={C.amber}>Goals</Title>
           </div>
           <Field icon={Globe} color={C.blue} label="Live">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {["Anywhere", ...LOCATIONS].map((l) => (
                 <Pill key={l} label={l} icon={PLACE_ICON[l]?.[0]} color={PLACE_ICON[l]?.[1]} active={!!a.places?.includes(l)} onClick={() => set({ places: toggle(a.places, l) })} />
               ))}
-              <input aria-label="Other places" value={a.placesOther ?? ""} maxLength={80} onChange={(e) => set({ placesOther: e.target.value })} placeholder="Other" className="min-h-8 w-36 rounded-md border border-border bg-card px-2.5 text-[13px] outline-none focus:border-foreground" />
+              <input aria-label="Other places" value={a.placesOther ?? ""} maxLength={80} onChange={(e) => set({ placesOther: e.target.value })} placeholder="Other" className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10" />
             </div>
           </Field>
           <Field icon={Heart} color={C.pink} label="Work you enjoy">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {WORK.map((w) => {
                 const [Icon, label, color] = WORK_UI[w];
                 return <Pill key={w} label={label} icon={Icon} color={color} active={!!a.work?.includes(w)} onClick={() => set({ work: toggle(a.work, w) })} />;
               })}
-              <input aria-label="Other work" value={a.workOther ?? ""} maxLength={80} onChange={(e) => set({ workOther: e.target.value })} placeholder="Other" className="min-h-8 w-36 rounded-md border border-border bg-card px-2.5 text-[13px] outline-none focus:border-foreground" />
+              <input aria-label="Other work" value={a.workOther ?? ""} maxLength={80} onChange={(e) => set({ workOther: e.target.value })} placeholder="Other" className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10" />
             </div>
           </Field>
         </div>
@@ -302,9 +304,16 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
           </Field>
 
           <div className="flex flex-wrap items-center gap-3">
-            <ShimmerButton type="button" onClick={submit} disabled={count < 3 || loading} className="disabled:cursor-not-allowed disabled:opacity-50">
+            <GlassButton
+              type="button"
+              material="tinted"
+              size="lg"
+              className="bg-[#2e6be6] text-white"
+              onClick={submit}
+              disabled={count < 3 || loading}
+            >
               {loading ? "Thinking..." : "Find my fit"}
-            </ShimmerButton>
+            </GlassButton>
             <div className="flex items-center gap-1.5" aria-live="polite" aria-label={`${count} answered`}>
               {[0, 1, 2].map((i) => (
                 <span key={i} className={`size-2.5 rounded-full transition-colors ${i < count ? "bg-foreground" : "bg-border"}`} />

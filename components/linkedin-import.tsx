@@ -5,6 +5,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import { ArrowUp, Bookmark, Check, ExternalLink, MousePointerClick } from "lucide-react";
 import { BOOKMARKLET_VERSION } from "@/lib/bookmarklet";
+import { GlassButton } from "@/components/liquid-glass";
 
 const LinkedInLogo = () => (
   <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
@@ -26,7 +27,7 @@ export function profileUrl(raw: string) {
 
 function Step({ n, icon, tint, label, done, children }: { n: number; icon: React.ReactNode; tint: string; label: string; done?: boolean; children: React.ReactNode }) {
   return (
-    <li className="flex flex-col gap-3 bg-card p-4">
+    <li className="flex flex-col gap-3 bg-white/55 p-4">
       <div className="flex items-center gap-2.5">
         <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `color-mix(in oklab, ${tint} 14%, transparent)`, color: tint }}>
           {icon}
@@ -36,7 +37,7 @@ function Step({ n, icon, tint, label, done, children }: { n: number; icon: React
             {done ? <Check className="size-3" strokeWidth={3} aria-label="Done" /> : n}
           </span>
         </span>
-        <span className="font-medium">{label}</span>
+        <span className="font-medium tracking-tight">{label}</span>
       </div>
       {children}
     </li>
@@ -61,7 +62,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
   };
 
   return (
-    <ol className="grid gap-px overflow-hidden rounded-lg border border-border bg-border text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+    <ol className="grid gap-px overflow-hidden rounded-2xl border border-white/70 bg-white/70 text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
       <Step n={1} done={dragged} tint="#2e6be6" label="Drag to bar" icon={<ArrowUp className="size-5" strokeWidth={2.25} aria-hidden />}>
         <a
           ref={bookmarkRef}
@@ -75,7 +76,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
             setDragged(true);
           }}
           title="Drag to your bookmarks bar"
-          className="inline-flex min-h-10 cursor-grab items-center whitespace-nowrap justify-center gap-2 rounded-md bg-foreground px-3 text-sm font-medium text-background transition-opacity hover:opacity-90 active:cursor-grabbing"
+          className="inline-flex min-h-10 cursor-grab items-center whitespace-nowrap justify-center gap-2 rounded-2xl bg-foreground px-3 text-sm font-medium text-background transition-opacity hover:opacity-90 active:cursor-grabbing"
         >
           <Bookmark className="size-4" aria-hidden /> Grade my LinkedIn
         </a>
@@ -83,7 +84,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
 
       <Step n={2} tint="#0a66c2" label="Open profile" icon={<LinkedInLogo />}>
         <form
-          className="flex gap-1.5"
+          className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             open();
@@ -98,19 +99,23 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
             placeholder="linkedin.com/in/you"
             aria-label="Your LinkedIn link"
             aria-invalid={bad}
-            className={`min-h-10 w-full min-w-0 rounded-md border bg-transparent px-2.5 text-sm outline-none focus:border-foreground ${bad ? "border-pen" : "border-input"}`}
+            className={`min-h-10 w-full min-w-0 rounded-2xl border bg-white/55 px-3 text-sm outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10 ${bad ? "border-pen" : "border-white/70"}`}
           />
-          <button
+          <GlassButton
             type="submit"
-            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-input px-3 font-medium transition-colors hover:bg-secondary"
+            size="md"
+            material="tinted"
+            className="bg-white/80 text-foreground shrink-0"
+      icon={<ExternalLink className="size-3.5" aria-hidden />}
+            iconPosition="end"
           >
-            Open <ExternalLink className="size-3.5" aria-hidden />
-          </button>
+            Open
+          </GlassButton>
         </form>
       </Step>
 
       <Step n={3} tint="#7a4fe0" label="Click it" icon={<MousePointerClick className="size-5" strokeWidth={2.25} aria-hidden />}>
-        <span className="inline-flex min-h-10 items-center gap-2 self-start whitespace-nowrap rounded-md border border-dashed border-input px-3 text-muted-foreground">
+        <span className="inline-flex min-h-10 items-center gap-2 self-start whitespace-nowrap rounded-2xl border border-dashed border-white/70 px-3 text-muted-foreground">
           <Bookmark className="size-4" aria-hidden /> Grade my LinkedIn
         </span>
       </Step>

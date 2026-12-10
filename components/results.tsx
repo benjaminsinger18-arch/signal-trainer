@@ -77,7 +77,7 @@ export function SectionMark({ icon: Icon, tone }: { icon: LucideIcon; tone: stri
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   const [Icon, tone] = SECTION_ICON[title] ?? [Target, "bg-red-100 text-red-600"];
   return (
-    <section className="space-y-4 border-t border-border pt-8">
+    <section className="space-y-4 border-t border-white/70 pt-8">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight">
           <SectionMark icon={Icon} tone={tone} />
@@ -184,7 +184,7 @@ function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume"
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-white/70">
             {g.keywordMap.map((k) => (
               <tr key={k.term}>
                 <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`} title={k.proof ? `“${k.proof}”` : undefined}>
@@ -270,7 +270,7 @@ function Progress({ grade, previous }: { grade: Grade; previous: HistoryEntry })
   const moved = pillars.filter((p) => p.d !== 0);
   const when = new Date(previous.at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return (
-    <div className="space-y-2 rounded-lg bg-secondary px-4 py-3 text-sm">
+    <div className="space-y-2 rounded-2xl border border-white/70 bg-white/55 px-4 py-3 text-sm">
       <p>
         <span className="text-muted-foreground">Last time ({when}):</span> <span className="tabular-nums">{previous.score}</span> → <Score value={now} />{" "}
         <span className={`font-semibold tabular-nums ${d > 0 ? "text-pass" : d < 0 ? "text-pen" : "text-muted-foreground"}`}>
@@ -384,11 +384,11 @@ export function Results({
     <div className="xl:grid xl:grid-cols-[19rem_minmax(0,1fr)_19rem] xl:items-start xl:gap-6">
       {/* Wide screens: the AI handoff and the score stay in view on both sides while he reads. */}
       <aside className="hidden xl:sticky xl:top-6 xl:block xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] [&>section]:border-t-0 [&>section]:pt-0">
+        <div className="panel rounded-3xl p-5 [&>section]:border-t-0 [&>section]:pt-0">
           <AiHandoff grade={grade} target={target} profileText={profileText} />
         </div>
       </aside>
-    <article className="space-y-10 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
+    <article className="panel space-y-10 rounded-3xl p-5 sm:p-10">
       {/* Verdict */}
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
         <div className="shrink-0 self-center sm:self-auto xl:hidden">{scoreCard}</div>
@@ -477,7 +477,7 @@ export function Results({
 
       {/* Pillars */}
       <Section title="Why">
-        <div className="divide-y divide-border">
+        <div className="divide-y divide-white/70">
           {PILLARS.map((p) => {
             const g = pillarOf(grade, p.key);
             return (
@@ -511,7 +511,7 @@ export function Results({
       {/* Rule checks: counted, not guessed */}
       {grade.craft && (
         <Section title="Checks" note={`Craft ${grade.craft.score}/100`}>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-white/70">
             {grade.craft.checks.map((c) => (
               <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_140px_1fr_1fr] sm:items-baseline">
                 <span
@@ -556,7 +556,7 @@ export function Results({
           <p className="leading-relaxed">{grade.targetFit.summary}</p>
           <ul className="space-y-2">
             {grade.targetFit.gaps.map((g, i) => (
-              <li key={i} className="rounded-md bg-secondary px-3 py-2 text-sm">
+              <li key={i} className="rounded-2xl border border-white/70 bg-white/55 px-3 py-2 text-sm">
                 {g}
               </li>
             ))}
@@ -599,7 +599,7 @@ export function Results({
             ))}
           </ol>
           {grade.stretch?.action && (
-            <div className="rounded-md border border-pen/40 px-4 py-3">
+            <div className="rounded-2xl border border-pen/40 bg-white/55 px-4 py-3">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-pen"><Mountain className="size-4" aria-hidden /> Bigger goal</p>
               <p className="mt-1 font-medium">{grade.stretch.action}</p>
               {grade.stretch.how && <p className="mt-1 text-sm text-muted-foreground">{grade.stretch.how}</p>}
@@ -681,7 +681,7 @@ export function Results({
           </ul>
           {/* Real data behind the bar, with where it came from. */}
           {(grade.benchmark.source || grade.benchmark.marketWhy) && (
-            <div className="space-y-1 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+            <div className="space-y-1 border-t border-white/70 pt-3 text-xs leading-relaxed text-muted-foreground">
               {grade.benchmark.source && (
                 <p>
                   {grade.benchmark.source.text}{" "}
@@ -701,7 +701,7 @@ export function Results({
       )}
     </article>
       <aside className="hidden xl:sticky xl:top-6 xl:block">
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">{scoreCard}</div>
+        <div className="panel rounded-3xl p-5">{scoreCard}</div>
       </aside>
     </div>
   );
