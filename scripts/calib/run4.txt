@@ -1,0 +1,5 @@
+OK   lazy_outdated       37 want 25-42  raw 38 fit 75 loc undefined checks 57  P {"findability":36,"hook":35,"proof":35,"credibility":40,"story":35} AI {} bad Headline,About length,Recommendations,Con
+OK   avg_new_grad        68 want 66-78  raw 68.3 fit 85 loc undefined checks 79  P {"findability":66,"hook":60,"proof":70,"credibility":75,"story":68} AI {} bad Weak phrases,Connections
+OK   aspiring_student    43 want 38-55  raw 46.1 fit 60 loc undefined checks 33  P {"findability":48,"hook":40,"proof":45,"credibility":60,"story":55} AI {} bad Headline,Above the fold,Numbers,Weak ph
+OK   larper              47 want 40-58  raw 49.4 fit 65 loc undefined checks 76  P {"findability":48,"hook":40,"proof":45,"credibility":60,"story":45} AI {} bad Buzzwords,Recommendations
+MISS career_changer      88 want 76-87  raw 88.22 fit 85 loc undefined checks 89  P {"findability":88,"hook":90,"proof":88,"credibility":82,"story":92} AI {} bad Recommendations,Connections

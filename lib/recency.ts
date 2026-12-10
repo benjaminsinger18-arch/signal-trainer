@@ -68,3 +68,16 @@ export function recencyBlock(text: string, max = 8) {
   const label = (r: Role, i: number) => (r.current ? "CURRENT, weigh most" : i < 2 ? "MOST RECENT" : "older, weigh little");
   return `ROLES, NEWEST FIRST (read off the dates):\n${roles.map((r, i) => `${i + 1}. [${label(r, i)}] ${r.lines.join(" | ")}`).join("\n")}`;
 }
+
+// One fact for the grader: is he doing something now, and how long since his last role ended.
+// A profile whose latest role ended years ago is stale, which the AI weighs (lib/prompts.ts).
+export function recencyFact(text: string) {
+  const r = rolesByRecency(text)[0];
+  if (!r) return "";
+  if (r.current) return "RECENCY (read off the dates by the server): he has a current role.";
+  const now = new Date();
+  const months = now.getFullYear() * 12 + now.getMonth() + 1 - r.end;
+  const years = Math.floor(months / 12);
+  const ago = years >= 1 ? `${years} year${years > 1 ? "s" : ""} ago` : `${months} months ago`;
+  return `RECENCY (read off the dates by the server): no current role; his latest role ended ${ago}.`;
+}

@@ -5,6 +5,7 @@ import { detectKind } from "@/lib/detect";
 import { peerBlock, peerProfile, yearsOut } from "@/lib/stage";
 import { marketFor, socFor } from "@/lib/markets";
 import { locationBar } from "@/lib/location";
+import { recencyFact } from "@/lib/recency";
 import { nicheBlock } from "@/lib/niches";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
@@ -352,7 +353,7 @@ export async function POST(req: Request) {
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
   const aim = [targetBlock(body.target, body.industry, body.job, body.niche), nicheBlock(body.industry, body.job, body.niche)].filter(Boolean).join("\n\n");
-  parts.push({ text: buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined) });
+  parts.push({ text: [modelText ? recencyFact(modelText) : "", buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined)].filter(Boolean).join("\n\n") });
   const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
   // The fit pass sees only the target and the profile.
   const fitParts = [...pdfPart, { text: buildFitPrompt(aim, modelText) }];
