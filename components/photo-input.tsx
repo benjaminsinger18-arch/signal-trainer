@@ -6,6 +6,7 @@
 import { useRef } from "react";
 import { Check, ImagePlus, X } from "lucide-react";
 import type { ProfileImages } from "@/lib/bookmarklet";
+import { GlassButton } from "@/components/liquid-glass";
 
 export type Screenshot = { data: string; name: string } | null;
 
@@ -50,7 +51,7 @@ export function PhotoInput({
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-input px-3 py-2.5 text-sm">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-white/70 bg-white/55 px-3 py-2.5 text-sm">
       {screenshot ? (
         <>
           <span className="flex min-w-0 items-center gap-2">
@@ -67,13 +68,16 @@ export function PhotoInput({
           <span className="text-muted-foreground">
             <span className="font-medium text-foreground">Photo &amp; banner</span>
           </span>
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
+            className="shrink-0 bg-white/80 text-foreground"
             onClick={() => ref.current?.click()}
-            className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2.5 text-xs hover:border-input"
+            icon={<ImagePlus className="size-3.5" aria-hidden />}
           >
-            <ImagePlus className="size-3.5" aria-hidden /> Add
-          </button>
+            Add
+          </GlassButton>
         </>
       )}
       <input

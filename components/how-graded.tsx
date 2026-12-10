@@ -114,13 +114,13 @@ export function HowGraded({ mode }: { mode: Mode }) {
   );
 
   return (
-    <details ref={ref} id="how" className="group/how relative rounded-2xl border border-border bg-card">
+    <details ref={ref} id="how" className="group/how relative panel rounded-3xl">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6 [&::-webkit-details-marker]:hidden">
         <span className="font-semibold tracking-tight">How {mode === "linkedin" ? "a LinkedIn" : "a resume"} is graded</span>
         <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open/how:rotate-180" aria-hidden />
       </summary>
 
-      <div className="space-y-5 border-t border-border px-5 pb-6 pt-5 sm:px-6 lg:absolute lg:right-0 lg:top-full lg:z-30 lg:mt-2 lg:max-h-[85vh] lg:w-[min(760px,80vw)] lg:overflow-y-auto lg:rounded-2xl lg:border lg:bg-card lg:shadow-[0_12px_40px_rgba(16,24,40,0.14)]">
+      <div className="space-y-5 border-t border-white/70 px-5 pb-6 pt-5 sm:px-6 lg:absolute lg:right-0 lg:top-full lg:z-30 lg:mt-2 lg:max-h-[85vh] lg:w-[min(760px,80vw)] lg:overflow-y-auto lg:rounded-3xl lg:border lg:border-white/75 lg:bg-white/85 lg:backdrop-blur-xl lg:shadow-[0_12px_40px_rgba(16,24,40,0.12)]">
         <div className="flex flex-col items-center gap-6 sm:flex-row">
           <svg
             viewBox="0 0 240 240"
@@ -164,7 +164,7 @@ export function HowGraded({ mode }: { mode: Mode }) {
                 }
               )}
             </ul>
-            <div className="mt-1 flex items-baseline justify-between border-t border-border px-1.5 pt-1.5 text-sm font-semibold">
+            <div className="mt-1 flex items-baseline justify-between border-t border-white/70 px-1.5 pt-1.5 text-sm font-semibold">
               Total <span className="tabular-nums">{pct(100)}</span>
             </div>
             {penalties.length > 0 && (

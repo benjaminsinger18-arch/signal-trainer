@@ -80,7 +80,7 @@ export const SHEET_COLS = "lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-x-14";
 export function Section({ title, note, mark, children }: { title: string; note?: string; mark?: [LucideIcon, string]; children: React.ReactNode }) {
   const [Icon, tone] = mark ?? SECTION_ICON[title] ?? [Target, "bg-red-100 text-red-600"];
   return (
-    <section className={`grid gap-4 border-t border-border pt-8 ${SHEET_COLS}`}>
+    <section className={`grid gap-4 border-t border-white/70 pt-8 ${SHEET_COLS}`}>
       <header className="flex items-start gap-3 lg:flex-col lg:gap-2.5">
         <SectionMark icon={Icon} tone={tone} />
         <div className="space-y-1">
@@ -202,7 +202,7 @@ function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume"
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-white/70">
             {g.keywordMap.map((k) => (
               <tr key={k.term}>
                 <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`}>
@@ -389,7 +389,7 @@ export function Results({
   const marks = markedLines(grade, PILLARS);
 
   return (
-    <article className="relative space-y-10 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
+    <article className="relative space-y-10 overflow-hidden panel rounded-3xl p-5 sm:p-10">
       {/* The legal-pad margin rule: section names live left of it, the marking right of it. */}
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[calc(2.5rem+180px+1.75rem)] hidden w-px bg-margin lg:block" />
       {/* Verdict */}
@@ -474,7 +474,7 @@ export function Results({
 
       {/* Pillars */}
       <Section title="Why">
-        <div className="divide-y divide-border">
+        <div className="divide-y divide-white/70">
           {PILLARS.map((p) => {
             const g = pillarOf(grade, p.key);
             const { color, icon: Icon } = inkOf(p.key);
@@ -511,7 +511,7 @@ export function Results({
       {/* Rule checks: counted, not guessed */}
       {grade.craft && (
         <Section title="Checks" note={`Craft ${grade.craft.score}/100`}>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-white/70">
             {grade.craft.checks.map((c) => (
               <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_140px_1fr_1fr] sm:items-baseline">
                 <span
@@ -555,7 +555,7 @@ export function Results({
           <p className="leading-relaxed">{grade.targetFit.summary}</p>
           <ul className="space-y-2">
             {grade.targetFit.gaps.map((g, i) => (
-              <li key={i} className="rounded-md bg-secondary px-3 py-2 text-sm">
+              <li key={i} className="rounded-2xl border border-white/70 bg-white/55 px-3 py-2 text-sm">
                 {g}
               </li>
             ))}
@@ -595,7 +595,7 @@ export function Results({
             ))}
           </ol>
           {grade.stretch?.action && (
-            <div className="rounded-md border border-pen/40 px-4 py-3">
+            <div className="rounded-2xl border border-pen/40 bg-white/55 px-4 py-3">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-pen"><Mountain className="size-4" aria-hidden /> Bigger goal</p>
               <p className="mt-1 font-medium">{grade.stretch.action}</p>
               {grade.stretch.how && <p className="mt-1 text-sm text-muted-foreground">{grade.stretch.how}</p>}
@@ -674,7 +674,7 @@ export function Results({
           </ul>
           {/* Real data behind the bar, with where it came from. */}
           {(grade.benchmark.source || grade.benchmark.marketWhy) && (
-            <div className="space-y-1 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+            <div className="space-y-1 border-t border-white/70 pt-3 text-xs leading-relaxed text-muted-foreground">
               {grade.benchmark.source && (
                 <p>
                   {grade.benchmark.source.text}{" "}

@@ -29,14 +29,14 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
       <div className="space-y-2">
         <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><MessageSquare className="size-4 text-fuchsia-600" aria-hidden /> Chat</p>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex flex-wrap items-stretch overflow-hidden rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+          <div className="inline-flex flex-wrap items-stretch overflow-hidden rounded-2xl border border-white/70 bg-white/55">
             {AI_APPS.map((a, i) => (
               <a
                 key={a.id}
                 href={a.url(prompt)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-medium transition-colors hover:bg-secondary ${i ? "border-l border-border" : ""}`}
+                className={`group inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-medium transition-colors hover:bg-secondary ${i ? "border-l border-white/70" : ""}`}
               >
                 <Logo id={a.id} />
                 {a.name}
@@ -52,8 +52,8 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><Terminal className="size-4 text-fuchsia-600" aria-hidden /> Coding agent</p>
         </div>
-        <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
-          <div role="tablist" aria-label="Coding agent" className="flex h-9 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-b border-border px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="overflow-hidden rounded-2xl border border-white/70 bg-white/55">
+          <div role="tablist" aria-label="Coding agent" className="flex h-9 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-b border-white/70 px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {CODE_AGENTS.map((a) => {
               const on = a.id === agent;
               return (
