@@ -22,6 +22,7 @@ const INDUSTRY_MARK: Record<string, [LucideIcon, string]> = {
   public: [Scale, "#1d4ed8"],
 };
 import { GlassButton, GlassTabs } from "@/components/liquid-glass";
+import { PlainButton } from "@/components/plain-button";
 import { GradingProgress } from "@/components/grading-progress";
 import { Results } from "@/components/results";
 import { HowGraded } from "@/components/how-graded";
@@ -399,7 +400,7 @@ export default function Home() {
   const pill = (label: string, active: boolean, onClick: () => void, mark?: [LucideIcon, string]) => {
     const Icon = mark?.[0];
     return (
-      <GlassButton
+      <PlainButton
         key={label}
         type="button"
         aria-pressed={active}
@@ -411,7 +412,7 @@ export default function Home() {
         className={active ? "bg-[#2e6be6] text-white" : "bg-white/80 text-foreground"}
       >
         {label}
-      </GlassButton>
+      </PlainButton>
     );
   };
   const industryJobs = INDUSTRIES.find((i) => i.id === industry)?.jobs ?? [];
@@ -631,7 +632,7 @@ export default function Home() {
                 {loading === "full" ? "Grading…" : "Grade it"}
               </GlassButton>
               {loading && (
-                <GlassButton
+                <PlainButton
                   type="button"
                   onClick={stop}
                   size="lg"
@@ -641,7 +642,7 @@ export default function Home() {
       icon={<Square className="size-3.5 fill-current" aria-hidden />}
                 >
                   Stop
-                </GlassButton>
+                </PlainButton>
               )}
             </div>
 
