@@ -113,6 +113,7 @@ export const AI_APPS: { id: string; name: string; url: (q: string) => string; pr
   { id: "copilot", name: "Copilot", url: (q) => `https://copilot.microsoft.com/?q=${encodeURIComponent(q)}`, prefill: true },
   { id: "perplexity", name: "Perplexity", url: (q) => `https://www.perplexity.ai/?q=${encodeURIComponent(q)}`, prefill: true },
   { id: "grok", name: "Grok", url: (q) => `https://grok.com/?q=${encodeURIComponent(q)}`, prefill: true },
+  { id: "mistral", name: "Le Chat", url: (q) => `https://chat.mistral.ai/chat?q=${encodeURIComponent(q)}`, prefill: true },
 ];
 
 // Past this, browsers and the apps start cutting the URL. The prompt goes on the clipboard instead.
@@ -121,11 +122,12 @@ export const MAX_URL_PROMPT = 6000;
 export const FIXES_FILE = "/tmp/signal-trainer-fixes.md";
 const ASK = `Read ${FIXES_FILE} and do what it says. Ask me for anything in [brackets].`;
 // One paste: the command writes the fixes file itself, then starts the agent. No download.
+// accent: the brand color for the tab (a CSS color or gradient).
 export const CODE_AGENTS = [
-  { id: "claude-code", name: "Claude Code", logo: "claude", run: `claude "${ASK}"` },
-  { id: "codex", name: "Codex", logo: "chatgpt", run: `codex "${ASK}"` },
-  { id: "gemini-cli", name: "Gemini CLI", logo: "gemini", run: `gemini -i "${ASK}"` },
-  { id: "cursor", name: "Cursor", logo: "cursor", run: `cursor-agent "${ASK}"` },
+  { id: "claude-code", name: "Claude Code", logo: "claude", accent: "#D97757", run: `claude "${ASK}"` },
+  { id: "codex", name: "Codex", logo: "chatgpt", accent: "#10A37F", run: `codex "${ASK}"` },
+  { id: "gemini-cli", name: "Gemini CLI", logo: "gemini", accent: "linear-gradient(90deg, #4285F4, #9B72CB)", run: `gemini -i "${ASK}"` },
+  { id: "cursor", name: "Cursor", logo: "cursor", accent: "#26251E", run: `cursor-agent "${ASK}"` },
 ];
 
 const b64 = (t: string) => {
