@@ -19,6 +19,7 @@ import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
 import { measuredPillars } from "@/lib/measures";
 import { suiteCovers } from "@/lib/suites";
+import { markedLines } from "@/lib/marks";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -727,6 +728,8 @@ export async function POST(req: Request) {
     if ("overall" in parsed) {
       parsed.overall.exact = Math.round((parsed.overall.exact ?? parsed.overall.score) * 10) / 10;
       if (parsed.overall.rawExact !== undefined) parsed.overall.rawExact = Math.round(parsed.overall.rawExact * 100) / 100;
+      // Header quotes: clear examples only (lib/marks.ts), picked from the final scores.
+      (parsed as { marks?: unknown }).marks = markedLines(parsed, PILLARS[mode]);
     }
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
   }
