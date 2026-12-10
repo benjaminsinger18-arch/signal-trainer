@@ -10,6 +10,7 @@ import {
   Shield, SlidersHorizontal, Target, TrendingUp, Trophy, Truck, User, Users, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass";
+import { PlainButton } from "@/components/plain-button";
 import { AGES, EDUCATION, MOVE, SLIDERS, WORK, answered, type FitAnswers, type FitPick, type FitResult, type SliderKey } from "@/lib/fit";
 import { INDUSTRIES, LOCATIONS } from "@/lib/targets";
 
@@ -41,7 +42,7 @@ const PLACE_ICON: Record<string, [LucideIcon, string]> = { Anywhere: [Globe, C.b
 
 function Pill({ label, icon: Icon, color, active, onClick }: { label: string; icon?: LucideIcon; color?: string; active: boolean; onClick: () => void }) {
   return (
-    <GlassButton
+    <PlainButton
       type="button"
       size="sm"
       material="tinted"
@@ -52,7 +53,7 @@ function Pill({ label, icon: Icon, color, active, onClick }: { label: string; ic
       className={active ? "bg-[#2e6be6] text-white" : "bg-white/80 text-foreground"}
     >
       {label}
-    </GlassButton>
+    </PlainButton>
   );
 }
 

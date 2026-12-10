@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Copy } from "lucide-react";
-import { GlassButton } from "@/components/liquid-glass";
+import { PlainButton } from "@/components/plain-button";
 
 const fade = { initial: { opacity: 0, filter: "blur(4px)" }, animate: { opacity: 1, filter: "blur(0px)" }, exit: { opacity: 0, filter: "blur(4px)" } };
 
@@ -25,7 +25,7 @@ export function CopyButton({ text }: { text: string }) {
   };
 
   return (
-    <GlassButton
+    <PlainButton
       type="button"
       onClick={copy}
       size="sm"
@@ -53,6 +53,6 @@ export function CopyButton({ text }: { text: string }) {
           {copied ? "Copied" : "Copy"}
         </motion.span>
       </AnimatePresence>
-    </GlassButton>
+    </PlainButton>
   );
 }
