@@ -13,7 +13,7 @@ const pillar = z.object({
   evidence: z.array(z.string()).describe("Up to 2 exact short quotes from the profile. Empty if none."),
   fix: z
     .string()
-    .describe("Max 30 words. The one change that raises this score most. Quote the line and give the new wording, or name the exact thing to add and where."),
+    .describe("Max 30 words. The one change that raises this score most. Quote the line and give the new wording, or name the exact thing to add and where. \"Keep.\" only when score is 90 or higher; under 90 there is always a concrete change."),
 });
 
 // Ratings are 0-10 against the BAR in the prompt. The server keeps lines rated 8+ and drops
@@ -75,8 +75,14 @@ const keywords = z
   .min(6)
   .describe("8 to 12 skills a recruiter would search for this target: tools, software, methods, certifications. No job titles, functions or industries. 1 to 3 words each, most important first.");
 
-export const linkedinTargetSchema = targetSchema.extend({ headline: headlineFix, keywords });
-export const resumeTargetSchema = targetSchema.extend({ keywords });
+// A skill he shows without naming it: "Arcadia air-pollution research" proves Data Analytics,
+// "Built a DCF" proves Financial Modeling. The server checks the quote is really his.
+const skillProof = z
+  .array(z.object({ term: z.string().describe("One of the keywords, exactly."), quote: z.string().describe("Exact words copied from his work lines that show he has done this skill.") }))
+  .optional()
+  .describe("For each keyword his work clearly shows but doesn't name word for word, the exact quote that proves it. Only real evidence; skip any keyword he doesn't show.");
+export const linkedinTargetSchema = targetSchema.extend({ headline: headlineFix, keywords, skillProof });
+export const resumeTargetSchema = targetSchema.extend({ keywords, skillProof });
 
 function pillarsShape<K extends string>(keys: readonly { key: K }[]) {
   return Object.fromEntries(keys.map((p) => [p.key, pillar])) as Record<K, typeof pillar>;
@@ -98,10 +104,10 @@ const gradeBase = z.object({
           .min(0)
           .max(40)
           .describe(
-            "Points (out of 100) this section would gain if the fix were made. Exact whole number, not a multiple of 5. 0 = nothing to change. 1-3 = a small tweak to one line (add a tool, number or result to one bullet). 4-8 = several lines need work, or one strong line is missing. 9-20 = missing something a recruiter expects for this target. 21-40 = the section hurts him.",
+            "Points (out of 100) this section would gain if the fix were made. Exact whole number, not a multiple of 5. 0 only if every line already matches the model resumes; almost every section, even a strong one, has one 1-3 point tweak. 1-3 = a small tweak to one line (add a tool, number or result to one bullet). 4-8 = several lines need work, or one strong line is missing. 9-20 = missing something a recruiter expects for this target. 21-40 = the section hurts him.",
           ),
         score: z.number().min(0).max(100).describe("Leave 0. The server sets it from gain."),
-        fix: z.string().describe("Max 30 words. The exact change for this section with the new text or the thing to add. Name lines."),
+        fix: z.string().describe("Max 30 words. The exact change for this section with the new text or the thing to add. Name lines. \"Keep.\" only when gain is 0."),
       })
     )
     .describe("One entry per section on the profile, max 6."),
@@ -160,10 +166,10 @@ const gradeBase = z.object({
   }),
 });
 
-export const gradeSchema = gradeBase.extend(pillarsShape(RESUME_PILLARS)).extend({ keywords: keywords.optional() });
+export const gradeSchema = gradeBase.extend(pillarsShape(RESUME_PILLARS)).extend({ keywords: keywords.optional(), skillProof });
 export const linkedinGradeSchema = gradeBase
   .extend(pillarsShape(LINKEDIN_PILLARS))
-  .extend({ headline: headlineFix, aboutOpening: aboutFix, keywords });
+  .extend({ headline: headlineFix, aboutOpening: aboutFix, keywords, skillProof });
 
 // A full grade is written in two halves at once, then merged into the shapes above:
 // "scores" (judgment and fixes) and "plan" (what to rewrite and do next for the target).
@@ -230,7 +236,7 @@ export type Visuals = z.infer<typeof visualsSchema>["visuals"];
 export type Pillar = z.infer<typeof pillar>;
 // measured: each pillar's rule-counted half and the AI's own score, before they were blended.
 // fit: the fit pass. overall.raw: the grade before fit scaled it.
-type Server = { craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number } };
+type Server = { craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number; rawExact?: number; exact?: number } };
 type LinkedInServer = { keywordMap: KeywordHit[] };
 // What the API returns: the model's grade plus server-computed fields.
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & Partial<LinkedInServer> & { mode: "resume" };

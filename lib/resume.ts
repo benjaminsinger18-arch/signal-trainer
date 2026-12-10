@@ -180,10 +180,16 @@ export function factLines(p: ResumeParts) {
 // so it can't be made up. Same shape as LinkedIn's search terms.
 export function resumeKeywordCoverage(terms: string[], text: string): KeywordHit[] {
   const p = parseResume(text);
-  const lines = (kinds: SectionKind[]) => p.sections.filter((s) => kinds.includes(s.kind)).flatMap((s) => s.lines).join("\n");
-  const where: Partial<Record<Place, string>> = { experience: lines(WORK), skills: lines(["skills", "coursework", "education"]) };
-  // No headings found: search the whole page as experience.
-  if (!p.sections.length) where.experience = text;
+  const work = p.sections.filter((s) => WORK.includes(s.kind)).flatMap((s) => s.lines);
+  const workSet = new Set(work.map((l) => l.trim()));
+  // Skills = everything he lists outside his work bullets: Skills, coursework, summary, honors,
+  // and heading lines that carry their items ("Technical Skills: Python, SQL").
+  const where: Partial<Record<Place, string>> = {
+    experience: work.join("\n"),
+    skills: text.split("\n").filter((l) => !workSet.has(l.trim())).join("\n"),
+  };
+  // Not readable as a resume: search the whole page for both.
+  if (p.headings < 2) where.experience = where.skills = text;
   return [...new Set(terms.map((t) => t.trim()).filter(Boolean))].slice(0, 12).map((term) => ({
     term,
     in: (Object.keys(where) as Place[]).filter((k) => has(where[k] ?? "", term)),

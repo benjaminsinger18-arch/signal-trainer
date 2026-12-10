@@ -197,7 +197,7 @@ export function customUrl(slug: string) {
 }
 
 export type Place = "headline" | "about" | "experience" | "skills";
-export type KeywordHit = { term: string; in: Place[]; onet?: boolean };
+export type KeywordHit = { term: string; in: Place[]; onet?: boolean; proof?: string };
 
 const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -209,6 +209,9 @@ function stem(w: string) {
 export function has(hay: string, term: string) {
   const t = term.toLowerCase().trim();
   if (!t) return false;
+  // "Apache Kafka" is found by "Kafka", "Microsoft Excel" by "Excel".
+  const bare = t.replace(/^(apache|microsoft|ms|google|amazon|aws|adobe|oracle|ibm)\s+/, "");
+  if (bare !== t && bare.length > 2 && has(hay, bare)) return true;
   if (suiteCovers(t, hay)) return true;
   // Whole phrase, with an optional plural "s".
   if (new RegExp(`(^|[^a-z0-9])${esc(t)}s?([^a-z0-9]|$)`, "i").test(hay)) return true;

@@ -43,7 +43,10 @@ export function saveGrade(mode: Mode, g: Grade, target: string) {
 
 // Same profile + same target = same grade. The AI half of a grade drifts run to run,
 // so an unchanged profile gets its last grade back instead of a new roll.
-const cacheKey = (mode: Mode) => `sc-cache-${mode}`;
+// A saved grade belongs to the grader that made it: a new deploy grades again, so a change
+// to the grader always shows. Same profile + same target + same grader = same grade.
+const GRADER = process.env.NEXT_PUBLIC_GRADER ?? "dev";
+const cacheKey = (mode: Mode) => `sc-cache-${GRADER}-${mode}`;
 
 export async function profileKey(parts: unknown): Promise<string> {
   const bytes = new TextEncoder().encode(JSON.stringify(parts));
@@ -64,6 +67,10 @@ export function cacheGrade<G = Grade>(mode: Mode, k: string, g: G) {
   try {
     const list = (JSON.parse(localStorage.getItem(cacheKey(mode)) ?? "[]") as { k: string; g: G }[]).filter((e) => e.k !== k);
     list.push({ k, g });
+    // Drop grades saved by older graders.
+    Object.keys(localStorage)
+      .filter((x) => x.startsWith("sc-cache-") && x.endsWith(`-${mode}`) && x !== cacheKey(mode))
+      .forEach((x) => localStorage.removeItem(x));
     // Room for many targets per profile, so flipping back to one never re-rolls it.
     localStorage.setItem(cacheKey(mode), JSON.stringify(list.slice(-40)));
   } catch {}
