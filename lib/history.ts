@@ -43,8 +43,8 @@ export function saveGrade(mode: Mode, g: Grade, target: string) {
 
 // Same profile + same target = same grade. The AI half of a grade drifts run to run,
 // so an unchanged profile gets its last grade back instead of a new roll.
-// A saved grade belongs to the grader that made it: a new deploy grades again, so a change
-// to the grader always shows. Same profile + same target + same grader = same grade.
+// A saved grade belongs to the grader that made it (next.config.ts hashes the grading code):
+// a change to how grading works grades again, a UI-only deploy keeps the saved grade. Same profile + same target + same grader = same grade.
 const GRADER = process.env.NEXT_PUBLIC_GRADER ?? "dev";
 const cacheKey = (mode: Mode) => `sc-cache-${GRADER}-${mode}`;
 
@@ -85,17 +85,23 @@ export function contentOf(mode: Mode, text?: string, pdfBase64?: string): unknow
 }
 
 type Target = { industry: string; job: string; location?: string };
+// Guesses belong to the grader that made them too: an old guess (e.g. from before the guess
+// weighed recent roles) must not outlive a fix. Older guess stores are dropped on first read.
+const targetKey = `sc-target-${GRADER}`;
 export function cachedTarget(k: string): Target | null {
   try {
-    return (JSON.parse(localStorage.getItem("sc-target") ?? "{}") as Record<string, Target>)[k] ?? null;
+    Object.keys(localStorage)
+      .filter((x) => (x === "sc-target" || x.startsWith("sc-target-")) && x !== targetKey)
+      .forEach((x) => localStorage.removeItem(x));
+    return (JSON.parse(localStorage.getItem(targetKey) ?? "{}") as Record<string, Target>)[k] ?? null;
   } catch {
     return null;
   }
 }
 export function cacheTarget(k: string, t: Target) {
   try {
-    const all = JSON.parse(localStorage.getItem("sc-target") ?? "{}") as Record<string, Target>;
+    const all = JSON.parse(localStorage.getItem(targetKey) ?? "{}") as Record<string, Target>;
     all[k] = t;
-    localStorage.setItem("sc-target", JSON.stringify(Object.fromEntries(Object.entries(all).slice(-10))));
+    localStorage.setItem(targetKey, JSON.stringify(Object.fromEntries(Object.entries(all).slice(-10))));
   } catch {}
 }
