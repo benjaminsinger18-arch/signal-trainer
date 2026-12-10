@@ -133,6 +133,9 @@ const CLAIMS = [
   /\breduc(e|ed|es|ing|tion)\b/i, /\bincreas/i, /\bstreamlin/i, /\bimprov/i, /\bboost/i, /\bsav(ed|ing)\b/i, /\bgrew\b|\bgrowing\b/i,
   /\bdr(ove|iving)\b/i, /\bgenerat(ed|ing)\b/i, /\boptimi[sz]/i, /\bprojected\b/i, /\baccelerat/i, /\bcut(ting)?\b/i,
   /\bused (to|by)\b/i, /\bresult(ed|ing) in\b/i, /\bled to\b/i, /\binform(ed|ing)\b/i, /\binfluenc/i, /\bshaped\b/i,
+  // Award tiers he never wrote: "a Cannes Lions" must not become "Cannes Lions Grand Prix".
+  /\bgrand prix\b/i, /\b(gold|silver|bronze|platinum)\b/i, /\bwinner\b/i, /\bfinalist\b/i, /\bshortlist/i, /\bhonou?rable mention\b/i,
+  /\b(1st|2nd|3rd|first|second|third)[- ]place\b/i, /\bchampion/i, /\btop \d+%/i, /\bgrand prize\b/i, /\bbest in show\b/i,
 ];
 // Tools he never mentioned are made up too.
 const TOOLS = /\b(python|sql|postgres(ql)?|mysql|docker|kubernetes|aws|azure|gcp|react|java(script)?|typescript|tableau|power ?bi|excel|salesforce|hubspot|kafka|spark|api|microservices?|figma|jira|alteryx|stata|matlab|looker|snowflake|dbt|airflow|git(hub)?|node(\.js)?|c\+\+|go(lang)?|rust|swift)\b/gi;
