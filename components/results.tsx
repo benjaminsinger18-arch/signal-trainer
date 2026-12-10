@@ -15,6 +15,7 @@ import type { KeywordHit, Place } from "@/lib/linkedin";
 import { GradeLine, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
 import { quipFor, rankFor } from "@/lib/quips";
 import { inkOf } from "@/lib/ink";
+import { marksOf } from "@/lib/marks";
 
 const PLACES: { key: Place; label: string }[] = [
   { key: "headline", label: "Headline" },
@@ -320,34 +321,6 @@ function MarkedLine({ pillar, score, text, bad }: { pillar: string; score: numbe
   );
 }
 
-// Lines from his own profile that explain the grade: the strong ones for a high grade, the weak
-// ones for a low grade, both in between. Strong = evidence from his best pillars; weak = evidence
-// from his lowest pillars and the lines the rewrites flag. Layout pillars quote headings, so skip them.
-type Mark = { pillar: string; score: number; text: string; bad: boolean };
-function markedLines(grade: Grade, keys: readonly { key: string }[], max = 8): Mark[] {
-  const seen = new Set<string>();
-  const fresh = (text: string) => text.split(/\s+/).length >= 5 && !seen.has(text) && Boolean(seen.add(text));
-  const pillars = keys
-    .filter((p) => p.key !== "presentation" && p.key !== "story")
-    .map((p) => ({ key: p.key, g: pillarOf(grade, p.key) }))
-    .sort((a, b) => b.g.score - a.g.score);
-  const good: Mark[] = pillars
-    .filter((x) => x.g.score >= 80)
-    .flatMap((x) => (x.g.evidence ?? []).map((text) => ({ pillar: x.key, score: x.g.score, text, bad: false })))
-    .filter((m) => fresh(m.text));
-  const low = [...pillars].reverse();
-  const bad: Mark[] = [
-    ...low.filter((x) => x.g.score < 85).flatMap((x) => (x.g.evidence ?? []).map((text) => ({ pillar: x.key, score: x.g.score, text, bad: true }))),
-    ...grade.rewrites.map((r) => ({ pillar: low[0]?.key ?? "signal", score: low[0]?.g.score ?? 0, text: r.before.replace(/^\s*[•●▪◦■\-–*·➢►]\s*/, ""), bad: true })),
-  ].filter((m) => fresh(m.text));
-  const s = grade.overall.score;
-  const list = s >= 85 ? [...good, ...bad.slice(0, 1)] : s < 70 ? [...bad, ...good.slice(0, 1)] : interleave(good, bad);
-  return list.slice(0, max);
-}
-function interleave<T>(a: T[], b: T[]) {
-  return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean) as T[];
-}
-
 export function Results({
   grade,
   target,
@@ -365,7 +338,7 @@ export function Results({
   const PILLARS = BY_MODE[grade.mode ?? "resume"];
   const li = grade.mode === "linkedin" && "headline" in grade ? grade : null;
   const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
-  const marks = markedLines(grade, PILLARS);
+  const marks = marksOf(grade, PILLARS);
   const quip = quipFor(grade.overall.score, `${profileText ?? ""}|${target}`);
   const scoreCard = (
         <div className="mx-auto w-64 space-y-3 sm:w-72">
