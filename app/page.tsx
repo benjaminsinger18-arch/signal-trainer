@@ -425,7 +425,7 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="mx-auto max-w-[88rem] px-4 pb-6 sm:px-6 lg:px-8 lg:pb-0">
+      <main className="mx-auto max-w-[100rem] px-4 pb-6 sm:px-6 lg:px-10 lg:pb-0">
         {view === "fit" && (
           <FitFinder
             onBack={() => {

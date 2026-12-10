@@ -5,6 +5,7 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { INDUSTRIES, LOCATIONS } from "@/lib/targets";
+import { recencyBlock } from "@/lib/recency";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -36,9 +37,9 @@ ${INDUSTRIES.map((i) => `- ${i.id} (${i.label}): ${i.jobs.join(" | ")}`).join("\
 Locations: ${LOCATIONS.join("; ")}.
 How to guess, strongest signal first:
 1. A stated goal: an objective, "seeking", "aspiring", "recruiting for", "incoming", "open to" roles, or a headline naming a target.
-2. The direction of his most recent roles, internships, projects and coursework.
-3. His major or current field.
-Startups means a venture-backed company of any sector; big tech means a large tech company. If his roles are at startups, pick startups.
+2. What he does now: his current role (dated Present) counts most, then his latest one or two roles by date. These outweigh everything older. If ROLES, NEWEST FIRST is given, it lists his roles by date; trust its order over the order on the page.
+3. Older roles, coursework, projects and his major count much less: what he did 3 years ago is a weak sign of what he does now. Never pick a field only his older roles show when his recent roles point elsewhere.
+Startups means a venture-backed private company of any sector, stage or size, unicorns and well-known B2B SaaS companies included; big tech means a public or very large tech company (Google, Microsoft, Amazon, Meta, Apple, Salesforce). If his current or latest role is at a startup, pick startups.
 location: the city he is in, studies in or says he is moving to, mapped to the nearest listed metro (Cambridge MA → Boston, Brooklyn → New York City, Palo Alto → San Francisco Bay Area). "Remote" only if he says so. Empty if there's no clue.
 Return only JSON that matches the schema.`;
 
@@ -68,7 +69,7 @@ export async function POST(req: Request) {
   }
   const text = (body.text?.trim() || (body.pdfBase64 ? await pdfText(body.pdfBase64) : "")).slice(0, 20000);
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = text
-    ? [{ text: `PROFILE:\n"""\n${text}\n"""` }]
+    ? [{ text: [recencyBlock(text), `PROFILE:\n"""\n${text}\n"""`].filter(Boolean).join("\n\n") }]
     : [{ inlineData: { mimeType: "application/pdf", data: body.pdfBase64! } }, { text: "PROFILE: the attached PDF." }];
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });

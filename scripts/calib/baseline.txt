@@ -1,0 +1,12 @@
+MISS creator_pm          83 want 90-100  raw 85.3 fit 85 loc undefined checks 92  P {"findability":74,"hook":88,"proof":90,"credibility":75,"story":90} AI {} bad Recommendations
+OK   creative_designer   89 want 86-98  raw 88.86 fit 98 loc undefined checks 91  P {"findability":90,"hook":85,"proof":90,"credibility":85,"story":92} AI {} bad Recommendations
+MISS solid_eng_manager   70 want 80-92  raw 82 fit 65 loc undefined checks 82  P {"findability":82,"hook":80,"proof":75,"credibility":95,"story":90} AI {} bad Weak phrases
+MISS researcher_ml       77 want 88-100  raw 90.56 fit 65 loc undefined checks 89  P {"findability":90,"hook":90,"proof":95,"credibility":85,"story":92} AI {} bad Recommendations
+OK   sales_star          94 want 90-100  raw 93.86 fit 90 loc undefined checks 92  P {"findability":94,"hook":95,"proof":98,"credibility":85,"story":95} AI {} bad Recommendations
+OK   career_changer      87 want 76-87  raw 89.6 fit 85 loc undefined checks 89  P {"findability":90,"hook":90,"proof":92,"credibility":82,"story":92} AI {} bad Recommendations,Connections
+avg_new_grad 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   avg_new_grad        70 want 66-78  raw 72.6 fit 85 loc undefined checks 79  P {"findability":75,"hook":65,"proof":70,"credibility":70,"story":80} AI {} bad Weak phrases,Connections
+OK   larper              41 want 40-58  raw 48.2 fit 65 loc undefined checks 76  P {"findability":39,"hook":40,"proof":35,"credibility":55,"story":50} AI {} bad Buzzwords,Recommendations
+MISS aspiring_student    29 want 38-55  raw 35.4 fit 60 loc undefined checks 33  P {"findability":27,"hook":25,"proof":40,"credibility":60,"story":45} AI {} bad Headline,Above the fold,Numbers,Weak phrases,Buzzwords
+OK   lazy_outdated       35 want 25-42  raw 39 fit 75 loc undefined checks 57  P {"findability":27,"hook":35,"proof":30,"credibility":50,"story":45} AI {} bad Headline,About length,Recommendations,Connections
+6/10 in band

@@ -10,11 +10,12 @@ import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
-import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
+import { checksWeight, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { GradeLine, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
 import { inkOf } from "@/lib/ink";
 import { quipFor, rankFor } from "@/lib/quips";
+import { marksOf } from "@/lib/marks";
 
 const PLACES: { key: Place; label: string }[] = [
   { key: "headline", label: "Headline" },
@@ -267,7 +268,7 @@ function Progress({ grade, previous }: { grade: Grade; previous: HistoryEntry })
     return { name: p.name, raw: ((cur - (previous.pillars[p.key] ?? cur)) * p.weight) / 100 };
   });
   if (grade.craft && previous.craft !== undefined)
-    parts.push({ name: "Checks", raw: ((grade.craft.score - previous.craft) * CHECKS_WEIGHT) / 100 });
+    parts.push({ name: "Checks", raw: ((grade.craft.score - previous.craft) * checksWeight(grade.mode ?? "resume")) / 100 });
   // Fit scales the whole grade: its move is what the scaling took off now vs. last time.
   if (grade.overall.raw !== undefined && previous.raw !== undefined)
     parts.push({ name: "Fit", raw: grade.overall.score - grade.overall.raw - (previous.score - previous.raw) });
@@ -347,34 +348,6 @@ function MarkedLine({ pillar, score, text, bad }: { pillar: string; score: numbe
   );
 }
 
-// Lines from his own profile that explain the grade: the strong ones for a high grade, the weak
-// ones for a low grade, both in between. Strong = evidence from his best pillars; weak = evidence
-// from his lowest pillars and the lines the rewrites flag. Layout pillars quote headings, so skip them.
-type Mark = { pillar: string; score: number; text: string; bad: boolean };
-function markedLines(grade: Grade, keys: readonly { key: string }[], max = 8): Mark[] {
-  const seen = new Set<string>();
-  const fresh = (text: string) => text.split(/\s+/).length >= 5 && !seen.has(text) && Boolean(seen.add(text));
-  const pillars = keys
-    .filter((p) => p.key !== "presentation" && p.key !== "story")
-    .map((p) => ({ key: p.key, g: pillarOf(grade, p.key) }))
-    .sort((a, b) => b.g.score - a.g.score);
-  const good: Mark[] = pillars
-    .filter((x) => x.g.score >= 80)
-    .flatMap((x) => (x.g.evidence ?? []).map((text) => ({ pillar: x.key, score: x.g.score, text, bad: false })))
-    .filter((m) => fresh(m.text));
-  const low = [...pillars].reverse();
-  const bad: Mark[] = [
-    ...low.filter((x) => x.g.score < 85).flatMap((x) => (x.g.evidence ?? []).map((text) => ({ pillar: x.key, score: x.g.score, text, bad: true }))),
-    ...grade.rewrites.map((r) => ({ pillar: low[0]?.key ?? "signal", score: low[0]?.g.score ?? 0, text: r.before.replace(/^\s*[•●▪◦■\-–*·➢►]\s*/, ""), bad: true })),
-  ].filter((m) => fresh(m.text));
-  const s = grade.overall.score;
-  const list = s >= 85 ? [...good, ...bad.slice(0, 1)] : s < 70 ? [...bad, ...good.slice(0, 1)] : interleave(good, bad);
-  return list.slice(0, max);
-}
-function interleave<T>(a: T[], b: T[]) {
-  return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean) as T[];
-}
-
 export function Results({
   grade,
   target,
@@ -392,10 +365,10 @@ export function Results({
   const PILLARS = BY_MODE[grade.mode ?? "resume"];
   const li = grade.mode === "linkedin" && "headline" in grade ? grade : null;
   const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
-  const marks = markedLines(grade, PILLARS);
+  const marks = marksOf(grade, PILLARS);
   const quip = quipFor(grade.overall.score, `${profileText ?? ""}|${target}`);
   const scoreCard = (
-        <div className="mx-auto w-64 space-y-3 sm:w-72 lg:w-[180px] 2xl:w-full">
+        <div className="mx-auto w-64 space-y-3 sm:w-72 lg:w-[180px]">
           <p className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: scoreColor(grade.overall.score) }}>
             {rankFor(grade.overall.score)}
           </p>
@@ -403,25 +376,18 @@ export function Results({
             {quip}
           </p>
           <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56" />
-          <GradeLine grade={grade.overall.grade} score={grade.overall.score} exact={grade.overall.exact} />
+          <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
         </div>
   );
 
   return (
-    <div className="2xl:grid 2xl:grid-cols-[19rem_minmax(0,1fr)_19rem] 2xl:items-start 2xl:gap-6">
-      {/* Wide screens: the AI handoff and the score stay in view on both sides while he reads. */}
-      <aside className="hidden 2xl:sticky 2xl:top-6 2xl:block 2xl:max-h-[calc(100vh-3rem)] 2xl:overflow-y-auto">
-        <div className="panel rounded-3xl p-5 [&>section]:!block [&>section]:border-t-0 [&>section]:pt-0 [&>section>header]:mb-4 [&>section>header]:!flex-row">
-          <AiHandoff grade={grade} target={target} profileText={profileText} />
-        </div>
-      </aside>
     <article className="relative space-y-10 overflow-hidden panel rounded-3xl p-5 sm:p-10">
       {/* The legal-pad margin rule: section names live left of it, the marking right of it. */}
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[calc(2.5rem+180px+1.75rem)] hidden w-px bg-margin lg:block" />
       {/* Verdict */}
       <header className={`grid items-center gap-6 ${SHEET_COLS}`}>
-        <div className="justify-self-center lg:justify-self-auto 2xl:hidden">{scoreCard}</div>
-        <div className="min-w-0 space-y-5 2xl:col-start-2">
+        <div className="justify-self-center lg:justify-self-auto">{scoreCard}</div>
+        <div className="min-w-0 space-y-5">
           <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
             {PILLARS.map((p) => {
@@ -493,9 +459,7 @@ export function Results({
         </Section>
       )}
 
-      <div className="2xl:hidden">
-        <AiHandoff grade={grade} target={target} profileText={profileText} />
-      </div>
+      <AiHandoff grade={grade} target={target} profileText={profileText} />
 
       {li && <HeadlineSection g={li} dim={dim} />}
       {li && <AboutSection g={li} />}
@@ -721,9 +685,5 @@ export function Results({
         </Section>
       )}
     </article>
-      <aside className="hidden 2xl:sticky 2xl:top-6 2xl:block">
-        <div className="panel rounded-3xl p-5">{scoreCard}</div>
-      </aside>
-    </div>
   );
 }

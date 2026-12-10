@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { motion } from "motion/react";
 import { CountUp } from "./count-up";
 
@@ -14,9 +15,12 @@ export function scoreColor(score: number) {
   return STOPLIGHT[Math.max(0, Math.min(9, Math.floor(score / 10)))];
 }
 
-// How many of the 4 wifi arcs a score lights (the dot is always on).
+// How many of the 4 wifi arcs a score lights (the dot is always on), in step with the rank
+// names in lib/quips.ts: under 40 dot only, "One bar" and "Buffering" 1, "Two bars" 2,
+// "Steady 4G" and "Getting strong" 3, "High signal" 4.
 export function signalBars(score: number) {
-  return score >= 85 ? 4 : score >= 70 ? 3 : score >= 50 ? 2 : score >= 30 ? 1 : 0;
+  const s = Math.round(score);
+  return s >= 90 ? 4 : s >= 70 ? 3 : s >= 60 ? 2 : s >= 40 ? 1 : 0;
 }
 
 // The signal is blue, like the macOS wifi icon: strong blue at the top, weak blue at the bottom.
@@ -41,10 +45,13 @@ const arcPath = (r: number) => {
 export function SignalMeter({ score, className = "" }: { score: number; className?: string }) {
   const bars = signalBars(score);
   const [weak, strong] = SIGNAL_BLUE[scoreBand(score)];
+  // One gradient id per meter: a shared id resolves to the first copy on the page, and if that
+  // copy is hidden the arcs paint nothing (only the dot showed).
+  const ink = `signal-ink-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <svg viewBox="-10 -2 220 172" className={className} role="img" aria-label={`Signal: ${bars} of 4 bars`}>
       <defs>
-        <linearGradient id="signal-ink" x1="0" y1={CY} x2="0" y2={CY - RADII[3]} gradientUnits="userSpaceOnUse">
+        <linearGradient id={ink} x1="0" y1={CY} x2="0" y2={CY - RADII[3]} gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor={weak} />
           <stop offset="1" stopColor={strong} />
         </linearGradient>
@@ -57,7 +64,7 @@ export function SignalMeter({ score, className = "" }: { score: number; classNam
           key={r}
           d={arcPath(r)}
           fill="none"
-          stroke="url(#signal-ink)"
+          stroke={`url(#${ink})`}
           strokeWidth={17}
           strokeLinecap="round"
           initial={{ pathLength: 0, opacity: 0 }}
@@ -71,9 +78,11 @@ export function SignalMeter({ score, className = "" }: { score: number; classNam
 }
 
 // Under the signal: letter bottom left in a red-pen circle, number bottom right, same red handwriting.
-export function GradeLine({ grade, score, exact, className = "mx-auto w-52 sm:w-60" }: { grade: string; score: number; exact?: number; className?: string }) {
+// The number is the whole score (rounded), the same one the letter is read from.
+export function GradeLine({ grade, score, className = "mx-auto w-52 sm:w-60" }: { grade: string; score: number; className?: string }) {
+  const shown = Math.round(score);
   return (
-    <div className={`flex items-center justify-between ${className}`} aria-label={`Grade ${grade}, ${exact !== undefined ? exact.toFixed(1) : score} out of 100`}>
+    <div className={`flex items-center justify-between ${className}`} aria-label={`Grade ${grade}, ${shown} out of 100`}>
       <div className="relative inline-flex size-20 shrink-0 items-center justify-center">
         <svg viewBox="0 0 200 200" className="absolute inset-0 size-full text-pen" aria-hidden>
           <motion.path
@@ -96,10 +105,7 @@ export function GradeLine({ grade, score, exact, className = "mx-auto w-52 sm:w-
           {grade}
         </motion.span>
       </div>
-      <span className="inline-flex items-baseline">
-        <CountUp to={exact !== undefined ? Number(exact.toFixed(1).split(".")[0]) : score} delay={0.4} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
-        {exact !== undefined && <span className="font-hand text-5xl font-bold leading-none text-pen">.{exact.toFixed(1).split(".")[1]}</span>}
-      </span>
+      <CountUp to={shown} delay={0.4} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
     </div>
   );
 }

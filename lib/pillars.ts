@@ -45,28 +45,28 @@ export const LINKEDIN_PILLARS = [
   {
     key: "hook",
     name: "Hook",
-    weight: 20,
+    weight: 22,
     def: "Hook is a profile's headline and opening text that instantly communicates identity, a core achievement, and evidence.", short: "Headline + first 3 lines.",
     what: "Most visitors read your headline and the top of About, then leave. Does that say who you are, one result, one proof?",
   },
   {
     key: "proof",
     name: "Proof",
-    weight: 22,
+    weight: 26,
     def: "Proof is evidence that backs up a profile's claims: measurable results, owned projects and concrete outcomes.", short: "Outcomes, not duties.",
     what: "Experience written as results with numbers. Things you started and owned. Projects that back up the claims.",
   },
   {
     key: "credibility",
     name: "Credibility",
-    weight: 10,
+    weight: 12,
     def: "Credibility is validation from others: recognized employers and schools, honors, credentials and recommendations.", short: "Others vouch for you.",
     what: "Proof that comes from other people. Named employers and schools, honors, certifications, recommendations.",
   },
   {
     key: "story",
     name: "Story",
-    weight: 8,
+    weight: 10,
     def: "Story is how a headline, summary, work history, and skills all point toward a single professional focus.", short: "One clear direction.",
     what: "Headline, About, experience and skills point the same way. About sounds like you.",
   },
@@ -77,10 +77,13 @@ export type LinkedInPillar = (typeof LINKEDIN_PILLARS)[number]["key"];
 
 export const PILLARS: Record<Mode, readonly PillarDef[]> = { resume: RESUME_PILLARS, linkedin: LINKEDIN_PILLARS };
 
-// The rule checks' share of the grade. Same for both modes.
+// The rule checks' share of the grade. LinkedIn leans on the AI's holistic read: its checks
+// (numbers per line, headline formula, About length) misjudged strong creative or sparse profiles.
 export const CHECKS_WEIGHT = 20;
+export const LI_CHECKS_WEIGHT = 10;
+export const checksWeight = (mode: Mode) => (mode === "linkedin" ? LI_CHECKS_WEIGHT : CHECKS_WEIGHT);
 // LinkedIn: share of Findability that is search-term coverage on his profile.
-export const SKILLS_SHARE = 0.2;
+export const SKILLS_SHARE = 0.1;
 
 
 // Profile signals the server reads off the copied page (lib/linkedin.ts: detectSignals).
@@ -146,7 +149,7 @@ export function pts(mode: Mode, label: string) {
 // A check's share of the overall grade, in %, when every check applies.
 export function checkShare(mode: Mode, c: CheckDef) {
   const total = CHECKS[mode].filter((x) => !x.penalty).reduce((s, x) => s + x.points, 0);
-  return (c.points / total) * CHECKS_WEIGHT;
+  return (c.points / total) * checksWeight(mode);
 }
 
 export type SignalKey = (typeof SIGNALS)[number]["key"];
@@ -181,9 +184,9 @@ export function letter(score: number) {
 
 // Target fit scales the whole grade: a strong profile aimed at the wrong job is a weak
 // application. Full credit at FIT_FULL+, FIT_STEP% off per point below, never under FIT_FLOOR.
-export const FIT_FULL = 90;
-export const FIT_STEP = 0.6;
-export const FIT_FLOOR = 0.6;
+export const FIT_FULL = 80;
+export const FIT_STEP = 0.3;
+export const FIT_FLOOR = 0.85;
 export function fitFactor(fit: number) {
   return Math.max(FIT_FLOOR, Math.min(1, 1 - ((FIT_FULL - fit) * FIT_STEP) / 100));
 }
