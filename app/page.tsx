@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { FileUp, X, Compass, Loader2, Square } from "lucide-react";
 import { TextShimmer } from "@/components/text-shimmer";
-import { ContinuousTabs } from "@/components/continuous-tabs";
-import { ShimmerButton } from "@/components/shimmer-button";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import { GradingProgress } from "@/components/grading-progress";
 import { Results } from "@/components/results";
 import { HowGraded } from "@/components/how-graded";
@@ -367,17 +366,17 @@ export default function Home() {
   }, [target, location, gradedTarget, gradedLocation, loading, autoGrade, hasProfile]);
 
   const pill = (label: string, active: boolean, onClick: () => void) => (
-    <button
+    <GlassButton
       key={label}
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`min-h-8 cursor-pointer rounded-md border px-2.5 text-[13px] transition-colors ${
-        active ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-input hover:text-foreground"
-      }`}
+      size="sm"
+      material="tinted"
+      className={active ? "bg-[#2e6be6] text-white" : "bg-white/80 text-foreground"}
     >
       {label}
-    </button>
+    </GlassButton>
   );
   const industryJobs = INDUSTRIES.find((i) => i.id === industry)?.jobs ?? [];
   const jobNiches = nichesFor(industry, job);
@@ -407,34 +406,38 @@ export default function Home() {
           <div className="flex flex-col gap-3">
             <HowGraded mode={mode} />
             {/* A separate tool, set apart from the Resume/LinkedIn tabs on purpose. */}
-            <button
+            <GlassButton
               type="button"
+              size="lg"
               onClick={() => {
                 setView("fit");
                 window.scrollTo({ top: 0 });
               }}
-              className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-input px-5 py-3 text-left text-sm transition-colors hover:border-foreground"
+              iconPosition="start"
+              icon={<Compass className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+              className="w-full justify-start text-sm"
             >
-              <Compass className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               <span>
                 <span className="font-semibold">Find your fit →</span>
               </span>
-            </button>
+            </GlassButton>
           </div>
         </header>
 
-        <section className="grid gap-6 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
+        <section className="panel grid gap-6 rounded-3xl p-5 sm:p-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
           {/* Left: what's being graded. The paste box stretches to fill the card. */}
           <div className="flex flex-col gap-4 lg:min-h-0">
             <div className="flex">
-              <ContinuousTabs
-                tabs={[
-                  { id: "resume", label: "Resume" },
-                  { id: "linkedin", label: "LinkedIn" },
+              <GlassTabs
+                options={[
+                  { value: "resume", label: "Resume" },
+                  { value: "linkedin", label: "LinkedIn" },
                 ]}
-                defaultActiveId="resume"
-                activeId={mode}
-                onChange={switchMode}
+                value={mode}
+                onValueChange={switchMode}
+                aria-label="Mode"
+                size="md"
+                highlightClassName="bg-[#2e6be6] text-white"
               />
             </div>
 
@@ -445,12 +448,12 @@ export default function Home() {
                 {mode === "linkedin" ? "Or paste it" : COPY[mode].label}
               </label>
               {file ? (
-                <div className="flex min-h-12 items-center justify-between rounded-lg border border-pass/40 bg-pass/5 px-4 text-sm">
+                <div className="flex min-h-12 items-center justify-between rounded-2xl border border-pass/40 bg-pass/5 px-4 text-sm">
                   <span className="truncate">{file.name}</span>
                   <button
                     type="button"
                     onClick={() => setFile(null)}
-                    className="ml-3 inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                    className="ml-3 inline-flex size-9 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:text-foreground"
                     aria-label="Remove file"
                   >
                     <X className="size-4" />
@@ -468,7 +471,9 @@ export default function Home() {
                     setDragging(false);
                     onFile(e.dataTransfer.files[0]);
                   }}
-                  className={`flex flex-col rounded-lg border transition-colors focus-within:border-foreground lg:min-h-0 lg:flex-1 ${dragging ? "border-foreground bg-secondary" : "border-input"}`}
+                  className={`flex flex-col rounded-2xl border transition-colors focus-within:border-[#2e6be6]/60 focus-within:ring-4 focus-within:ring-[#2e6be6]/10 lg:min-h-0 lg:flex-1 ${
+                    dragging ? "border-[#2e6be6] bg-white/80" : "border-white/70 bg-white/55"
+                  }`}
                 >
                   <textarea
                     id="profile"
@@ -476,16 +481,19 @@ export default function Home() {
                     onChange={(e) => setText(e.target.value)}
                     placeholder={COPY[mode].placeholder}
                     rows={10}
-                    className="w-full resize-y rounded-t-lg lg:min-h-0 lg:flex-1 lg:resize-none bg-transparent p-4 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none"
+                    className="w-full resize-y rounded-t-2xl lg:min-h-0 lg:flex-1 lg:resize-none bg-transparent p-4 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none"
                   />
-                  <div className="flex items-center justify-end gap-3 border-t border-border px-4 py-2 text-sm text-muted-foreground">
-                    <button
+                  <div className="flex items-center justify-end gap-3 border-t border-white/70 px-4 py-2 text-sm text-muted-foreground">
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
+                      className="bg-white/80 text-foreground"
                       onClick={() => inputRef.current?.click()}
-                      className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 text-foreground transition-colors hover:border-input hover:bg-secondary"
+                      icon={<FileUp className="size-4" aria-hidden />}
                     >
-                      <FileUp className="size-4" aria-hidden /> Upload
-                    </button>
+                      Upload
+                    </GlassButton>
                     <input
                       ref={inputRef}
                       type="file"
@@ -501,8 +509,8 @@ export default function Home() {
           </div>
 
           {/* Right: the job, the button, and progress */}
-          <div className="space-y-5 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-border lg:pl-10">
-            {note && <p className="rounded-lg bg-secondary px-4 py-3 text-sm">{note}</p>}
+          <div className="space-y-5 lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:border-l lg:border-white/70 lg:pl-10">
+            {note && <p className="rounded-2xl border border-white/70 bg-white/55 px-4 py-3 text-sm">{note}</p>}
 
             {/* Target: industry, then job, then an optional location. Each step opens the next. */}
             <div className="space-y-4">
@@ -516,7 +524,7 @@ export default function Home() {
                     </span>
                   )}
                 </legend>
-                <div id="target-industry" className={`flex flex-wrap gap-1.5 transition-opacity ${guessing ? "animate-pulse opacity-50" : ""}`}>
+                <div id="target-industry" className={`flex flex-wrap gap-2 transition-opacity ${guessing ? "animate-pulse opacity-50" : ""}`}>
                   {INDUSTRIES.map((i) =>
                     pill(i.label, industry === i.id, () => pickIndustry(i.id))
                   )}
@@ -525,7 +533,7 @@ export default function Home() {
               {industry && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">Target job</legend>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {industryJobs.map((j) => pill(j, job === j, () => pickJob(j)))}
                     <input
                       aria-label="Other job"
@@ -533,7 +541,7 @@ export default function Home() {
                       onChange={(e) => pickJob(e.target.value)}
                       placeholder="Other job"
                       maxLength={80}
-                      className="min-h-8 w-36 rounded-md border border-border bg-transparent px-2.5 text-[13px] outline-none focus:border-foreground"
+                      className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
                     />
                   </div>
                 </fieldset>
@@ -543,7 +551,7 @@ export default function Home() {
                   <legend className="pb-2 text-sm font-medium">
                     Niche <span className="font-normal text-muted-foreground">(optional)</span>
                   </legend>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {jobNiches.map((n) => pill(n, niche === n, () => pickNiche(niche === n ? "" : n)))}
                   </div>
                 </fieldset>
@@ -553,7 +561,7 @@ export default function Home() {
                   <legend className="pb-2 text-sm font-medium">
                     Location <span className="font-normal text-muted-foreground">(optional)</span>
                   </legend>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {LOCATIONS.map((l) => pill(l, location === l, () => pickLocation(location === l ? "" : l)))}
                     <input
                       aria-label="Other location"
@@ -561,7 +569,7 @@ export default function Home() {
                       onChange={(e) => pickLocation(e.target.value)}
                       placeholder="Other city"
                       maxLength={60}
-                      className="min-h-8 w-32 rounded-md border border-border bg-transparent px-2.5 text-[13px] outline-none focus:border-foreground"
+                      className="min-h-8 w-32 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
                     />
                   </div>
                 </fieldset>
@@ -571,26 +579,31 @@ export default function Home() {
             {mode === "linkedin" && <PhotoInput images={images} screenshot={screenshot} onScreenshot={setScreenshot} />}
 
             <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-              <ShimmerButton
+              <GlassButton
+                material="tinted"
+                size="lg"
+                className="bg-[#2e6be6] text-white"
                 disabled={!canGrade}
                 onClick={() => call("full")}
-                className="min-h-12 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {loading === "full" ? "Grading…" : "Grade it"}
-              </ShimmerButton>
+              </GlassButton>
               {loading && (
-                <button
+                <GlassButton
                   type="button"
                   onClick={stop}
-                  className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-input px-5 text-sm font-medium transition-colors hover:bg-secondary"
+                  size="lg"
+                  material="tinted"
+                  className="bg-white/80 text-foreground"
+                  icon={<Square className="size-3.5 fill-current" aria-hidden />}
                 >
-                  <Square className="size-3.5 fill-current" aria-hidden /> Stop
-                </button>
+                  Stop
+                </GlassButton>
               )}
             </div>
 
             {error && (
-              <div role="alert" className="space-y-3 rounded-lg border border-pen/30 bg-pen/5 px-4 py-3 text-sm text-pen">
+              <div role="alert" className="space-y-3 rounded-2xl border border-pen/30 bg-pen/5 px-4 py-3 text-sm text-pen">
                 <p>{error}</p>
                 {errorFix && (
                   <div className="flex flex-wrap gap-2">
@@ -622,7 +635,7 @@ export default function Home() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="rounded-lg border border-border p-4"
+                  className="rounded-2xl border border-white/70 bg-white/55 p-4"
                 >
                   <GradingProgress mode={run.mode} focus={run.focus} pdf={run.pdf} done={run.done} />
                 </motion.div>

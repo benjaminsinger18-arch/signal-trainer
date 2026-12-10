@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Copy } from "lucide-react";
+import { GlassButton } from "@/components/liquid-glass";
 
 const fade = { initial: { opacity: 0, filter: "blur(4px)" }, animate: { opacity: 1, filter: "blur(0px)" }, exit: { opacity: 0, filter: "blur(4px)" } };
 
@@ -24,17 +25,13 @@ export function CopyButton({ text }: { text: string }) {
   };
 
   return (
-    <motion.button
+    <GlassButton
       type="button"
       onClick={copy}
-      layout={!reduced}
-      whileHover={reduced ? undefined : { scale: 1.04 }}
-      whileTap={reduced ? undefined : { scale: 0.95 }}
-      transition={{ type: "spring", stiffness: 400, damping: 20 }}
+      size="sm"
+      material="tinted"
       aria-label={copied ? "Copied" : "Copy"}
-      className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-md border px-2.5 text-xs transition-colors ${
-        copied ? "border-pass text-pass" : "border-border text-muted-foreground hover:border-input hover:text-foreground"
-      }`}
+      className={copied ? "bg-white/80 border-pass text-pass" : "bg-white/80 text-foreground"}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
@@ -56,6 +53,6 @@ export function CopyButton({ text }: { text: string }) {
           {copied ? "Copied" : "Copy"}
         </motion.span>
       </AnimatePresence>
-    </motion.button>
+    </GlassButton>
   );
 }

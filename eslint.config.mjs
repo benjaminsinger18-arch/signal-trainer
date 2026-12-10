@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Liquid Glass UI kit: vendored verbatim from its registry (MIT); the kit says never to edit it.
+      "components/liquid-glass/**",
     ],
   },
 ];
