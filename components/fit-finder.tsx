@@ -47,6 +47,7 @@ function Pill({ label, icon: Icon, color, active, onClick }: { label: string; ic
       material="tinted"
       aria-pressed={active}
       onClick={onClick}
+      iconPosition="start"
       icon={Icon ? <Icon className="size-3.5" style={active ? undefined : { color }} aria-hidden /> : undefined}
       className={active ? "bg-[#2e6be6] text-white" : "bg-white/80 text-foreground"}
     >
