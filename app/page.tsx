@@ -490,6 +490,7 @@ export default function Home() {
                       material="tinted"
                       className="bg-white/80 text-foreground"
                       onClick={() => inputRef.current?.click()}
+                      iconPosition="start"
                       icon={<FileUp className="size-4" aria-hidden />}
                     >
                       Upload
@@ -595,7 +596,8 @@ export default function Home() {
                   size="lg"
                   material="tinted"
                   className="bg-white/80 text-foreground"
-                  icon={<Square className="size-3.5 fill-current" aria-hidden />}
+                  iconPosition="start"
+      icon={<Square className="size-3.5 fill-current" aria-hidden />}
                 >
                   Stop
                 </GlassButton>

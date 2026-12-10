@@ -106,7 +106,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
             size="md"
             material="tinted"
             className="bg-white/80 text-foreground shrink-0"
-            icon={<ExternalLink className="size-3.5" aria-hidden />}
+      icon={<ExternalLink className="size-3.5" aria-hidden />}
             iconPosition="end"
           >
             Open

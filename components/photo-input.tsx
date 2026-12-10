@@ -74,6 +74,7 @@ export function PhotoInput({
             material="tinted"
             className="shrink-0 bg-white/80 text-foreground"
             onClick={() => ref.current?.click()}
+            iconPosition="start"
             icon={<ImagePlus className="size-3.5" aria-hidden />}
           >
             Add
