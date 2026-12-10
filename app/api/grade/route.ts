@@ -11,7 +11,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, CHECKS_WEIGHT, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
+import { A_GRADE, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage } from "@/lib/resume";
@@ -169,7 +169,7 @@ function scoreOverall(g: Grade, mode: Mode) {
   // No text to run checks on (scanned PDF): that weight goes to the last pillar
   // (Presentation for a resume, Story for LinkedIn).
   const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
-  total += (g.craft ? g.craft.score : fallback) * (CHECKS_WEIGHT / 100);
+  total += (g.craft ? g.craft.score : fallback) * (checksWeight(mode) / 100);
   // Unscaled, kept so a re-aim can rescale it with the new fit.
   g.overall.raw = Math.round(total);
   // One chain: the shown decimal, the whole score and the letter all come from the same number,
@@ -583,7 +583,7 @@ export async function POST(req: Request) {
         const c = parsed.craft.checks.find((x) => x.label.toLowerCase() === d.check.trim().toLowerCase());
         if (!c || c.status === "good" || c.info || !(DISPUTABLE as readonly string[]).includes(c.label)) continue;
         if (!d.quote.trim() || !inText(d.quote, plain)) continue;
-        parsed.craft.score = Math.min(100, Math.round(parsed.craft.score + ((c.gain ?? 0) * 100) / CHECKS_WEIGHT));
+        parsed.craft.score = Math.min(100, Math.round(parsed.craft.score + ((c.gain ?? 0) * 100) / checksWeight(mode)));
         Object.assign(c, { status: "good", gain: 0, tip: `Rule flagged it; review says fine. ${d.reason}`.trim(), examples: undefined });
         overruled.add(c.label.toLowerCase());
       }

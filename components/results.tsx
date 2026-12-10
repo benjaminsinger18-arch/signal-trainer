@@ -10,7 +10,7 @@ import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
-import { CHECKS_WEIGHT, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
+import { checksWeight, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { GradeLine, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
 import { quipFor, rankFor } from "@/lib/quips";
@@ -249,7 +249,7 @@ function Progress({ grade, previous }: { grade: Grade; previous: HistoryEntry })
     return { name: p.name, raw: ((cur - (previous.pillars[p.key] ?? cur)) * p.weight) / 100 };
   });
   if (grade.craft && previous.craft !== undefined)
-    parts.push({ name: "Checks", raw: ((grade.craft.score - previous.craft) * CHECKS_WEIGHT) / 100 });
+    parts.push({ name: "Checks", raw: ((grade.craft.score - previous.craft) * checksWeight(grade.mode ?? "resume")) / 100 });
   // Fit scales the whole grade: its move is what the scaling took off now vs. last time.
   if (grade.overall.raw !== undefined && previous.raw !== undefined)
     parts.push({ name: "Fit", raw: grade.overall.score - grade.overall.raw - (previous.score - previous.raw) });

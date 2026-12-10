@@ -1,0 +1,4 @@
+MISS creator_sparse      82 want 90-100  raw 84.22 fit 85 loc undefined checks 92  P {"findability":71,"hook":90,"proof":86,"credibility":75,"story":90} AI {} bad Recommendations
+MISS creative_sparse     61 want 86-98  raw 65.9 fit 78 loc undefined checks 66  P {"findability":65,"hook":58,"proof":60,"credibility":85,"story":80} AI {} bad Numbers,Recommendations
+OK   operator_sparse     85 want 84-94  raw 84.74 fit 95 loc undefined checks 85  P {"findability":90,"hook":75,"proof":82,"credibility":95,"story":90} AI {} bad About length
+1/3 in band

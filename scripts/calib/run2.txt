@@ -1,0 +1,16 @@
+OK   creator_pm          92 want 90-100  raw 92.28 fit 85 loc undefined checks 92  P {"findability":90,"hook":92,"proof":94,"credibility":92,"story":95} AI {} bad Recommendations
+OK   creative_designer   93 want 86-98  raw 93.3 fit 98 loc undefined checks 91  P {"findability":94,"hook":94,"proof":95,"credibility":90,"story":95} AI {} bad Recommendations
+OK   solid_eng_manager   84 want 80-92  raw 88.32 fit 65 loc undefined checks 82  P {"findability":93,"hook":88,"proof":85,"credibility":95,"story":94} AI {} bad Weak phrases
+researcher_ml 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   researcher_ml       90 want 88-100  raw 94.42 fit 65 loc undefined checks 89  P {"findability":97,"hook":95,"proof":96,"credibility":95,"story":95} AI {} bad Recommendations
+OK   sales_star          94 want 90-100  raw 94.1 fit 90 loc undefined checks 92  P {"findability":95,"hook":96,"proof":95,"credibility":90,"story":95} AI {} bad Recommendations
+MISS career_changer      89 want 76-87  raw 89.22 fit 85 loc undefined checks 89  P {"findability":90,"hook":90,"proof":91,"credibility":82,"story":90} AI {} bad Recommendations,Connections
+OK   avg_new_grad        76 want 66-78  raw 75.6 fit 85 loc undefined checks 79  P {"findability":77,"hook":72,"proof":70,"credibility":82,"story":80} AI {} bad Weak phrases,Connections
+OK   larper              47 want 40-58  raw 49.5 fit 65 loc undefined checks 76  P {"findability":46,"hook":40,"proof":35,"credibility":50,"story":55} AI {} bad Buzzwords,Recommendations
+OK   aspiring_student    42 want 38-55  raw 45.1 fit 60 loc undefined checks 33  P {"findability":51,"hook":42,"proof":45,"credibility":60,"story":50} AI {} bad Headline,Above the fold,Numbers,Weak phrases,Buzzwords
+OK   creator_sparse      92 want 90-100  raw 92.28 fit 85 loc undefined checks 92  P {"findability":91,"hook":92,"proof":94,"credibility":90,"story":95} AI {} bad Recommendations
+MISS creative_sparse     78 want 86-98  raw 78.4 fit 78 loc undefined checks 66  P {"findability":78,"hook":78,"proof":80,"credibility":92,"story":90} AI {} bad Numbers,Recommendations
+operator_sparse 429 {"error":"Too many runs. Wait a minute."}
+OK   operator_sparse     91 want 84-94  raw 91.24 fit 95 loc undefined checks 85  P {"findability":95,"hook":88,"proof":92,"credibility":98,"story":95} AI {} bad About length
+MISS lazy_outdated       43 want 25-42  raw 43.7 fit 75 loc undefined checks 57  P {"findability":41,"hook":40,"proof":35,"credibility":48,"story":45} AI {} bad Headline,About length,Recommendations,Connections
+10/13 in band

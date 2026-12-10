@@ -2,7 +2,7 @@
 // Weights borrowed from open-source ATS scorers (action verbs, quantified impact,
 // weak phrases, length, sections, contact), tuned for students.
 import type { Check, CraftReport, Mode, Visuals } from "./schema";
-import { CHECKS, CHECKS_WEIGHT, SIGNALS, pts as P } from "./pillars";
+import { CHECKS, CHECKS_WEIGHT, LI_CHECKS_WEIGHT, SIGNALS, pts as P } from "./pillars";
 import type { Layout } from "./layout";
 import { parseResume, type ResumeParts } from "./resume";
 import { RANGES } from "./exemplars";
@@ -78,8 +78,8 @@ function ratio(n: number, d: number) {
 }
 
 // Lost check points -> overall grade points, to one decimal.
-function toGain(lostPts: number, max: number) {
-  return max ? Math.round(Math.max(0, (lostPts / max) * CHECKS_WEIGHT) * 10) / 10 : 0;
+function toGain(lostPts: number, max: number, weight = CHECKS_WEIGHT) {
+  return max ? Math.round(Math.max(0, (lostPts / max) * weight) * 10) / 10 : 0;
 }
 
 function grade(v: number, good: number, ok: number): Check["status"] {
@@ -555,7 +555,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   }
 
   const score = Math.round(Math.max(0, Math.min(100, max ? (earned / max) * 100 : 0)));
-  checks.forEach((c) => (c.gain = toGain(lost.get(c) ?? 0, max)));
+  checks.forEach((c) => (c.gain = toGain(lost.get(c) ?? 0, max, LI_CHECKS_WEIGHT)));
   const weakBullets = bullets.filter((b) => !NUMBER.test(b.replace(YEAR, "")) || !isVerb(firstWord(b))).length;
   return { score, checks, pages: null, weakBullets };
 }
