@@ -6,7 +6,7 @@
 import { useRef } from "react";
 import { Check, ImagePlus, X } from "lucide-react";
 import type { ProfileImages } from "@/lib/bookmarklet";
-import { GlassButton } from "@/components/liquid-glass";
+import { PlainButton } from "@/components/plain-button";
 
 export type Screenshot = { data: string; name: string } | null;
 
@@ -68,7 +68,7 @@ export function PhotoInput({
           <span className="text-muted-foreground">
             <span className="font-medium text-foreground">Photo &amp; banner</span>
           </span>
-          <GlassButton
+          <PlainButton
             type="button"
             size="sm"
             material="tinted"
@@ -78,7 +78,7 @@ export function PhotoInput({
             icon={<ImagePlus className="size-3.5" aria-hidden />}
           >
             Add
-          </GlassButton>
+          </PlainButton>
         </>
       )}
       <input
