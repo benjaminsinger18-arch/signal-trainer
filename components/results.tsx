@@ -375,8 +375,8 @@ export function Results({
           <p className="text-balance text-center text-xl font-semibold leading-snug tracking-tight text-foreground/80 sm:text-2xl">
             {quip}
           </p>
-          <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56" />
-          <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
+          <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56 lg:w-full" />
+          <GradeLine grade={grade.overall.grade} score={grade.overall.score} className="mx-auto w-52 sm:w-60 lg:w-full" />
         </div>
   );
 
