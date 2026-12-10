@@ -14,14 +14,18 @@ export type Mark = { pillar: string; score: number; text: string; bad: boolean }
 
 export const clearMark = (m: Mark) => (m.bad ? m.score < BAD_UNDER : m.score >= GOOD_AT);
 
-// Strong = evidence from his best pillars; weak = evidence from his lowest pillars and the lines
-// the rewrites flag. Layout pillars quote headings, so skip them.
+// Strong = evidence from his best pillars; weak = only lines the grader rated below the bar
+// (the rewrites' "before" lines). Evidence for a low pillar can be a strong line ("Closed $900K
+// ARR at 115% of quota" quoted under a weak Intelligence), so it is never shown as bad.
+// Layout pillars quote headings, so skip them.
 export function markedLines(
   grade: { overall: { score: number }; rewrites?: { before: string }[] },
   keys: readonly { key: string }[],
   max = 8
 ): Mark[] {
   const seen = new Set<string>();
+  // A line the grader wants rewritten is never shown as strong.
+  const weak = new Set((grade.rewrites ?? []).map((r) => r.before.replace(/^\s*[•●▪◦■\-–*·➢►]\s*/, "").trim()));
   const fresh = (text: string) => text.split(/\s+/).length >= 5 && !seen.has(text) && Boolean(seen.add(text));
   const pillars = keys
     .filter((p) => p.key !== "presentation" && p.key !== "story")
@@ -30,12 +34,12 @@ export function markedLines(
     .sort((a, b) => b.g.score - a.g.score);
   const good: Mark[] = pillars
     .flatMap((x) => (x.g.evidence ?? []).map((text) => ({ pillar: x.key, score: x.g.score, text, bad: false })))
+    .filter((m) => !weak.has(m.text.trim()))
     .filter(clearMark)
     .filter((m) => fresh(m.text));
   const low = [...pillars].reverse();
   const bad: Mark[] = [
-    ...low.flatMap((x) => (x.g.evidence ?? []).map((text) => ({ pillar: x.key, score: x.g.score, text, bad: true }))),
-    ...(grade.rewrites ?? []).map((r) => ({
+    ...(grade.rewrites ?? []).filter((r) => r.before.trim()).map((r) => ({
       pillar: low[0]?.key ?? "signal",
       score: low[0]?.g.score ?? 0,
       text: r.before.replace(/^\s*[•●▪◦■\-–*·➢►]\s*/, ""),
