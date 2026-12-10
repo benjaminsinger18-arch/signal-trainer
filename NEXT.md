@@ -1,10 +1,14 @@
-# Next up (written 2026-12-10)
+# Next up (written 2026-12-10, evening)
 
-State: main c2d298a and redesign (ea7ee8f + redeploy) are both live on Vercel and green. Work log: vault `Projects/Signal Trainer.md` ("Done 2026-12-10").
+State: main 3acfbaf and redesign fee37c0 are live on Vercel and green. Work log: vault `Projects/Signal Trainer.md` ("2026-12-10 (afternoon): grader fix pass").
+
+Calibration kit: `scripts/calib/` — 13 fictional LinkedIn profiles with target bands. Run `source ~/.zshrc; npx next dev -p 3457`, then `node scripts/calib/run.mjs http://localhost:3457 [name]`. Last full run: 12/13 in band. Rerun it after every grader change. Free Gemini allows ~15 requests a minute, so run it alone.
 
 Open items:
-1. Pillar fixes: when the model leaves a pillar under 90 with no fix, the server borrows one from Start here, a section or a rewrite (route.ts, "Under 90 always comes with a change"). Make the model write a real fix instead.
-2. LinkedIn certifications (Licenses & certifications) aren't scanned for skills: "AWS" shows as missing when it's listed there (lib/linkedin.ts keywordCoverage).
-3. The QA pass (scratchpad qa/run.mjs + an.mjs) stopped early on the Claude usage limit. Rerun it one request at a time (free Gemini allows 15 requests a minute). Its checker flags "growth" and some numbers wrongly; review hits by hand.
-4. Redesign: at 2xl the header's left margin column is empty. Consider putting the rank there.
-5. Every change: test locally (`source ~/.zshrc; npx next dev -p 3457`), check in the browser plus a 390px iframe, run `next build`, push main, merge into redesign, confirm both Vercel deploys, log in the vault.
+1. Re-grade the real profiles the user flagged (creator PM, creative "Reece", "Joshua", the lazy one-role profile) through the bookmarklet and confirm: strong ones 85+, lazy one ~35. LinkedIn blocks server fetches, so only the user's browser can load them.
+2. Le Chat link (`chat.mistral.ai/chat?q=`) is undocumented: click it once and confirm the prompt lands in the box.
+3. Honesty filter misses embellished awards (a rewrite turned "a Cannes Lions" into "Cannes Lions Grand Prix"). Extend CLAIMS/inventsClaim to award names and tiers.
+4. Career-changer profile scores 88-89 vs a guessed band of 76-87; decide whether 1 year in an APM role should cap lower.
+5. Pillar fixes: when the model leaves a pillar under 90 with no fix, the server borrows one (route.ts). Make the model write a real fix.
+6. LinkedIn certifications aren't scanned for skills (lib/linkedin.ts keywordCoverage).
+7. Every change: test locally, browser + 390px iframe, `next build`, push main, merge into redesign, confirm both deploys, log in the vault.
