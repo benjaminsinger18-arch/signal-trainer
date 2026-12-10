@@ -187,7 +187,7 @@ function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume"
           <tbody className="divide-y divide-border">
             {g.keywordMap.map((k) => (
               <tr key={k.term}>
-                <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`}>
+                <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`} title={k.proof ? `“${k.proof}”` : undefined}>
                   {k.term}
                 </td>
                 {places.map((p) => {
@@ -320,26 +320,32 @@ function MarkedLine({ pillar, score, text, bad }: { pillar: string; score: numbe
   );
 }
 
-// Two lines from his profile that explain the grade: both strong for a high grade, both weak for a
-// low one, one of each in between. Layout pillars (Presentation, Story) quote headings, not work.
-function markedLines(grade: Grade, keys: readonly { key: string }[]) {
-  type Mark = { pillar: string; score: number; text: string; bad: boolean };
+// Lines from his own profile that explain the grade: the strong ones for a high grade, the weak
+// ones for a low grade, both in between. Strong = evidence from his best pillars; weak = evidence
+// from his lowest pillars and the lines the rewrites flag. Layout pillars quote headings, so skip them.
+type Mark = { pillar: string; score: number; text: string; bad: boolean };
+function markedLines(grade: Grade, keys: readonly { key: string }[], max = 8): Mark[] {
   const seen = new Set<string>();
-  const ranked = keys
+  const fresh = (text: string) => text.split(/\s+/).length >= 5 && !seen.has(text) && Boolean(seen.add(text));
+  const pillars = keys
     .filter((p) => p.key !== "presentation" && p.key !== "story")
-    .flatMap((p) => {
-      const g = pillarOf(grade, p.key);
-      return (g.evidence ?? []).filter((e) => e.split(/\s+/).length >= 5).map((text) => ({ pillar: p.key, score: g.score, text }));
-    })
-    .sort((a, b) => b.score - a.score)
-    .filter((x) => !seen.has(x.text) && seen.add(x.text));
+    .map((p) => ({ key: p.key, g: pillarOf(grade, p.key) }))
+    .sort((a, b) => b.g.score - a.g.score);
+  const good: Mark[] = pillars
+    .filter((x) => x.g.score >= 80)
+    .flatMap((x) => (x.g.evidence ?? []).map((text) => ({ pillar: x.key, score: x.g.score, text, bad: false })))
+    .filter((m) => fresh(m.text));
+  const low = [...pillars].reverse();
+  const bad: Mark[] = [
+    ...low.filter((x) => x.g.score < 85).flatMap((x) => (x.g.evidence ?? []).map((text) => ({ pillar: x.key, score: x.g.score, text, bad: true }))),
+    ...grade.rewrites.map((r) => ({ pillar: low[0]?.key ?? "signal", score: low[0]?.g.score ?? 0, text: r.before.replace(/^\s*[•●▪◦■\-–*·➢►]\s*/, ""), bad: true })),
+  ].filter((m) => fresh(m.text));
   const s = grade.overall.score;
-  const good = (x?: (typeof ranked)[number]): Mark | null => (x ? { ...x, bad: false } : null);
-  const bad = (x?: (typeof ranked)[number]): Mark | null => (x ? { ...x, bad: true } : null);
-  const last = ranked.length - 1;
-  if (s >= 85) return { top: good(ranked[0]), bottom: good(ranked.find((x) => x.pillar !== ranked[0]?.pillar) ?? ranked[1]) };
-  if (s < 70) return { top: bad(ranked[last]), bottom: last > 0 ? bad(ranked.slice(0, last).reverse().find((x) => x.pillar !== ranked[last].pillar) ?? ranked[last - 1]) : null };
-  return { top: good(ranked[0]), bottom: last > 0 ? bad(ranked[last]) : null };
+  const list = s >= 85 ? [...good, ...bad.slice(0, 1)] : s < 70 ? [...bad, ...good.slice(0, 1)] : interleave(good, bad);
+  return list.slice(0, max);
+}
+function interleave<T>(a: T[], b: T[]) {
+  return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean) as T[];
 }
 
 export function Results({
@@ -360,19 +366,33 @@ export function Results({
   const li = grade.mode === "linkedin" && "headline" in grade ? grade : null;
   const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
   const marks = markedLines(grade, PILLARS);
+  const quip = quipFor(grade.overall.score, `${profileText ?? ""}|${target}`);
+  const scoreCard = (
+        <div className="mx-auto w-64 space-y-3 sm:w-72 xl:w-full">
+          <p className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: scoreColor(grade.overall.score) }}>
+            {rankFor(grade.overall.score)}
+          </p>
+          <p className="text-balance text-center text-xl font-semibold leading-snug tracking-tight text-foreground/80 sm:text-2xl">
+            {quip}
+          </p>
+          <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56" />
+          <GradeLine grade={grade.overall.grade} score={grade.overall.score} exact={grade.overall.exact} />
+        </div>
+  );
 
   return (
+    <div className="xl:grid xl:grid-cols-[19rem_minmax(0,1fr)_19rem] xl:items-start xl:gap-6">
+      {/* Wide screens: the AI handoff and the score stay in view on both sides while he reads. */}
+      <aside className="hidden xl:sticky xl:top-6 xl:block xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] [&>section]:border-t-0 [&>section]:pt-0">
+          <AiHandoff grade={grade} target={target} profileText={profileText} />
+        </div>
+      </aside>
     <article className="space-y-10 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-10">
       {/* Verdict */}
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
-        <div className="w-64 shrink-0 space-y-3 self-center sm:w-72 sm:self-auto">
-          <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{rankFor(grade.overall.score)}</p>
-          <p className="text-balance text-center text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{quipFor(grade.overall.score)}</p>
-          <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56" />
-          <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
-        </div>
+        <div className="shrink-0 self-center sm:self-auto xl:hidden">{scoreCard}</div>
         <div className="min-w-0 flex-1 space-y-5">
-          {marks.top && <MarkedLine {...marks.top} />}
           <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
             {PILLARS.map((p) => {
@@ -407,14 +427,20 @@ export function Results({
               </div>
             )}
           </dl>
-          {marks.bottom && <MarkedLine {...marks.bottom} />}
+          {marks.length > 0 && (
+            <div className="grid gap-x-6 gap-y-4 border-t border-border pt-5 sm:grid-cols-2">
+              {marks.map((m) => (
+                <MarkedLine key={m.text} {...m} />
+              ))}
+            </div>
+          )}
         </div>
       </header>
 
       {previous && <Progress grade={grade} previous={previous} />}
 
       {/* The three biggest changes, ready to paste */}
-      {grade.startHere?.length === 0 && (
+      {grade.startHere?.length === 0 && grade.overall.score >= 90 && (
         <Section title="Start here">
           <NoChanges />
         </Section>
@@ -423,7 +449,7 @@ export function Results({
         <Section title="Start here">
           <ol className="space-y-6">
             {grade.startHere.map((s, i) => (
-              <li key={i} className="grid grid-cols-[28px_1fr] gap-3">
+              <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
                 <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
                 <div className="space-y-2">
                   <p className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -438,7 +464,9 @@ export function Results({
         </Section>
       )}
 
-      <AiHandoff grade={grade} target={target} profileText={profileText} />
+      <div className="xl:hidden">
+        <AiHandoff grade={grade} target={target} profileText={profileText} />
+      </div>
 
       {li && (
         <div className="grid gap-10 lg:grid-cols-2">
@@ -470,9 +498,9 @@ export function Results({
                       <ArrowRight className="mt-0.5 size-4 shrink-0 text-pass" aria-hidden />
                       {g.fix}
                     </p>
-                  ) : (
+                  ) : g.score >= 90 ? (
                     <NoChanges />
-                  )}
+                  ) : null}
                 </div>
               </div>
             );
@@ -541,7 +569,7 @@ export function Results({
 
         {/* Rewrites */}
         <Section title="Rewrites" note={grade.rewrites.length ? (li ? "Experience lines. Fill the brackets" : "Fill the brackets") : undefined}>
-          {grade.rewrites.length === 0 && <NoChanges />}
+          {grade.rewrites.length === 0 && grade.overall.score >= 90 && <NoChanges />}
           <ul className="space-y-6">
             {grade.rewrites.map((r, i) => (
               <li key={i} className="space-y-2">
@@ -561,7 +589,7 @@ export function Results({
         <Section title="Do next">
           <ol className="space-y-3">
             {grade.roadmap.slice(0, 4).map((r, i) => (
-              <li key={i} className="grid grid-cols-[28px_1fr] gap-3">
+              <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
                 <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
                 <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="font-medium">{r.action}</span>
@@ -672,5 +700,9 @@ export function Results({
         </Section>
       )}
     </article>
+      <aside className="hidden xl:sticky xl:top-6 xl:block">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">{scoreCard}</div>
+      </aside>
+    </div>
   );
 }

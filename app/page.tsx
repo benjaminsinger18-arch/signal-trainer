@@ -232,16 +232,21 @@ export default function Home() {
       const content = contentOf(m, body.text, body.pdfBase64);
       // LinkedIn is v6: verifications left the grade. The two nulls hold old slots so saved resume grades still match.
       const v = m === "linkedin" ? 6 : 5;
-      const key = await profileKey([(focus === "full" ? "g" : "t") + v, m, t, body.location, body.industry, body.job, content, Boolean(body.screenshotBase64), null, null, ...(body.niche ? [body.niche] : [])]);
+      const key = await profileKey([(focus === "full" ? "g" : "t") + v, m, t, body.location, body.industry, body.job, content, body.screenshotBase64 ?? null, body.images ?? null, null, ...(body.niche ? [body.niche] : [])]);
       const hit = cachedGrade<Grade | TargetGrade>(m, key);
-      const res = hit
-        ? null
-        : await fetch("/api/grade", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-            signal: ctrl.signal,
-          });
+      // The free model allows a few requests a minute. Another tab (or person) grading at the same
+      // time can fill it: wait and ask again instead of failing.
+      let res: Response | null = null;
+      for (let attempt = 0; !hit && attempt < 3; attempt++) {
+        res = await fetch("/api/grade", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: ctrl.signal,
+        });
+        if (res.status !== 503 && res.status !== 502) break;
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 12_000 * (attempt + 1)));
+      }
       const data = hit ?? (await res!.json());
       if (ctrl.signal.aborted) return;
       if (res && !res.ok) {

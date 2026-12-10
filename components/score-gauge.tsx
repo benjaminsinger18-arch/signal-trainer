@@ -71,9 +71,9 @@ export function SignalMeter({ score, className = "" }: { score: number; classNam
 }
 
 // Under the signal: letter bottom left in a red-pen circle, number bottom right, same red handwriting.
-export function GradeLine({ grade, score, className = "mx-auto w-52 sm:w-60" }: { grade: string; score: number; className?: string }) {
+export function GradeLine({ grade, score, exact, className = "mx-auto w-52 sm:w-60" }: { grade: string; score: number; exact?: number; className?: string }) {
   return (
-    <div className={`flex items-center justify-between ${className}`} aria-label={`Grade ${grade}, ${score} out of 100`}>
+    <div className={`flex items-center justify-between ${className}`} aria-label={`Grade ${grade}, ${exact !== undefined ? exact.toFixed(1) : score} out of 100`}>
       <div className="relative inline-flex size-20 shrink-0 items-center justify-center">
         <svg viewBox="0 0 200 200" className="absolute inset-0 size-full text-pen" aria-hidden>
           <motion.path
@@ -96,7 +96,10 @@ export function GradeLine({ grade, score, className = "mx-auto w-52 sm:w-60" }: 
           {grade}
         </motion.span>
       </div>
-      <CountUp to={score} delay={0.4} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
+      <span className="inline-flex items-baseline">
+        <CountUp to={exact !== undefined ? Number(exact.toFixed(1).split(".")[0]) : score} delay={0.4} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
+        {exact !== undefined && <span className="font-hand text-5xl font-bold leading-none text-pen">.{exact.toFixed(1).split(".")[1]}</span>}
+      </span>
     </div>
   );
 }
