@@ -1,0 +1,31 @@
+OK   creator_pm          92 want 90-100  raw 92.44 fit 85 loc undefined checks 92  P {"findability":90,"hook":96,"proof":92,"credibility":90,"story":94} AI {} bad Recommendations
+OK   creative_designer   94 want 86-98  raw 94.06 fit 98 loc undefined checks 91  P {"findability":94,"hook":95,"proof":96,"credibility":90,"story":95} AI {} bad Recommendations
+solid_eng_manager 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   solid_eng_manager   90 want 80-92  raw 89.8 fit 82 loc undefined checks 82  P {"findability":90,"hook":90,"proof":88,"credibility":96,"story":94} AI {} bad Weak phrases
+researcher_ml 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   researcher_ml       91 want 88-100  raw 94.84 fit 65 loc undefined checks 89  P {"findability":96,"hook":96,"proof":97,"credibility":90,"story":96} AI {} bad Recommendations
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: SocketError: other side closed
+      at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:8033:26)
+      at Socket.emit (node:events:526:24)
+      at endReadableNT (node:internal/streams/readable:2147:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'UND_ERR_SOCKET',
+    socket: {
+      localAddress: '::1',
+      localPort: 61055,
+      remoteAddress: '::1',
+      remotePort: 3457,
+      remoteFamily: 'IPv6',
+      timeout: undefined,
+      bytesWritten: 2056,
+      bytesRead: 0
+    }
+  }
+}
+
+Node.js v26.14.0
