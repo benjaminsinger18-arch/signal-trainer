@@ -63,7 +63,10 @@ const HEADINGS: Record<string, string> = {
 
 // Lines LinkedIn adds around the top card that are never the headline.
 const NOISE =
-  /^(\(?(he|she|they)\/(him|her|them|his|hers|theirs)\)?|·?\s*(1st|2nd|3rd\+?)|contact info|message|more|follow|connect|open to|add profile section|enhance profile|resources|.*\b\d[\d,+]*\s+(connections|followers)\b.*|see more|…see more|show all.*|edit)$/i;
+  /^(\(?(he|she|they)\/(him|her|them|his|hers|theirs)\)?|·?\s*(1st|2nd|3rd\+?)|contact info|message|more|follow|connect|open to|add profile section|enhance profile|resources|.*\b\d[\d,+]*\s+(connections|followers)\b.*|.*\bmutual connections?\b.*|.*\b(also )?follow(s|ed by)\b.*|see more|…see more|show all.*|edit)$/i;
+
+// LinkedIn's own page text (mutual connections, follower counts, buttons): he can't edit it.
+export const isPageChrome = (line: string) => NOISE.test(line.trim());
 
 const MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december";
 // "Jun 2023 - Aug 2023 (3 months)", "2 yrs 4 mos", "Present". Dates aren't results.
@@ -78,6 +81,8 @@ function heading(line: string) {
   return HEADINGS[key] ?? null;
 }
 
+const JOB_WORD =
+  /\b(Professional|Manager|Analyst|Engineer|Developer|Director|Leader|Lead|Head|Founder|Co-Founder|Consultant|Specialist|Associate|Student|Intern|Designer|Scientist|Researcher|Executive|Officer|President|Partner|Strategist|Recruiter|Marketer|Advisor|Architect|Coordinator|Administrator|Accountant|Attorney|Nurse|Physician|Teacher|Professor|Owner|Operator|Writer|Editor|Producer|Representative)\b/;
 function nameLike(line: string) {
   if (line.length > 40 || /[\d,|@:·•()/]/.test(line) || heading(line)) return false;
   const words = line.split(/\s+/);
@@ -141,7 +146,8 @@ export function parseLinkedIn(text: string): LinkedInParts {
       parts.push(l);
     }
     const joined = parts.join(" ").trim();
-    if (joined.length >= 3 && !nameLike(joined)) headline = joined.slice(0, 260);
+    // "Senior Healthcare Analytics Professional" looks like a name by shape; a job word says it isn't.
+    if (joined.length >= 3 && (!nameLike(joined) || JOB_WORD.test(joined))) headline = joined.slice(0, 260);
   }
 
   // The PDF wraps the URL across lines: "www.linkedin.com/in/ben-" + "singer (LinkedIn)".
