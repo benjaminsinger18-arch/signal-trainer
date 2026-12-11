@@ -146,8 +146,20 @@ export function buildFitPrompt(target: string, text: string | undefined) {
   return [target, text ? `PROFILE TEXT:\n"""\n${text}\n"""` : "PROFILE: the attached PDF.", "Return only JSON that matches the schema."].join("\n\n");
 }
 
-export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "scores" | "plan" | "benchmark" | "visuals" | "fit" = "plan") {
+// The proof pass: which missing skills his profile shows under another name.
+const SKILL_PROOF = `You check a resume or LinkedIn profile for skills it shows without naming them word for word. Recruiters search by skill name, so a skill he clearly has but never names still counts once you quote the line that proves it.
+- Judge what the work shows, not the exact words: analyzing survey responses, research data, earnings calls or performance numbers shows Data Analytics (or Data Analysis); a DCF or a multi-year forecast shows Financial Modeling; building AI agents or automating a process with AI shows AI Automation; sourcing target accounts shows Prospecting and Account Research; partnering with Sales, Engineering and Supply Chain shows Cross-Functional Collaboration; a job title like "Analytics Manager" or coursework like "Predictive Business Analytics" shows Data Analytics.
+- Use any line: work bullets, job titles, projects, leadership, coursework, certifications, About.
+- quote: copy the exact words from one line (5 to 20 words), no paraphrase, no ellipsis.
+- Only real evidence of that exact skill, not something next to it: user growth is not Revenue Growth, automating research is not BizOps, a team project is not People Management. Skip a skill when nothing on the profile shows it (no outreach anywhere means no Cold Outreach).`;
+
+export function buildProofPrompt(terms: string[], text: string) {
+  return [`SKILLS NOT NAMED ON HIS PROFILE:\n${terms.map((t) => `- ${t}`).join("\n")}`, `PROFILE TEXT:\n"""\n${text}\n"""`, "Return only JSON that matches the schema."].join("\n\n");
+}
+
+export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "scores" | "plan" | "benchmark" | "visuals" | "fit" | "proof" = "plan") {
   const li = mode === "linkedin";
+  if (part === "proof") return SKILL_PROOF;
   if (part === "visuals") return VISUALS;
   if (part === "fit") return fitRubric(li ? "LinkedIn profile" : "resume");
   // The benchmark pass needs the scale, not the feedback rules.
