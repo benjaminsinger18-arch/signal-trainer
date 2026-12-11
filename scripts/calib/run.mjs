@@ -19,6 +19,8 @@ const cases = [
   ["creator_sparse", "bigtech", "Product Management", 90, 100],
   ["creative_sparse", "bigtech", "Marketing", 86, 98],
   ["operator_sparse", "startups", "Operations & Strategy", 84, 94],
+  ["student_founder", "startups", "Product Management", 84, 95],
+  ["thin_recent_grad", "finance", "Investment Banking", 25, 40],
   ["lazy_outdated", "startups", "GTM (Sales, Partnerships, Success)", 25, 42],
 ].filter((c) => !only || c[0].includes(only));
 const K = ["findability", "hook", "proof", "credibility", "story"];

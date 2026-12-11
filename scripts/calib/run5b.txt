@@ -1,0 +1,2 @@
+OK   sales_star          96 want 90-100  raw 95.66 fit 92 loc undefined checks 92  P {"findability":95,"hook":95,"proof"
+MISS career_changer      90 want 76-87  raw 90.06 fit 85 loc undefined checks 89  P {"findability":91,"hook":90,"proof":
