@@ -11,6 +11,7 @@ export type LinkedInParts = {
   experience: string;
   education: string;
   featured: string; // what's already pinned
+  certifications: string; // Licenses & certifications: names a skill as much as the Skills list does
   // Text he wrote himself and can edit: headline, About, Experience, Projects, Volunteering, Honors.
   // Not posts, comments, recommendations others wrote, or LinkedIn's sidebars.
   own: string;
@@ -175,6 +176,7 @@ export function parseLinkedIn(text: string): LinkedInParts {
     experience: body("experience") || body("projects"),
     education: body("education"),
     featured: body("featured"),
+    certifications: body("certifications"),
     own: [headline ?? "", body("about"), body("experience"), body("projects"), body("volunteering"), body("honors")].filter(Boolean).join("\n"),
     skills,
     // "Skills (44)" says how many there are even though the page shows only two.
@@ -228,7 +230,7 @@ export function keywordCoverage(terms: string[], parts: LinkedInParts, headline:
     headline: headline ?? "",
     about: parts.about,
     experience: parts.experience,
-    skills: parts.skills.join("\n"),
+    skills: [...parts.skills, parts.certifications].join("\n"),
   };
   return [...new Set(terms.map((t) => t.trim()).filter(Boolean))].slice(0, 12).map((term) => ({
     term,

@@ -162,7 +162,7 @@ export function buildSystemPrompt(mode: Mode, focus: "full" | "target", part: "s
     );
   else if (focus === "full")
     parts.push(
-      `THIS PASS: return only targetFit, rewrites, roadmap, stretch${li ? ", headline, aboutOpening, keywords and skillProof" : ", keywords and skillProof"}. Another pass scores the pillars and writes the check fixes.`
+      `THIS PASS: return only targetFit, rewrites, roadmap, stretch, pillarFixes${li ? ", headline, aboutOpening, keywords and skillProof" : ", keywords and skillProof"}. Another pass scores the pillars and writes the check fixes.`
     );
   else
     parts.push(

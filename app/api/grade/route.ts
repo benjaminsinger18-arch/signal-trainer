@@ -699,6 +699,12 @@ export async function POST(req: Request) {
       PILLARS[mode].forEach((p) => {
         const g = pillarOf(parsed, p.key);
         if (g.score >= 90 || g.fix?.trim()) return;
+        const own = (parsed as { pillarFixes?: Record<string, string> }).pillarFixes?.[p.key]?.trim();
+        if (own && !/^keep\b/i.test(own)) {
+          g.fix = own;
+          return;
+        }
+        console.warn(`[grade] borrowed fix for ${p.key} (${g.score})`);
         const step = parsed.startHere.find((s) => s.lifts?.toLowerCase().includes(p.name.toLowerCase()));
         const sec = parsed.sections.find(
           (s) => (s.gain ?? 0) > 0 && s.fix && !/^no changes/i.test(s.fix) && SECTION_PILLARS[mode].find(([re]) => re.test(s.name))?.[1].includes(p.key)
@@ -706,6 +712,7 @@ export async function POST(req: Request) {
         const rw = parsed.rewrites.find((r) => g.evidence?.some((e) => inText(e, r.before))) ?? parsed.rewrites[0];
         g.fix = step ? step.change : sec ? sec.fix : rw ? `Rewrite "${rw.before.replace(/^\s*[-•]\s*/, "")}" as "${rw.after.replace(/^\s*[-•]\s*/, "")}"` : "";
       });
+      delete (parsed as { pillarFixes?: unknown }).pillarFixes;
       scoreOverall(parsed, mode);
       sectionScores(parsed, mode);
       if (bar) {
@@ -722,6 +729,10 @@ export async function POST(req: Request) {
         parsed.startHere = parsed.startHere.filter((s) => !s.before);
         parsed.craft?.checks.forEach((c) => {
           if (c.status !== "bad") delete c.fix;
+        });
+        PILLARS[mode].forEach((p) => {
+          const g = pillarOf(parsed, p.key);
+          if (g.score >= 90) g.fix = "";
         });
         if ("headline" in parsed && parsed.headline && !parsed.headline.keep && parsed.craft?.checks.find((c) => c.label === "Headline")?.status !== "bad") {
           parsed.headline.keep = true;
