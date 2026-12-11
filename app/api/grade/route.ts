@@ -16,7 +16,7 @@ import { A_GRADE, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PIL
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
-import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
+import { isPageChrome, keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
 import { measuredPillars } from "@/lib/measures";
 import { suiteCovers } from "@/lib/suites";
@@ -530,7 +530,7 @@ export async function POST(req: Request) {
     if ("overall" in parsed) {
       // Facts sections are rewritten, never cut: deleting a school's description leaves a hole.
       const facts = li ? li.education : factText;
-      parsed.cut = parsed.cut.filter((c) => !(facts && inText(c.text, facts)) && (!li || inText(c.text, li.own))).slice(0, 6);
+      parsed.cut = parsed.cut.filter((c) => !(facts && inText(c.text, facts)) && !isPageChrome(c.text) && (!li || inText(c.text, li.own))).slice(0, 6);
       // Posts are graded only on whether he posts (a check), never on what they say.
       parsed.sections = parsed.sections
         .filter((x) => !(li && /activity|post/i.test(x.name)))
