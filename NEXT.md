@@ -2,6 +2,12 @@
 
 Read this first, then do the steps in order. Work log: vault `Projects/Signal Trainer.md` (12/10 afternoon + night entries).
 
+## Done 2026-12-10 evening (PC)
+- Step 2 done: `grader-tune` plus 3 more rubric lines (recent-grad empty profile = neglected; student-founder lift applies to every pillar; named major awards count as proof). Calib 14/15, only `career_changer` 91 (known). Merged to main (045ca27) and redesign; both deploys Ready.
+- Open item 1 done: the plan pass writes `pillarFixes` (one per pillar); the server uses it for any pillar under 90 the scores pass left empty, before borrowing. Scores prompt untouched (scores identical). Borrows in 15 calib + 1 browser grade: 2 before, 0 after. A `[grade] borrowed fix` warning is logged if it still happens.
+- Open item 2 done: Licenses & certifications count as Skills in search-term coverage.
+- Step 3 NOT done: the live site's Gemini key was out of free quota (503). Run it after midnight Pacific.
+
 ## State
 - Live on Vercel and green: `main` afbd1c9 (or later), `redesign` (has all of main).
 - `grader-tune` (7f2becd): a rubric tweak, NOT merged. It still needs testing, which is step 2.
@@ -69,5 +75,6 @@ node scripts/calib/run.mjs http://localhost:3457
   - Score shown as a whole number.
 
 ## Still open after the above
-1. Pillar fixes: when the model leaves a pillar under 90 with no fix, the server borrows one (route.ts). Make the model write a real fix.
-2. LinkedIn certifications aren't scanned for skills (`lib/linkedin.ts` keywordCoverage).
+- Step 3 (real profiles on live).
+- Calib edges are thin: `student_founder` 85 (min 84), `aspiring_student` 38 (min 38). Small rubric edits move scores 2-5 points, so rerun the full kit after any prompt change.
+- The model sometimes tells him to add a skill he already lists (e.g. "add Python" with Python in Skills).

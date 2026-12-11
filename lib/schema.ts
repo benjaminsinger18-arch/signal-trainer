@@ -179,7 +179,14 @@ const scoresBase = gradeBase.omit({ targetFit: true, rewrites: true, roadmap: tr
 const benchmarkPart = gradeBase.pick({ benchmark: true });
 const resumeScores = scoresBase.extend(pillarsShape(RESUME_PILLARS));
 const linkedinScores = scoresBase.extend(pillarsShape(LINKEDIN_PILLARS));
-const linkedinPlan = linkedinTargetSchema.extend({ aboutOpening: aboutFix });
+// One fix per pillar from the plan pass. The scores pass sometimes leaves a pillar under 90 with
+// no fix; the server uses these then, so every pillar under 90 has its own change.
+function pillarFixes<K extends string>(keys: readonly { key: K }[]) {
+  const fix = z.string().describe("Max 30 words. The one change that raises this pillar most for his target: quote his line and give the new wording, or name the exact thing to add and where. Never empty, never \"Keep\".");
+  return { pillarFixes: z.object(Object.fromEntries(keys.map((p) => [p.key, fix])) as Record<K, typeof fix>).describe("One fix per pillar.") };
+}
+const linkedinPlan = linkedinTargetSchema.extend({ aboutOpening: aboutFix }).extend(pillarFixes(LINKEDIN_PILLARS));
+const resumePlan = resumeTargetSchema.extend(pillarFixes(RESUME_PILLARS));
 
 // Target fit, its own steady pass: how squarely the profile is aimed at this job. It scales
 // the overall grade (lib/pillars.ts fitFactor). Fit only, never quality.
@@ -203,7 +210,7 @@ export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; sc
     ];
   return [
     { part: "scores", schema: mode === "linkedin" ? linkedinScores : resumeScores },
-    { part: "plan", schema: mode === "linkedin" ? linkedinPlan : resumeTargetSchema },
+    { part: "plan", schema: mode === "linkedin" ? linkedinPlan : resumePlan },
     { part: "benchmark", schema: benchmarkPart },
     { part: "fit", schema: fitSchema },
   ];
