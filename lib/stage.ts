@@ -40,9 +40,18 @@ export function gradDate(text: string): { month: number; year: number } | null {
   return best;
 }
 
+// No graduation date on the page (common for experienced LinkedIn profiles): years since the
+// first full-time job, when that's 3+ years. Under that, still unknown.
+function stageFromWork(text: string, now: Date): Stage | null {
+  const e = readExperience(text, now);
+  if (e.firstJob === null) return null;
+  const years = Math.floor((now.getFullYear() * 12 + now.getMonth() - e.firstJob) / 12);
+  return years >= 3 ? { label: `${years} years of work experience`, known: true } : null;
+}
+
 export function readStage(text: string, now = new Date()): Stage {
   const g = gradDate(text);
-  if (!g) return { label: UNKNOWN_STAGE, known: false };
+  if (!g) return stageFromWork(text, now) ?? { label: UNKNOWN_STAGE, known: false };
   const nowM = now.getFullYear() * 12 + now.getMonth();
   const gradM = g.year * 12 + g.month;
   if (gradM > nowM) {
@@ -60,7 +69,7 @@ export function readStage(text: string, now = new Date()): Stage {
 export function yearsOut(text: string, now = new Date()): number | null {
   const s = readStage(text, now);
   if (!s.known) return null;
-  const m = s.label.match(/^(\d+) years? out/);
+  const m = s.label.match(/^(\d+) years? (?:out|of work)/);
   return m ? Number(m[1]) : 0;
 }
 
@@ -101,7 +110,9 @@ const RANGE = new RegExp(String.raw`(${WHEN})\s*(?:-|–|—|to)\s*(${WHEN}|Pres
 const INTERN = /\b(intern(ship)?|summer (analyst|associate|consultant)|co-?op|externship)\b/i;
 const CAMPUS = /\b(club|society|association|fraternity|sorority|council|team captain|captain|president|vice president|treasurer|chair|student government|varsity|tutor|teaching assistant|resident assistant)\b/i;
 
-export type Experience = { roles: number; internships: number; campus: number; jobs: number; months: number; current: boolean }; // months: internships and jobs only
+// months: internships and jobs only, overlaps counted once. firstJob: month index of the earliest
+// full-time job start (not internships or campus roles), for people with no graduation date.
+export type Experience = { roles: number; internships: number; campus: number; jobs: number; months: number; current: boolean; firstJob: number | null };
 
 function toMonth(s: string, end: boolean, now: Date) {
   if (/present|current|now/i.test(s)) return now.getFullYear() * 12 + now.getMonth();
@@ -113,7 +124,8 @@ function toMonth(s: string, end: boolean, now: Date) {
 
 export function readExperience(text: string, now = new Date()): Experience {
   const lines = text.split("\n");
-  const out: Experience = { roles: 0, internships: 0, campus: 0, jobs: 0, months: 0, current: false };
+  const out: Experience = { roles: 0, internships: 0, campus: 0, jobs: 0, months: 0, current: false, firstJob: null };
+  const worked = new Set<number>();
   lines.forEach((l, i) => {
     const r = l.match(RANGE);
     if (!r) return;
@@ -128,9 +140,14 @@ export function readExperience(text: string, now = new Date()): Experience {
     // Months count work only: a club role that's been running for two years isn't experience.
     if (INTERN.test(ctx)) out.internships++;
     else if (CAMPUS.test(ctx)) return void out.campus++;
-    else out.jobs++;
-    out.months += end - start + 1;
+    else {
+      out.jobs++;
+      out.firstJob = Math.min(out.firstJob ?? start, start);
+    }
+    // Two roles held at once are one stretch of work, not double the months.
+    for (let m = start; m <= end; m++) worked.add(m);
   });
+  out.months = worked.size;
   return out;
 }
 

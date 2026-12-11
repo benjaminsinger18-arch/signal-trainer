@@ -37,7 +37,7 @@ function peerPhrase(b: { stage?: string; major?: string; school?: string; experi
     ? `${inSchool[1]} ${m}${at} (${inSchool[2]})`
     : st === "Recent graduate"
     ? `recent ${b.major ? `${b.major} graduate` : "graduate"}${at}`
-    : /out of school$/.test(st)
+    : /out of school$|of work experience$/.test(st)
     ? `${m}${at}, ${st}`
     : `early-career ${m}${at}`;
   return `top-10% ${who}${b.experience ? `, with ${b.experience.replace(/, one current$/, "")}` : ""}`;
