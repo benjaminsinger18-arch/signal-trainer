@@ -12,7 +12,10 @@ import type { Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
 import { checksWeight, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { KeywordHit, Place } from "@/lib/linkedin";
-import { GradeLine, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
+import { AFTER_COUNT, GradeLine, RisingBar, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
+import { CountUp } from "./count-up";
+import { HoverIcon } from "./hover-icon";
+import { motion } from "motion/react";
 import { inkOf } from "@/lib/ink";
 import { quipFor, rankFor } from "@/lib/quips";
 import { marksOf } from "@/lib/marks";
@@ -69,9 +72,12 @@ const SECTION_ICON: Record<string, [LucideIcon, string]> = {
 
 export function SectionMark({ icon: Icon, tone }: { icon: LucideIcon; tone: string }) {
   return (
-    <span className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${tone}`} aria-hidden>
-      <Icon className="size-4" strokeWidth={2.25} />
-    </span>
+    <HoverIcon
+      icon={Icon}
+      className={`inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg ${tone}`}
+      iconClassName="size-4"
+      strokeWidth={2.25}
+    />
   );
 }
 
@@ -369,12 +375,23 @@ export function Results({
   const quip = quipFor(grade.overall.score, `${profileText ?? ""}|${target}`);
   const scoreCard = (
         <div className="mx-auto w-64 space-y-3 sm:w-72 lg:w-[180px]">
-          <p className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: scoreColor(grade.overall.score) }}>
+          <motion.p
+            className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl"
+            style={{ color: scoreColor(grade.overall.score) }}
+            initial={{ opacity: 0, y: -28, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: AFTER_COUNT, type: "spring", stiffness: 520, damping: 13, opacity: { delay: AFTER_COUNT, duration: 0.15 } }}
+          >
             {rankFor(grade.overall.score)}
-          </p>
-          <p className="text-balance text-center text-xl font-semibold leading-snug tracking-tight text-foreground/80 sm:text-2xl">
+          </motion.p>
+          <motion.p
+            className="text-balance text-center text-xl font-semibold leading-snug tracking-tight text-foreground/80 sm:text-2xl"
+            initial={{ opacity: 0, y: -18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: AFTER_COUNT + 0.2, type: "spring", stiffness: 420, damping: 15, opacity: { delay: AFTER_COUNT + 0.2, duration: 0.15 } }}
+          >
             {quip}
-          </p>
+          </motion.p>
           <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56 lg:w-full" />
           <GradeLine grade={grade.overall.grade} score={grade.overall.score} className="mx-auto w-52 sm:w-60 lg:w-full" />
         </div>
@@ -390,37 +407,32 @@ export function Results({
         <div className="min-w-0 space-y-5">
           <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{grade.overall.verdict}</p>
           <dl className="grid gap-2.5">
-            {PILLARS.map((p) => {
-              const { color, icon: Icon } = inkOf(p.key);
+            {[
+              ...PILLARS.map((p) => ({ key: p.key, name: p.name, score: pillarOf(grade, p.key).score, ...inkOf(p.key) })),
+              ...(grade.fit ? [{ key: "fit", name: "Fit", score: grade.fit.score, color: "var(--muted-foreground)", icon: Crosshair }] : []),
+            ].map((r, i) => {
+              const at = AFTER_COUNT + 0.45 + i * 0.12;
               return (
-              <div key={p.key} className="grid grid-cols-[120px_1fr_32px] items-center gap-3 text-sm">
-                <dt className="flex items-center gap-2 font-medium">
-                  <Icon className="size-4 shrink-0" style={{ color }} aria-hidden />
-                  {p.name}
-                </dt>
-                <dd>
-                  <ScoreBar score={pillarOf(grade, p.key).score} />
-                </dd>
-                <dd className="text-right">
-                  <Score value={pillarOf(grade, p.key).score} />
-                </dd>
-              </div>
+                <motion.div
+                  key={r.key}
+                  className="grid grid-cols-[120px_1fr_32px] items-center gap-3 text-sm"
+                  initial={{ opacity: 0, x: -14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: at, type: "spring", stiffness: 380, damping: 22, opacity: { delay: at, duration: 0.15 } }}
+                >
+                  <dt className="flex items-center gap-2 font-medium">
+                    <HoverIcon icon={r.icon} className="inline-flex shrink-0" iconClassName="size-4" style={{ color: r.color }} />
+                    {r.name}
+                  </dt>
+                  <dd>
+                    <RisingBar score={r.score} delay={at + 0.05} />
+                  </dd>
+                  <dd className="text-right font-semibold" style={{ color: scoreColor(r.score) }}>
+                    <CountUp to={r.score} delay={at + 0.05} duration={0.7} className="justify-end" />
+                  </dd>
+                </motion.div>
               );
             })}
-            {grade.fit && (
-              <div className="grid grid-cols-[120px_1fr_32px] items-center gap-3 text-sm">
-                <dt className="flex items-center gap-2 font-medium">
-                  <Crosshair className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  Fit
-                </dt>
-                <dd>
-                  <ScoreBar score={grade.fit.score} />
-                </dd>
-                <dd className="text-right">
-                  <Score value={grade.fit.score} />
-                </dd>
-              </div>
-            )}
           </dl>
           {marks.length > 0 && (
             <div className="grid gap-x-6 gap-y-4 border-t border-border pt-5 sm:grid-cols-2">

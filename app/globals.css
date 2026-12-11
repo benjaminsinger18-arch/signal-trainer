@@ -211,3 +211,56 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+/* Hover icons (components/hover-icon.tsx): each icon acts out what it is, once per hover. */
+.hover-icon > span { display: inline-flex; }
+@keyframes hi-flag { 0%{transform:none}15%{transform:rotate(-9deg) skewY(7deg)}35%{transform:rotate(7deg) skewY(-6deg)}55%{transform:rotate(-5deg) skewY(4deg)}75%{transform:rotate(3deg) skewY(-2deg)}100%{transform:none} }
+.hover-icon > .hi-flag { transform-origin: 17% 92%; }
+.hover-icon:hover > .hi-flag { animation: hi-flag .9s ease-in-out; }
+@keyframes hi-search { 0%,100%{transform:none}25%{transform:translateX(-1.5px) rotate(-16deg)}50%{transform:translateX(1.5px) rotate(12deg)}75%{transform:rotate(-8deg)} }
+.hover-icon:hover > .hi-search { animation: hi-search .6s ease-in-out; }
+@keyframes hi-eye { 0%,25%,60%,85%,100%{transform:none}12%,72%{transform:scaleY(.1)} }
+.hover-icon:hover > .hi-eye { animation: hi-eye .7s ease-in-out; }
+@keyframes hi-bulb { 0%,100%{transform:none}25%{transform:rotate(-10deg) scale(1.2)}50%{transform:rotate(10deg) scale(1.2)}75%{transform:rotate(-6deg) scale(1.1)} }
+.hover-icon > .hi-bulb { transform-origin: 50% 90%; }
+.hover-icon:hover > .hi-bulb { animation: hi-bulb .7s ease-in-out; }
+@keyframes hi-checks { 0%,50%,100%{transform:none}25%{transform:translateY(-4px)}75%{transform:translateY(-2px)} }
+.hover-icon:hover > .hi-checks { animation: hi-checks .55s ease-in-out; }
+@keyframes hi-pen { 0%,100%{transform:none}25%{transform:translateX(2px) rotate(-14deg)}50%{transform:translateX(-1px) rotate(6deg)}75%{transform:translateX(2px) rotate(-10deg)} }
+.hover-icon > .hi-pen { transform-origin: 10% 90%; }
+.hover-icon:hover > .hi-pen { animation: hi-pen .7s ease-in-out; }
+@keyframes hi-rocket { 0%{transform:none;opacity:1}40%{transform:translate(14px,-14px);opacity:0}41%{transform:translate(-14px,14px);opacity:0}100%{transform:none;opacity:1} }
+.hover-icon:hover > .hi-rocket { animation: hi-rocket .75s ease-in-out; }
+@keyframes hi-snip { 0%,50%,100%{transform:none}25%,75%{transform:rotate(-22deg)} }
+.hover-icon:hover > .hi-snip { animation: hi-snip .5s ease-in-out; }
+@keyframes hi-list { 0%,100%{transform:none}35%{transform:scaleY(.75)}70%{transform:scaleY(1.12)} }
+.hover-icon:hover > .hi-list { animation: hi-list .5s ease-in-out; }
+@keyframes hi-trophy { 0%,100%{transform:none}30%{transform:translateY(-5px) rotate(-10deg)}65%{transform:translateY(-2px) rotate(10deg)} }
+.hover-icon > .hi-trophy { transform-origin: 50% 100%; }
+.hover-icon:hover > .hi-trophy { animation: hi-trophy .6s ease-in-out; }
+@keyframes hi-card { 0%{transform:none}100%{transform:rotateY(360deg)} }
+.hover-icon:hover > .hi-card { animation: hi-card .7s ease-in-out; }
+@keyframes hi-target { 0%,100%{transform:none}35%{transform:scale(.8)}70%{transform:scale(1.15)} }
+.hover-icon:hover > .hi-target { animation: hi-target .5s ease-in-out; }
+@keyframes hi-cross { 0%{transform:none}50%{transform:rotate(45deg) scale(.85)}100%{transform:rotate(90deg)} }
+.hover-icon:hover > .hi-cross { animation: hi-cross .5s ease-in-out; }
+@keyframes hi-sparkle { 0%,100%{transform:none}33%{transform:rotate(18deg) scale(1.25)}66%{transform:rotate(-18deg) scale(1.1)} }
+.hover-icon:hover > .hi-sparkle { animation: hi-sparkle .6s ease-in-out; }
+@keyframes hi-trend { 0%,100%{transform:none}50%{transform:translate(3px,-3px)} }
+.hover-icon:hover > .hi-trend { animation: hi-trend .45s ease-in-out; }
+@keyframes hi-zap { 0%,50%,100%{opacity:1;transform:none}25%,75%{opacity:.25;transform:scale(1.2)} }
+.hover-icon:hover > .hi-zap { animation: hi-zap .5s ease-in-out; }
+@keyframes hi-key { 0%,100%{transform:none}45%{transform:rotate(50deg)}75%{transform:rotate(-10deg)} }
+.hover-icon:hover > .hi-key { animation: hi-key .6s ease-in-out; }
+@keyframes hi-brain { 0%,100%{transform:none}25%{transform:scale(1.18)}50%{transform:scale(.95)}75%{transform:scale(1.06)} }
+.hover-icon:hover > .hi-brain { animation: hi-brain .6s ease-in-out; }
+@keyframes hi-magnet { 0%,100%{transform:none}20%,60%{transform:translateX(-2px)}40%,80%{transform:translateX(2px)} }
+.hover-icon:hover > .hi-magnet { animation: hi-magnet .4s ease-in-out; }
+@keyframes hi-badge { 0%{transform:none}100%{transform:rotate(360deg)} }
+.hover-icon:hover > .hi-badge { animation: hi-badge .6s ease-in-out; }
+@keyframes hi-shield { 0%,100%{transform:none}50%{transform:translateY(-3px) scale(1.15)} }
+.hover-icon:hover > .hi-shield { animation: hi-shield .5s ease-in-out; }
+@keyframes hi-book { 0%,100%{transform:none}50%{transform:scaleX(.5)} }
+.hover-icon:hover > .hi-book { animation: hi-book .5s ease-in-out; }
+@keyframes hi-wiggle { 0%,100%{transform:none}33%{transform:rotate(-12deg)}66%{transform:rotate(12deg)} }
+.hover-icon:hover > .hi-wiggle { animation: hi-wiggle .5s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .hover-icon:hover > span { animation: none; } }
