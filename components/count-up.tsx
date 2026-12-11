@@ -4,7 +4,7 @@
 // Trimmed to the odometer ("slide") effect and sized in em, so it needs no measuring library.
 
 import { useEffect, useRef } from "react";
-import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 
 // Row height in em. Taller than 1em so handwritten fonts aren't clipped.
 const ROW = 1.25;
@@ -31,21 +31,28 @@ function Digit({ value, place }: { value: MotionValue<number>; place: number }) 
   );
 }
 
-export function CountUp({ to, duration = 1.2, delay = 0, className }: { to: number; duration?: number; delay?: number; className?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
+// The rising value behind the count: eases from 0 to `to` once `ref` scrolls into view, and lands
+// exactly at delay + duration, so whatever drops in after it finds the final number.
+// Shared so other visuals (the wifi meter) can rise in step with the number.
+export function useCountUp<T extends Element>(to: number, { duration = 1.2, delay = 0 } = {}) {
+  const ref = useRef<T>(null);
   const reduced = useReducedMotion();
   const target = Math.max(0, Math.round(to));
-  const start = useMotionValue(reduced ? target : 0);
-  const value = useSpring(start, { damping: 20 + 40 / duration, stiffness: 100 / duration });
+  const value = useMotionValue(reduced ? target : 0);
   const inView = useInView(ref, { once: true });
 
   useEffect(() => {
     if (!inView) return;
     if (reduced) return value.jump(target);
-    const t = setTimeout(() => start.set(target), delay * 1000);
-    return () => clearTimeout(t);
-  }, [inView, reduced, target, delay, start, value]);
+    const run = animate(value, target, { delay, duration, ease: [0.16, 1, 0.3, 1] });
+    return () => run.stop();
+  }, [inView, reduced, target, delay, duration, value]);
 
+  return { ref, value, target };
+}
+
+export function CountUp({ to, duration = 1.2, delay = 0, className }: { to: number; duration?: number; delay?: number; className?: string }) {
+  const { ref, value, target } = useCountUp<HTMLSpanElement>(to, { duration, delay });
   const places = String(target).length;
   return (
     <span ref={ref} className={`inline-flex tabular-nums ${className ?? ""}`} aria-label={String(target)}>

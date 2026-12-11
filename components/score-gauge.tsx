@@ -1,8 +1,8 @@
 "use client";
 
-import { useId } from "react";
-import { motion } from "motion/react";
-import { CountUp } from "./count-up";
+import { useId, useState } from "react";
+import { motion, useMotionValueEvent } from "motion/react";
+import { CountUp, useCountUp } from "./count-up";
 
 // Stoplight, one color per 10 points: red -> orange -> yellow -> green. Used for numbers, bars and the grade.
 const STOPLIGHT = [
@@ -41,25 +41,33 @@ const arcPath = (r: number) => {
   return `M ${CX - d} ${CY - d} A ${r} ${r} 0 0 1 ${CX + d} ${CY - d}`;
 };
 
-// The main attraction: a wifi signal. Better score, more bars.
+// The count under the meter (GradeLine): the bars rise with the same number, on the same clock.
+export const COUNT_DELAY = 0.4;
+export const COUNT_DURATION = 1.2;
+
+// The main attraction: a wifi signal. Better score, more bars. The bars and blue climb live with
+// the red number: each arc lights the moment the count passes its threshold.
 export function SignalMeter({ score, className = "" }: { score: number; className?: string }) {
-  const bars = signalBars(score);
-  const [weak, strong] = SIGNAL_BLUE[scoreBand(score)];
+  const { ref, value, target } = useCountUp<SVGSVGElement>(score, { duration: COUNT_DURATION, delay: COUNT_DELAY });
+  const [live, setLive] = useState(() => Math.round(value.get()));
+  useMotionValueEvent(value, "change", (v) => setLive(Math.round(v)));
+  const bars = signalBars(live);
+  const [weak, strong] = SIGNAL_BLUE[scoreBand(live)];
   // One gradient id per meter: a shared id resolves to the first copy on the page, and if that
   // copy is hidden the arcs paint nothing (only the dot showed).
   const ink = `signal-ink-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <svg viewBox="-10 -2 220 172" className={className} role="img" aria-label={`Signal: ${bars} of 4 bars`}>
+    <svg ref={ref} viewBox="-10 -2 220 172" className={className} role="img" aria-label={`Signal: ${signalBars(target)} of 4 bars`}>
       <defs>
         <linearGradient id={ink} x1="0" y1={CY} x2="0" y2={CY - RADII[3]} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={weak} />
-          <stop offset="1" stopColor={strong} />
+          <motion.stop offset="0" initial={false} animate={{ stopColor: weak }} transition={{ duration: 0.3 }} />
+          <motion.stop offset="1" initial={false} animate={{ stopColor: strong }} transition={{ duration: 0.3 }} />
         </linearGradient>
       </defs>
       {RADII.map((r) => (
         <path key={r} d={arcPath(r)} fill="none" stroke="var(--border)" strokeWidth={17} strokeLinecap="round" />
       ))}
-      {RADII.slice(0, bars).map((r, i) => (
+      {RADII.slice(0, bars).map((r) => (
         <motion.path
           key={r}
           d={arcPath(r)}
@@ -69,10 +77,10 @@ export function SignalMeter({ score, className = "" }: { score: number; classNam
           strokeLinecap="round"
           initial={{ pathLength: 0, opacity: 0 }}
           animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ delay: 0.25 + i * 0.18, duration: 0.35, ease: "easeOut" }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
         />
       ))}
-      <motion.circle cx={CX} cy={CY - 2} r={13} fill={weak} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ duration: 0.25 }} style={{ transformOrigin: `${CX}px ${CY - 2}px` }} />
+      <motion.circle cx={CX} cy={CY - 2} r={13} initial={{ scale: 0, fill: weak }} animate={{ scale: 1, fill: weak }} transition={{ duration: 0.25 }} style={{ transformOrigin: `${CX}px ${CY - 2}px` }} />
     </svg>
   );
 }
@@ -105,7 +113,25 @@ export function GradeLine({ grade, score, className = "mx-auto w-52 sm:w-60" }: 
           {grade}
         </motion.span>
       </div>
-      <CountUp to={shown} delay={0.4} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
+      <CountUp to={shown} delay={COUNT_DELAY} duration={COUNT_DURATION} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
+    </div>
+  );
+}
+
+// After the count: when the rank and the score rows drop in.
+export const AFTER_COUNT = COUNT_DELAY + COUNT_DURATION + 0.4;
+
+// A score bar that fills from empty after `delay` seconds, with a little overshoot.
+export function RisingBar({ score, delay }: { score: number; delay: number }) {
+  return (
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
+      <motion.div
+        className="h-full rounded-full"
+        style={{ background: scoreColor(score) }}
+        initial={{ width: "0%" }}
+        animate={{ width: `${Math.max(0, Math.min(100, score))}%` }}
+        transition={{ delay, type: "spring", stiffness: 120, damping: 14 }}
+      />
     </div>
   );
 }
