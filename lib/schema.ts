@@ -81,6 +81,12 @@ const skillProof = z
   .array(z.object({ term: z.string().describe("One of the keywords, exactly."), quote: z.string().describe("Exact words copied from his work lines that show he has done this skill.") }))
   .optional()
   .describe("For each keyword his work clearly shows but doesn't name word for word, the exact quote that proves it. Only real evidence; skip any keyword he doesn't show.");
+// Its own steady pass after the plan: every keyword the profile doesn't name gets a yes/no with a quote.
+export const proofSchema = z.object({
+  skillProof: z
+    .array(z.object({ term: z.string().describe("One of the listed skills, exactly."), quote: z.string().describe("Exact words copied from one line of his profile (a work line, job title, project or coursework) that show he has done this skill.") }))
+    .describe("One entry per listed skill his profile clearly shows. Skip only skills nothing on the profile shows."),
+});
 export const linkedinTargetSchema = targetSchema.extend({ headline: headlineFix, keywords, skillProof });
 export const resumeTargetSchema = targetSchema.extend({ keywords, skillProof });
 
@@ -198,7 +204,7 @@ export const fitSchema = z.object({
 });
 export type Fit = z.infer<typeof fitSchema>["fit"];
 
-export type Part = "scores" | "plan" | "benchmark" | "visuals" | "fit";
+export type Part = "scores" | "plan" | "benchmark" | "visuals" | "fit" | "proof";
 
 export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; schema: z.ZodType }[] {
   // A new target or location also gets a new benchmark.

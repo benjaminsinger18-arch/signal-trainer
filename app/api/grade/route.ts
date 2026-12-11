@@ -9,13 +9,13 @@ import { recencyFact } from "@/lib/recency";
 import { nicheBlock } from "@/lib/niches";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
-import { partsFor, pillarOf, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
-import { buildBenchmarkPrompt, buildFitPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
+import { partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
+import { buildBenchmarkPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
 import { A_GRADE, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
-import type { KeywordHit } from "@/lib/linkedin";
-import { factLines, parseResume, resumeKeywordCoverage } from "@/lib/resume";
+import type { KeywordHit, Place } from "@/lib/linkedin";
+import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
 import { keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
 import { measuredPillars } from "@/lib/measures";
@@ -195,18 +195,24 @@ function bracketGuesses(s: string, plain: string) {
   return s.replace(NUM, (m) => (have.has(norm(m)) ? m : `[${m.trim()}]`));
 }
 
-// A skill his work shows without naming it counts as in Experience, if the model's quote is
-// really in his work lines ("Built a DCF" shows Financial Modeling).
-function withProof(hits: KeywordHit[], g: object, work: string): KeywordHit[] {
-  const proofs = ((g as { skillProof?: { term: string; quote: string }[] }).skillProof ?? []).filter((p) => p.quote.trim().length >= 8 && inText(p.quote, work));
+// A skill he shows without naming it counts where the model's quote really is ("Built a DCF" in
+// a work line shows Financial Modeling in Experience; "Predictive Business Analytics" coursework
+// shows Data Analytics in Skills). A quote that isn't on his profile counts for nothing.
+type Proof = { term: string; quote: string };
+const quoteKey = (q: string) => q.trim().replace(/^["“'‘]+|["”'’.…]+$/g, "").replace(/\s*(\.\.\.|…)$/, "");
+function withProof(hits: KeywordHit[], g: object, places: Partial<Record<Place, string>>): KeywordHit[] {
+  const proofs = ((g as { skillProof?: Proof[] }).skillProof ?? []).map((p) => ({ ...p, quote: quoteKey(p.quote) })).filter((p) => p.quote.length >= 8);
   return hits.map((k) => {
-    if (k.in.includes("experience")) return k;
-    const p = proofs.find((x) => x.term.trim().toLowerCase() === k.term.trim().toLowerCase());
-    return p ? { ...k, in: ["experience", ...k.in], proof: p.quote } : k;
+    if (k.in.length) return k;
+    for (const p of proofs.filter((x) => x.term.trim().toLowerCase() === k.term.trim().toLowerCase())) {
+      const at = (Object.keys(places) as Place[]).filter((pl) => inText(p.quote, places[pl] ?? ""));
+      if (at.length) return { ...k, in: at, proof: p.quote };
+    }
+    return k;
   });
 }
-function workText(plain: string) {
-  return parseResume(plain).entries.flatMap((e) => e.bullets).join("\n") || plain;
+function linkedinPlaces(li: NonNullable<ReturnType<typeof parseLinkedIn>>, headline: string | null): Partial<Record<Place, string>> {
+  return { headline: headline ?? "", about: li.about, experience: li.experience, skills: [...li.skills, li.certifications].join("\n") };
 }
 
 // The job a line belongs to (header + its bullets), so a rewrite can't borrow "15%" from another
@@ -366,7 +372,7 @@ export async function POST(req: Request) {
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
 
-  const STEADY = new Set<Part>(["scores", "benchmark", "fit"]);
+  const STEADY = new Set<Part>(["scores", "benchmark", "fit", "proof"]);
   const configFor = (part: Part, schema: z.ZodType) => ({
     systemInstruction: buildSystemPrompt(mode, body.focus, part),
     responseMimeType: "application/json",
@@ -378,6 +384,9 @@ export async function POST(req: Request) {
     thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
   });
 
+  // Filled once the plan pass names the keywords (see withSkillProof).
+  let proofParts: { text: string }[] = [];
+
   // Which model wrote each part, returned for diagnosis (scores can differ by model).
   const answeredBy: Partial<Record<Part, string>> = {};
   const started = Date.now();
@@ -387,7 +396,7 @@ export async function POST(req: Request) {
   async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal) {
     const res = await ai.models.generateContent({
       model,
-      contents: [{ role: "user", parts: part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : part === "fit" ? fitParts : parts }],
+      contents: [{ role: "user", parts: part === "proof" ? proofParts : part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : part === "fit" ? fitParts : parts }],
       config: { ...configFor(part, schema), abortSignal: signal },
     });
     const out = schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
@@ -568,7 +577,7 @@ export async function POST(req: Request) {
       const quoted = plain && h.current && inText(h.current, plain) ? h.current : null;
       if (li) {
         const headline = li.headline ?? quoted;
-        parsed.keywordMap = withProof(keywordCoverage(parsed.keywords, li, headline), parsed, li.experience).map((k) => (onet?.has(k.term) ? { ...k, onet: true } : k));
+        parsed.keywordMap = withProof(keywordCoverage(parsed.keywords, li, headline), parsed, linkedinPlaces(li, headline)).map((k) => (onet?.has(k.term) ? { ...k, onet: true } : k));
         // The parser missed the headline: rerun the headline check on the model's verified copy.
         if ("overall" in parsed && parsed.craft && !li.headline && quoted) parsed.craft = craftReport(plain, mode, null, quoted, null, visuals);
       } else parsed.keywordMap = [];
@@ -577,7 +586,7 @@ export async function POST(req: Request) {
     if (mode === "resume" && "keywords" in parsed && Array.isArray(parsed.keywords)) {
       parsed.keywords = parsed.keywords.filter(isSkill).slice(0, 12);
       const r = parsed as { keywordMap?: KeywordHit[]; keywords: string[] };
-      r.keywordMap = plain ? withProof(resumeKeywordCoverage(r.keywords, plain), parsed, workText(plain)).map((k) => (onet?.has(k.term) ? { ...k, onet: true } : k)) : [];
+      r.keywordMap = plain ? withProof(resumeKeywordCoverage(r.keywords, plain), parsed, resumePlaces(plain)).map((k) => (onet?.has(k.term) ? { ...k, onet: true } : k)) : [];
     }
     // The model can overrule a rule that misjudged his text (a URL he chose read as random),
     // but only on judgment checks and only by quoting his real words. The check then counts
@@ -749,13 +758,35 @@ export async function POST(req: Request) {
     return JSON.parse(JSON.stringify(parsed).replace(/\s*—\s*/g, ", "));
   }
 
+  // After the plan names the keywords: one steady pass asks, for every keyword his profile doesn't
+  // name, whether a line shows it anyway. The plan pass alone proves only a few. Runs while the
+  // scores pass is still going, so it adds little time. Extra: if it fails, the plan's own proofs stay.
+  async function withSkillProof(plan: Record<string, unknown>) {
+    const terms = Array.isArray(plan.keywords) ? (plan.keywords as string[]).filter(isSkill).slice(0, 12) : [];
+    if (!terms.length || !plain) return plan;
+    const headline = li?.headline ?? null;
+    const hits = li ? keywordCoverage(terms, li, headline) : resumeKeywordCoverage(terms, plain);
+    const missing = hits.filter((k) => !k.in.length).map((k) => k.term);
+    if (!missing.length) return plan;
+    proofParts = [{ text: buildProofPrompt(missing, plain) }];
+    try {
+      const { skillProof = [] } = (await generate("proof", proofSchema)) as { skillProof?: Proof[] };
+      return { ...plan, skillProof: [...skillProof, ...((plan.skillProof as Proof[] | undefined) ?? [])] };
+    } catch (e) {
+      console.warn("proof dropped:", describe(e));
+      return plan;
+    }
+  }
+
   try {
     // The benchmark is extra: if only it fails, the grade still goes out without it.
     const halves = await Promise.all(
       calls.map((c) =>
         c.part === "benchmark" || c.part === "visuals"
           ? generate(c.part, c.schema).catch((e) => (console.warn(`${c.part} dropped:`, describe(e)), {}))
-          : generate(c.part, c.schema)
+          : c.part === "plan"
+            ? generate(c.part, c.schema).then(withSkillProof)
+            : generate(c.part, c.schema)
       )
     );
     return NextResponse.json({ ...finish(Object.assign({}, ...halves)), answeredBy });

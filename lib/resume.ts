@@ -178,18 +178,19 @@ export function factLines(p: ResumeParts) {
 
 // Where each target skill shows up on a resume: work bullets or the Skills section. Server-side,
 // so it can't be made up. Same shape as LinkedIn's search terms.
-export function resumeKeywordCoverage(terms: string[], text: string): KeywordHit[] {
+// The text behind each column: work sections (headers and bullets) vs everything else he lists
+// (Skills, coursework, summary, honors, and heading lines that carry items: "Technical Skills: Python, SQL").
+export function resumePlaces(text: string): Partial<Record<Place, string>> {
   const p = parseResume(text);
   const work = p.sections.filter((s) => WORK.includes(s.kind)).flatMap((s) => s.lines);
   const workSet = new Set(work.map((l) => l.trim()));
-  // Skills = everything he lists outside his work bullets: Skills, coursework, summary, honors,
-  // and heading lines that carry their items ("Technical Skills: Python, SQL").
-  const where: Partial<Record<Place, string>> = {
-    experience: work.join("\n"),
-    skills: text.split("\n").filter((l) => !workSet.has(l.trim())).join("\n"),
-  };
   // Not readable as a resume: search the whole page for both.
-  if (p.headings < 2) where.experience = where.skills = text;
+  if (p.headings < 2) return { experience: text, skills: text };
+  return { experience: work.join("\n"), skills: text.split("\n").filter((l) => !workSet.has(l.trim())).join("\n") };
+}
+
+export function resumeKeywordCoverage(terms: string[], text: string): KeywordHit[] {
+  const where = resumePlaces(text);
   return [...new Set(terms.map((t) => t.trim()).filter(Boolean))].slice(0, 12).map((term) => ({
     term,
     in: (Object.keys(where) as Place[]).filter((k) => has(where[k] ?? "", term)),
