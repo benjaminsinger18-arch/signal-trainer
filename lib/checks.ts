@@ -2,7 +2,7 @@
 // Weights borrowed from open-source ATS scorers (action verbs, quantified impact,
 // weak phrases, length, sections, contact), tuned for students.
 import type { Check, CraftReport, Mode, Visuals } from "./schema";
-import { CHECKS, CHECKS_WEIGHT, LI_CHECKS_WEIGHT, SIGNALS, pts as P } from "./pillars";
+import { CHECKS, CHECKS_WEIGHT, LI_CHECKS_WEIGHT, NO_BULLETS_CHECK_CAP, SIGNALS, pts as P } from "./pillars";
 import type { Layout } from "./layout";
 import { parseResume, type ResumeParts } from "./resume";
 import { RANGES } from "./exemplars";
@@ -244,8 +244,8 @@ export function craftReport(
     pts.push(-P("resume", "First person"));
   }
 
-  // The checks' points add up to 100 (lib/pillars.ts). It used to divide by 120,
-  // which capped this score at 83.
+  // The checks' points add up to 110 with Space use (PDF only) and 100 without (lib/pillars.ts).
+  // The score divides by what was measured. It used to divide by 120, which capped it at 83.
   // Unmeasured checks (Space use without a PDF) leave the total.
   const max = CHECKS.resume.filter((c) => !c.penalty && !(c.label === "Space use" && !layout)).reduce((s, c) => s + c.points, 0);
   const score = Math.round(Math.max(0, Math.min(100, (pts.reduce((a, b) => a + b, 0) / max) * 100)));
@@ -256,7 +256,7 @@ export function craftReport(
     c.gain = toGain(cap - pts[i], max);
   });
   const weakBullets = bullets.filter((b) => !isVerb(firstWord(b)) || !NUMBER.test(b.replace(YEAR, ""))).length;
-  return { score: n === 0 ? Math.min(score, 30) : score, checks, pages, weakBullets };
+  return { score: n === 0 ? Math.min(score, NO_BULLETS_CHECK_CAP) : score, checks, pages, weakBullets };
 }
 
 // Laid out like real model resumes (lib/exemplars.ts). Five parts, equal weight.

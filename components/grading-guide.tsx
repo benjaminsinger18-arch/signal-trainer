@@ -23,9 +23,9 @@ import {
   checksWeight,
   fitFactor,
   type CheckDef,
-  type Mode, MEASURED_SHARE } from "@/lib/pillars";
+  type Mode, MEASURED_SHARE, MEASURED_FULL_AT, MEASURED_NONE_AT, NO_BULLETS_CHECK_CAP, KEEP_FROM, KEEP_FLOOR, LOCATION_FACTOR } from "@/lib/pillars";
 
-// Every number below comes from lib/pillars.ts (and lib/measures.ts), so the guide
+// Every number below comes from lib/pillars.ts, so the guide
 // stays true when the scoring changes. Only the prose is written here.
 
 // Judged by the AI from the profile images (lib/checks.ts linkedinReport).
@@ -181,7 +181,7 @@ grade = min(cap, raw) × fit factor`}
                   <li>
                     Each pillar is blended with a rule-counted score, up to {fmt(MEASURED_SHARE * 100, 0)}% of it. Signal, Agency, Ownership
                     and Intelligence are counted from work bullets, GPA, honors and skills; Presentation uses the check score. The rule share
-                    is full at 6 or more work bullets, smaller below that, and zero at 2 or fewer.
+                    is full at {MEASURED_FULL_AT} or more work bullets, smaller below that, and zero at {MEASURED_NONE_AT} or fewer.
                   </li>
                 )}
                 <li>Pillar caps apply (section 4).</li>
@@ -277,7 +277,7 @@ grade = min(cap, raw) × fit factor`}
                   Empty roles: if the current role has no description, or more than half the roles have none, {emptyPillar} tops out at{" "}
                   {EMPTY_ROLES_CAP}.
                 </li>
-                <li>A pillar the AI marks as needing no change, scored 85 or more, is raised to 90.</li>
+                <li>A pillar the AI marks as needing no change, scored {KEEP_FROM} or more, is raised to {KEEP_FLOOR}.</li>
                 {li ? (
                   <>
                     <li>
@@ -290,7 +290,7 @@ grade = min(cap, raw) × fit factor`}
                   </>
                 ) : (
                   <>
-                    <li>No work bullets found: the check score tops out at 30.</li>
+                    <li>No work bullets found: the check score tops out at {NO_BULLETS_CHECK_CAP}.</li>
                     <li>
                       No readable text (a scanned PDF): the checks&apos; {weight}% goes to {lastPillar} instead.
                     </li>
@@ -318,7 +318,7 @@ grade = min(cap, raw) × fit factor`}
                 ))}
               </ul>
               <p>
-                Location: with a target city, a hub for the field lowers the grade by up to 3%; a thin market raises it by 1.5%. Typical markets
+                Location: with a target city, a hub for the field lowers the grade by up to {fmt((1 - LOCATION_FACTOR[2]) * 100)}%; a thin market raises it by {fmt((LOCATION_FACTOR["-1"] - 1) * 100)}%. Typical markets
                 don&apos;t change it.
               </p>
             </Section>
