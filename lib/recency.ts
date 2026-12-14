@@ -81,3 +81,35 @@ export function recencyFact(text: string) {
   const ago = years >= 1 ? `${years} year${years > 1 ? "s" : ""} ago` : `${months} months ago`;
   return `RECENCY (read off the dates by the server): no current role; his latest role ended ${ago}.`;
 }
+
+// How many dated roles have no description (no sentence or bullet before the next role), and
+// whether the current one is among them. A title alone proves nothing: Proof is capped on it.
+export function emptyRoles(text: string) {
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const at: number[] = [];
+  let skip = false;
+  let stop = lines.length;
+  lines.forEach((l, i) => {
+    if (words(l) <= 5 && SKIP.test(l)) {
+      if (at.length && stop === lines.length) stop = i;
+      return void (skip = true);
+    }
+    if (words(l) <= 5 && WORK.test(l)) return void (skip = false);
+    if (!skip && words(l) <= 24 && !GLYPH.test(l) && RANGE.test(l)) at.push(i);
+  });
+  let empty = 0;
+  let currentEmpty = false;
+  at.forEach((i, n) => {
+    const end = n + 1 < at.length ? at[n + 1] - 2 : stop;
+    const body = lines.slice(i + 1, Math.max(i + 1, end));
+    const described = body.some((l) => words(l) > 8 || GLYPH.test(l));
+    if (!described) {
+      empty++;
+      if (/\b(present|current|now)\b/i.test(lines[i])) currentEmpty = true;
+    }
+  });
+  return { roles: at.length, empty, currentEmpty };
+}

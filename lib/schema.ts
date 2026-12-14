@@ -200,6 +200,11 @@ export const fitSchema = z.object({
   fit: z.object({
     score: z.number().int().min(0).max(100).describe("0-100 against the FIT RUBRIC. Fit to this target only, not quality."),
     why: z.string().describe("Max 12 words. Why this fit."),
+    years: z
+      .number()
+      .min(0)
+      .max(60)
+      .describe("Years he has worked in the target's function itself: full-time roles doing this job. Internships, fellowships and student roles count a quarter. Other functions count 0, however related."),
   }),
 });
 export type Fit = z.infer<typeof fitSchema>["fit"];

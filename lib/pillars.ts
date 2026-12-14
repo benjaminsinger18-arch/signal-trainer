@@ -89,7 +89,20 @@ export const CHECK_NEUTRAL = 60;
 export const CHECK_STEP = LI_CHECKS_WEIGHT / 100;
 export const CHECK_UP = 3;
 export const CHECK_DOWN = 4;
-export const checkMove = (craft: number) => Math.max(-CHECK_DOWN, Math.min(CHECK_UP, (craft - CHECK_NEUTRAL) * CHECK_STEP));
+// Under TENURE_YEARS in the target's function, Proof, Credibility and the grade top out at TENURE_CAP:
+// a strong earlier career doesn't prove this job yet. The model ignored this as a rubric line.
+export const TENURE_YEARS = 2;
+// The current role, or most roles, with no description: Proof (Signal on a resume) tops out here.
+export const EMPTY_ROLES_CAP = 88;
+export const TENURE_CAP = 87;
+export const TENURE_PILLARS = ["proof", "credibility", "signal"] as const;
+// The lift shrinks near the top: clean checks can't push a 95 to 98 (pillars past 90 already say
+// the profile is strong), but a weak check drag is never softened.
+export const checkMove = (craft: number, pillars = 0) => {
+  const move = (craft - CHECK_NEUTRAL) * CHECK_STEP;
+  if (move < 0) return Math.max(-CHECK_DOWN, move);
+  return Math.min(CHECK_UP, move) * Math.max(0, Math.min(1, (100 - pillars) / 10));
+};
 // LinkedIn: share of Findability that is search-term coverage on his profile.
 export const SKILLS_SHARE = 0.1;
 

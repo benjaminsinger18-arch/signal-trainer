@@ -5,14 +5,14 @@ import { detectKind } from "@/lib/detect";
 import { peerBlock, peerProfile, yearsOut } from "@/lib/stage";
 import { marketFor, socFor } from "@/lib/markets";
 import { locationBar } from "@/lib/location";
-import { recencyFact } from "@/lib/recency";
+import { emptyRoles, recencyFact } from "@/lib/recency";
 import { nicheBlock } from "@/lib/niches";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
+import { A_GRADE, EMPTY_ROLES_CAP, TENURE_CAP, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
@@ -170,17 +170,25 @@ function inventsClaim(after: string, plain: string) {
 
 function scoreOverall(g: Grade, mode: Mode) {
   const pillars = PILLARS[mode];
+  const years = (g.fit as { years?: number } | undefined)?.years;
+  if (years !== undefined && years < TENURE_YEARS)
+    for (const k of TENURE_PILLARS) {
+      const p = pillars.some((x) => x.key === k) ? pillarOf(g, k) : null;
+      if (p && p.score > TENURE_CAP) p.score = TENURE_CAP;
+    }
   let total = pillars.reduce((s, p) => s + pillarOf(g, p.key).score * (p.weight / 100), 0);
   if (mode === "linkedin") {
     // LinkedIn: the pillars are the grade; the checks move it up or down from there. Blending
     // them in as 10% meant perfect checks lifted an 89 to 90 at most.
-    total = (total * 100) / pillars.reduce((s, p) => s + p.weight, 0) + (g.craft ? checkMove(g.craft.score) : 0);
+    const base = (total * 100) / pillars.reduce((s, p) => s + p.weight, 0);
+    total = base + (g.craft ? checkMove(g.craft.score, base) : 0);
   } else {
     // No text to run checks on (scanned PDF): that weight goes to the last pillar (Presentation).
     const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
     total += (g.craft ? g.craft.score : fallback) * (checksWeight(mode) / 100);
   }
-  total = Math.max(0, Math.min(100, total));
+  // A short track record in this function tops out at a B+, however polished the page.
+  total = Math.max(0, Math.min(years !== undefined && years < TENURE_YEARS ? TENURE_CAP : 100, total));
   // Unscaled, kept so a re-aim can rescale it with the new fit.
   g.overall.raw = Math.round(total);
   // One chain: the shown decimal, the whole score and the letter all come from the same number,
@@ -728,6 +736,12 @@ export async function POST(req: Request) {
         g.fix = step ? step.change : sec ? sec.fix : rw ? `Rewrite "${rw.before.replace(/^\s*[-•]\s*/, "")}" as "${rw.after.replace(/^\s*[-•]\s*/, "")}"` : "";
       });
       delete (parsed as { pillarFixes?: unknown }).pillarFixes;
+      // Roles with a title and no description prove nothing: the model kept rating them 95.
+      const er = plain ? emptyRoles(plain) : null;
+      if (er && (er.currentEmpty || er.empty * 2 > er.roles)) {
+        const p = pillarOf(parsed, mode === "linkedin" ? "proof" : "signal");
+        if (p.score > EMPTY_ROLES_CAP) p.score = EMPTY_ROLES_CAP;
+      }
       scoreOverall(parsed, mode);
       sectionScores(parsed, mode);
       if (bar) {
