@@ -67,10 +67,22 @@ type TabState = {
   note: string | null;
 };
 
+// A reload comes back to the last tab: Resume, LinkedIn or Find your fit.
+const MODE_KEY = "st-mode";
+const VIEW_KEY = "st-view";
+
 export default function Home() {
-  const [mode, setMode] = useState<Mode>("resume");
+  const [mode, setModeState] = useState<Mode>("resume");
   // "Find your fit" is a separate tool. The ranker stays mounted (hidden) so nothing is lost.
-  const [view, setView] = useState<"grade" | "fit">("grade");
+  const [view, setViewState] = useState<"grade" | "fit">("grade");
+  const setMode = (m: Mode) => {
+    setModeState(m);
+    localStorage.setItem(MODE_KEY, m);
+  };
+  const setView = (v: "grade" | "fit") => {
+    setViewState(v);
+    localStorage.setItem(VIEW_KEY, v);
+  };
   const [text, setText] = useState("");
   const [file, setFile] = useState<FileState>(null);
   // LinkedIn only: image addresses from the bookmarklet, or a screenshot the user added.
@@ -307,7 +319,15 @@ export default function Home() {
     const profile = takeProfileFromHash();
     // React won't render a javascript: href, so set it on the element directly.
     bookmarkRef.current?.setAttribute("href", bookmarkletHref(window.location.origin));
-    if (!profile) return;
+    if (!profile) {
+      const m = localStorage.getItem(MODE_KEY);
+      if (m === "resume" || m === "linkedin") {
+        setModeState(m);
+        modeRef.current = m;
+      }
+      if (localStorage.getItem(VIEW_KEY) === "fit") setViewState("fit");
+      return;
+    }
     setMode("linkedin");
     modeRef.current = "linkedin";
     setFile(null);
