@@ -28,6 +28,7 @@
 //   and Miami. Consulting HQs (McKinsey NYC, BCG and Bain Boston, Kearney and Accenture Chicago)
 //   set the rest.
 import { cityFor } from "./markets";
+import { LOCATION_FACTOR } from "./pillars";
 
 type Level = -1 | 0 | 1 | 2;
 
@@ -45,7 +46,7 @@ const LEVELS: Record<string, Partial<Record<string, Level>>> = {
 };
 
 // Score multiplier per level. Lower = a higher bar.
-const FACTOR: Record<Level, number> = { 2: 0.97, 1: 0.985, 0: 1, "-1": 1.015 };
+const FACTOR: Record<Level, number> = LOCATION_FACTOR;
 const LABEL: Record<Level, string> = { 2: "Top hub", 1: "Hub", 0: "Typical", "-1": "Thin market" };
 
 export type LocationBar = { city: string; level: Level; factor: number; label: string; points: number };

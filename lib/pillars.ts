@@ -83,6 +83,16 @@ export const CHECKS_WEIGHT = 20;
 // LinkedIn: overall points per 100 check points (the CHECK_STEP slope below, inside its cap).
 // Resume: up to this share of each pillar is rule-counted (blended in lib/measures.ts).
 export const MEASURED_SHARE = 0.4;
+// The rule share is zero at MEASURED_NONE_AT work bullets or fewer and full at MEASURED_FULL_AT or more.
+export const MEASURED_NONE_AT = 2;
+export const MEASURED_FULL_AT = 6;
+// Resume with no work bullets: the check score tops out here.
+export const NO_BULLETS_CHECK_CAP = 30;
+// A pillar the AI says needs no change, scored KEEP_FROM or more, is raised to KEEP_FLOOR.
+export const KEEP_FROM = 85;
+export const KEEP_FLOOR = 90;
+// Target-city multiplier: 2 = top hub, 1 = hub (and Remote), 0 = typical, -1 = thin market.
+export const LOCATION_FACTOR = { 2: 0.97, 1: 0.985, 0: 1, "-1": 1.015 } as const;
 export const LI_CHECKS_WEIGHT = 12.5;
 export const checksWeight = (mode: Mode) => (mode === "linkedin" ? LI_CHECKS_WEIGHT : CHECKS_WEIGHT);
 // LinkedIn checks move the pillar grade: CHECK_STEP points per check point from CHECK_NEUTRAL

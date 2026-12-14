@@ -7,7 +7,7 @@ import type { Mode } from "./schema";
 import { parseResume } from "./resume";
 import { resumeBullets } from "./checks";
 
-import { MEASURED_SHARE } from "./pillars";
+import { MEASURED_FULL_AT, MEASURED_NONE_AT, MEASURED_SHARE } from "./pillars";
 export { MEASURED_SHARE };
 
 export type Measure = { score: number; basis: string };
@@ -16,8 +16,8 @@ export type Measure = { score: number; basis: string };
 // fewer (a resume the parser couldn't split, a skills-only paste) the AI grades alone; a
 // count over nothing used to drag Signal to ~10.
 export function measuredShare(bullets: number, headings: number) {
-  if (headings < 2 && bullets < 6) return 0;
-  return MEASURED_SHARE * Math.max(0, Math.min(1, (bullets - 2) / 4));
+  if (headings < 2 && bullets < MEASURED_FULL_AT) return 0;
+  return MEASURED_SHARE * Math.max(0, Math.min(1, (bullets - MEASURED_NONE_AT) / (MEASURED_FULL_AT - MEASURED_NONE_AT)));
 }
 
 const YEAR = /\b(19|20)\d{2}\b/g;

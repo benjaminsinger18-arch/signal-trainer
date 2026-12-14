@@ -12,7 +12,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, EMPTY_ROLES_CAP, TENURE_CAP, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
+import { A_GRADE, EMPTY_ROLES_CAP, TENURE_CAP, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
@@ -714,7 +714,7 @@ export async function POST(req: Request) {
         const g = pillarOf(parsed, p.key);
         // Only a bare "Keep." counts; "Keep X, but add Y" is a real fix.
         if (/^\s*(keep( it| as is)?|no changes?( needed)?|nothing to change)\.?\s*$/i.test(g.fix ?? "")) {
-          if (g.score >= 85) g.score = Math.max(g.score, 90);
+          if (g.score >= KEEP_FROM) g.score = Math.max(g.score, KEEP_FLOOR);
           g.fix = "";
         }
       });
