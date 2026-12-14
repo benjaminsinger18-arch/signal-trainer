@@ -12,7 +12,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
+import { A_GRADE, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
@@ -171,10 +171,16 @@ function inventsClaim(after: string, plain: string) {
 function scoreOverall(g: Grade, mode: Mode) {
   const pillars = PILLARS[mode];
   let total = pillars.reduce((s, p) => s + pillarOf(g, p.key).score * (p.weight / 100), 0);
-  // No text to run checks on (scanned PDF): that weight goes to the last pillar
-  // (Presentation for a resume, Story for LinkedIn).
-  const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
-  total += (g.craft ? g.craft.score : fallback) * (checksWeight(mode) / 100);
+  if (mode === "linkedin") {
+    // LinkedIn: the pillars are the grade; the checks move it up or down from there. Blending
+    // them in as 10% meant perfect checks lifted an 89 to 90 at most.
+    total = (total * 100) / pillars.reduce((s, p) => s + p.weight, 0) + (g.craft ? checkMove(g.craft.score) : 0);
+  } else {
+    // No text to run checks on (scanned PDF): that weight goes to the last pillar (Presentation).
+    const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
+    total += (g.craft ? g.craft.score : fallback) * (checksWeight(mode) / 100);
+  }
+  total = Math.max(0, Math.min(100, total));
   // Unscaled, kept so a re-aim can rescale it with the new fit.
   g.overall.raw = Math.round(total);
   // One chain: the shown decimal, the whole score and the letter all come from the same number,

@@ -265,7 +265,7 @@ export const requestSchema = z
     target: z.string().trim().min(2).max(200),
     // Optional. Only the benchmark reads it: a more competitive market raises the peer bar.
     location: z.string().trim().max(80).optional(),
-    industry: z.string().max(20).optional(), // lib/targets.ts id, for the location's market tier
+    industry: z.string().max(40).optional(), // lib/targets.ts id or his typed industry
     job: z.string().max(80).optional(), // the picked job, for its BLS occupation codes
     niche: z.string().max(80).optional(), // lib/niches.ts: the niche bar in the grading prompts
     text: z.string().max(60000).optional(),

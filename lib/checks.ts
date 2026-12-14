@@ -325,7 +325,7 @@ const GENERIC_HEADLINE = /\b(student at|aspiring|seeking|looking for|open to (ne
 // Words a recruiter would type: roles, functions, tools.
 const ROLE_TERMS =
   /\b(analyst|associate|engineer|developer|designer|scientist|consultant|banker|banking|investment|equity|finance|financial|accounting|accountant|trader|trading|sales|account executive|sdr|bdr|business development|marketing|marketer|growth|product|operations|ops|strategy|founder|co-founder|cofounder|manager|lead|director|head of|researcher|writer|data|software|ai|ml|sql|python|excel|valuation|dcf|modeling|m&a|private equity|venture|real estate|supply chain|recruiter|recruiting|customer success|economics|cfa|cpa)\b/i;
-const PROOF = /(\d|\$|%|\bex-[A-Z]|\b(cfa|cpa|mba|phd|summa|magna|dean'?s list|award|winner|won|1st|first place|founder|co-founder|cofounder)\b|\s(at|@)\s?[A-Z])/i;
+const PROOF = /(\d|\$|%|\be?x-[A-Z]|\b(cfa|cpa|mba|phd|summa|magna|dean'?s list|award|winner|won|1st|first place|founder|co-founder|cofounder)\b|\s(at|@)\s?[A-Z])/i;
 const BAD_OPEN = /^(hi|hello|hey|welcome|thanks for|thank you for|my name is)\b/i;
 const GENERIC_SKILL =
   /^(leadership|communication|communications|teamwork|team work|team leadership|microsoft office|microsoft word|microsoft powerpoint|powerpoint|public speaking|time management|problem solving|customer service|management|research|social media|interpersonal skills|critical thinking|organization|hard working)$/i;

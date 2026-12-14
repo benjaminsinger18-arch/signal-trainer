@@ -84,7 +84,7 @@ export function contentOf(mode: Mode, text?: string, pdfBase64?: string): unknow
   return (text ?? "").replace(/\s+/g, " ").trim();
 }
 
-type Target = { industry: string; job: string; location?: string };
+type Target = { industry: string; job: string; niche?: string; location?: string };
 // Guesses belong to the grader that made them too: an old guess (e.g. from before the guess
 // weighed recent roles) must not outlive a fix. Older guess stores are dropped on first read.
 const targetKey = `sc-target-${GRADER}`;

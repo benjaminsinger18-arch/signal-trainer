@@ -80,8 +80,16 @@ export const PILLARS: Record<Mode, readonly PillarDef[]> = { resume: RESUME_PILL
 // The rule checks' share of the grade. LinkedIn leans on the AI's holistic read: its checks
 // (numbers per line, headline formula, About length) misjudged strong creative or sparse profiles.
 export const CHECKS_WEIGHT = 20;
-export const LI_CHECKS_WEIGHT = 10;
+// LinkedIn: overall points per 100 check points (the CHECK_STEP slope below, inside its cap).
+export const LI_CHECKS_WEIGHT = 12.5;
 export const checksWeight = (mode: Mode) => (mode === "linkedin" ? LI_CHECKS_WEIGHT : CHECKS_WEIGHT);
+// LinkedIn checks move the pillar grade: CHECK_STEP points per check point from CHECK_NEUTRAL
+// (a typical profile): up to CHECK_UP for clean checks, down to CHECK_DOWN for weak ones.
+export const CHECK_NEUTRAL = 60;
+export const CHECK_STEP = LI_CHECKS_WEIGHT / 100;
+export const CHECK_UP = 3;
+export const CHECK_DOWN = 4;
+export const checkMove = (craft: number) => Math.max(-CHECK_DOWN, Math.min(CHECK_UP, (craft - CHECK_NEUTRAL) * CHECK_STEP));
 // LinkedIn: share of Findability that is search-term coverage on his profile.
 export const SKILLS_SHARE = 0.1;
 

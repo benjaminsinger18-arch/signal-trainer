@@ -16,7 +16,24 @@ const NICHES: Record<string, Bar> = {
       "Leveraged Finance": "LBO, credit stats, debt capacity, covenants | credit or ratings work, distressed or HY research | leverage multiples, tranche sizes",
       "Equity & Debt Capital Markets": "IPO/follow-on/bond pricing, comps, market updates | capital markets desk exposure, market commentary | offering sizes, spreads",
       "Restructuring": "13-week cash flow, liquidation analysis, capital structure, bankruptcy process | distressed investing, credit research | claim sizes, recoveries",
-      "Coverage (Tech, Healthcare, FIG, Energy...)": "sector models and KPIs (SaaS ARR, FIG book value, NAV for energy) | sector research, stock pitches in that sector | sector-specific metrics",
+      "TMT Coverage": "SaaS and internet KPIs (ARR, NRR), tech comps | tech deals or stock pitches | deal value, ARR multiples",
+      "Healthcare Coverage": "pharma pipelines, rNPV, payer basics | healthcare deals or research | deal value",
+      "FIG (Financial Institutions)": "bank and insurer models, book value, regulatory capital | FIG deals | deal value, P/TBV",
+      "Industrials Coverage": "cyclical models, aerospace and transport KPIs | industrial deals | deal value",
+      "Energy, Power & Infrastructure": "NAV, reserves, project finance | energy deals | deal value, MW",
+      "Consumer & Retail Coverage": "brand and retail KPIs, same-store sales | consumer deals | deal value",
+      "Sponsors / Financial Sponsors": "LBO, PE relationships | sponsor-backed deals | deal value",
+    },
+  },
+  "Equity Research": {
+    bar: "three-statement models, earnings models, valuation, Bloomberg/FactSet, CFA progress | written stock reports or pitches with a call, student fund, research internships | coverage size, call accuracy, report readership",
+    niches: {
+      "TMT Research": "SaaS metrics, semis cycles, internet KPIs | tech stock reports | ARR, margin calls",
+      "Healthcare & Biotech Research": "pipelines, trial readouts, rNPV | biotech reports | catalysts called",
+      "Consumer & Retail Research": "same-store sales, channel checks | consumer reports | comps, margins",
+      "Industrials & Energy Research": "cycles, commodity decks, NAV | sector reports | commodity calls",
+      "Financials Research": "bank and insurance models, NIM, book value | FIG reports | EPS calls",
+      "Credit Research": "leverage, covenants, ratings, bond pricing | credit reports | spreads, default calls",
     },
   },
   "Sales & Trading": {
@@ -81,6 +98,16 @@ const NICHES: Record<string, Bar> = {
       "Data Science & Modeling": "Python, ML (scikit-learn), forecasting | models used by others | accuracy, lift, value",
     },
   },
+  "finance:Operations": {
+    bar: "Excel, reconciliations, trade life cycle, controls, process improvement | operations internships, processes he fixed or automated | trades or accounts handled, error rates, hours saved",
+    niches: {
+      "Trade Support & Middle Office": "trade capture, confirmations, settlements, breaks | trade support | trades, breaks resolved",
+      "Fund Accounting & Administration": "NAV calculation, reconciliations, investor reporting | fund admin work | funds, NAV accuracy",
+      "Client Onboarding & KYC Ops": "KYC, account opening, CRM | onboarding work | accounts opened, turnaround",
+      "Treasury & Payments Operations": "wires, cash positioning, SWIFT | payments ops | volume, errors",
+      "Loan Operations": "loan servicing, closings, LoanIQ | loan ops | loans serviced",
+    },
+  },
   "finance:Data & Analytics": {
     bar: "SQL, Python, Excel, Tableau, statistics, financial data (Bloomberg, FactSet) | analyses for risk, trading, lending or customers | portfolio size, accuracy, losses avoided",
     niches: {
@@ -99,6 +126,16 @@ const NICHES: Record<string, Bar> = {
       "Public Sector Consulting": "policy analysis, program evaluation | government or nonprofit projects | budgets covered, outcomes",
       "Healthcare Consulting": "payer/provider economics, life sciences | healthcare projects or research | patients, costs",
       "Boutique & Economic Consulting": "econometrics, Stata/R, litigation support | research assistant work | analyses delivered",
+    },
+  },
+  "Economic Consulting": {
+    bar: "econometrics, Stata/R/Python, Excel, economics coursework (IO, labor, metrics) | research assistant or economics internships, data projects, honors thesis | data size, cases supported",
+    niches: {
+      "Antitrust & Competition": "merger simulation, market definition, IO | merger or antitrust cases | cases, data sets",
+      "Litigation & Damages": "damages models, regression | litigation support | claims sized",
+      "Labor & Employment Economics": "wage-and-hour analysis, discrimination statistics | labor cases | employees analyzed",
+      "Regulatory & Policy Economics": "cost-benefit, energy and telecom regulation | regulatory filings | proceedings supported",
+      "Transfer Pricing": "benchmarking, OECD guidelines | TP studies | entities covered",
     },
   },
   "Technology Consulting": {
@@ -158,12 +195,55 @@ const NICHES: Record<string, Bar> = {
       "Cloud Security": "AWS/Azure security, IAM | misconfigs fixed | accounts secured",
     },
   },
-  HR: {
+  "consulting:HR": {
     bar: "HRIS (Workday), recruiting, people analytics, SHRM | HR internships, recruiting or onboarding owned | hires, time to fill, retention",
     niches: {
       "Human Capital Consulting": "org design, change management, workforce analytics | HR projects for clients | employees covered",
       "Talent Acquisition": "sourcing, ATS, interviewing | hires made | roles filled, time to fill",
       "People Analytics": "SQL, Excel, surveys | analyses that changed HR policy | employees, attrition",
+      "Org Design & Change Management": "org charts, spans and layers, change plans, Prosci | reorgs or change programs supported | employees affected, adoption",
+      "Total Rewards & Compensation Consulting": "pay benchmarking, salary surveys (Radford, Mercer), Excel | comp studies | roles priced, pay gaps closed",
+      "HR Technology (Workday, SuccessFactors)": "Workday or SuccessFactors config, data migration | HRIS implementations | modules, users live",
+      "Executive Search": "candidate research, market maps, interviewing | searches supported | searches filled, slate size",
+      "Campus & Early-Career Recruiting": "career fairs, Handshake, intern programs | campus programs run | schools, intern hires, return-offer rate",
+      "Experienced Hire Recruiting": "full-cycle recruiting, ATS | lateral hires closed | hires, time to fill",
+    },
+  },
+  HR: {
+    bar: "ATS (Greenhouse, Lever, Workday), LinkedIn Recruiter, Boolean sourcing, interviewing, HRIS, employment law basics, SHRM/PHR | recruiting or HR roles, hires he owned end to end, programs he ran (campus, onboarding, L&D) | hires made, time to fill, offer-accept rate, pipeline of candidates, retention",
+    niches: {
+      "Technical Recruiting": "engineering hiring, technical screens, LinkedIn Recruiter, Boolean | engineering reqs filled | hires, time to fill, offer-accept rate",
+      "Sourcing": "Boolean and X-ray search, SeekOut/hireEZ, outreach sequences | pipelines built for hard roles | candidates sourced, response rate, hires from sourced",
+      "Campus & Early-Career Recruiting": "career fairs, Handshake, intern programs | university programs run | schools covered, intern hires, return-offer rate",
+      "Full-Cycle Corporate Recruiting": "intake, sourcing, screening, closing | reqs owned end to end | hires, time to fill, hiring-manager satisfaction",
+      "Agency & Staffing Recruiting": "business development, Bullhorn, placements, fee models | placements on commission | placements, fees billed, fill rate",
+      "HR Business Partner": "employee relations, performance cycles, org planning | teams he partnered with | employees supported, attrition, engagement",
+      "People Operations & HRIS": "Workday/BambooHR/Rippling, onboarding, payroll basics | HR systems or processes run | employees on system, onboarding time",
+      "Compensation & Benefits": "pay bands, benchmarking (Radford, Pave), benefits enrollment | comp cycles run | roles leveled, cost saved",
+      "Learning & Development": "training design, LMS, manager programs | programs delivered | learners, completion, ratings",
+      "People Analytics": "SQL, Excel, Visier, surveys | analyses that changed people decisions | employees covered, attrition explained",
+    },
+  },
+  "Research (AI, UX, Market)": {
+    bar: "research methods, statistics, Python/R or survey and interview tools, writing | publications, studies that changed a product, research internships or labs | papers, participants, decisions changed, model results",
+    niches: {
+      "AI / ML Research": "PyTorch, JAX, experiments, papers | first-author papers, NeurIPS/ICML/ACL, open models | benchmark results, citations",
+      "Applied Science": "ML modeling, A/B tests, production models | models shipped to users | lift, latency, users",
+      "UX Research (Qualitative)": "interviews, usability tests, synthesis, Dovetail | studies that changed a product | participants, decisions changed",
+      "Quantitative UX Research": "surveys, logs analysis, SQL, R | survey and metrics studies | sample sizes, effect sizes",
+      "Market & Competitive Research": "market sizing, competitive analysis, Gartner/CB Insights | reports leaders used | markets sized, decisions",
+      "Economics & Policy Research": "causal inference, Stata/R, marketplace economics | econ papers or pricing studies | effect sizes, $ impact",
+    },
+  },
+  "Legal & Compliance": {
+    bar: "contracts, legal research (Westlaw, Lexis), regulation, attention to detail | paralegal or legal internships, law school or LSAT progress, compliance reviews | contracts reviewed, matters supported, issues found",
+    niches: {
+      "Commercial Contracts": "NDAs, MSAs, redlining, CLM (Ironclad) | contracts negotiated | contracts closed, turnaround time",
+      "Privacy & Data Protection": "GDPR, CCPA, DPIAs, CIPP | privacy programs or reviews | assessments, requests handled",
+      "Regulatory Compliance": "policies, monitoring, regulator rules | compliance reviews | findings, remediations",
+      "Paralegal & Legal Operations": "e-discovery, docketing, matter management | matters supported | matters, hours saved",
+      "Intellectual Property": "patents, trademarks, prior-art search | filings supported | filings, marks cleared",
+      "Employment Law & Policy": "employment law, investigations, handbooks | HR legal matters | cases, policies written",
     },
   },
   "consulting:Data & Analytics": {
@@ -183,6 +263,8 @@ const NICHES: Record<string, Bar> = {
       "Mobile (iOS/Android/React Native)": "Swift, Kotlin, React Native | apps in the App Store or Play Store | downloads, ratings, crash rate",
       "Design Systems & UI": "component libraries, accessibility, Storybook | components others use | adoption, a11y scores",
       "Full-Stack": "frontend plus APIs and databases | end-to-end products | users, uptime",
+      "Web Performance": "Core Web Vitals, bundling | perf work | LCP, load time",
+      "Frontend Infrastructure": "build tools, monorepos, CI | tooling others use | build time",
     },
   },
   "Backend Engineering": {
@@ -194,6 +276,8 @@ const NICHES: Record<string, Bar> = {
       "Data Engineering": "Spark, Airflow, SQL, warehouses | pipelines in production | data volume, freshness",
       "Security Engineering": "auth, crypto basics, threat modeling | security tools or findings | vulnerabilities fixed",
       "Platform & DevOps": "CI/CD, Terraform, observability | infra others rely on | deploy time, incidents",
+      "Embedded & Systems": "C/C++, RTOS, Linux | firmware shipped | devices, latency",
+      "Game & Graphics": "C++, Unity/Unreal, shaders | games shipped | players, FPS",
     },
   },
   "Data Science & Analytics": {
@@ -203,6 +287,9 @@ const NICHES: Record<string, Bar> = {
       "Machine Learning": "Python, PyTorch/TensorFlow, model deployment | models shipped or published | accuracy, latency",
       "Data Engineering": "Spark, Airflow, dbt, warehouses | pipelines in production | data volume, reliability",
       "Research Science": "publications, statistics, causal inference | papers, labs | citations, results",
+      "Analytics Engineering": "dbt, SQL, Snowflake | models in production | tables, freshness",
+      "Marketing & Growth Analytics": "attribution, LTV/CAC | growth analyses | CAC, LTV",
+      "Risk & Fraud Analytics": "fraud models, rules | fraud work | losses prevented",
     },
   },
   "Product Management": {
@@ -213,6 +300,8 @@ const NICHES: Record<string, Bar> = {
       "Technical / Platform PM": "APIs, developer tools, CS background | platforms or APIs shipped | developers, adoption",
       "AI Product": "LLM products, evals, prompt design | AI features shipped | usage, quality",
       "Growth PM": "funnels, A/B tests, analytics | experiments run | conversion lift",
+      "Fintech PM": "payments, compliance, risk | fintech features shipped | volume, fraud rate",
+      "Developer Tools PM": "SDKs, docs, CLI | dev tools shipped | developers, activation",
     },
   },
   Design: {
@@ -222,16 +311,22 @@ const NICHES: Record<string, Bar> = {
       "UI & Visual Design": "visual systems, typography, design systems | polished interface work | adoption",
       "UX Research": "interviews, surveys, synthesis | studies that changed a product | participants, decisions",
       "Brand & Marketing Design": "Adobe, brand systems, motion | campaigns and brand work | reach, engagement",
+      "Interaction & Motion Design": "prototyping, After Effects, Principle | interaction work | adoption",
+      "Design Engineering": "React, CSS, prototyping in code | coded prototypes | components shipped",
     },
   },
   "GTM (Sales, Partnerships, Success)": {
     bar: "CRM (Salesforce, HubSpot), prospecting, discovery, negotiation | quota-carrying or sales internships, deals closed, partnerships signed, customer accounts owned | quota attainment, pipeline $, deals, retention",
     niches: {
       "SDR / BDR": "cold outreach, sequencing tools (Outreach, Apollo) | meetings booked | meetings, pipeline $",
-      "Account Executive": "discovery, demos, closing | deals closed | revenue, quota %",
       "Partnerships & BD": "partner deals, co-marketing | partnerships signed | partners, revenue sourced",
       "Customer Success": "onboarding, renewals, health scores | accounts managed | retention, NRR, NPS",
       "Solutions Engineering": "demos, technical scoping, APIs | technical sales support | deals supported, win rate",
+      "SMB Account Executive": "high-volume demos, short cycles | SMB deals closed | deals per month, quota %",
+      "Mid-Market Account Executive": "multi-stakeholder deals, MEDDICC | mid-market deals | ACV, quota %",
+      "Enterprise Account Executive": "long cycles, procurement, MEDDICC | enterprise deals | ACV, quota %",
+      "Account Management & Expansion": "upsell, renewals | accounts grown | NRR, expansion $",
+      "Channel & Alliances": "resellers, marketplaces (AWS) | partner-sourced deals | partner revenue",
     },
   },
   Marketing: {
@@ -242,6 +337,9 @@ const NICHES: Record<string, Bar> = {
       "Content & SEO": "SEO tools, writing, editorial calendars | content with traffic | organic traffic, rankings",
       "Performance Marketing": "Google/Meta Ads, attribution | paid budgets managed | ROAS, CPA",
       "Lifecycle & CRM": "email, segmentation, retention | lifecycle programs | retention, open/click rates",
+      "Brand Marketing": "brand strategy, creative briefs | brand campaigns | awareness, lift",
+      "Social & Community": "social channels, community | audiences grown | followers, engagement",
+      "Marketing Analytics & Ops": "HubSpot/Marketo, attribution, SQL | marketing systems | pipeline sourced",
     },
   },
   "Operations & Strategy": {
@@ -251,6 +349,9 @@ const NICHES: Record<string, Bar> = {
       "Chief of Staff": "cross-functional projects, exec communication | initiatives run for leaders | initiatives shipped",
       "Revenue Operations": "Salesforce, pipeline analytics, forecasting | sales ops tools | forecast accuracy",
       "Supply & Marketplace Ops": "supply/demand balancing, SQL | marketplace or logistics ops | fill rate, cost",
+      "Corporate Development": "M&A screening, models | deals evaluated | deals, value",
+      "Trust & Safety": "policy, investigations | queues or policies owned | cases, response time",
+      "Customer Support Ops": "Zendesk, QA, workforce planning | support ops | CSAT, handle time",
     },
   },
 
@@ -295,6 +396,16 @@ const NICHES: Record<string, Bar> = {
       "Logistics & Distribution": "warehousing, transportation, WMS | logistics projects | cost per unit, on-time %",
       "Procurement & Sourcing": "supplier negotiation, RFPs | sourcing work | savings",
       "Manufacturing Operations": "lean, Six Sigma, plant work | plant projects | yield, downtime",
+    },
+  },
+  "Research & Insights": {
+    bar: "survey design (Qualtrics), focus groups, Nielsen/Circana, segmentation, SPSS/R or Excel | insight studies that changed a launch or campaign | respondents, studies, decisions changed",
+    niches: {
+      "Consumer Insights": "segmentation, U&A studies, personas | studies brands acted on | launches informed",
+      "Quantitative Survey Research": "Qualtrics, conjoint, MaxDiff, weighting | surveys fielded | sample sizes, effect sizes",
+      "Qualitative Research": "focus groups, in-home interviews, ethnography | qual studies run | participants, themes acted on",
+      "Shopper & Retail Insights": "Circana/Nielsen POS, shopper journeys | shopper studies | share, basket size",
+      "Brand Tracking & Measurement": "brand lift, awareness and NPS tracking | trackers run | lift, awareness",
     },
   },
   "consumer:Data & Analytics": {
@@ -365,6 +476,16 @@ const NICHES: Record<string, Bar> = {
       "Health Policy & Population Health": "policy analysis, public health data | research or programs | population reached",
     },
   },
+  "Public Health": {
+    bar: "epidemiology, biostatistics, SAS/R/Stata, program evaluation, MPH progress | public health internships, health department or NGO work, research | population reached, cases tracked, outcomes changed",
+    niches: {
+      "Epidemiology & Surveillance": "outbreak investigation, surveillance data, R/SAS | surveillance or outbreak work | cases tracked",
+      "Health Program Management": "program planning, grants, community partners | programs run | people served",
+      "Health Education & Promotion": "curriculum, outreach, CHES | campaigns run | people reached, behavior change",
+      "Global Health": "LMIC programs, M&E, DHIS2 | global health projects | people reached",
+      "Environmental & Occupational Health": "exposure assessment, inspections | EH work | sites, exposures",
+    },
+  },
   "healthcare:Sales": {
     bar: "clinical knowledge, CRM, territory selling, medical terminology | sales internships, B2B or competitive selling, athletics or leadership | quota %, revenue, accounts",
     niches: {
@@ -408,6 +529,16 @@ const NICHES: Record<string, Bar> = {
       "Manufacturing & Process": "lean, Six Sigma, process control | plant projects | yield, scrap",
       "Civil & Structural": "AutoCAD, Revit, codes, EIT | site or design work | project size",
       "Aerospace & Defense": "CATIA, systems engineering, clearance eligibility | aerospace projects or teams | tests, flights",
+    },
+  },
+  "industrial:Research & Development": {
+    bar: "lab methods, CAD/simulation, DOE, Python/MATLAB | research labs, prototypes, patents, papers | prototypes built, performance gains, patents",
+    niches: {
+      "Materials & Chemistry": "characterization (SEM, XRD), synthesis | lab research | materials developed",
+      "Batteries & Energy Storage": "cell testing, electrochemistry | battery projects | capacity, cycle life",
+      "Robotics & Automation": "ROS, controls, embedded | robots or automation built | uptime, speed",
+      "Semiconductors & Process": "fab process, lithography, yield | semiconductor work | yield gains",
+      "Product R&D & Prototyping": "rapid prototyping, testing, DFM | prototypes shipped | prototypes, test results",
     },
   },
   "Project Management": {
@@ -468,6 +599,15 @@ const NICHES: Record<string, Bar> = {
       "Affordable Housing": "LIHTC, public financing | projects | units, subsidy",
     },
   },
+  "Construction Management": {
+    bar: "Procore, scheduling (Primavera P6, MS Project), estimating, OSHA 30, plans and specs | construction internships, jobs he worked on site | project $, square feet, schedule and budget results",
+    niches: {
+      "Project Engineering": "RFIs, submittals, Procore | project engineering roles | RFIs, project $",
+      "Estimating & Preconstruction": "takeoffs, bids, Bluebeam | bids prepared | bid $, win rate",
+      "Field & Superintendent Track": "site supervision, safety, subs | field roles | crew size, days lost",
+      "Owner's Representative": "budget and schedule oversight | owner-side projects | projects, $ managed",
+    },
+  },
   "Asset & Property Management": {
     bar: "Yardi/AppFolio, budgets, leasing, tenant relations | property management roles, asset reports | occupancy, NOI, rent growth",
     niches: {
@@ -490,6 +630,15 @@ const NICHES: Record<string, Bar> = {
       "CRE Debt": "bridge, construction loans | loans underwritten | loan $",
       "Agency Lending (Fannie/Freddie)": "multifamily agency programs | loans | loan $",
       "Mortgage & Residential Finance": "origination, credit | loans processed | volume",
+    },
+  },
+  "Research & Market Analysis": {
+    bar: "CoStar, Argus, GIS, Excel, market reports | market studies or research internships | markets covered, reports published",
+    niches: {
+      "CRE Market Research": "CoStar, rent and vacancy trends | market reports | markets, reports",
+      "Investment Research & Underwriting Support": "comps, submarket analysis | research for deals | deals supported",
+      "Appraisal & Valuation": "income approach, appraisal reports | appraisals | properties valued",
+      "Data & GIS Analytics": "ArcGIS, Python, location data | GIS projects | sites analyzed",
     },
   },
 
@@ -533,6 +682,15 @@ const NICHES: Record<string, Bar> = {
       "Social Strategy": "calendars, analytics | brand accounts | engagement rate",
       "Creator & Influencer Marketing": "creator outreach, briefs | creator campaigns | reach, CPM",
       "Community Management": "moderation, Discord | communities | members, response time",
+    },
+  },
+  "media:Research & Insights": {
+    bar: "Nielsen, Comscore, surveys, audience segmentation, Excel/SQL | audience studies that changed programming or ad sales | audience size, studies, ratings moved",
+    niches: {
+      "Audience Research": "ratings, panels, audience segments | audience reports | reach, ratings",
+      "Content Testing": "screenings, pilot testing, trailer tests | tests run | titles tested",
+      "Ad Effectiveness Research": "brand lift, attribution studies | ad studies | lift, advertisers served",
+      "Streaming & Digital Insights": "engagement data, churn drivers | digital studies | subscribers, churn",
     },
   },
   "media:Data & Analytics": {
@@ -610,6 +768,110 @@ const NICHES: Record<string, Bar> = {
       "Grant Writing": "proposals | proposals | $ won",
     },
   },
+  "Teaching (K-12)": {
+    bar: "lesson planning, classroom management, state certification, differentiated instruction | student teaching, tutoring, camps, coaching | students taught, test score or growth gains, grade levels",
+    niches: {
+      "Elementary Education": "literacy, early math, classroom management | student teaching in K-5 | students, reading growth",
+      "Middle & High School Math": "Algebra-Calculus, AP prep | math classes taught | pass rates, AP scores",
+      "High School Science": "labs, NGSS, AP Bio/Chem/Physics | science classes | lab programs, AP scores",
+      "English & Humanities": "writing instruction, AP Lit/History | English or history classes | writing growth",
+      "Special Education": "IEPs, inclusion, behavior plans | SPED placements | students on IEPs, goals met",
+      "ESL & Bilingual": "ELL strategies, WIDA, second language | ELL teaching | ELL growth",
+      "Teaching Fellowships (TFA, City Fellows)": "leadership, high-need schools | fellowship-style roles | students, growth",
+      "Private & Independent Schools": "subject depth, coaching, advising | prep school roles | sections, activities led",
+    },
+  },
+  "Faculty & Lecturing": {
+    bar: "PhD or terminal degree, publications, teaching record, grants | courses taught, papers, conference talks, teaching evaluations | publications, citations, courses, eval scores",
+    niches: {
+      "Tenure-Track (Research University)": "research agenda, grants (NSF, NIH) | first-author papers, job talk | papers, grant $",
+      "Teaching-Focused & Lecturer": "course design, pedagogy | courses taught, evals | sections, eval scores",
+      "Community College": "intro courses, diverse learners | CC or adjunct teaching | sections, pass rates",
+      "Business School Faculty": "case teaching, industry research | MBA teaching, papers | papers, evals",
+      "Postdoc to Faculty": "postdoc research, independent agenda | postdoc output | papers, grants",
+      "Adjunct & Clinical Faculty": "practitioner expertise, teaching | adjunct courses | courses taught",
+    },
+  },
+  "Academic Research": {
+    bar: "research methods, R/Python/Stata, lab techniques, writing, IRB | research assistant roles, honors thesis, posters, papers | papers, posters, datasets, experiments run",
+    niches: {
+      "STEM Lab Research Assistant": "wet lab or computational methods | lab RA roles | experiments, papers",
+      "Social Science RA": "Stata/R, surveys, field work | RA roles | datasets, papers",
+      "Economics Pre-Doc": "Stata/Python, econometrics, math | pre-doc or RA work | projects, code",
+      "Lab Manager & Research Coordinator": "IRB, protocols, budgets | lab operations | studies run, participants",
+      "PhD Applicant": "research fit, letters, writing sample | research experience | papers, posters",
+      "Postdoctoral Research": "independent projects, grants | postdoc output | papers, grants",
+    },
+  },
+  "Admissions & Enrollment": {
+    bar: "CRM (Slate), interviewing, travel recruiting, data on yield | admissions or tour guide roles, outreach programs | applications read, yield, events run",
+    niches: {
+      "Undergraduate Admissions": "application reading, travel, Slate | admissions roles | files read, yield",
+      "Graduate & Professional Admissions": "MBA, law, med admissions | grad admissions work | applicants, class size",
+      "Financial Aid": "FAFSA, aid packaging, compliance | aid office work | students packaged",
+      "Enrollment Marketing & CRM": "Slate, email campaigns, funnel data | enrollment campaigns | inquiries, conversion",
+      "Private School Admissions": "family interviews, open houses | independent school admissions | yield, enrollments",
+    },
+  },
+  "Student Affairs & Advising": {
+    bar: "advising, student development theory, program planning, FERPA | RA, orientation leader, peer advisor, student government | students served, programs run, retention",
+    niches: {
+      "Academic Advising": "degree audits, advising tech (EAB) | advising roles | students advised, retention",
+      "Residence Life": "RA supervision, crisis response | RA or hall director roles | residents, incidents",
+      "Student Activities & Orientation": "events, clubs, orientation | programs run | attendance, groups",
+      "Accessibility Services": "accommodations, ADA | disability services work | students served",
+      "International Student Services": "visas (F-1, OPT), programming | ISS work | students served",
+    },
+  },
+  "Career Services": {
+    bar: "career coaching, Handshake, employer outreach, resume reviews | peer career advisor, recruiting or coaching roles | students coached, employers brought in, placement rate",
+    niches: {
+      "Career Coaching": "coaching, resume and interview prep | students coached | appointments, placements",
+      "Employer Relations": "employer outreach, career fairs | employers engaged | employers, postings",
+      "MBA & Graduate Career Management": "industry coaching, recruiting cycles | grad career roles | placement rate, salary",
+      "Internship Programs": "internship design, partnerships | programs run | interns placed",
+    },
+  },
+  "Instructional Design": {
+    bar: "ADDIE, Articulate Storyline/Rise, LMS (Canvas, Moodle), video tools | courses or modules built, a portfolio | courses built, learners, completion and ratings",
+    niches: {
+      "Higher Ed Online Learning": "Canvas, online course design | online courses built | courses, students",
+      "Corporate L&D": "Storyline, Workday Learning | trainings built | learners, completion",
+      "K-12 Curriculum": "standards alignment, unit plans | curriculum written | units, schools",
+      "EdTech Content": "content design for apps | content shipped | learners, engagement",
+      "Learning Experience Design": "UX for learning, prototyping | LXD projects | completion, ratings",
+    },
+  },
+  "Education Administration": {
+    bar: "budgets, scheduling, data systems (PowerSchool, Banner), policy | school or university office roles, projects he ran | students or staff served, budget, outcomes",
+    niches: {
+      "K-12 School Leadership": "instructional leadership, teacher coaching | leadership roles | teachers, student growth",
+      "District Operations": "scheduling, transportation, budgets | district office work | schools, $",
+      "Higher Ed Administration": "registrar, provost office, Banner | university office work | students, processes",
+      "Education Data & Assessment": "assessment data, SQL/Excel | data roles | schools, reports",
+      "Education Policy": "policy research, state education rules | policy work | policies, reports",
+    },
+  },
+  "Tutoring & Test Prep": {
+    bar: "subject mastery, top test scores, lesson plans | tutoring hours, students, score gains | students, hours, score gains",
+    niches: {
+      "SAT & ACT Prep": "SAT/ACT strategy | students prepped | point gains",
+      "Graduate Test Prep (GMAT, GRE, LSAT, MCAT)": "test strategy, own top score | students | point gains",
+      "Subject Tutoring": "math, science, writing | tutoring | students, grade gains",
+      "College Admissions Counseling": "essays, school lists | students advised | admits",
+      "Learning Centers & Peer Tutoring": "peer tutoring, writing center | sessions run | sessions, students",
+    },
+  },
+  "Fundraising & Advancement": {
+    bar: "CRM (Raiser's Edge, Salesforce), donor research, events, writing | phonathon, development or alumni relations roles | $ raised, donors, gifts, events",
+    niches: {
+      "Major Gifts": "donor cultivation, proposals | major gift work | $ raised, gifts closed",
+      "Annual Fund": "appeals, phonathon, giving days | annual giving | donors, participation",
+      "Alumni Relations": "alumni events, volunteers | alumni programs | attendance, engagement",
+      "Corporate & Foundation Relations": "grant proposals, partnerships | proposals | $ won",
+      "Prospect Research & Advancement Services": "wealth screening, gift processing | research work | prospects rated",
+    },
+  },
 };
 
 // What a recruiter in each industry adds on top of the job's bar.
@@ -623,6 +885,7 @@ const INDUSTRY_BAR: Record<string, string> = {
   industrial: "hands-on technical and safety proof, certifications",
   realestate: "deal and underwriting proof, market knowledge",
   media: "a portfolio and an audience, credits and reach",
+  education: "teaching or research record, credentials (certification, degrees), students served",
   public: "mission fit, research and writing, people served",
 };
 

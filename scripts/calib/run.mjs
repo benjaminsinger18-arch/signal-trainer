@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const dir = fileURLToPath(new URL(".", import.meta.url));
 const [base, only] = process.argv.slice(2);
-const P = { bigtech: "a large tech company", startups: "a venture-backed startup", finance: "a financial services firm", consumer: "a consumer or retail company" };
+const P = { education: "a school, university or education organization", bigtech: "a large tech company", startups: "a venture-backed startup", finance: "a financial services firm", consumer: "a consumer or retail company" };
 // [file, industry, job, min, max]
 const cases = [
   ["creator_pm", "bigtech", "Product Management", 90, 100],
@@ -22,6 +22,7 @@ const cases = [
   ["student_founder", "startups", "Product Management", 84, 95],
   ["thin_recent_grad", "finance", "Investment Banking", 25, 40],
   ["lazy_outdated", "startups", "GTM (Sales, Partnerships, Success)", 25, 42],
+  ["star_recruiter", "bigtech", "HR", 90, 100],
 ].filter((c) => !only || c[0].includes(only));
 const K = ["findability", "hook", "proof", "credibility", "story"];
 const out = [];

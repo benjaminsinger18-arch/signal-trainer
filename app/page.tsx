@@ -16,7 +16,7 @@ import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 import { withFit } from "@/lib/pillars";
-import { INDUSTRIES, LOCATIONS, targetText } from "@/lib/targets";
+import { INDUSTRIES, LOCATIONS, industryFor, targetText } from "@/lib/targets";
 import { nichesFor } from "@/lib/niches";
 import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
 
@@ -153,7 +153,7 @@ export default function Home() {
       if (!g || picked.current) return;
       setIndustry(g.industry);
       setJob(g.job);
-      setNiche("");
+      setNiche(g.niche ?? "");
       setLocation(g.location ?? "");
       setAutoGrade(true);
     } catch {
@@ -163,9 +163,10 @@ export default function Home() {
       setGuessing(false);
     }
   }
+  // An id from the list, or what he typed in the Other box. Typing in the box keeps his job.
   const pickIndustry = (id: string) => {
     picked.current = true;
-    if (industry !== id) {
+    if (industry !== id && (industryFor(id) || industryFor(industry))) {
       setJob("");
       setNiche("");
     }
@@ -384,7 +385,7 @@ export default function Home() {
       {label}
     </PlainButton>
   );
-  const industryJobs = INDUSTRIES.find((i) => i.id === industry)?.jobs ?? [];
+  const industryJobs = industryFor(industry)?.jobs ?? [];
   const jobNiches = nichesFor(industry, job);
 
   return (
@@ -535,9 +536,17 @@ export default function Home() {
                   {INDUSTRIES.map((i) =>
                     pill(i.label, industry === i.id, () => pickIndustry(i.id))
                   )}
+                  <input
+                    aria-label="Other industry"
+                    value={industryFor(industry) ? "" : industry}
+                    onChange={(e) => pickIndustry(e.target.value)}
+                    placeholder="Other industry"
+                    maxLength={40}
+                    className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                  />
                 </div>
               </fieldset>
-              {industry && (
+              {industry.trim() && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">Target job</legend>
                   <div className="flex flex-wrap gap-2">
@@ -546,20 +555,28 @@ export default function Home() {
                       aria-label="Other job"
                       value={industryJobs.includes(job) ? "" : job}
                       onChange={(e) => pickJob(e.target.value)}
-                      placeholder="Other job"
+                      placeholder={industryJobs.length ? "Other job" : "Job"}
                       maxLength={80}
                       className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
                     />
                   </div>
                 </fieldset>
               )}
-              {jobNiches.length > 0 && (
+              {job.trim().length > 1 && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">
                     Niche <span className="font-normal text-muted-foreground">(optional)</span>
                   </legend>
                   <div className="flex flex-wrap gap-2">
                     {jobNiches.map((n) => pill(n, niche === n, () => pickNiche(niche === n ? "" : n)))}
+                    <input
+                      aria-label="Other niche"
+                      value={jobNiches.includes(niche) ? "" : niche}
+                      onChange={(e) => pickNiche(e.target.value)}
+                      placeholder="Other niche"
+                      maxLength={50}
+                      className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                    />
                   </div>
                 </fieldset>
               )}
@@ -657,6 +674,7 @@ export default function Home() {
         <div ref={resultsRef} className="scroll-mt-8 [&:not(:empty)]:pb-24">
           {grade && (
             <div className="mt-10">
+              <p className="mb-3 text-center text-xs text-muted-foreground">Based on your pick: {gradedTarget}.</p>
               <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} profileText={file?.pdfBase64 ? undefined : profileText} />
             </div>
           )}
