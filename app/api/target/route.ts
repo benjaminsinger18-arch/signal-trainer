@@ -41,6 +41,8 @@ ${INDUSTRIES.map((i) => `- ${i.id} (${i.label}): ${i.jobs.map((j) => { const n =
 Function first: recruiters, sourcers, talent acquisition, recruiting coordinators, HR, people ops and HR business partners are ${HR_JOB}, in whatever industry they work. Never sales, GTM or business development, even when they talk about pipeline, quotas, closing candidates or offers. A tech recruiter at a tech company is ${HR_JOB} with a niche like Technical Recruiting.
 Researchers are a research job (Research (AI, UX, Market), Academic Research, Research & Development, Research & Insights, Policy & Research, Equity Research), whichever fits their field.
 Teachers, professors, lecturers, school and university staff are education.
+The job is what his current title says he does. Pick a listed job only when it names that work; otherwise type his title (a systems engineer is "Systems Engineering", not Mechanical). The pick must be one his current role fits squarely.
+Industry is what his current employer sells or does: a publisher or magazine company is media, a hospital is healthcare, the military or a government agency is public, a school is education. Big tech only for large, well-known tech companies. If you don't know the employer, judge by what the profile says it does; if that's unclear too, use other with the sector words the profile gives.
 Locations: ${LOCATIONS.join("; ")}.
 How to guess, strongest signal first:
 1. A stated goal: an objective, "seeking", "aspiring", "recruiting for", "incoming", "open to" roles, or a headline naming a target.
