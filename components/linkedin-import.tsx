@@ -2,7 +2,7 @@
 
 // LinkedIn import: three icon steps. Drag the bookmarklet up once, open his profile from
 // a pasted link, click the bookmark there. The bookmarklet sends the page back here.
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ArrowUp, Bookmark, Check, ExternalLink, MousePointerClick } from "lucide-react";
 import { BOOKMARKLET_VERSION } from "@/lib/bookmarklet";
 import { GlassButton } from "@/components/liquid-glass";
@@ -61,12 +61,9 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
     setLink(localStorage.getItem(LINK) ?? "");
   }, []);
 
-  const open = () => {
-    const url = profileUrl(link);
-    if (!url) return setBad(true);
-    localStorage.setItem(LINK, link.trim());
-    window.open(url, "_blank", "noopener");
-  };
+  // Open is a real link (target=_blank), not window.open: browsers never block a link click as a popup.
+  const url = profileUrl(link);
+  const openRef = useRef<HTMLAnchorElement>(null);
 
   return (
     <div className="flex flex-col gap-3">
@@ -106,7 +103,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
           className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            open();
+            openRef.current?.click();
           }}
         >
           <input
@@ -121,14 +118,28 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
             className={`min-h-10 w-full min-w-0 rounded-2xl border bg-white/55 px-3 text-sm outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10 ${bad ? "border-pen" : "border-white/70"}`}
           />
           <GlassButton
-            type="submit"
+            asChild
             size="md"
             material="tinted"
             className="bg-white/80 text-foreground shrink-0"
-      icon={<ExternalLink className="size-3.5" aria-hidden />}
+            icon={<ExternalLink className="size-3.5" aria-hidden />}
             iconPosition="end"
           >
-            Open
+            <a
+              ref={openRef}
+              href={url ?? "#"}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (!url) {
+                  e.preventDefault();
+                  return setBad(true);
+                }
+                localStorage.setItem(LINK, link.trim());
+              }}
+            >
+              Open
+            </a>
           </GlassButton>
         </form>
       </Step>
