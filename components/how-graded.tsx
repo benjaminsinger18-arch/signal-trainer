@@ -176,7 +176,7 @@ export function HowGraded({ mode }: { mode: Mode }) {
             </div>
             {li && (
               <p className="mt-2 px-1.5 text-xs text-muted-foreground">
-                Checks move it: up to +{CHECK_UP} when they pass, down to −{CHECK_DOWN} when they don't.
+                Checks move it: up to +{CHECK_UP} when they pass, down to −{CHECK_DOWN} when they fail.
               </p>
             )}
             {penalties.length > 0 && (
