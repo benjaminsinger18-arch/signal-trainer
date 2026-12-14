@@ -6,6 +6,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { ArrowUp, Bookmark, Check, ExternalLink, MousePointerClick } from "lucide-react";
 import { BOOKMARKLET_VERSION } from "@/lib/bookmarklet";
 import { GlassButton } from "@/components/liquid-glass";
+import { BookmarkletDemo, Keys, useIsMac } from "@/components/bookmarklet-demo";
 
 const LinkedInLogo = () => (
   <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
@@ -25,7 +26,7 @@ export function profileUrl(raw: string) {
   return m ? `https://www.linkedin.com/in/${m[1]}/` : null;
 }
 
-function Step({ n, icon, tint, label, done, children }: { n: number; icon: React.ReactNode; tint: string; label: string; done?: boolean; children: React.ReactNode }) {
+function Step({ n, icon, tint, label, done, children }: { n: number; icon: React.ReactNode; tint: string; label: string; done?: boolean; children?: React.ReactNode }) {
   return (
     <li className="flex flex-col gap-3 bg-white/55 p-4">
       <div className="flex items-center gap-2.5">
@@ -48,6 +49,12 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
   const [dragged, setDragged] = useState(false);
   const [link, setLink] = useState("");
   const [bad, setBad] = useState(false);
+  const mac = useIsMac();
+  // Bookmarks bar shortcut: this visitor's OS first.
+  const shortcuts = [
+    { os: "Mac", keys: ["⌘", "⇧", "B"], mine: mac },
+    { os: "Windows", keys: ["Ctrl", "⇧", "B"], mine: !mac },
+  ].sort((a, b) => Number(b.mine) - Number(a.mine));
 
   useEffect(() => {
     setDragged(localStorage.getItem(DRAGGED) === "1");
@@ -62,6 +69,8 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
   };
 
   return (
+    <div className="flex flex-col gap-3">
+    <BookmarkletDemo />
     <ol className="grid gap-px overflow-hidden rounded-2xl border border-white/70 bg-white/70 text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
       <Step n={1} done={dragged} tint="#2e6be6" label="Drag to bar" icon={<ArrowUp className="size-5" strokeWidth={2.25} aria-hidden />}>
         <a
@@ -80,6 +89,14 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
         >
           <Bookmark className="size-4" aria-hidden /> Grade my LinkedIn
         </a>
+        <div className="flex flex-col gap-1 text-xs">
+          {shortcuts.map((s) => (
+            <span key={s.os} className={`flex items-center gap-1.5 ${s.mine ? "" : "opacity-55"}`}>
+              <Keys keys={s.keys} />
+              <span className="text-muted-foreground">{s.os}</span>
+            </span>
+          ))}
+        </div>
       </Step>
 
       <Step n={2} tint="#0a66c2" label="Open profile" icon={<LinkedInLogo />}>
@@ -114,11 +131,8 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
         </form>
       </Step>
 
-      <Step n={3} tint="#7a4fe0" label="Click it" icon={<MousePointerClick className="size-5" strokeWidth={2.25} aria-hidden />}>
-        <span className="inline-flex min-h-10 items-center gap-2 self-start whitespace-nowrap rounded-2xl border border-dashed border-white/70 px-3 text-muted-foreground">
-          <Bookmark className="size-4" aria-hidden /> Grade my LinkedIn
-        </span>
-      </Step>
+      <Step n={3} tint="#7a4fe0" label="Click it" icon={<MousePointerClick className="size-5" strokeWidth={2.25} aria-hidden />} />
     </ol>
+    </div>
   );
 }
