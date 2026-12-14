@@ -90,6 +90,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
           <Bookmark className="size-4" aria-hidden /> Grade my LinkedIn
         </a>
         <div className="flex flex-col gap-1 text-xs">
+          <span className="font-medium text-foreground">Show bookmarks bar</span>
           {shortcuts.map((s) => (
             <span key={s.os} className={`flex items-center gap-1.5 ${s.mine ? "" : "opacity-55"}`}>
               <Keys keys={s.keys} />
