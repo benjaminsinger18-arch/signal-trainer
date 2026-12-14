@@ -33,12 +33,12 @@ export const WORK = [
 
 // Each slider: 1 = the left end, 5 = the right end.
 export const SLIDERS = [
-  { key: "pace", left: "Fast and scrappy", right: "Careful and thorough" },
-  { key: "guidance", left: "Lots of guidance", right: "Fully autonomous" },
-  { key: "structure", left: "Flat structure", right: "Clear hierarchy" },
-  { key: "team", left: "Team", right: "Solo" },
-  { key: "risk", left: "Stability", right: "Big upside, more risk" },
-  { key: "hours", left: "Balanced hours", right: "All-in" },
+  { key: "pace", left: "Fast and scrappy", right: "Careful and thorough", help: ["Ship quick, fix as you go.", "Get it right first. Fewer, bigger releases."] },
+  { key: "guidance", left: "Lots of guidance", right: "Fully autonomous", help: ["Clear direction, regular check-ins.", "You set the plan and run it."] },
+  { key: "structure", left: "Flat structure", right: "Clear hierarchy", help: ["Few layers. Talk to anyone, wear many hats.", "Clear levels, defined roles, a set promotion path."] },
+  { key: "team", left: "Team", right: "Solo", help: ["Work closely with others all day.", "Own your work end to end, heads-down."] },
+  { key: "risk", left: "Stability", right: "Big upside, more risk", help: ["Steady pay at an established company.", "Equity and growth at a startup. Could pay off big, or not."] },
+  { key: "hours", left: "Balanced hours", right: "All-in", help: ["Predictable hours, life outside work.", "Long hours for faster growth."] },
 ] as const;
 export type SliderKey = (typeof SLIDERS)[number]["key"];
 
@@ -55,7 +55,7 @@ export const fitRequestSchema = z.object({
   placesOther: text(80),
   work: z.array(z.enum(WORK)).max(WORK.length).optional(),
   workOther: text(80),
-  style: z.partialRecord(z.enum(SLIDERS.map((s) => s.key) as [SliderKey, ...SliderKey[]]), z.number().int().min(1).max(5)).optional(),
+  style: z.partialRecord(z.enum(SLIDERS.map((s) => s.key) as [SliderKey, ...SliderKey[]]), z.number().int().min(0).max(100)).optional(),
   passions: text(600),
   other: text(600),
 });
@@ -104,11 +104,12 @@ export function buildFitPrompt(a: FitAnswers) {
     ...INDUSTRIES.map((i) => `- ${i.id} (${i.label}): ${i.jobs.join("; ")}`),
     `CITIES: ${LOCATIONS.join("; ")}`,
   ].join("\n");
-  const style = SLIDERS.filter((s) => a.style?.[s.key])
+  const style = SLIDERS.filter((s) => a.style?.[s.key] !== undefined)
     .map((s) => {
       const v = a.style![s.key]!;
-      const lean = v === 3 ? "in the middle" : v < 3 ? `leans "${s.left}"${v === 1 ? " strongly" : ""}` : `leans "${s.right}"${v === 5 ? " strongly" : ""}`;
-      return `- ${s.left} vs ${s.right}: ${lean}`;
+      // 0 = all the way left, 100 = all the way right, 50 = middle.
+      const lean = Math.abs(v - 50) <= 5 ? "in the middle" : v < 50 ? `leans "${s.left}"${v <= 15 ? " strongly" : ""}` : `leans "${s.right}"${v >= 85 ? " strongly" : ""}`;
+      return `- ${s.left} vs ${s.right}: ${lean} (${v}/100 toward "${s.right}")`;
     })
     .join("\n");
   const said = [
