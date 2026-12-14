@@ -81,6 +81,8 @@ export const PILLARS: Record<Mode, readonly PillarDef[]> = { resume: RESUME_PILL
 // (numbers per line, headline formula, About length) misjudged strong creative or sparse profiles.
 export const CHECKS_WEIGHT = 20;
 // LinkedIn: overall points per 100 check points (the CHECK_STEP slope below, inside its cap).
+// Resume: up to this share of each pillar is rule-counted (blended in lib/measures.ts).
+export const MEASURED_SHARE = 0.4;
 export const LI_CHECKS_WEIGHT = 12.5;
 export const checksWeight = (mode: Mode) => (mode === "linkedin" ? LI_CHECKS_WEIGHT : CHECKS_WEIGHT);
 // LinkedIn checks move the pillar grade: CHECK_STEP points per check point from CHECK_NEUTRAL

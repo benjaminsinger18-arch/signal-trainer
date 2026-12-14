@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
-import { CHECKS, CHECK_DOWN, CHECK_UP, FIT_FLOOR, FIT_FULL, FIT_STEP, PILLARS, checkShare, type Mode } from "@/lib/pillars";
+import { CHECKS, CHECK_DOWN, CHECK_UP, PILLARS, checkShare, checksWeight, type Mode } from "@/lib/pillars";
 import { roundToTotal } from "@/lib/round100";
+import { GradingGuide } from "@/components/grading-guide";
 
-const FIT_TIP = `Grade × fit. ${FIT_FULL}+: ×1. −${FIT_STEP}% per point under ${FIT_FULL}. Floor ×${FIT_FLOOR}.`;
 // The app's pillar inks (same as the LinkedIn steps and the redesign's lib/ink.ts).
 const INK: Record<string, string> = {
   signal: "#2e6be6", findability: "#2e6be6",
@@ -48,11 +48,12 @@ function arc(a0: number, a1: number, ro: number, ri: number) {
   return `M${x0} ${y0}A${ro} ${ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 ${big} 0 ${x3} ${y3}Z`;
 }
 
-function Tip({ text }: { text: string }) {
+// Right-column rows anchor the tip on the right so it stays inside the panel.
+function Tip({ text, right }: { text: string; right: boolean }) {
   return (
     <span
       role="tooltip"
-      className="pointer-events-none absolute left-0 top-full z-20 mt-1 hidden w-64 max-w-[80vw] rounded-md bg-foreground px-2.5 py-1.5 text-xs leading-snug text-background shadow-md group-hover:block group-focus-visible:block"
+      className={`pointer-events-none absolute left-0 top-full z-20 mt-1 hidden w-64 max-w-full sm:max-w-[80vw] ${right ? "sm:left-auto sm:right-0" : ""} rounded-md bg-foreground px-2.5 py-1.5 text-xs leading-snug text-background shadow-md group-hover:block group-focus-visible:block`}
     >
       {text}
     </span>
@@ -75,9 +76,15 @@ export function HowGraded({ mode }: { mode: Mode }) {
   // Tenths that add up to exactly 100 (whole numbers would round small checks to 0).
   const tenths = roundToTotal(parts.map((p) => p.share * 10), 1000);
   const slices = parts.map((p, i) => ({ ...p, share: tenths[i] / 10 }));
+  // LinkedIn hides its penalty (Open to Work): a negative row read as confusing.
   const penalties = CHECKS[mode]
-    .filter((c) => c.penalty)
+    .filter((c) => c.penalty && !li)
     .map((c) => ({ id: c.label, name: c.label, tip: c.what, share: Math.round(checkShare(mode, c) * 10) / 10 }));
+  // LinkedIn checks: not slices. Each one's full swing in grade points (checkMove's CHECK_STEP
+  // slope), before the −CHECK_DOWN / +CHECK_UP cap. Tenths that add up to LI_CHECKS_WEIGHT.
+  const liChecks = li ? CHECKS.linkedin.filter((c) => !c.penalty) : [];
+  const liTenths = roundToTotal(liChecks.map((c) => checkShare(mode, c) * 10), Math.round(checksWeight(mode) * 10));
+  const checkRows = liChecks.map((c, i) => ({ id: c.label, name: c.label, tip: c.what, share: liTenths[i] / 10, color: CHECK_INK[i % CHECK_INK.length] }));
 
   // Angles, clockwise from 12 o'clock.
   let at = 0;
@@ -109,28 +116,29 @@ export function HowGraded({ mode }: { mode: Mode }) {
     onBlur: () => setActive(null),
   });
 
-  const row = (id: string, name: string, tip: string, swatch: React.ReactNode, value: string, red = false) => (
+  // i: position in its 2-column grid; odd = right column on sm+.
+  const row = (i: number, id: string, name: string, tip: string, swatch: React.ReactNode, value: React.ReactNode, red = false) => (
     <li
       key={id}
       tabIndex={0}
       {...hover(id)}
       className={`group relative flex items-center gap-2 rounded-md px-1.5 py-1 outline-none transition-colors ${active === id ? "bg-secondary" : ""}`}
     >
-      <Tip text={tip} />
+      <Tip text={tip} right={i % 2 === 1} />
       {swatch}
       <span className="truncate">{name}</span>
-      <span className={`ml-auto shrink-0 pl-2 tabular-nums ${red ? "text-pen" : ""}`}>{value}</span>
+      <span className={`ml-auto shrink-0 pl-2 text-right ${red ? "text-pen" : ""}`}>{value}</span>
     </li>
   );
 
   return (
-    <details ref={ref} id="how" className="group/how relative panel rounded-3xl">
+    <details ref={ref} id="how" className="group/how relative z-30 panel rounded-3xl">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6 [&::-webkit-details-marker]:hidden">
         <span className="font-semibold tracking-tight">How {mode === "linkedin" ? "a LinkedIn" : "a resume"} is graded</span>
         <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open/how:rotate-180" aria-hidden />
       </summary>
 
-      <div className="space-y-5 border-t border-white/70 px-5 pb-6 pt-5 sm:px-6 lg:absolute lg:right-0 lg:top-full lg:z-30 lg:mt-2 lg:max-h-[85vh] lg:w-[min(760px,80vw)] lg:overflow-y-auto lg:rounded-3xl lg:border lg:border-white/75 lg:bg-white/85 lg:backdrop-blur-xl lg:shadow-[0_12px_40px_rgba(16,24,40,0.12)]">
+      <div className="space-y-5 border-t border-white/70 px-5 pb-6 pt-5 sm:px-6 lg:absolute lg:right-0 lg:top-full lg:z-30 lg:mt-2 lg:max-h-[85vh] lg:w-[min(800px,85vw)] lg:overflow-y-auto lg:rounded-3xl lg:border lg:border-white/75 lg:bg-white lg:backdrop-blur-xl lg:shadow-[0_12px_40px_rgba(16,24,40,0.12)]">
         <div className="flex flex-col items-center gap-6 sm:flex-row">
           <svg
             viewBox="0 0 240 240"
@@ -150,7 +158,7 @@ export function HowGraded({ mode }: { mode: Mode }) {
                   strokeWidth={2}
                   strokeLinejoin="round"
                   initial={false}
-                  animate={{ opacity: active && !on ? 0.35 : 1 }}
+                  animate={{ opacity: shown && !on ? 0.35 : 1 }}
                   transition={{ duration: 0.15 }}
                   onMouseEnter={() => setActive(s.id)}
                   className="cursor-pointer"
@@ -160,39 +168,39 @@ export function HowGraded({ mode }: { mode: Mode }) {
             <text x={C} y={C - 10} textAnchor="middle" className="fill-muted-foreground text-[12px]">
               {shown ? shown.name : "Total"}
             </text>
-            <text x={C} y={C + 20} textAnchor="middle" className="fill-foreground text-[30px] font-semibold tabular-nums">
+            <text x={C} y={C + 20} textAnchor="middle" className="fill-foreground text-[30px] font-semibold">
               {pct(shown ? shown.share : 100)}
             </text>
           </svg>
 
           <div className="w-full min-w-0 flex-1">
-            <ul className="gap-x-4 text-sm sm:columns-2 [&>li]:break-inside-avoid" onMouseLeave={() => setActive(null)}>
-              {slices.map((s) =>
-                row(s.id, s.name, s.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: s.color }} aria-hidden />, pct(s.share))
+            <ul className="grid gap-x-4 text-sm sm:grid-cols-2" onMouseLeave={() => setActive(null)}>
+              {slices.map((s, i) =>
+                row(i, s.id, s.name, s.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: s.color }} aria-hidden />, pct(s.share))
               )}
             </ul>
             <div className="mt-1 flex items-baseline justify-between border-t border-white/70 px-1.5 pt-1.5 text-sm font-semibold">
-              Total <span className="tabular-nums">{pct(100)}</span>
+              Total <span>{pct(100)}</span>
             </div>
             {li && (
-              <p className="mt-2 px-1.5 text-xs text-muted-foreground">
-                Checks move it: up to +{CHECK_UP} when they pass, down to −{CHECK_DOWN} when they fail.
-              </p>
+              <div className="mt-3 flex items-center justify-between px-1.5 text-sm font-semibold">
+                Checks
+                <span className="-rotate-2 font-hand text-2xl font-bold leading-none text-pen">−{CHECK_DOWN} to +{CHECK_UP} pts</span>
+              </div>
             )}
-            {penalties.length > 0 && (
-              <ul className="mt-1 gap-x-4 text-sm sm:columns-2" onMouseLeave={() => setActive(null)}>
-                {penalties.map((c) =>
-                  row(c.id, c.name, c.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: "var(--pen)" }} aria-hidden />, `−${pct(c.share)}`, true)
-                )}
-              </ul>
-            )}
+            <ul className="mt-1 grid gap-x-4 text-sm sm:grid-cols-2" onMouseLeave={() => setActive(null)}>
+              {checkRows.map((c, i) =>
+                row(i, c.id, c.name, c.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: c.color }} aria-hidden />, <span className="font-hand text-xl font-bold leading-none text-pen">{c.share}</span>)
+              )}
+              {penalties.map((c, i) =>
+                row(checkRows.length + i, c.id, c.name, c.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: "var(--pen)" }} aria-hidden />, `−${pct(c.share)}`, true)
+              )}
+            </ul>
+            <div className="mt-4 flex justify-end px-1.5">
+              <GradingGuide mode={mode} />
+            </div>
           </div>
         </div>
-
-        {/* Fit: not a slice. It scales the whole grade. */}
-        <ul className="text-sm" onMouseLeave={() => setActive(null)}>
-          {row("fit", "Fit", FIT_TIP, <span className="size-2.5 shrink-0 rounded-sm border border-foreground" aria-hidden />, `×${FIT_FLOOR}–1`)}
-        </ul>
       </div>
     </details>
   );

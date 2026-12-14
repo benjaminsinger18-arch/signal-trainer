@@ -7,7 +7,8 @@ import type { Mode } from "./schema";
 import { parseResume } from "./resume";
 import { resumeBullets } from "./checks";
 
-export const MEASURED_SHARE = 0.4;
+import { MEASURED_SHARE } from "./pillars";
+export { MEASURED_SHARE };
 
 export type Measure = { score: number; basis: string };
 
