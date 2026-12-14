@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
-import { CHECKS, CHECK_DOWN, CHECK_UP, PILLARS, checkShare, checksWeight, type Mode } from "@/lib/pillars";
+import { CHECKS, PILLARS, checkShare, checksWeight, type Mode } from "@/lib/pillars";
 import { roundToTotal } from "@/lib/round100";
 import { GradingGuide } from "@/components/grading-guide";
 
@@ -183,14 +183,11 @@ export function HowGraded({ mode }: { mode: Mode }) {
               Total <span>{pct(100)}</span>
             </div>
             {li && (
-              <div className="mt-3 flex items-center justify-between px-1.5 text-sm font-semibold">
-                Checks
-                <span className="-rotate-2 font-hand text-2xl font-bold leading-none text-pen">−{CHECK_DOWN} to +{CHECK_UP} pts</span>
-              </div>
+              <div className="mt-3 px-1.5 text-sm font-semibold">Checks</div>
             )}
             <ul className="mt-1 grid gap-x-4 text-sm sm:grid-cols-2" onMouseLeave={() => setActive(null)}>
               {checkRows.map((c, i) =>
-                row(i, c.id, c.name, c.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: c.color }} aria-hidden />, <span className="font-hand text-xl font-bold leading-none text-pen">{c.share}</span>)
+                row(i, c.id, c.name, c.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: c.color }} aria-hidden />, String(c.share))
               )}
               {penalties.map((c, i) =>
                 row(checkRows.length + i, c.id, c.name, c.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: "var(--pen)" }} aria-hidden />, `−${pct(c.share)}`, true)
