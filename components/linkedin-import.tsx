@@ -101,6 +101,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
       </Step>
 
       <Step n={2} tint="#0a66c2" label="Open profile" icon={<LinkedInLogo />}>
+        <label htmlFor="li-link" className="-mb-1 text-xs font-medium">Paste your LinkedIn link</label>
         <form
           className="flex gap-2"
           onSubmit={(e) => {
@@ -114,8 +115,8 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
               setLink(e.target.value);
               setBad(false);
             }}
+            id="li-link"
             placeholder="linkedin.com/in/you"
-            aria-label="Your LinkedIn link"
             aria-invalid={bad}
             className={`min-h-10 w-full min-w-0 rounded-2xl border bg-white/55 px-3 text-sm outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10 ${bad ? "border-pen" : "border-white/70"}`}
           />
