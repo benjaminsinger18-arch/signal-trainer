@@ -1,10 +1,12 @@
-// Reads a resume or LinkedIn and guesses the target (industry, job, location). The page fills
-// the picker and grades on it; he can change it and grade again.
+// Reads a resume or LinkedIn and guesses the target (industry, job, niche, location). The page
+// fills the picker and grades on it; he can change it and grade again. Every level can be
+// "other" with his own words when no listed option fits.
 // Profiles are never logged or stored.
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
-import { INDUSTRIES, LOCATIONS } from "@/lib/targets";
+import { HR_JOB, INDUSTRIES, LOCATIONS } from "@/lib/targets";
+import { nichesFor } from "@/lib/niches";
 import { recencyBlock } from "@/lib/recency";
 
 export const runtime = "nodejs";
@@ -26,14 +28,22 @@ const requestSchema = z
   .refine((r) => (r.text && r.text.trim().length > 40) || r.pdfBase64, { message: "Nothing to read." });
 
 const guessSchema = z.object({
-  industryId: z.string().describe(`One id: ${INDUSTRIES.map((i) => i.id).join(", ")}.`),
-  job: z.string().describe("Exactly one job from that industry's list."),
+  industryId: z.string().describe(`One id: ${INDUSTRIES.map((i) => i.id).join(", ")}, or "other" when none fits.`),
+  industryOther: z.string().describe('Only when industryId is "other": the industry in 1 to 3 words (e.g. "Staffing", "Law", "Hospitality"). Else empty.'),
+  job: z.string().describe("Exactly one job from that industry's list, or his job in 1 to 4 words when none fits."),
+  niche: z.string().describe("Exactly one niche from that job's niche list, or his niche in 1 to 4 words when none fits. Empty if unclear."),
   location: z.string().describe(`One of: ${LOCATIONS.join("; ")}. Or his own US city if none fits. Empty string if unknown.`),
 });
 
 const SYSTEM = `You read a resume or LinkedIn profile and guess the job he is going for next, as a starting point he will check.
-Pick from these lists only:
-${INDUSTRIES.map((i) => `- ${i.id} (${i.label}): ${i.jobs.join(" | ")}`).join("\n")}
+Pick from these lists when one truly fits. Never swap his function for a different one that is listed: when his kind of work isn't on the list, type it (job "Registered Nurse", "Corporate Lawyer", "Pilot", "Chef"). When his kind of employer isn't an industry here, use industryId "other" with industryOther (a law firm is "Law", a hotel is "Hospitality"). A niche he fits that isn't listed is typed too.
+${INDUSTRIES.map((i) => `- ${i.id} (${i.label}): ${i.jobs.map((j) => { const n = nichesFor(i.id, j); return n.length ? `${j} [niches: ${n.join("; ")}]` : j; }).join(" | ")}`).join("\n")}
+Function first: recruiters, sourcers, talent acquisition, recruiting coordinators, HR, people ops and HR business partners are ${HR_JOB}, in whatever industry they work. Never sales, GTM or business development, even when they talk about pipeline, quotas, closing candidates or offers. A tech recruiter at a tech company is ${HR_JOB} with a niche like Technical Recruiting.
+Researchers are a research job (Research (AI, UX, Market), Academic Research, Research & Development, Research & Insights, Policy & Research, Equity Research), whichever fits their field.
+Teachers, professors, lecturers, school and university staff are education.
+The job is what his current title says he does. Pick a listed job only when it names that work; otherwise type his title (a systems engineer is "Systems Engineering", not Mechanical). The pick must be one his current role fits squarely.
+Industry is what his current employer sells or does: a publisher or magazine company is media, a hospital is healthcare, a retailer or brand (Home Depot, Target, Nike) is consumer, a state or federal department is public, the military or a government agency is public, a school is education. Big tech only for large, well-known tech companies. If you don't know the employer, read the whole page for what it does: its posts and reposts, product names, team names (a company whose posts are about a magazine, app or show is media). Only if that's unclear too, use other with the sector words the profile gives.
+Industry comes from the employer of his current or latest role in his own function, internships included: an HR intern at a food company is consumer. Use "Staffing" only when the employer is a staffing or search agency by name. Side and survival jobs outside his function (dishwashing, retail floor, serving) never set the industry or job, and a part-time, evening or weekend role never outranks his summary and main full-time career. If no role in his function names an employer sector, pick the industry his studies or stated goal name; if none do, pick consulting for business functions (HR, finance, operations), else the closest sector his coursework points to.
 Locations: ${LOCATIONS.join("; ")}.
 How to guess, strongest signal first:
 1. A stated goal: an objective, "seeking", "aspiring", "recruiting for", "incoming", "open to" roles, or a headline naming a target.
@@ -54,6 +64,15 @@ async function pdfText(b64: string) {
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+// Typed words from the model: short, plain, no list syntax.
+const own = (s: string, max: number) => {
+  const t = s.replace(/["\[\]{}<>]/g, "").replace(/\s+/g, " ").trim();
+  return t.length >= 2 && t.length <= max && !/^(other|none|n\/a|unknown)$/i.test(t) ? t : "";
+};
+// Recruiters and HR people say pipeline, quota and close: never let that read as sales.
+// Looks at the top of the profile (headline, current role), where his own title is.
+const PEOPLE_ROLE = /\b(recruit(er|ers|ing)|sourcer|talent (acquisition|sourc\w*|partner|scout)|human resources|hr (generalist|business partner|manager|coordinator|specialist)|hrbp|people (ops|operations|partner|team)|head of people)\b/i;
+const SALES_JOB = /\b(gtm|sales|business development|partnerships)\b/i;
 
 export async function POST(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -94,13 +113,24 @@ export async function POST(req: Request) {
         },
       });
       const g = guessSchema.parse(JSON.parse(res.text ?? ""));
-      const ind = INDUSTRIES.find((i) => i.id === g.industryId) ?? INDUSTRIES.find((i) => norm(i.label) === norm(g.industryId));
-      if (!ind) continue;
-      const job = ind.jobs.find((j) => norm(j) === norm(g.job));
+      // "Healthcare" typed as other is still the healthcare industry.
+      const match = (x: string) => (norm(x).length > 2 ? INDUSTRIES.find((i) => i.id === x || norm(i.label) === norm(x) || norm(i.label).startsWith(norm(x))) : undefined);
+      const ind = match(g.industryId) ?? match(g.industryOther);
+      const industry = ind?.id ?? own(g.industryOther || g.industryId, 40);
+      if (!industry) continue;
+      const jobs = ind?.jobs ?? [];
+      let job = jobs.find((j) => norm(j) === norm(g.job)) ?? own(g.job, 50);
       if (!job) continue;
+      const top = text.slice(0, 1500);
+      const people = PEOPLE_ROLE.test(top) && (SALES_JOB.test(job) || !jobs.includes(job));
+      if (people) job = HR_JOB;
+      const niches = nichesFor(ind?.id, job);
+      let niche = niches.find((n) => norm(n) === norm(g.niche)) ?? (people ? "" : own(g.niche, 50));
+      if (people && !niche) niche = /\btechnical|engineer/i.test(top) ? "Technical Recruiting" : /\bsourc/i.test(top) ? "Sourcing" : /\brecruit/i.test(top) ? "Full-Cycle Corporate Recruiting" : "";
+      if (niche && !niches.includes(niche) && niches.length && ind && niche.length > 30) niche = "";
       const loc = g.location.trim();
       const location = [...LOCATIONS].find((c) => norm(c) === norm(loc)) ?? (loc.length > 1 && loc.length <= 60 ? loc : "");
-      return NextResponse.json({ industry: ind.id, job, location });
+      return NextResponse.json({ industry, job, niche, location });
     } catch {
       // Next model. Profiles are not logged.
     }

@@ -22,6 +22,89 @@
     "Jira"
    ]
   },
+  "113121": {
+   "occupation": "Human Resources Managers",
+   "titles": [
+    "Employee Relations Manager",
+    "HR Director (Human Resources Director)",
+    "HR Manager (Human Resources Manager)",
+    "HR VP (Human Resources Vice President)",
+    "HR Admin Director (Human Resources Administration Director)",
+    "HR Ops Manager (Human Resources Operations Manager)"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Workday",
+    "Facebook",
+    "IBM SPSS Statistics",
+    "QuickBooks",
+    "Kronos Workforce Timekeeper",
+    "Microsoft Access"
+   ]
+  },
+  "119021": {
+   "occupation": "Construction Managers",
+   "titles": [
+    "Construction Foreman",
+    "Construction Manager",
+    "Construction Superintendent",
+    "General Superintendent",
+    "Concrete Foreman",
+    "Construction Area Manager"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Microsoft Project",
+    "Procore",
+    "Adobe Acrobat",
+    "Adobe Creative Cloud",
+    "Autodesk AutoCAD",
+    "Autodesk AutoCAD Civil 3D"
+   ]
+  },
+  "119032": {
+   "occupation": "Education Administrators, Kindergarten through Secondary",
+   "titles": [
+    "Elementary Principal",
+    "MS Principal (Middle School Principal)",
+    "School Administrator (School Admin)",
+    "Superintendent",
+    "Athletic Director",
+    "Curriculum and Instruction Superintendent"
+   ],
+   "tools": [
+    "Excel",
+    "Apache Cassandra",
+    "IBM SPSS Statistics",
+    "Microsoft Access",
+    "PowerPoint",
+    "SAS",
+    "MATLAB"
+   ]
+  },
+  "119033": {
+   "occupation": "Education Administrators, Postsecondary",
+   "titles": [
+    "Academic Affairs Vice President (Academic Affairs VP)",
+    "Academic Dean",
+    "Dean",
+    "Registrar",
+    "Admissions Director",
+    "College President"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Facebook",
+    "Google Docs",
+    "HTML",
+    "IBM SPSS Statistics",
+    "Microsoft Access",
+    "Microsoft Project"
+   ]
+  },
   "119111": {
    "occupation": "Medical and Health Services Managers",
    "titles": [
@@ -99,6 +182,27 @@
     "Excel",
     "PowerPoint",
     "Microsoft Access"
+   ]
+  },
+  "131071": {
+   "occupation": "Human Resources Specialists",
+   "titles": [
+    "HR Coordinator (Human Resources Coordinator)",
+    "HR Generalist (Human Resources Generalist)",
+    "Human Resources Specialist (HR Specialist)",
+    "Recruiter",
+    "Corporate Recruiter",
+    "Employment Representative"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Workday",
+    "Adobe Acrobat",
+    "Adobe Creative Cloud",
+    "Adobe Illustrator",
+    "Adobe InDesign",
+    "Adobe Photoshop"
    ]
   },
   "131081": {
@@ -301,6 +405,46 @@
     "SQL"
    ]
   },
+  "151221": {
+   "occupation": "Computer and Information Research Scientists",
+   "titles": [
+    "Computer Scientist",
+    "Computer Specialist",
+    "Control System Computer Scientist",
+    "Research Scientist",
+    "Scientific Programmer Analyst"
+   ],
+   "tools": [
+    "AWS",
+    "Ansible",
+    "Apache Hadoop",
+    "Apache Kafka",
+    "Apache Spark",
+    "Bash",
+    "C",
+    "C++",
+    "Docker",
+    "Git",
+    "GitHub",
+    "Go",
+    "Grafana Labs Grafana Cloud",
+    "Terraform",
+    "JavaScript",
+    "Jenkins",
+    "Kubernetes",
+    "Linux",
+    "Azure",
+    "Java",
+    "Prometheus",
+    "Python",
+    "PyTorch",
+    "R",
+    "Scala",
+    "Snowflake",
+    "SQL",
+    "TensorFlow"
+   ]
+  },
   "151252": {
    "occupation": "Software Developers",
    "titles": [
@@ -452,6 +596,27 @@
     "Python"
    ]
   },
+  "191041": {
+   "occupation": "Epidemiologists",
+   "titles": [
+    "Epidemiologist",
+    "Infection Control Practitioner (ICP)",
+    "Nurse Epidemiologist",
+    "Research Epidemiologist",
+    "Chronic Disease Epidemiologist",
+    "Communicable Diseases Specialist"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "R",
+    "SAS",
+    "ESRI ArcGIS",
+    "Facebook",
+    "IBM SPSS Statistics",
+    "Microsoft Access"
+   ]
+  },
   "191042": {
    "occupation": "Medical Scientists, Except Epidemiologists",
    "titles": [
@@ -471,6 +636,202 @@
     "Linux",
     "PowerPoint",
     "Microsoft Project"
+   ]
+  },
+  "193011": {
+   "occupation": "Economists",
+   "titles": [
+    "Economic Analyst",
+    "Economic Consultant",
+    "Economist",
+    "Forensic Economist",
+    "Economic Advisor",
+    "Economic Development Specialist"
+   ],
+   "tools": [
+    "Microsoft Access",
+    "Excel",
+    "Power BI",
+    "PowerPoint",
+    "Python",
+    "R",
+    "SAS",
+    "SQL",
+    "Tableau"
+   ]
+  },
+  "193022": {
+   "occupation": "Survey Researchers",
+   "titles": [
+    "Research Associate",
+    "Research Scientist",
+    "Survey Methodologist",
+    "Survey Researcher",
+    "Data Analyst",
+    "Market Survey Representative"
+   ],
+   "tools": [
+    "IBM SPSS Statistics",
+    "Excel",
+    "PowerPoint",
+    "Python",
+    "R",
+    "SAS"
+   ]
+  },
+  "194061": {
+   "occupation": "Social Science Research Assistants",
+   "titles": [
+    "Graduate Research Assistant",
+    "Research Assistant",
+    "Research Associate",
+    "Social Research Assistant",
+    "Clinical Research Assistant",
+    "Graduate Assistant"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Python",
+    "R",
+    "Adobe Illustrator",
+    "Adobe InDesign",
+    "C++",
+    "ESRI ArcGIS"
+   ]
+  },
+  "211012": {
+   "occupation": "Educational, Guidance, and Career Counselors and Advisors",
+   "titles": [
+    "Academic Advisor",
+    "Career Counselor",
+    "Guidance Counselor",
+    "School Counselor",
+    "Academic Counselor",
+    "Admissions Counselor"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Adobe Photoshop",
+    "Facebook",
+    "Google Docs",
+    "Microsoft Access",
+    "Microsoft Project",
+    "Microsoft SQL Server Reporting Services SSRS"
+   ]
+  },
+  "211091": {
+   "occupation": "Health Education Specialists",
+   "titles": [
+    "Clinical Instructor",
+    "Health Education Specialist",
+    "Health Educator",
+    "Public Health Educator",
+    "Certified Diabetes Educator",
+    "Community Health Consultant"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Adobe Photoshop",
+    "Facebook",
+    "MEDITECH",
+    "Microsoft Access",
+    "Visio"
+   ]
+  },
+  "232011": {
+   "occupation": "Paralegals and Legal Assistants",
+   "titles": [
+    "Legal Assistant",
+    "Legal Clerk",
+    "Paralegal",
+    "Paralegal Specialist",
+    "Immigration Paralegal",
+    "Law Associate"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Adobe Acrobat",
+    "Google Docs",
+    "QuickBooks",
+    "Microsoft Access",
+    "Microsoft Project"
+   ]
+  },
+  "251199": {
+   "occupation": "Postsecondary Teachers, All Other",
+   "titles": [],
+   "tools": []
+  },
+  "252021": {
+   "occupation": "Elementary School Teachers, Except Special Education",
+   "titles": [
+    "Classroom Teacher",
+    "Elementary School Teacher",
+    "Elementary Teacher",
+    "Teacher",
+    "Art Teacher",
+    "Elementary Classroom Teacher"
+   ],
+   "tools": [
+    "Google Docs",
+    "Excel",
+    "PowerPoint"
+   ]
+  },
+  "252031": {
+   "occupation": "Secondary School Teachers, Except Special and Career/Technical Education",
+   "titles": [
+    "English Teacher",
+    "Math Teacher (Mathematics Teacher)",
+    "Social Studies Teacher",
+    "Teacher",
+    "Art Teacher",
+    "Music Teacher"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint"
+   ]
+  },
+  "253041": {
+   "occupation": "Tutors",
+   "titles": [
+    "Academic Coach",
+    "Academic Guidance Specialist",
+    "Professional Tutor",
+    "Tutor",
+    "Accounting Tutor",
+    "Finance Tutor"
+   ],
+   "tools": [
+    "Facebook",
+    "Excel",
+    "PowerPoint"
+   ]
+  },
+  "259031": {
+   "occupation": "Instructional Coordinators",
+   "titles": [
+    "Curriculum and Instruction Director",
+    "Curriculum Coordinator",
+    "Instructional Designer",
+    "Instructional Technologist",
+    "Curriculum Director",
+    "Curriculum Specialist"
+   ],
+   "tools": [
+    "Excel",
+    "PowerPoint",
+    "Adobe Acrobat",
+    "Adobe After Effects",
+    "Adobe Creative Cloud",
+    "Adobe Illustrator",
+    "Adobe InDesign",
+    "Adobe Photoshop"
    ]
   },
   "272012": {

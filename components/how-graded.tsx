@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
-import { CHECKS, FIT_FLOOR, FIT_FULL, FIT_STEP, PILLARS, checkShare, type Mode } from "@/lib/pillars";
+import { CHECKS, CHECK_DOWN, CHECK_UP, FIT_FLOOR, FIT_FULL, FIT_STEP, PILLARS, checkShare, type Mode } from "@/lib/pillars";
 import { roundToTotal } from "@/lib/round100";
 import { inkOf } from "@/lib/ink";
 
@@ -56,10 +56,13 @@ export function HowGraded({ mode }: { mode: Mode }) {
   const [active, setActive] = useState<string | null>(null);
   const ref = useRef<HTMLDetailsElement>(null);
 
+  // LinkedIn: the pie is the pillars alone; the checks move that grade (listed under it).
+  const li = mode === "linkedin";
+  const pillarTotal = PILLARS[mode].reduce((s, p) => s + p.weight, 0);
   const parts: Item[] = [
-    ...PILLARS[mode].map((p) => ({ id: p.key, name: p.name, tip: p.def, share: p.weight, color: inkOf(p.key).color })),
+    ...PILLARS[mode].map((p) => ({ id: p.key, name: p.name, tip: p.def, share: li ? (p.weight * 100) / pillarTotal : p.weight, color: inkOf(p.key).color })),
     ...CHECKS[mode]
-      .filter((c) => !c.penalty)
+      .filter((c) => !c.penalty && !li)
       .map((c, i) => ({ id: c.label, name: c.label, tip: c.what, share: checkShare(mode, c), color: CHECK_INK[i % CHECK_INK.length] })),
   ];
   // Tenths that add up to exactly 100 (whole numbers would round small checks to 0).
@@ -167,6 +170,11 @@ export function HowGraded({ mode }: { mode: Mode }) {
             <div className="mt-1 flex items-baseline justify-between border-t border-white/70 px-1.5 pt-1.5 text-sm font-semibold">
               Total <span className="tabular-nums">{pct(100)}</span>
             </div>
+            {li && (
+              <p className="mt-2 px-1.5 text-xs text-muted-foreground">
+                Checks move it: up to +{CHECK_UP} when they pass, down to −{CHECK_DOWN} when they fail.
+              </p>
+            )}
             {penalties.length > 0 && (
               <ul className="mt-1 gap-x-4 text-sm sm:columns-2" onMouseLeave={() => setActive(null)}>
                 {penalties.map((c) =>

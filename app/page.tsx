@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import {
   FileUp, X, Compass, FileText, Landmark, Briefcase, Cpu, Rocket, ShoppingBag, HeartPulse, Factory, Building2,
-  Clapperboard, Scale, Loader2, Square, type LucideIcon,
+  Clapperboard, GraduationCap, Scale, Loader2, Square, Gauge, type LucideIcon,
 } from "lucide-react";
 import { TextShimmer } from "@/components/text-shimmer";
 
@@ -19,6 +19,7 @@ const INDUSTRY_MARK: Record<string, [LucideIcon, string]> = {
   industrial: [Factory, "#475467"],
   realestate: [Building2, "#067647"],
   media: [Clapperboard, "#b54708"],
+  education: [GraduationCap, "#0e7490"],
   public: [Scale, "#1d4ed8"],
 };
 import { GlassButton, GlassTabs } from "@/components/liquid-glass";
@@ -33,7 +34,7 @@ import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 import { withFit } from "@/lib/pillars";
-import { INDUSTRIES, LOCATIONS, targetText } from "@/lib/targets";
+import { INDUSTRIES, LOCATIONS, industryFor, targetText } from "@/lib/targets";
 import { nichesFor } from "@/lib/niches";
 import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
 
@@ -170,7 +171,7 @@ export default function Home() {
       if (!g || picked.current) return;
       setIndustry(g.industry);
       setJob(g.job);
-      setNiche("");
+      setNiche(g.niche ?? "");
       setLocation(g.location ?? "");
       setAutoGrade(true);
     } catch {
@@ -180,9 +181,10 @@ export default function Home() {
       setGuessing(false);
     }
   }
+  // An id from the list, or what he typed in the Other box. Typing in the box keeps his job.
   const pickIndustry = (id: string) => {
     picked.current = true;
-    if (industry !== id) {
+    if (industry !== id && (industryFor(id) || industryFor(industry))) {
       setJob("");
       setNiche("");
     }
@@ -420,7 +422,7 @@ export default function Home() {
       </PlainButton>
     );
   };
-  const industryJobs = INDUSTRIES.find((i) => i.id === industry)?.jobs ?? [];
+  const industryJobs = industryFor(industry)?.jobs ?? [];
   const jobNiches = nichesFor(industry, job);
 
   return (
@@ -444,6 +446,12 @@ export default function Home() {
               <br />
               Then fix it.
             </h1>
+            <p className="inline-flex max-w-md items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-sm leading-snug text-amber-900">
+              <Gauge className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
+              <span>
+                <span className="font-semibold">Strict by design.</span> Unless your profile is truly extraordinary, don&apos;t expect a top score.
+              </span>
+            </p>
           </div>
           <div className="flex flex-col gap-3">
             <HowGraded mode={mode} />
@@ -576,9 +584,17 @@ export default function Home() {
                   {INDUSTRIES.map((i) =>
                     pill(i.label, industry === i.id, () => pickIndustry(i.id), INDUSTRY_MARK[i.id])
                   )}
+                  <input
+                    aria-label="Other industry"
+                    value={industryFor(industry) ? "" : industry}
+                    onChange={(e) => pickIndustry(e.target.value)}
+                    placeholder="Other industry"
+                    maxLength={40}
+                    className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                  />
                 </div>
               </fieldset>
-              {industry && (
+              {industry.trim() && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">Target job</legend>
                   <div className="flex flex-wrap gap-2">
@@ -587,20 +603,28 @@ export default function Home() {
                       aria-label="Other job"
                       value={industryJobs.includes(job) ? "" : job}
                       onChange={(e) => pickJob(e.target.value)}
-                      placeholder="Other job"
+                      placeholder={industryJobs.length ? "Other job" : "Job"}
                       maxLength={80}
                       className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
                     />
                   </div>
                 </fieldset>
               )}
-              {jobNiches.length > 0 && (
+              {job.trim().length > 1 && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">
                     Niche <span className="font-normal text-muted-foreground">(optional)</span>
                   </legend>
                   <div className="flex flex-wrap gap-2">
                     {jobNiches.map((n) => pill(n, niche === n, () => pickNiche(niche === n ? "" : n)))}
+                    <input
+                      aria-label="Other niche"
+                      value={jobNiches.includes(niche) ? "" : niche}
+                      onChange={(e) => pickNiche(e.target.value)}
+                      placeholder="Other niche"
+                      maxLength={50}
+                      className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                    />
                   </div>
                 </fieldset>
               )}
@@ -698,6 +722,7 @@ export default function Home() {
         <div ref={resultsRef} className="scroll-mt-8 [&:not(:empty)]:pb-24 2xl:-mx-32">
           {grade && (
             <div className="mt-10">
+              <p className="mb-3 text-center text-xs text-muted-foreground">Based on your pick: {gradedTarget}.</p>
               <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} profileText={file?.pdfBase64 ? undefined : profileText} />
             </div>
           )}

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowLeft, BarChart3, BookOpen, Cake, Cog, Compass, Crown, Flame, FlaskConical, Globe, GraduationCap, Hammer,
   HandHeart, Heart, Laptop, LifeBuoy, MapPin, Megaphone, MessageSquare, Microscope, Network, Palette, Rocket, Rows3, Scale,
-  Shield, SlidersHorizontal, Target, TrendingUp, Trophy, Truck, User, Users, X, Zap, type LucideIcon,
+  Info, Shield, SlidersHorizontal, Target, TrendingUp, Trophy, Truck, User, Users, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass";
 import { PlainButton } from "@/components/plain-button";
@@ -123,6 +123,7 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
   const [a, setA] = useState<FitAnswers>({});
   const [result, setResult] = useState<FitResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [tip, setTip] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Answers survive going back to grading, for this tab only.
@@ -135,6 +136,12 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
         void _salary;
         if (rest.age && !AGES.includes(rest.age)) delete rest.age;
         if (rest.education && !EDUCATION.includes(rest.education)) delete rest.education;
+        // Sliders were 1-5 before; now 0-100.
+        if (rest.style && sessionStorage.getItem(`${KEY}-scale`) !== "100") {
+          rest.style = Object.fromEntries(Object.entries(rest.style).map(([k, v]) => [k, Math.round(((v ?? 3) - 1) * 25)]));
+          sessionStorage.setItem(KEY, JSON.stringify(rest));
+        }
+        sessionStorage.setItem(`${KEY}-scale`, "100");
         setA(rest);
       }
       const r = sessionStorage.getItem(`${KEY}-result`);
@@ -233,31 +240,42 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
         </div>
 
         <div className="space-y-6">
-          <Title icon={SlidersHorizontal} color={C.violet}>How you work</Title>
+          <Title icon={SlidersHorizontal} color={C.violet}>How you like to work</Title>
           <div className="space-y-5">
             {SLIDERS.map((s) => {
               const v = a.style?.[s.key];
               const [[LIcon, lLabel, lColor], [RIcon, rLabel, rColor]] = SLIDER_UI[s.key];
               return (
-                <div key={s.key} className="space-y-1.5">
-                  <div className="flex justify-between gap-3 text-sm">
-                    <span className={`inline-flex items-center gap-1.5 ${v && v < 3 ? "font-medium" : "text-muted-foreground"}`}>
+                <div key={s.key} className="space-y-2">
+                  <div className="relative flex items-center justify-between gap-3 text-sm">
+                    <span className={`inline-flex items-center gap-1.5 ${v !== undefined && v < 45 ? "font-medium" : "text-muted-foreground"}`}>
                       <LIcon className="size-4" style={{ color: lColor }} aria-hidden /> {lLabel}
                     </span>
-                    <span className={`inline-flex items-center gap-1.5 ${v && v > 3 ? "font-medium" : "text-muted-foreground"}`}>
+                    <span className="group absolute left-[calc(50%-16px)] top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2">
+                      <button type="button" aria-label={`What ${lLabel} and ${rLabel} mean`} aria-expanded={tip === s.key} onClick={() => setTip(tip === s.key ? null : s.key)} onBlur={() => setTip(null)} className="inline-flex size-6 cursor-help items-center justify-center rounded-full text-muted-foreground/70 hover:text-[#2e6be6] focus-visible:text-[#2e6be6] focus-visible:outline-none">
+                        <Info className="size-3.5" aria-hidden />
+                      </button>
+                      <span role="tooltip" className={`pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 w-64 max-w-[80vw] -translate-x-1/2 ${tip === s.key ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"} rounded-md bg-foreground px-2.5 py-1.5 text-left text-xs leading-snug text-background shadow-md transition duration-150 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100`}>
+                        <span className="block"><b className="font-semibold">{lLabel}:</b> {s.help[0]}</span>
+                        <span className="mt-1 block"><b className="font-semibold">{rLabel}:</b> {s.help[1]}</span>
+                      </span>
+                    </span>
+                    <span className={`inline-flex items-center gap-1.5 ${v !== undefined && v > 55 ? "font-medium" : "text-muted-foreground"}`}>
                       {rLabel} <RIcon className="size-4" style={{ color: rColor }} aria-hidden />
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <input
                       type="range"
-                      min={1}
-                      max={5}
+                      min={0}
+                      max={100}
                       step={1}
-                      value={v ?? 3}
+                      value={v ?? 50}
                       aria-label={`${s.left} or ${s.right}`}
+                      data-unset={v === undefined || undefined}
                       onChange={(e) => set({ style: { ...a.style, [s.key]: Number(e.target.value) } })}
-                      className={`w-full accent-foreground ${v ? "" : "opacity-40"}`}
+                      className="fit-range w-full"
+                      style={{ "--p": `${v ?? 50}%` } as React.CSSProperties}
                     />
                     <button
                       type="button"
@@ -267,7 +285,7 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
                         delete rest[s.key];
                         set({ style: rest });
                       }}
-                      className={`inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground ${v ? "" : "invisible"}`}
+                      className={`inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground ${v !== undefined ? "" : "invisible"}`}
                     >
                       <X className="size-3.5" aria-hidden />
                     </button>
