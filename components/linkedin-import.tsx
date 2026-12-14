@@ -16,7 +16,8 @@ const LinkedInLogo = () => (
 
 // Versioned: a new bookmarklet clears the ✓ until the new one is dragged.
 const DRAGGED = `st-bookmark-dragged-v${BOOKMARKLET_VERSION}`;
-const LINK = "st-linkedin-link";
+// Old builds kept the pasted link here; it is cleared so the box always starts empty.
+const OLD_LINK = "st-linkedin-link";
 
 // "linkedin.com/in/jane-doe-12?x" or a bare slug → https://www.linkedin.com/in/jane-doe-12/
 export function profileUrl(raw: string) {
@@ -58,7 +59,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
 
   useEffect(() => {
     setDragged(localStorage.getItem(DRAGGED) === "1");
-    setLink(localStorage.getItem(LINK) ?? "");
+    localStorage.removeItem(OLD_LINK);
   }, []);
 
   // Open is a real link (target=_blank), not window.open: browsers never block a link click as a popup.
@@ -133,9 +134,8 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
               onClick={(e) => {
                 if (!url) {
                   e.preventDefault();
-                  return setBad(true);
+                  setBad(true);
                 }
-                localStorage.setItem(LINK, link.trim());
               }}
             >
               Open
