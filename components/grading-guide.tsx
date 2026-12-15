@@ -271,7 +271,7 @@ grade = min(cap, raw) × fit factor`}
               <ul className="list-disc space-y-1.5 pl-5">
                 <li>
                   Short track record: under {TENURE_YEARS} years in the target&apos;s function, {tenure.join(" and ")} top out at {TENURE_CAP},
-                  and so does the grade before fit. The AI counts only roles doing this job; internships and student roles count a quarter.
+                  and so does the grade before fit. The AI counts only roles doing this job; internships and student roles count for their actual months.
                 </li>
                 <li>
                   Empty roles: if the current role has no description, or more than half the roles have none, {emptyPillar} tops out at{" "}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { FileUp, X, Compass, Loader2, Square, Gauge } from "lucide-react";
+import { FileUp, X, Compass, Loader2, Square } from "lucide-react";
 import { TextShimmer } from "@/components/text-shimmer";
 import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import { PlainButton } from "@/components/plain-button";
@@ -429,17 +429,6 @@ export default function Home() {
               <br />
               Then fix it.
             </h1>
-            <p className="inline-flex max-w-md items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-sm leading-snug text-amber-900">
-              <Gauge className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
-              <span className="space-y-1">
-                <span className="block">
-                  <span className="font-semibold">Strict by design.</span> Wording can be fixed today. Real experience can&apos;t: you build it over time.
-                </span>
-                <span className="block">No work experience: usually 30&ndash;55.</span>
-                <span className="block">Under 2 years full-time in the target job: max 87. Internships count a quarter.</span>
-                <span className="block">92+: senior scope at a top employer, or a standout win.</span>
-              </span>
-            </p>
           </div>
           <div className="flex flex-col gap-3">
             <HowGraded mode={mode} />

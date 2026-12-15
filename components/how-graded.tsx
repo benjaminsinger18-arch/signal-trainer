@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
-import { CHECKS, PILLARS, checkShare, checksWeight, type Mode } from "@/lib/pillars";
+import { CHECKS, PILLARS, TENURE_CAP, TENURE_YEARS, checkShare, checksWeight, type Mode } from "@/lib/pillars";
 import { roundToTotal } from "@/lib/round100";
 import { GradingGuide } from "@/components/grading-guide";
 
@@ -59,6 +59,15 @@ function Tip({ text, right }: { text: string; right: boolean }) {
     </span>
   );
 }
+
+// Realistic ceilings by level: the tenure cap is a hard rule (lib/pillars.ts); the rest are the
+// grader's score bands (lib/prompts.ts).
+const CAPS = [
+  ["No work experience", "55"],
+  [`Under ${TENURE_YEARS} years in the target job`, String(TENURE_CAP)],
+  ["Experienced, below senior", "91"],
+  ["Senior scope or a standout win", "100"],
+] as const;
 
 export function HowGraded({ mode }: { mode: Mode }) {
   const [active, setActive] = useState<string | null>(null);
@@ -192,6 +201,15 @@ export function HowGraded({ mode }: { mode: Mode }) {
               {penalties.map((c, i) =>
                 row(checkRows.length + i, c.id, c.name, c.tip, <span className="size-2.5 shrink-0 rounded-full" style={{ background: "var(--pen)" }} aria-hidden />, `−${pct(c.share)}`, true)
               )}
+            </ul>
+            <div className="mt-4 px-1.5 text-sm font-semibold">Realistic max</div>
+            <ul className="mt-1 text-sm">
+              {CAPS.map(([level, max]) => (
+                <li key={level} className="flex items-baseline justify-between gap-4 px-1.5 py-1">
+                  <span>{level}</span>
+                  <span className="shrink-0">{max}</span>
+                </li>
+              ))}
             </ul>
             <div className="mt-4 flex justify-end px-1.5">
               <GradingGuide mode={mode} />

@@ -204,7 +204,7 @@ export const fitSchema = z.object({
       .number()
       .min(0)
       .max(60)
-      .describe("Years he has worked in the target's function itself: full-time roles doing this job. Internships, fellowships and student roles count a quarter. Other functions count 0, however related."),
+      .describe("Years he has worked in the target's function itself: full-time roles doing this job. Internships, fellowships and student roles count for their actual months (a 3-month internship is 0.25). Other functions count 0, however related."),
   }),
 });
 export type Fit = z.infer<typeof fitSchema>["fit"];
