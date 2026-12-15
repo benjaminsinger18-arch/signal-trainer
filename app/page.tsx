@@ -469,7 +469,7 @@ export default function Home() {
             <p className="inline-flex max-w-md items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-sm leading-snug text-amber-900">
               <Gauge className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
               <span>
-                <span className="font-semibold">Strict by design.</span> Unless your profile is truly extraordinary, don&apos;t expect a top score.
+                <span className="font-semibold">Strict by design.</span> Unless your profile is truly extraordinary, don&apos;t expect a top score. Wording can be fixed today. Real experience can&apos;t: you build it over time.
               </span>
             </p>
           </div>
