@@ -17,7 +17,8 @@
    "raters": [
     82,
     83
-   ]
+   ],
+   "groq": 81
   },
   {
    "id": "r02",
@@ -35,7 +36,8 @@
    "raters": [
     44,
     48
-   ]
+   ],
+   "groq": 34
   },
   {
    "id": "r03",
@@ -53,7 +55,8 @@
    "raters": [
     72,
     72
-   ]
+   ],
+   "groq": 66
   },
   {
    "id": "r04",
@@ -72,7 +75,8 @@
     73,
     81
    ],
-   "bandNote": "Generated profile's last role ended Feb 2022 (~5 yrs stale, not 2): rubric rule 2 puts it in the weak band."
+   "bandNote": "Generated profile's last role ended Feb 2022 (~5 yrs stale, not 2): rubric rule 2 puts it in the weak band.",
+   "groq": 60
   },
   {
    "id": "r05",
@@ -90,7 +94,8 @@
    "raters": [
     83,
     83
-   ]
+   ],
+   "groq": 82
   },
   {
    "id": "r06",
@@ -109,7 +114,8 @@
     82,
     83
    ],
-   "bandNote": "1y10m assistant duties, no numbers: thin per anchors; first band 74-86 was too generous."
+   "bandNote": "1y10m assistant duties, no numbers: thin per anchors; first band 74-86 was too generous.",
+   "groq": 80
   },
   {
    "id": "r07",
@@ -127,7 +133,8 @@
    "raters": [
     90,
     90
-   ]
+   ],
+   "groq": 90
   },
   {
    "id": "r08",
@@ -145,7 +152,8 @@
    "raters": [
     55,
     58
-   ]
+   ],
+   "groq": 40
   },
   {
    "id": "r09",
@@ -163,7 +171,8 @@
    "raters": [
     81,
     82
-   ]
+   ],
+   "groq": 70
   },
   {
    "id": "r10",
@@ -181,7 +190,9 @@
    "raters": [
     70,
     80
-   ]
+   ],
+   "groq": 70
   }
- ]
+ ],
+ "groqModel": "openai/gpt-oss-120b"
 }
