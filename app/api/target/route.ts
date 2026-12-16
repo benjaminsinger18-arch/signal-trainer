@@ -73,6 +73,10 @@ const own = (s: string, max: number) => {
 // Looks at the top of the profile (headline, current role), where his own title is.
 const PEOPLE_ROLE = /\b(recruit(er|ers|ing)|sourcer|talent (acquisition|sourc\w*|partner|scout)|human resources|hr (generalist|business partner|manager|coordinator|specialist)|hrbp|people (ops|operations|partner|team)|head of people)\b/i;
 const SALES_JOB = /\b(gtm|sales|business development|partnerships)\b/i;
+// A headline or title line that leads with a sales function ("GTM & Operations at X"): that is his
+// job, even when side projects or posts about AI pull the model toward Product or Ops.
+const LEADS_SALES = /^(gtm|go[- ]to[- ]market|sales|business development|partnerships|account executive|sdr|bdr)\b/i;
+const SALES_PICK = /^(gtm\b|sales$|business development$|partnerships\b)/i;
 
 export async function POST(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -124,8 +128,15 @@ export async function POST(req: Request) {
       const top = text.slice(0, 1500);
       const people = PEOPLE_ROLE.test(top) && (SALES_JOB.test(job) || !jobs.includes(job));
       if (people) job = HR_JOB;
+      const lead = text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 6);
+      const salesJob = jobs.find((j) => SALES_PICK.test(j));
+      let swapped = false;
+      if (!people && salesJob && !SALES_JOB.test(job) && lead.some((l) => LEADS_SALES.test(l))) {
+        job = salesJob;
+        swapped = true;
+      }
       const niches = nichesFor(ind?.id, job);
-      let niche = niches.find((n) => norm(n) === norm(g.niche)) ?? (people ? "" : own(g.niche, 50));
+      let niche = niches.find((n) => norm(n) === norm(g.niche)) ?? (people || swapped ? "" : own(g.niche, 50));
       if (people && !niche) niche = /\btechnical|engineer/i.test(top) ? "Technical Recruiting" : /\bsourc/i.test(top) ? "Sourcing" : /\brecruit/i.test(top) ? "Full-Cycle Corporate Recruiting" : "";
       if (niche && !niches.includes(niche) && niches.length && ind && niche.length > 30) niche = "";
       const loc = g.location.trim();
