@@ -52,8 +52,11 @@ async function loadImage(url: string | undefined) {
   }
 }
 
-// Wait this long for the first fast model before also asking the second one.
+// Wait this long for the first fast model before also asking the second one. Short answers
+// (fit, benchmark, skill proof, photo) come back in ~3-5s, so a slow one is stuck: ask again sooner.
 const HEDGE_MS = 15_000;
+const HEDGE_SHORT_MS = 7_000;
+const SHORT = new Set(["fit", "benchmark", "proof", "visuals"]);
 
 // Gemini says it's overloaded or we're over the rate limit: worth waiting and retrying.
 function isBusy(e: unknown) {
@@ -396,7 +399,9 @@ export async function POST(req: Request) {
     // the writing passes vary.
     temperature: STEADY.has(part) ? 0 : 0.8,
     ...(STEADY.has(part) ? { seed: 7 } : {}),
-    thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+    // Writing passes skip most thinking: on 3.1 Flash-Lite it was ~1,700 thought tokens (~8s)
+    // for no better rewrites. Scored passes keep a little.
+    thinkingConfig: { thinkingLevel: STEADY.has(part) ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL },
   });
 
   // Filled once the plan pass names the keywords (see withSkillProof).
@@ -463,7 +468,7 @@ export async function POST(req: Request) {
       };
       launch();
       // Read only inside the callbacks above, which run after this line.
-      const hedge = setTimeout(() => !done && launch(), HEDGE_MS);
+      const hedge = setTimeout(() => !done && launch(), SHORT.has(part) ? HEDGE_SHORT_MS : HEDGE_MS);
     });
   }
 
