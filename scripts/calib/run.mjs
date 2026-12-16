@@ -28,7 +28,7 @@ const cases = [
 const set = process.env.CASES;
 const extra = set ? JSON.parse(readFileSync(`${dir}${set}.json`, "utf8")).cases.map((c) => [c.id, c.industry, c.job, c.band[0], c.band[1], c.phrase]) : null;
 const pick = (extra ?? cases).filter((c) => !only || c[0].includes(only));
-const pdir = set ? "profiles4" : "profiles";
+const pdir = set ? (JSON.parse(readFileSync(`${dir}${set}.json`, "utf8")).profiles ?? "profiles4") : "profiles";
 const K = ["findability", "hook", "proof", "credibility", "story"];
 const out = [];
 for (const [file, industry, job, lo, hi, phrase] of pick) {
