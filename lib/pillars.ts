@@ -220,7 +220,7 @@ export function letter(score: number) {
 // application. Full credit at FIT_FULL+, FIT_STEP% off per point below, never under FIT_FLOOR.
 export const FIT_FULL = 80;
 export const FIT_STEP = 0.3;
-export const FIT_FLOOR = 0.85;
+export const FIT_FLOOR = 0.8;
 export function fitFactor(fit: number) {
   return Math.max(FIT_FLOOR, Math.min(1, 1 - ((FIT_FULL - fit) * FIT_STEP) / 100));
 }
