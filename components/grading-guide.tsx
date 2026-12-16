@@ -304,7 +304,7 @@ grade = min(cap, raw) × fit factor`}
             <Section title="5. Fit">
               <p>
                 A separate AI pass scores fit to the target from 0 to 100, seeing only the target and the profile. Fit {FIT_FULL} or more keeps
-                the full grade. Each point below {FIT_FULL} takes off {fmt(FIT_STEP)}%. The factor never goes under {fmt(FIT_FLOOR, 2)}, reached at
+                the full grade. Each point below {FIT_FULL} takes off {fmt(FIT_STEP, 4)}%. The factor never goes under {fmt(FIT_FLOOR, 2)}, reached at
                 fit {fmt(floorAt, 0)}.
               </p>
               <pre className="whitespace-pre-wrap break-words rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed">
