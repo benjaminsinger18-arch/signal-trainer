@@ -1,0 +1,187 @@
+{
+ "seed": 993646,
+ "profiles": "profiles_batch2",
+ "cases": [
+  {
+   "id": "b01",
+   "industry": "consumer",
+   "phrase": "a consumer or retail company",
+   "job": "Brand & Marketing",
+   "stage": "12+ years, director or VP level",
+   "quality": "polished and quantified, strong employers",
+   "fit": "mostly unrelated to the target job",
+   "sparse": true,
+   "band": [
+    82,
+    94
+   ],
+   "groq": [
+    84,
+    90
+   ]
+  },
+  {
+   "id": "b02",
+   "industry": "startups",
+   "phrase": "a venture-backed startup",
+   "job": "Operations & Strategy",
+   "stage": "7-10 years in, senior",
+   "quality": "buzzword-heavy and inflated, little proof",
+   "fit": "mostly unrelated to the target job",
+   "sparse": false,
+   "band": [
+    84,
+    94
+   ],
+   "groq": [
+    92,
+    90
+   ]
+  },
+  {
+   "id": "b03",
+   "industry": "realestate",
+   "phrase": "a real estate firm",
+   "job": "Asset & Property Management",
+   "stage": "7-10 years in, senior",
+   "quality": "decent content but weak writing: vague bullets, few numbers",
+   "fit": "clearly aimed at the target job",
+   "sparse": false,
+   "band": [
+    72,
+    86
+   ],
+   "groq": [
+    81,
+    82
+   ]
+  },
+  {
+   "id": "b04",
+   "industry": "consulting",
+   "phrase": "a consulting or professional services firm",
+   "job": "Cybersecurity",
+   "stage": "7-10 years in, senior",
+   "quality": "decent content but weak writing: vague bullets, few numbers",
+   "fit": "clearly aimed at the target job",
+   "sparse": false,
+   "band": [
+    72,
+    86
+   ],
+   "groq": [
+    82,
+    81
+   ]
+  },
+  {
+   "id": "b05",
+   "industry": "healthcare",
+   "phrase": "a healthcare or life sciences company",
+   "job": "Clinical Operations",
+   "stage": "12+ years, director or VP level",
+   "quality": "average and honest, mid-tier employers, a few numbers",
+   "fit": "clearly aimed at the target job",
+   "sparse": true,
+   "band": [
+    82,
+    94
+   ],
+   "groq": [
+    90,
+    92
+   ]
+  },
+  {
+   "id": "b06",
+   "industry": "industrial",
+   "phrase": "an industrial or energy company",
+   "job": "Supply Chain & Operations",
+   "stage": "college junior with 1-2 internships",
+   "quality": "strong real experience but undersold: modest headline, no numbers",
+   "fit": "clearly aimed at the target job",
+   "sparse": true,
+   "band": [
+    50,
+    66
+   ],
+   "groq": [
+    58,
+    66
+   ]
+  },
+  {
+   "id": "b07",
+   "industry": "media",
+   "phrase": "a media or entertainment company",
+   "job": "Brand & Marketing",
+   "stage": "college junior with 1-2 internships",
+   "quality": "decent content but weak writing: vague bullets, few numbers",
+   "fit": "adjacent to the target job (related function)",
+   "sparse": false,
+   "band": [
+    45,
+    62
+   ],
+   "groq": [
+    48,
+    70
+   ]
+  },
+  {
+   "id": "b08",
+   "industry": "media",
+   "phrase": "a media or entertainment company",
+   "job": "Brand & Marketing",
+   "stage": "college junior with 1-2 internships",
+   "quality": "elite: top employers, senior scope or a standout public win",
+   "fit": "adjacent to the target job (related function)",
+   "sparse": true,
+   "band": [
+    60,
+    76
+   ],
+   "groq": [
+    72,
+    70
+   ]
+  },
+  {
+   "id": "b09",
+   "industry": "consulting",
+   "phrase": "a consulting or professional services firm",
+   "job": "Cybersecurity",
+   "stage": "career changer moving into this field from an unrelated one",
+   "quality": "strong real experience but undersold: modest headline, no numbers",
+   "fit": "adjacent to the target job (related function)",
+   "sparse": false,
+   "band": [
+    45,
+    62
+   ],
+   "groq": [
+    45,
+    55
+   ]
+  },
+  {
+   "id": "b10",
+   "industry": "healthcare",
+   "phrase": "a healthcare or life sciences company",
+   "job": "Research & Development",
+   "stage": "career changer moving into this field from an unrelated one",
+   "quality": "sparse: short or empty About, one-line descriptions, little detail",
+   "fit": "adjacent to the target job (related function)",
+   "sparse": false,
+   "band": [
+    58,
+    74
+   ],
+   "groq": [
+    70,
+    62
+   ]
+  }
+ ],
+ "notes": "Drafted by Groq gpt-oss-120b (b07, b09 by Ollama qwen3:14b after Groq TPM limit). Bands: my read of the actual profile + 2 Groq blind passes (rate2 prompt). Some drafts ignored the brief (b01/b02 on-target, b08 not elite): bands follow the profile, not the brief."
+}

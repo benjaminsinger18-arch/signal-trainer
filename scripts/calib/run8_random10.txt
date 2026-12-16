@@ -1,0 +1,29 @@
+r01 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   r01                 80 want 76-87  raw 80.18 fit 78 loc undefined checks 87  P {"findability":81,"hook":75,"proof":72,"credibility":87,"story":76} AI {} bad Recommendations,Connections
+r02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+MISS r02                 34 want 35-52  raw 42.82 fit 10 loc undefined checks 39  P {"findability":41,"hook":40,"proof":40,"credibility":75,"story":45} AI {} bad About,Buzzwords,Featured,Recommendations,Recent posts
+r03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r05 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r05 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r05 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r05 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r06 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r06 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r06 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r06 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r07 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r07 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r07 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r07 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r08 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r08 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r08 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r08 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
