@@ -1,0 +1,187 @@
+{
+ "seed": 519939,
+ "cases": [
+  {
+   "id": "r01",
+   "industry": "realestate",
+   "phrase": "a real estate firm",
+   "job": "Brokerage & Leasing",
+   "stage": "2-3 years in",
+   "quality": "average and honest, mid-tier employers, a few numbers",
+   "fit": "adjacent to the target job (related function)",
+   "sparse": false,
+   "band": [
+    76,
+    87
+   ],
+   "raters": [
+    82,
+    83
+   ]
+  },
+  {
+   "id": "r02",
+   "industry": "realestate",
+   "phrase": "a real estate firm",
+   "job": "HR",
+   "stage": "12+ years, director or VP level",
+   "quality": "buzzword-heavy and inflated, little proof",
+   "fit": "mostly unrelated to the target job",
+   "sparse": true,
+   "band": [
+    35,
+    52
+   ],
+   "raters": [
+    44,
+    48
+   ]
+  },
+  {
+   "id": "r03",
+   "industry": "media",
+   "phrase": "a media or entertainment company",
+   "job": "Data & Analytics",
+   "stage": "new grad, 0-1 years",
+   "quality": "sparse: short or empty About, one-line descriptions, little detail",
+   "fit": "clearly aimed at the target job",
+   "sparse": true,
+   "band": [
+    62,
+    75
+   ],
+   "raters": [
+    72,
+    72
+   ]
+  },
+  {
+   "id": "r04",
+   "industry": "healthcare",
+   "phrase": "a healthcare or life sciences company",
+   "job": "Public Health",
+   "stage": "returning after a 2-year career gap",
+   "quality": "buzzword-heavy and inflated, little proof",
+   "fit": "adjacent to the target job (related function)",
+   "sparse": true,
+   "band": [
+    40,
+    58
+   ],
+   "raters": [
+    73,
+    81
+   ],
+   "bandNote": "Generated profile's last role ended Feb 2022 (~5 yrs stale, not 2): rubric rule 2 puts it in the weak band."
+  },
+  {
+   "id": "r05",
+   "industry": "consumer",
+   "phrase": "a consumer or retail company",
+   "job": "E-commerce",
+   "stage": "12+ years, director or VP level",
+   "quality": "sparse: short or empty About, one-line descriptions, little detail",
+   "fit": "clearly aimed at the target job",
+   "sparse": false,
+   "band": [
+    76,
+    88
+   ],
+   "raters": [
+    83,
+    83
+   ]
+  },
+  {
+   "id": "r06",
+   "industry": "media",
+   "phrase": "a media or entertainment company",
+   "job": "Communications & PR",
+   "stage": "career changer moving into this field from an unrelated one",
+   "quality": "strong real experience but undersold: modest headline, no numbers",
+   "fit": "clearly aimed at the target job",
+   "sparse": false,
+   "band": [
+    62,
+    78
+   ],
+   "raters": [
+    82,
+    83
+   ],
+   "bandNote": "1y10m assistant duties, no numbers: thin per anchors; first band 74-86 was too generous."
+  },
+  {
+   "id": "r07",
+   "industry": "education",
+   "phrase": "a school, university or education organization",
+   "job": "Student Affairs & Advising",
+   "stage": "4-6 years in, mid-level",
+   "quality": "polished and quantified, strong employers",
+   "fit": "clearly aimed at the target job",
+   "sparse": false,
+   "band": [
+    84,
+    94
+   ],
+   "raters": [
+    90,
+    90
+   ]
+  },
+  {
+   "id": "r08",
+   "industry": "consumer",
+   "phrase": "a consumer or retail company",
+   "job": "HR",
+   "stage": "12+ years, director or VP level",
+   "quality": "average and honest, mid-tier employers, a few numbers",
+   "fit": "mostly unrelated to the target job",
+   "sparse": true,
+   "band": [
+    45,
+    62
+   ],
+   "raters": [
+    55,
+    58
+   ]
+  },
+  {
+   "id": "r09",
+   "industry": "realestate",
+   "phrase": "a real estate firm",
+   "job": "Acquisitions & Investments",
+   "stage": "7-10 years in, senior",
+   "quality": "sparse: short or empty About, one-line descriptions, little detail",
+   "fit": "clearly aimed at the target job",
+   "sparse": true,
+   "band": [
+    74,
+    86
+   ],
+   "raters": [
+    81,
+    82
+   ]
+  },
+  {
+   "id": "r10",
+   "industry": "bigtech",
+   "phrase": "a large tech company",
+   "job": "Marketing",
+   "stage": "new grad, 0-1 years",
+   "quality": "strong real experience but undersold: modest headline, no numbers",
+   "fit": "clearly aimed at the target job",
+   "sparse": false,
+   "band": [
+    62,
+    75
+   ],
+   "raters": [
+    70,
+    80
+   ]
+  }
+ ]
+}

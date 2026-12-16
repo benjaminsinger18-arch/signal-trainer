@@ -23,12 +23,17 @@ const cases = [
   ["thin_recent_grad", "finance", "Investment Banking", 25, 40],
   ["lazy_outdated", "startups", "GTM (Sales, Partnerships, Success)", 25, 42],
   ["star_recruiter", "bigtech", "HR", 90, 100],
-].filter((c) => !only || c[0].includes(only));
+];
+// CASES=random10 grades the random set in random10.json (profiles in profiles4/) instead.
+const set = process.env.CASES;
+const extra = set ? JSON.parse(readFileSync(`${dir}${set}.json`, "utf8")).cases.map((c) => [c.id, c.industry, c.job, c.band[0], c.band[1], c.phrase]) : null;
+const pick = (extra ?? cases).filter((c) => !only || c[0].includes(only));
+const pdir = set ? "profiles4" : "profiles";
 const K = ["findability", "hook", "proof", "credibility", "story"];
 const out = [];
-for (const [file, industry, job, lo, hi] of cases) {
-  const text = readFileSync(`${dir}profiles/${file}.txt.md`, "utf8");
-  const body = { mode: "linkedin", focus: "full", target: `${job} at ${P[industry]}`, industry, job, text };
+for (const [file, industry, job, lo, hi, phrase] of pick) {
+  const text = readFileSync(`${dir}${pdir}/${file}.txt.md`, "utf8");
+  const body = { mode: "linkedin", focus: "full", target: `${job} at ${phrase ?? P[industry]}`, industry, job, text };
   let g;
   for (let a = 0; a < 4; a++) {
     const r = await fetch(base + "/api/grade", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -53,6 +58,6 @@ for (const [file, industry, job, lo, hi] of cases) {
   out.push(row);
   console.log(`${ok ? "OK  " : "MISS"} ${file.padEnd(18)} ${String(s).padStart(3)} want ${row.want}  raw ${row.raw} fit ${row.fit} loc ${row.loc} checks ${row.checks}  P ${JSON.stringify(row.pillars)} AI ${JSON.stringify(row.ai)} bad ${row.bad.join(",")}`);
 }
-writeFileSync(`${dir}last.json`, JSON.stringify(out, null, 1));
+writeFileSync(`${dir}${set ? set + "-" : ""}last.json`, JSON.stringify(out, null, 1));
 const miss = out.filter((r) => !r.ok).length;
 console.log(`${out.length - miss}/${out.length} in band`);
