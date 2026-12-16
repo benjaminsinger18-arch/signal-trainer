@@ -124,7 +124,7 @@ export function targetBlock(target: string, industryId?: string, job?: string, n
 }
 
 // What the page shows as the target: "Backend Engineering at a venture-backed startup".
-// Location is left out: it's sent on its own (lib/location.ts, lib/markets.ts).
+// Location is left out: it's sent on its own (lib/markets.ts).
 export function targetText(industryId: string, job: string, niche?: string) {
   const ind = industryFor(industryId);
   const typed = !ind && industryId.trim().length > 1 ? industryId.trim() : "";

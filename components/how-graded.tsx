@@ -56,7 +56,7 @@ function Tip({ text, right }: { text: string; right: boolean }) {
 // grader's score bands (lib/prompts.ts).
 const CAPS = [
   ["No work experience", "55"],
-  [`Under ${TENURE_YEARS} years in the target job`, String(TENURE_CAP)],
+  [`Under ${TENURE_YEARS} years in the target job, not elite`, String(TENURE_CAP)],
   ["Experienced, below senior", "91"],
   ["Senior scope or a standout win", "100"],
 ] as const;
