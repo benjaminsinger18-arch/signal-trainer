@@ -1,0 +1,13 @@
+OK   r01                 80 want 76-87  raw 80.84 fit 78 loc undefined checks 87  P {"findability":84,"hook":75,"proof":72,"credibility":87,"story":76} AI {} bad Recommendations,Connections
+OK   r02                 37 want 35-52  raw 43.26 fit 10 loc undefined checks 39  P {"findability":43,"hook":40,"proof":40,"credibility":75,"story":45} AI {} bad About,Buzzwords,Featured,Recommendations,Recent posts
+OK   r03                 63 want 62-75  raw 63.28 fit 90 loc undefined checks 37  P {"findability":75,"hook":55,"proof":60,"credibility":82,"story":70} AI {} bad About,Numbers,Featured,Connections,Recent posts
+r04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   r04                 43 want 40-58  raw 42.79 fit 85 loc undefined checks 29  P {"findability":49,"hook":40,"proof":45,"credibility":60,"story":45} AI {} bad Headline,About,Numbers,Featured,Recommendations,Connections,Recent posts
+OK   r05                 79 want 76-88  raw 78.57 fit 100 loc undefined checks 69  P {"findability":91,"hook":75,"proof":65,"credibility":80,"story":85} AI {} bad About length,Numbers,Recommendations
+r06 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   r06                 66 want 62-78  raw 65.79 fit 90 loc undefined checks 40  P {"findability":76,"hook":65,"proof":60,"credibility":78,"story":70} AI {} bad About length,Numbers,Featured,Recommendations,Connections,Recent posts
+OK   r07                 89 want 84-94  raw 88.89 fit 95 loc undefined checks 71  P {"findability":88,"hook":82,"proof":92,"credibility":85,"story":90} AI {} bad Headline,Recommendations,Connections
+OK   r08                 61 want 45-62  raw 72.03 fit 0 loc undefined checks 54  P {"findability":66,"hook":65,"proof":80,"credibility":85,"story":70} AI {} bad About,Featured,Recommendations,Connections,Recent posts
+OK   r09                 77 want 74-86  raw 76.72 fit 100 loc undefined checks 54  P {"findability":87,"hook":72,"proof":68,"credibility":90,"story":80} AI {} bad About length,Numbers,Featured,Recommendations,Recent posts
+OK   r10                 68 want 62-75  raw 67.61 fit 85 loc undefined checks 62  P {"findability":78,"hook":65,"proof":58,"credibility":72,"story":70} AI {} bad About length,Numbers,Connections
+10/10 in band
