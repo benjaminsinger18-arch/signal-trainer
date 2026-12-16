@@ -19,11 +19,12 @@ import {
   TENURE_CAP,
   TENURE_PILLARS,
   TENURE_YEARS,
+  TENURE_ELITE,
   checkShare,
   checksWeight,
   fitFactor,
   type CheckDef,
-  type Mode, MEASURED_SHARE, MEASURED_FULL_AT, MEASURED_NONE_AT, NO_BULLETS_CHECK_CAP, KEEP_FROM, KEEP_FLOOR, LOCATION_FACTOR } from "@/lib/pillars";
+  type Mode, MEASURED_SHARE, MEASURED_FULL_AT, MEASURED_NONE_AT, NO_BULLETS_CHECK_CAP, KEEP_FROM, KEEP_FLOOR } from "@/lib/pillars";
 
 // Every number below comes from lib/pillars.ts, so the guide
 // stays true when the scoring changes. Only the prose is written here.
@@ -187,7 +188,6 @@ grade = min(cap, raw) × fit factor`}
                 <li>Pillar caps apply (section 4).</li>
                 <li>Pillars and checks combine into one score, capped at 100.</li>
                 <li>The fit factor scales it (section 5).</li>
-                <li>A target city, if given, shifts it a little (section 5).</li>
               </ol>
             </Section>
 
@@ -271,7 +271,8 @@ grade = min(cap, raw) × fit factor`}
               <ul className="list-disc space-y-1.5 pl-5">
                 <li>
                   Short track record: under {TENURE_YEARS} years in the target&apos;s function, {tenure.join(" and ")} top out at {TENURE_CAP},
-                  and so does the grade before fit. The AI counts only roles doing this job; internships and student roles count for their actual months.
+                  and so does the grade before fit, unless the pillars already average {TENURE_ELITE} or more (elite). The AI counts only roles doing
+                  this job; internships and student roles count for their actual months.
                 </li>
                 <li>
                   Empty roles: if the current role has no description, or more than half the roles have none, {emptyPillar} tops out at{" "}
@@ -318,8 +319,7 @@ grade = min(cap, raw) × fit factor`}
                 ))}
               </ul>
               <p>
-                Location: with a target city, a hub for the field lowers the grade by up to {fmt((1 - LOCATION_FACTOR[2]) * 100)}%; a thin market raises it by {fmt((LOCATION_FACTOR["-1"] - 1) * 100)}%. Typical markets
-                don&apos;t change it.
+                Location never changes the grade. A target city only sets the benchmark: a top applicant for this job in that city.
               </p>
             </Section>
           </div>

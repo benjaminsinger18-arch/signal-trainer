@@ -91,8 +91,6 @@ export const NO_BULLETS_CHECK_CAP = 30;
 // A pillar the AI says needs no change, scored KEEP_FROM or more, is raised to KEEP_FLOOR.
 export const KEEP_FROM = 85;
 export const KEEP_FLOOR = 90;
-// Target-city multiplier: 2 = top hub, 1 = hub (and Remote), 0 = typical, -1 = thin market.
-export const LOCATION_FACTOR = { 2: 0.97, 1: 0.985, 0: 1, "-1": 1.015 } as const;
 export const LI_CHECKS_WEIGHT = 12.5;
 export const checksWeight = (mode: Mode) => (mode === "linkedin" ? LI_CHECKS_WEIGHT : CHECKS_WEIGHT);
 // LinkedIn checks move the pillar grade: CHECK_STEP points per check point from CHECK_NEUTRAL
@@ -107,6 +105,9 @@ export const TENURE_YEARS = 2;
 // The current role, or most roles, with no description: Proof (Signal on a resume) tops out here.
 export const EMPTY_ROLES_CAP = 88;
 export const TENURE_CAP = 87;
+// Pillars averaging this or more before the cap (the rubric's elite band) skip the tenure cap:
+// a profile that already proves elite work isn't held to a B+ for being new to the title.
+export const TENURE_ELITE = 92;
 export const TENURE_PILLARS = ["proof", "credibility", "signal"] as const;
 // The lift shrinks near the top: clean checks can't push a 95 to 98 (pillars past 90 already say
 // the profile is strong), but a weak check drag is never softened.
@@ -228,22 +229,20 @@ export function fitScore(raw: number, fit: number) {
 }
 
 // A re-aim brings a new fit: rescale the grade from its unscaled score (server and browser).
-type Bar = { factor: number; points: number } | null;
-type Scaled = { overall: { score: number; grade: string; raw?: number; rawExact?: number; exact?: number; location?: Bar } };
-export function withFit<G extends Scaled, T extends { fit?: { score: number }; location?: Bar }>(g: G, t: T): G {
+type Scaled = { overall: { score: number; grade: string; raw?: number; rawExact?: number; exact?: number } };
+export function withFit<G extends Scaled, T extends { fit?: { score: number } }>(g: G, t: T): G {
   const merged = { ...g, ...t } as G;
   if (!t.fit) return merged;
   const raw = g.overall.raw ?? g.overall.score;
   // Same chain as the server: one exact number gives the decimal, the score and the letter.
   const total = g.overall.rawExact ?? raw;
-  const fitted = total * fitFactor(t.fit.score);
-  // The place's bar comes with the retarget; an older response without one keeps the last grade's.
-  const bar = t.location !== undefined ? t.location : g.overall.location ?? null;
-  const exactFull = Math.max(0, Math.min(100, fitted * (bar?.factor ?? 1)));
+  // A city never moves the grade: it only sets who the benchmark peer is.
+  const exactFull = Math.max(0, Math.min(100, total * fitFactor(t.fit.score)));
   const score = Math.round(exactFull);
-  const location = bar ? { ...bar, points: score - Math.round(fitted) } : null;
   const exact = Math.round(exactFull * 10) / 10;
-  return { ...merged, overall: { ...g.overall, raw, score, grade: letter(score), location, exact } };
+  const { location: _old, ...overall } = g.overall as typeof g.overall & { location?: unknown };
+  void _old;
+  return { ...merged, overall: { ...overall, raw, score, grade: letter(score), exact } };
 }
 
 // Rule checks whose verdict is a judgment on text, not a count. The model may dispute one

@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
 import { peerBlock, peerProfile, yearsOut } from "@/lib/stage";
 import { marketFor, socFor } from "@/lib/markets";
-import { locationBar } from "@/lib/location";
 import { emptyRoles, recencyFact } from "@/lib/recency";
 import { nicheBlock } from "@/lib/niches";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
@@ -12,7 +11,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, EMPTY_ROLES_CAP, TENURE_CAP, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
+import { A_GRADE, EMPTY_ROLES_CAP, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
@@ -171,7 +170,11 @@ function inventsClaim(after: string, plain: string) {
 function scoreOverall(g: Grade, mode: Mode) {
   const pillars = PILLARS[mode];
   const years = (g.fit as { years?: number } | undefined)?.years;
-  if (years !== undefined && years < TENURE_YEARS)
+  // Pillars already in the elite band (before any cap) prove the work: no tenure cap.
+  const weight = pillars.reduce((s, p) => s + p.weight, 0);
+  const elite = pillars.reduce((s, p) => s + pillarOf(g, p.key).score * p.weight, 0) / weight >= TENURE_ELITE;
+  const short = years !== undefined && years < TENURE_YEARS && !elite;
+  if (short)
     for (const k of TENURE_PILLARS) {
       const p = pillars.some((x) => x.key === k) ? pillarOf(g, k) : null;
       if (p && p.score > TENURE_CAP) p.score = TENURE_CAP;
@@ -180,7 +183,7 @@ function scoreOverall(g: Grade, mode: Mode) {
   if (mode === "linkedin") {
     // LinkedIn: the pillars are the grade; the checks move it up or down from there. Blending
     // them in as 10% meant perfect checks lifted an 89 to 90 at most.
-    const base = (total * 100) / pillars.reduce((s, p) => s + p.weight, 0);
+    const base = (total * 100) / weight;
     total = base + (g.craft ? checkMove(g.craft.score, base) : 0);
   } else {
     // No text to run checks on (scanned PDF): that weight goes to the last pillar (Presentation).
@@ -188,7 +191,7 @@ function scoreOverall(g: Grade, mode: Mode) {
     total += (g.craft ? g.craft.score : fallback) * (checksWeight(mode) / 100);
   }
   // A short track record in this function tops out at a B+, however polished the page.
-  total = Math.max(0, Math.min(years !== undefined && years < TENURE_YEARS ? TENURE_CAP : 100, total));
+  total = Math.max(0, Math.min(short ? TENURE_CAP : 100, total));
   // Unscaled, kept so a re-aim can rescale it with the new fit.
   g.overall.raw = Math.round(total);
   // One chain: the shown decimal, the whole score and the letter all come from the same number,
@@ -310,8 +313,6 @@ export async function POST(req: Request) {
   const sent: { photo?: string; banner?: string } = body.images ?? {};
   const location: string | undefined = body.location || undefined;
   const market = marketFor(body.industry, body.job, location);
-  // How competitive the industry is in this city moves the grade a little (lib/location.ts).
-  const bar = locationBar(body.industry, location);
   // Real numbers on who got this job, when a study covers it (lib/benchmarks.ts).
   const cohort = cohortFor(body.industry, body.job);
   // The job's real titles and in-demand tools from O*NET, for the LinkedIn search terms.
@@ -377,7 +378,7 @@ export async function POST(req: Request) {
   const pdfPart = parts.slice();
   const aim = [targetBlock(body.target, body.industry, body.job, body.niche), nicheBlock(body.industry, body.job, body.niche)].filter(Boolean).join("\n\n");
   parts.push({ text: [modelText ? recencyFact(modelText) : "", buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined)].filter(Boolean).join("\n\n") });
-  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
+  const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job${market.why ? ` (${market.why})` : ""}` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
   // The fit pass sees only the target and the profile.
   const fitParts = [...pdfPart, { text: buildFitPrompt(aim, modelText) }];
   // Only the plan pass writes search terms, so only it sees the O*NET list.
@@ -539,8 +540,6 @@ export async function POST(req: Request) {
     parsed.targetFit.gaps = parsed.targetFit.gaps.slice(0, 5);
     // One fit number everywhere: the steady fit pass, not the writing pass's guess.
     if (parsed.fit) parsed.targetFit.score = parsed.fit.score;
-    // A retarget rescales in the browser: send this place's bar with it.
-    if (!("overall" in parsed)) parsed.location = bar;
     if ("overall" in parsed) {
       // Facts sections are rewritten, never cut: deleting a school's description leaves a hole.
       const facts = li ? li.education : factText;
@@ -661,18 +660,12 @@ export async function POST(req: Request) {
         if (peer.missing.length) b.missing = peer.missing;
       }
       if (location) b.location = location;
-      // Only what the city does to the bar, not job-market statistics.
-      if (market)
-        b.marketWhy =
-          market.shift > 0
-            ? `${market.label} market for this job, so the peer bar is ${market.shift} points higher`
-            : market.shift < 0
-              ? `${market.label} market for this job, so the peer bar is ${-market.shift} points lower`
-              : `${market.label} market for this job, no change to the peer bar`;
+      // The peer is a top applicant in this city; no fixed points for the place.
+      if (market) b.marketWhy = `${market.label} market for this job; the peer is a top applicant there`;
       if (cohort) b.source = citation(cohort, stageKey(peer?.stage.label));
-      // The field and the market move the bar by fixed amounts: consulting sits above Big 4
-      // (hires had more internships), New York banking above Dallas banking (BLS data).
-      b.score = Math.max(0, Math.min(98, Math.round(b.score + (cohort ? fieldShift(cohort) : 0) + (market?.shift ?? 0))));
+      // The field moves the bar by a fixed amount: consulting sits above Big 4 (hires had more
+      // internships). The city doesn't: the model scores the peer among applicants there.
+      b.score = Math.max(0, Math.min(98, Math.round(b.score + (cohort ? fieldShift(cohort) : 0))));
     }
     // No photo or banner to look at: say how to get them graded.
     if ("overall" in parsed && parsed.craft && wantVisuals && !visuals?.photo && !visuals?.banner)
@@ -744,13 +737,6 @@ export async function POST(req: Request) {
       }
       scoreOverall(parsed, mode);
       sectionScores(parsed, mode);
-      if (bar) {
-        const before = parsed.overall.score;
-        const exact = Math.max(0, Math.min(100, (parsed.overall.exact ?? before) * bar.factor));
-        const s = Math.round(exact);
-        bar.points = s - before;
-        Object.assign(parsed.overall, { score: s, grade: letter(s), location: bar, exact });
-      }
       // An A is an A: drop wording polish (rewrites, line edits, fixes for minor checks) and
       // keep only real problems. The stretch goal still points somewhere bigger.
       if (parsed.overall.score >= A_GRADE) {
