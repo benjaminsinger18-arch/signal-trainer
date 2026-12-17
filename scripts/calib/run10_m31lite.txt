@@ -1,0 +1,10 @@
+r01 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   r01                 81 want 76-87  raw 81.87 fit 78 loc undefined checks 92  P {"findability":87,"hook":75,"proof":74,"credibility":82,"story":80} AI {} bad Connections by gemini-3.5-flash-lite+gemini-3.1-flash-lite
+r02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+r03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   r03                 67 want 62-75  raw 66.81 fit 90 loc undefined checks 43  P {"findability":75,"hook":60,"proof":65,"credibility":87,"story":65} AI {} bad About,Numbers,Connections by gemini-3.1-flash-lite+gemini-3.5-flash-lite
+OK   r04                 45 want 40-58  raw 45.33 fit 85 loc undefined checks 36  P {"findability":52,"hook":45,"proof":40,"credibility":65,"story":50} AI {} bad Headline,About,Numbers,Connections by gemini-3.1-flash-lite+gemini-3.5-flash-lite
