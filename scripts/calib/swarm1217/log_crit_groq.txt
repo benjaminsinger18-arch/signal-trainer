@@ -1,0 +1,2 @@
+engine groq model openai/gpt-oss-120b: 1 to run, 0 skipped (resume)
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/swarm1217/critique_in/rubric_and_results.txt :: ok 4080ms

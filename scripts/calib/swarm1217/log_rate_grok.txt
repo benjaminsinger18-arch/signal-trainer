@@ -1,0 +1,11 @@
+engine cursor model grok-4.7-medium: 10 to run, 0 skipped (resume)
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b01.txt :: ok 47792ms
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b02.txt :: ok 77225ms
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b03.txt :: ok 32480ms
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b04.txt :: ok 35185ms
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b05.txt :: ok 23558ms
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b06.txt :: ok 32861ms
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b07.txt :: ok 42170ms
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b08.txt :: ok 42296ms
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b09.txt :: ok 37634ms
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b10.txt :: ok 45072ms

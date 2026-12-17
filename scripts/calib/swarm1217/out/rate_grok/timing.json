@@ -1,0 +1,62 @@
+[
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b01.txt",
+  "duration_ms": 47792,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b02.txt",
+  "duration_ms": 77225,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b03.txt",
+  "duration_ms": 32480,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b05.txt",
+  "duration_ms": 23558,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b04.txt",
+  "duration_ms": 35185,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b06.txt",
+  "duration_ms": 32861,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b07.txt",
+  "duration_ms": 42170,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b08.txt",
+  "duration_ms": 42296,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b09.txt",
+  "duration_ms": 37634,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b10.txt",
+  "duration_ms": 45072,
+  "ok": true,
+  "total_tokens": null
+ }
+]

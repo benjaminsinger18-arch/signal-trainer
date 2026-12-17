@@ -1,0 +1,1934 @@
+=== DESIGN.md ===
+---
+name: Signal Trainer
+colors:
+  background: '#f2f4f7'
+  on-background: '#101828'
+  surface: '#ffffff'
+  surface-container: '#ffffff'
+  surface-container-low: '#f2f4f7'
+  on-surface: '#101828'
+  on-surface-variant: '#475467'
+  outline: '#d0d5dd'
+  outline-variant: '#e4e7ec'
+  primary: '#101828'
+  on-primary: '#ffffff'
+  secondary: '#f2f4f7'
+  on-secondary: '#101828'
+  pen: '#d92d20'
+  error: '#d92d20'
+  on-error: '#ffffff'
+  pass: '#067647'
+  warn: '#b54708'
+  ink-blue: '#2e6be6'
+  ink-teal: '#00927e'
+  ink-violet: '#7a4fe0'
+  ink-amber: '#c77a0a'
+  ink-pink: '#d6407f'
+  linkedin: '#0a66c2'
+  signal-strong: '#0a6cff'
+  signal-weak: '#8a9bb0'
+typography:
+  display-lg:
+    fontFamily: Schibsted Grotesk
+    fontSize: 48px
+    fontWeight: '700'
+    lineHeight: '1.05'
+    letterSpacing: -0.025em
+  headline-md:
+    fontFamily: Schibsted Grotesk
+    fontSize: 24px
+    fontWeight: '700'
+    lineHeight: 32px
+    letterSpacing: -0.025em
+  body-lg:
+    fontFamily: Schibsted Grotesk
+    fontSize: 18px
+    fontWeight: '400'
+    lineHeight: 28px
+    letterSpacing: '0'
+  body-base:
+    fontFamily: Schibsted Grotesk
+    fontSize: 14px
+    fontWeight: '400'
+    lineHeight: 20px
+    letterSpacing: '0'
+  label:
+    fontFamily: Schibsted Grotesk
+    fontSize: 14px
+    fontWeight: '500'
+    lineHeight: 20px
+    letterSpacing: '0'
+  chip:
+    fontFamily: Schibsted Grotesk
+    fontSize: 13px
+    fontWeight: '400'
+    lineHeight: 18px
+    letterSpacing: '0'
+  caption:
+    fontFamily: Schibsted Grotesk
+    fontSize: 12px
+    fontWeight: '400'
+    lineHeight: 16px
+    letterSpacing: '0'
+  grade-hand:
+    fontFamily: Caveat
+    fontSize: 60px
+    fontWeight: '700'
+    lineHeight: '1'
+    letterSpacing: '0'
+rounded:
+  sm: 0.375rem
+  DEFAULT: 0.625rem
+  md: 0.5rem
+  lg: 0.625rem
+  xl: 0.875rem
+  2xl: 1.125rem
+  full: 9999px
+spacing:
+  unit: 4px
+  xs: 4px
+  sm: 8px
+  md: 16px
+  lg: 24px
+  xl: 40px
+  gutter: 24px
+  margin-mobile: 16px
+  margin-desktop: 32px
+  max-width: 88rem
+---
+
+# Design System: Signal Trainer
+
+## 1. Visual Theme & Atmosphere
+
+Signal Trainer looks like a graded paper on a desk. A cool gray desk (`#f2f4f7`) holds one white sheet: a single large card with a hairline border and an almost invisible shadow. Text is written in deep navy ink, and the only loud marks are the teacher's: a red-pen circled letter grade and a handwritten score in Caveat. The mood is calm, exact and a little playful, like a good teacher who grades hard but leaves notes in the margin.
+
+The interface is light only, dense but not crowded. One sans family (Schibsted Grotesk) does all the work; color is spent on meaning, not decoration. Each grading pillar owns one ink color, the score uses a stoplight scale, and the signal meter is the blue of a computer's wifi icon. Everything else stays gray, white and navy.
+
+## 2. Color Palette & Roles
+
+### Primary Foundation
+- **Desk Gray** `#f2f4f7`: page background, secondary/muted surfaces, quiet notes.
+- **Paper White** `#ffffff`: the main card and popovers.
+- **Hairline Gray** `#e4e7ec`: borders and dividers.
+- **Field Gray** `#d0d5dd`: input borders and dashed drop zones.
+
+### Accent & Interactive
+- **Navy Ink** `#101828`: primary buttons, active tab, focus ring, all body text. Hover goes to 80% opacity.
+- **LinkedIn Blue** `#0a66c2`: only on the LinkedIn import step.
+- **Wifi Blue** `#0a6cff` (strong) fading to **Slate Signal** `#8a9bb0` (weak): the signal meter and tab icon. Five bar pairs step from vivid to washed out as the score drops.
+
+### Pillar Inks (one per grading pillar, resume / LinkedIn)
+- **Blue Ink** `#2e6be6`: Signal / Findability.
+- **Teal Ink** `#00927e`: Agency / Hook.
+- **Violet Ink** `#7a4fe0`: Ownership / Proof.
+- **Amber Ink** `#c77a0a`: Intelligence / Credibility.
+- **Pink Ink** `#d6407f`: Presentation / Story.
+- **Check Olives**: 16 olive-green steps from `#4d5b16` to `#c3cc7e`, one per check in the "How it's graded" donut, kept clear of Teal Ink.
+
+### Section Marks
+- Each results section gets a small icon tile in its own Tailwind tint (`bg-*-100` tile, `text-*-600` icon): Headline sky, Above the fold emerald, Search terms blue, Start here amber, Why yellow, Rewrites violet, Do next indigo, Cut rose, By section teal, Benchmark orange, AI handoff fuchsia, fallback red. Deliberate, not drift.
+
+### Typography & Text Hierarchy
+- **Navy Ink** `#101828`: headings and body.
+- **Graphite** `#475467`: secondary text, legends' "(optional)", helper states.
+
+### Functional States
+- **Red Pen** `#d92d20`: the grade circle, errors (`border-pen/30 bg-pen/5`), destructive actions.
+- **Pass Green** `#067647`: success, loaded file (`border-pass/40 bg-pass/5`).
+- **Warn Amber** `#b54708`: warnings.
+- **Stoplight scale** (score, 10 steps, red to green): `#b91c1c #dc2626 #ef4444 #ea580c #f59e0b #eab308 #a3b20a #65a30d #22a34a #15803d`.
+
+## 3. Typography Rules
+
+### Hierarchy & Weights
+- **Schibsted Grotesk** (one family for everything): a sturdy, newspaper-flavored grotesk. Confident at bold display sizes, plain and readable at 13-14px.
+- **Caveat** (600/700): handwriting, used only for grade marks (circled letter, handwritten score). Never for UI text.
+- H1: 36px mobile / 48px desktop, bold, line-height 1.05, tight tracking.
+- Subhead: 18px, Graphite.
+- Body and controls: 14px (`text-sm`) is the workhorse; chips and small inputs 13px; captions 12px.
+- Labels and legends: 14px medium; optional parts in normal weight Graphite.
+
+### Spacing Principles
+- Tight tracking on display only; body stays at 0.
+- Labels sit 8px above their controls (`space-y-2`, `pb-2` on legends).
+- Minimal wording: labels, verbs and numbers only. No helper or explanatory lines.
+
+## 4. Component Stylings
+
+### Buttons
+- **Primary**: Navy Ink fill, white text, 10px radius (`rounded-lg`), medium weight, 48px tall for the main "Grade" action (`min-h-12`). Hover 80% opacity, press nudges down 1px, disabled 40% opacity.
+- **Secondary / outline**: transparent with a Field Gray border, same radius and height.
+- **Small actions** (Upload, Retry): 36px tall (`min-h-9`), 8px radius (`rounded-md`), 12-14px text.
+- **Chips** (industry, job, niche, location): 32px tall (`min-h-8`), 8px radius, 13px text, hairline border; selected = Navy fill.
+
+### Cards & Containers
+- **The sheet**: one main card, 18px radius (`rounded-2xl`), hairline border, shadow `0 1px 2px rgba(16,24,40,0.05)`, padding 20px mobile / 28px desktop.
+- **Notes**: Desk Gray fill, 10px radius, 16x12px padding.
+- **Alerts**: tinted 5% fill with a 30-40% border in the state color.
+- **Dashed prompt** ("Find your fit"): 18px radius, dashed Field Gray border.
+
+### Navigation
+- **Continuous tabs** (Resume / LinkedIn): pill track with a soft white-to-lavender gradient and a sliding dark pill (`#252528`) behind the active label.
+- No top nav bar; the page is one tool.
+
+### Inputs & Forms
+- Text area inside a 10px-radius bordered frame with a footer bar (counter + Upload). Border goes Navy on focus or drag.
+- Small text inputs match chips: 32px tall, 8px radius, 13px text, border turns Navy on focus.
+- Focus ring everywhere: 2px solid Navy, 2px offset.
+
+### Domain-Specific Components
+- **Signal meter**: wifi arcs in Wifi Blue; number of lit bars and saturation follow the score. Quip in signal language above it; letter grade (red-pen circle, Caveat) bottom left, handwritten score bottom right, same size.
+- **Pillar bars**: one row per pillar with its colored icon and ink color; Fit row alongside.
+- **"How it's graded" donut**: every pillar and check listed so the parts visibly sum to 100%; pillars in their inks, checks in olives.
+
+## 5. Layout Principles
+
+### Grid & Structure
+- Max width 88rem, centered; edge padding 16 / 24 / 32px (mobile / sm / lg).
+- Desktop: header splits into title left and a 480px fit column right; the sheet splits into profile input (left) and targeting (right, separated by a hairline and 40px left padding).
+- Desktop fits one screen (`h-dvh`, clamped 620-1000px); the right column scrolls on its own.
+
+### Whitespace Strategy
+- 4px base unit. 24px between major blocks on mobile, 20px on desktop; 16-20px inside groups.
+- Chips wrap with 6px gaps.
+
+### Alignment & Visual Balance
+- Left aligned throughout. The red-pen grade is the one visual exclamation point.
+
+### Responsive Behavior & Touch
+- Mobile first. Columns stack below `lg`; primary actions go full width below `sm`.
+- Touch targets 32px minimum for chips, 36px for small actions, 48px for the main action.
+- Respects `prefers-reduced-motion` (animations cut to ~0).
+
+## 6. Design System Notes for Stitch Generation
+
+### Language to Use
+"A graded paper: cool gray desk, white sheet, navy ink, red-pen grade. Calm, exact, playful only in the grade marks. One sturdy grotesk, handwriting only for the grade."
+
+### Color References
+Desk Gray `#f2f4f7`, Paper White `#ffffff`, Navy Ink `#101828`, Graphite `#475467`, Red Pen `#d92d20`, Pass Green `#067647`, Wifi Blue `#0a6cff`; pillar inks Blue `#2e6be6`, Teal `#00927e`, Violet `#7a4fe0`, Amber `#c77a0a`, Pink `#d6407f`.
+
+### Component Prompts
+- "A white card with 18px corners and a hairline gray border on a cool gray page. Inside, a large text area with a footer bar holding a character count and an Upload button. To the right, rows of small rounded chips for industry and job; the selected chip is solid navy."
+- "A results header: a blue wifi signal icon whose bars fade as the score drops, a short witty line above it, a red handwritten letter grade circled in red pen at bottom left and a handwritten number score at bottom right."
+- "A donut chart listing every grading part so the slices sum to 100%: five pillars in blue, teal, violet, amber and pink, and checks in graded olive greens."
+
+### Incremental Iteration
+- Spend color on meaning only (pillars, score, state). New UI starts navy, gray and white.
+- No new fonts; Caveat stays limited to grade marks.
+- No explanatory copy in the UI.
+- Known drift to clean up: `continuous-tabs.tsx` uses its own hex grays (`#E5E5E9`, `#252528`, `#343437`, `#EDEDEC`) and `zinc` dark-mode classes instead of tokens; the app is light only.
+
+=== app/globals.css ===
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* Signal Trainer: a graded paper. Cool gray desk, white sheet, navy ink, red pen. Light only. */
+:root {
+  --background: #f2f4f7;
+  --foreground: #101828;
+  --card: #ffffff;
+  --card-foreground: #101828;
+  --popover: #ffffff;
+  --popover-foreground: #101828;
+  --primary: #101828;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f4f7;
+  --secondary-foreground: #101828;
+  --muted: #f2f4f7;
+  --muted-foreground: #475467;
+  --accent: #f2f4f7;
+  --accent-foreground: #101828;
+  --border: #e4e7ec;
+  --input: #d0d5dd;
+  --ring: #101828;
+  --pen: #d92d20;
+  --ink-blue: #2e6be6;
+  --ink-violet: #7a4fe0;
+  --ink-teal: #00927e;
+  --ink-amber: #c77a0a;
+  --ink-pink: #d6407f;
+  --pass: #067647;
+  --warn: #b54708;
+}
+
+@theme inline {
+  --color-pen: var(--pen);
+  --color-pass: var(--pass);
+  --color-warn: var(--warn);
+  --font-hand: var(--font-caveat);
+}
+
+/* Liquid glass: clear glass needs colour behind it to bend. Soft wifi-blue light on the desk.
+   Plain radial and linear gradients only: the glass engine can read those (not conic, masks or filters). */
+body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60rem 40rem at 8% -10%, rgba(46, 107, 230, 0.22), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 10%, rgba(122, 79, 224, 0.16), transparent 60%),
+    radial-gradient(56rem 40rem at 50% 110%, rgba(0, 146, 126, 0.14), transparent 60%),
+    linear-gradient(180deg, #f5f7fb 0%, #eef2f8 100%);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+/* A plain frosted panel (not glass): holds the glass controls. */
+.panel {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 40px -12px rgba(46, 107, 230, 0.18);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* Hover icons (components/hover-icon.tsx): each icon acts out what it is, once per hover. */
+.hover-icon > span { display: inline-flex; }
+@keyframes hi-flag { 0%{transform:none}15%{transform:rotate(-9deg) skewY(7deg)}35%{transform:rotate(7deg) skewY(-6deg)}55%{transform:rotate(-5deg) skewY(4deg)}75%{transform:rotate(3deg) skewY(-2deg)}100%{transform:none} }
+.hover-icon > .hi-flag { transform-origin: 17% 92%; }
+.hover-icon:hover > .hi-flag { animation: hi-flag .9s ease-in-out; }
+@keyframes hi-search { 0%,100%{transform:none}25%{transform:translateX(-1.5px) rotate(-16deg)}50%{transform:translateX(1.5px) rotate(12deg)}75%{transform:rotate(-8deg)} }
+.hover-icon:hover > .hi-search { animation: hi-search .6s ease-in-out; }
+@keyframes hi-eye { 0%,25%,60%,85%,100%{transform:none}12%,72%{transform:scaleY(.1)} }
+.hover-icon:hover > .hi-eye { animation: hi-eye .7s ease-in-out; }
+@keyframes hi-bulb { 0%,100%{transform:none}25%{transform:rotate(-10deg) scale(1.2)}50%{transform:rotate(10deg) scale(1.2)}75%{transform:rotate(-6deg) scale(1.1)} }
+.hover-icon > .hi-bulb { transform-origin: 50% 90%; }
+.hover-icon:hover > .hi-bulb { animation: hi-bulb .7s ease-in-out; }
+@keyframes hi-checks { 0%,50%,100%{transform:none}25%{transform:translateY(-4px)}75%{transform:translateY(-2px)} }
+.hover-icon:hover > .hi-checks { animation: hi-checks .55s ease-in-out; }
+@keyframes hi-pen { 0%,100%{transform:none}25%{transform:translateX(2px) rotate(-14deg)}50%{transform:translateX(-1px) rotate(6deg)}75%{transform:translateX(2px) rotate(-10deg)} }
+.hover-icon > .hi-pen { transform-origin: 10% 90%; }
+.hover-icon:hover > .hi-pen { animation: hi-pen .7s ease-in-out; }
+@keyframes hi-rocket { 0%{transform:none;opacity:1}40%{transform:translate(14px,-14px);opacity:0}41%{transform:translate(-14px,14px);opacity:0}100%{transform:none;opacity:1} }
+.hover-icon:hover > .hi-rocket { animation: hi-rocket .75s ease-in-out; }
+@keyframes hi-snip { 0%,50%,100%{transform:none}25%,75%{transform:rotate(-22deg)} }
+.hover-icon:hover > .hi-snip { animation: hi-snip .5s ease-in-out; }
+@keyframes hi-list { 0%,100%{transform:none}35%{transform:scaleY(.75)}70%{transform:scaleY(1.12)} }
+.hover-icon:hover > .hi-list { animation: hi-list .5s ease-in-out; }
+@keyframes hi-trophy { 0%,100%{transform:none}30%{transform:translateY(-5px) rotate(-10deg)}65%{transform:translateY(-2px) rotate(10deg)} }
+.hover-icon > .hi-trophy { transform-origin: 50% 100%; }
+.hover-icon:hover > .hi-trophy { animation: hi-trophy .6s ease-in-out; }
+@keyframes hi-card { 0%{transform:none}100%{transform:rotateY(360deg)} }
+.hover-icon:hover > .hi-card { animation: hi-card .7s ease-in-out; }
+@keyframes hi-target { 0%,100%{transform:none}35%{transform:scale(.8)}70%{transform:scale(1.15)} }
+.hover-icon:hover > .hi-target { animation: hi-target .5s ease-in-out; }
+@keyframes hi-cross { 0%{transform:none}50%{transform:rotate(45deg) scale(.85)}100%{transform:rotate(90deg)} }
+.hover-icon:hover > .hi-cross { animation: hi-cross .5s ease-in-out; }
+@keyframes hi-sparkle { 0%,100%{transform:none}33%{transform:rotate(18deg) scale(1.25)}66%{transform:rotate(-18deg) scale(1.1)} }
+.hover-icon:hover > .hi-sparkle { animation: hi-sparkle .6s ease-in-out; }
+@keyframes hi-trend { 0%,100%{transform:none}50%{transform:translate(3px,-3px)} }
+.hover-icon:hover > .hi-trend { animation: hi-trend .45s ease-in-out; }
+@keyframes hi-zap { 0%,50%,100%{opacity:1;transform:none}25%,75%{opacity:.25;transform:scale(1.2)} }
+.hover-icon:hover > .hi-zap { animation: hi-zap .5s ease-in-out; }
+@keyframes hi-key { 0%,100%{transform:none}45%{transform:rotate(50deg)}75%{transform:rotate(-10deg)} }
+.hover-icon:hover > .hi-key { animation: hi-key .6s ease-in-out; }
+@keyframes hi-brain { 0%,100%{transform:none}25%{transform:scale(1.18)}50%{transform:scale(.95)}75%{transform:scale(1.06)} }
+.hover-icon:hover > .hi-brain { animation: hi-brain .6s ease-in-out; }
+@keyframes hi-magnet { 0%,100%{transform:none}20%,60%{transform:translateX(-2px)}40%,80%{transform:translateX(2px)} }
+.hover-icon:hover > .hi-magnet { animation: hi-magnet .4s ease-in-out; }
+@keyframes hi-badge { 0%{transform:none}100%{transform:rotate(360deg)} }
+.hover-icon:hover > .hi-badge { animation: hi-badge .6s ease-in-out; }
+@keyframes hi-shield { 0%,100%{transform:none}50%{transform:translateY(-3px) scale(1.15)} }
+.hover-icon:hover > .hi-shield { animation: hi-shield .5s ease-in-out; }
+@keyframes hi-book { 0%,100%{transform:none}50%{transform:scaleX(.5)} }
+.hover-icon:hover > .hi-book { animation: hi-book .5s ease-in-out; }
+@keyframes hi-wiggle { 0%,100%{transform:none}33%{transform:rotate(-12deg)}66%{transform:rotate(12deg)} }
+.hover-icon:hover > .hi-wiggle { animation: hi-wiggle .5s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .hover-icon:hover > span { animation: none; } }
+
+/* Fit Finder sliders: blue, smooth, filled up to the thumb. */
+.fit-range {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #2e6be6 var(--p, 50%), rgb(46 107 230 / 0.14) var(--p, 50%));
+  cursor: pointer;
+  outline: none;
+}
+.fit-range[data-unset] { background: rgb(46 107 230 / 0.14); }
+.fit-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid #2e6be6;
+  box-shadow: 0 1px 4px rgb(19 32 61 / 0.2);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.fit-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid #2e6be6;
+  box-shadow: 0 1px 4px rgb(19 32 61 / 0.2);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.fit-range[data-unset]::-webkit-slider-thumb { border-color: rgb(46 107 230 / 0.45); }
+.fit-range[data-unset]::-moz-range-thumb { border-color: rgb(46 107 230 / 0.45); }
+.fit-range:hover::-webkit-slider-thumb, .fit-range:active::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 0 6px rgb(46 107 230 / 0.15); }
+.fit-range:hover::-moz-range-thumb, .fit-range:active::-moz-range-thumb { transform: scale(1.12); box-shadow: 0 0 0 6px rgb(46 107 230 / 0.15); }
+.fit-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgb(46 107 230 / 0.25); }
+.fit-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 6px rgb(46 107 230 / 0.25); }
+
+=== app/page.tsx ===
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
+import { FileUp, X, Compass, Loader2, Square } from "lucide-react";
+import { TextShimmer } from "@/components/text-shimmer";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
+import { PlainButton } from "@/components/plain-button";
+import { GradingProgress } from "@/components/grading-progress";
+import { Results } from "@/components/results";
+import { HowGraded } from "@/components/how-graded";
+import { FitFinder } from "@/components/fit-finder";
+import type { Grade, Mode, TargetGrade } from "@/lib/schema";
+import { LinkedInImport } from "@/components/linkedin-import";
+import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
+import { PhotoInput, type Screenshot } from "@/components/photo-input";
+import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
+import { withFit } from "@/lib/pillars";
+import { INDUSTRIES, LOCATIONS, industryFor, targetText } from "@/lib/targets";
+import { nichesFor } from "@/lib/niches";
+import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
+
+
+const TITLE: Record<Mode, string> = { resume: "Grade your resume.", linkedin: "Grade your LinkedIn." };
+
+const COPY: Record<Mode, { label: string; placeholder: string }> = {
+  resume: {
+    label: "Resume",
+    placeholder: "Paste it.",
+  },
+  linkedin: {
+    label: "LinkedIn",
+    placeholder: "Cmd+A, Cmd+C on your profile, paste here.",
+  },
+};
+
+type FileState = { name: string; pdfBase64?: string; text?: string } | null;
+
+async function readFile(file: File): Promise<FileState> {
+  const name = file.name;
+  const lower = name.toLowerCase();
+  if (lower.endsWith(".pdf")) {
+    if (file.size > 3 * 1024 * 1024) throw new Error("That PDF is over 3 MB. Export a smaller one or paste the text.");
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    return { name, pdfBase64: btoa(bin) };
+  }
+  if (lower.endsWith(".docx")) {
+    const mammoth = await import("mammoth");
+    const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+    return { name, text: value };
+  }
+  if (lower.endsWith(".txt") || lower.endsWith(".md")) return { name, text: await file.text() };
+  throw new Error("Use a PDF, a .docx, or paste the text.");
+}
+
+type TabState = {
+  text: string;
+  file: FileState;
+  images: ProfileImages;
+  screenshot: Screenshot;
+  grade: Grade | null;
+  gradedTarget: string;
+  gradedLocation: string;
+  previous: HistoryEntry | null;
+  note: string | null;
+};
+
+// A reload comes back to the last tab: Resume, LinkedIn or Find your fit.
+const MODE_KEY = "st-mode";
+const VIEW_KEY = "st-view";
+
+export default function Home() {
+  const [mode, setModeState] = useState<Mode>("resume");
+  // "Find your fit" is a separate tool. The ranker stays mounted (hidden) so nothing is lost.
+  const [view, setViewState] = useState<"grade" | "fit">("grade");
+  const setMode = (m: Mode) => {
+    setModeState(m);
+    localStorage.setItem(MODE_KEY, m);
+  };
+  const setView = (v: "grade" | "fit") => {
+    setViewState(v);
+    localStorage.setItem(VIEW_KEY, v);
+  };
+  const [text, setText] = useState("");
+  const [file, setFile] = useState<FileState>(null);
+  // LinkedIn only: image addresses from the bookmarklet, or a screenshot the user added.
+  const [images, setImages] = useState<ProfileImages>({});
+  const [screenshot, setScreenshot] = useState<Screenshot>(null);
+  // The target is picked in steps: industry, then job, then (optional) location.
+  const [industry, setIndustry] = useState("");
+  const [job, setJob] = useState("");
+  const [niche, setNiche] = useState("");
+  const [location, setLocation] = useState("");
+  const target = targetText(industry, job, niche);
+  // The target starts as a guess read from the profile. Once he picks anything himself, it's his.
+  const picked = useRef(false);
+  // Set once a guess lands: grade right away on it. He can change the target and grade again.
+  const [autoGrade, setAutoGrade] = useState(false);
+  const guessedFor = useRef("");
+  const [guessing, setGuessing] = useState(false);
+  const [gradedTarget, setGradedTarget] = useState("");
+  const [gradedLocation, setGradedLocation] = useState("");
+  const [grade, setGrade] = useState<Grade | null>(null);
+  const [loading, setLoading] = useState<"full" | "target" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  // What the server suggested when it refused the text: another tab, or grading anyway.
+  const [errorFix, setErrorFix] = useState<{ kind: string; switchTo?: Mode } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [previous, setPrevious] = useState<HistoryEntry | null>(null);
+  // The loader outlives the request by a beat so it can show 100%.
+  const [run, setRun] = useState<{ id: number; mode: Mode; focus: "full" | "target"; pdf: boolean; done: boolean } | null>(null);
+  // Each tab keeps its own input and results, so switching away and back loses nothing.
+  // The target picks are shared: people usually grade both for the same job.
+  const stash = useRef<Partial<Record<Mode, TabState>>>({});
+  // The tab on screen right now, for a grade that finishes after the user switched away.
+  const modeRef = useRef<Mode>(mode);
+  const bookmarkRef = useRef<HTMLAnchorElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  // The target a running re-grade is for, and the last one that failed (not retried on its own).
+  const aimingFor = useRef("");
+  const failedAim = useRef("");
+
+  const profileText = file?.text ?? text;
+  const hasProfile = Boolean(file?.pdfBase64 || profileText.trim().length > 40);
+  const canGrade = hasProfile && target.trim().length > 1 && !loading;
+
+  async function onFile(f: File | undefined) {
+    if (!f) return;
+    setError(null);
+    try {
+      const read = await readFile(f);
+      setFile(read);
+      if (read) guessTarget(read.pdfBase64 ? { pdfBase64: read.pdfBase64 } : { text: read.text });
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  // Shown when the target guess fails; cleared once a grade starts.
+  const NO_GUESS = "Couldn't guess your target. Pick one above and press Grade.";
+  // Fill the picker from the profile, then grade on it. He can change the target and grade again.
+  async function guessTarget(src: { text?: string; pdfBase64?: string }) {
+    const key = (src.pdfBase64 ?? src.text ?? "").slice(0, 2000);
+    if (picked.current || !key || guessedFor.current === key) return;
+    guessedFor.current = key;
+    setGuessing(true);
+    try {
+      // Same profile, same guess: a re-guess could land on another target and move the grade.
+      const k = await profileKey(["target", contentOf(mode, src.text, src.pdfBase64)]);
+      let g = cachedTarget(k);
+      if (!g) {
+        // The server reads 20k characters at most; a whole LinkedIn page can be far longer.
+        const send = src.text ? { text: src.text.slice(0, 20000) } : src;
+        // The free model is often busy for a few seconds: ask again before giving up.
+        for (let attempt = 0; attempt < 3 && !picked.current; attempt++) {
+          if (attempt) await new Promise((r) => setTimeout(r, 6_000 * attempt));
+          try {
+            const res = await fetch("/api/target", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(send), signal: AbortSignal.timeout(30_000) });
+            g = res.ok ? await res.json().catch(() => null) : null;
+          } catch {
+            g = null;
+          }
+          if (g) break;
+        }
+        if (!g) {
+          guessedFor.current = "";
+          // Without a guess nothing grades on its own: say so instead of sitting still.
+          if (!picked.current) setNote(NO_GUESS);
+          return;
+        }
+        cacheTarget(k, g!);
+      }
+      if (!g || picked.current) return;
+      setIndustry(g.industry);
+      setJob(g.job);
+      setNiche(g.niche ?? "");
+      setLocation(g.location ?? "");
+      setAutoGrade(true);
+    } catch {
+      // No guess: he picks the target himself, or the next edit tries again.
+      guessedFor.current = "";
+    } finally {
+      setGuessing(false);
+    }
+  }
+  // An id from the list, or what he typed in the Other box. Typing in the box keeps his job.
+  const pickIndustry = (id: string) => {
+    picked.current = true;
+    if (industry !== id && (industryFor(id) || industryFor(industry))) {
+      setJob("");
+      setNiche("");
+    }
+    setIndustry(id);
+  };
+  const pickJob = (j: string) => {
+    picked.current = true;
+    if (j !== job) setNiche("");
+    setJob(j);
+  };
+  const pickNiche = (n: string) => {
+    picked.current = true;
+    setNiche(n);
+  };
+  const pickLocation = (l: string) => {
+    picked.current = true;
+    setLocation(l);
+  };
+
+  useEffect(() => {
+    if (!autoGrade) return;
+    setAutoGrade(false);
+    if (!loading) call("full");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoGrade]);
+
+  // A pasted profile: guess once he stops typing.
+  useEffect(() => {
+    if (file || text.trim().length < 300) return;
+    const t = setTimeout(() => guessTarget({ text }), 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, file]);
+
+  // Overrides let the bookmarklet grade before React state has caught up.
+  async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string; images?: ProfileImages }, opts?: { mode?: Mode; force?: boolean }) {
+    const m = o?.mode ?? opts?.mode ?? mode;
+    const t = (o?.target ?? target).trim();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setLoading(focus);
+    aimingFor.current = `${t}|${location.trim()}`;
+    setError(null);
+    setErrorFix(null);
+    setNote((n) => (n === NO_GUESS ? null : n));
+    setRun({ id: Date.now(), mode: m, focus, pdf: !o && Boolean(file?.pdfBase64), done: false });
+    try {
+      const body = {
+        mode: m,
+        focus,
+        target: t,
+        location: location.trim() || undefined,
+        industry: industry || undefined,
+        job: job.trim() || undefined,
+        niche: niche.trim() || undefined,
+        text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
+        pdfBase64: o ? undefined : file?.pdfBase64,
+        force: opts?.force || undefined,
+        images: m === "linkedin" ? (o?.images ?? images) : undefined,
+        screenshotBase64: m === "linkedin" && !o ? screenshot?.data : undefined,
+      };
+      // What the grade depends on. LinkedIn: only the parts he wrote, so post ages,
+      // sidebars and image links don't count as a change.
+      // A retarget is cached too: same profile + same target = same fit, never a new roll.
+      const content = contentOf(m, body.text, body.pdfBase64);
+      // LinkedIn is v6: verifications left the grade. The two nulls hold old slots so saved resume grades still match.
+      const v = m === "linkedin" ? 6 : 5;
+      // LinkedIn image links carry a rotating expiry and signature (?e=...&t=...): the same photo
+      // gets a new link every few days. The path names the image, so the key keeps only that.
+      const stable = (u?: string) => (u && u !== "none" ? u.split("?")[0] : u);
+      const imageKey = body.images ? { photo: stable(body.images.photo), banner: stable(body.images.banner) } : null;
+      const key = await profileKey([(focus === "full" ? "g" : "t") + v, m, t, body.location, body.industry, body.job, content, body.screenshotBase64 ?? null, imageKey, null, ...(body.niche ? [body.niche] : [])]);
+      const hit = cachedGrade<Grade | TargetGrade>(m, key);
+      // The free model allows a few requests a minute. Another tab (or person) grading at the same
+      // time can fill it: wait and ask again instead of failing.
+      let res: Response | null = null;
+      for (let attempt = 0; !hit && attempt < 3; attempt++) {
+        res = await fetch("/api/grade", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: ctrl.signal,
+        });
+        if (![429, 502, 503, 504].includes(res.status)) break;
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 12_000 * (attempt + 1)));
+      }
+      // A timeout comes back as a plain-text page, not JSON.
+      const data = hit ?? (await res!.json().catch(() => ({ error: "The grader took too long. Try again." })));
+      if (ctrl.signal.aborted) return;
+      if (res && !res.ok) {
+        if (data.kind === "wrongTab" || data.kind === "notProfile") setErrorFix({ kind: data.kind, switchTo: data.switchTo });
+        throw new Error(data.error ?? "Broke. Try again.");
+      }
+      if (!hit) cacheGrade(m, key, data as Grade | TargetGrade);
+      // He switched tabs while this ran: file the result under its own tab, not the one on screen.
+      if (modeRef.current !== m) {
+        const s = stash.current[m];
+        if (s) {
+          if (focus === "full") {
+            s.previous = lastGrade(m, t);
+            saveGrade(m, data as Grade, t);
+            s.grade = data as Grade;
+          } else if (s.grade) s.grade = withFit(s.grade, data as TargetGrade);
+          s.gradedTarget = t;
+          s.gradedLocation = location.trim();
+        }
+        setRun(null);
+        return;
+      }
+      if (focus === "full") {
+        setPrevious(lastGrade(m, t));
+        saveGrade(m, data as Grade, t);
+        setGrade(data as Grade);
+        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+      } else {
+        setGrade((g) => (g ? withFit(g, data as TargetGrade) : g));
+      }
+      setGradedTarget(t);
+      setGradedLocation(location.trim());
+      setRun((r) => (r ? { ...r, done: true } : r));
+      setTimeout(() => setRun(null), 700);
+    } catch (e) {
+      if (ctrl.signal.aborted) return;
+      if (focus === "target") failedAim.current = `${t}|${location.trim()}`;
+      if (modeRef.current === m) setError((e as Error).message);
+      setRun(null);
+    } finally {
+      if (abortRef.current === ctrl) {
+        abortRef.current = null;
+        setLoading(null);
+      }
+    }
+  }
+
+  function stop() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(null);
+    setRun(null);
+  }
+
+  // Arrived from the "Grade my LinkedIn" bookmarklet: load the profile, grade it if we know the target.
+  useEffect(() => {
+    const profile = takeProfileFromHash();
+    // React won't render a javascript: href, so set it on the element directly.
+    bookmarkRef.current?.setAttribute("href", bookmarkletHref(window.location.origin));
+    if (!profile) {
+      const m = localStorage.getItem(MODE_KEY);
+      if (m === "resume" || m === "linkedin") {
+        setModeState(m);
+        modeRef.current = m;
+      }
+      if (localStorage.getItem(VIEW_KEY) === "fit") setViewState("fit");
+      return;
+    }
+    setMode("linkedin");
+    modeRef.current = "linkedin";
+    setFile(null);
+    setText(profile.text);
+    setImages(profile.images);
+    setScreenshot(null);
+    setGrade(null);
+    // The target is guessed from the profile (the paste effect fills it in) and graded right away;
+    // he can change it and grade again.
+    setNote(
+      // Old bookmarks miss newer reads (images): ask for the new one.
+      profile.outdated ? "Old bookmark. Drag Grade my LinkedIn to your bookmarks bar again." : null
+    );
+    setTimeout(() => document.querySelector<HTMLButtonElement>("#target-industry button")?.focus(), 50);
+    // Runs once, on arrival.
+  }, []);
+
+  useEffect(() => {
+    if (mode === "linkedin") bookmarkRef.current?.setAttribute("href", bookmarkletHref(window.location.origin));
+  }, [mode]);
+
+  function switchMode(id: string) {
+    const next = id as Mode;
+    if (next === mode) return;
+    stash.current[mode] = { text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, note };
+    const s = stash.current[next];
+    setMode(next);
+    modeRef.current = next;
+    setText(s?.text ?? "");
+    setFile(s?.file ?? null);
+    setImages(s?.images ?? {});
+    setScreenshot(s?.screenshot ?? null);
+    setGrade(s?.grade ?? null);
+    setGradedTarget(s?.gradedTarget ?? "");
+    setGradedLocation(s?.gradedLocation ?? "");
+    setPrevious(s?.previous ?? null);
+    setNote(s?.note ?? null);
+    setError(null);
+    setErrorFix(null);
+  }
+
+  // Wrong tab: move the text over as-is (switchMode would clear it) and grade it there.
+  function regradeAs(m: Mode) {
+    setMode(m);
+    modeRef.current = m;
+    setGrade(null);
+    setNote(null);
+    call("full", undefined, { mode: m });
+  }
+
+  const targetChanged = grade && target && (target !== gradedTarget || location.trim() !== gradedLocation);
+
+  // A new target or location re-grades on its own once he stops picking.
+  useEffect(() => {
+    const aim = `${target}|${location.trim()}`;
+    if (!targetChanged || autoGrade || !hasProfile || loading === "full" || failedAim.current === aim || (loading === "target" && aimingFor.current === aim)) return;
+    const t = setTimeout(() => {
+      abortRef.current?.abort();
+      call("target");
+    }, 700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, location, gradedTarget, gradedLocation, loading, autoGrade, hasProfile]);
+
+  const pill = (label: string, active: boolean, onClick: () => void) => (
+    <PlainButton
+      key={label}
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      size="sm"
+      material="tinted"
+      className={active ? "bg-[#2e6be6] text-white" : "bg-white/80 text-foreground"}
+    >
+      {label}
+    </PlainButton>
+  );
+  const industryJobs = industryFor(industry)?.jobs ?? [];
+  const jobNiches = nichesFor(industry, job);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <main className="mx-auto max-w-[100rem] px-4 pb-6 sm:px-6 lg:px-10 lg:pb-0">
+        {view === "fit" && (
+          <FitFinder
+            onBack={() => {
+              setView("grade");
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        )}
+        <div hidden={view === "fit"}>
+        {/* On laptops and up, the header and input card fill exactly one screen: no scrolling until results. */}
+        <div className="flex flex-col gap-6 pt-8 sm:pt-10 lg:h-dvh lg:max-h-[1000px] lg:min-h-[620px] lg:gap-5 lg:pb-6 lg:pt-7">
+        <header className="grid shrink-0 gap-5 lg:grid-cols-[1fr_minmax(0,480px)] lg:items-start">
+          <div className="space-y-2">
+            <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+              {TITLE[mode]}
+              <br />
+              Then fix it.
+            </h1>
+          </div>
+          <div className="flex flex-col gap-3">
+            <HowGraded mode={mode} />
+            {/* A separate tool, set apart from the Resume/LinkedIn tabs on purpose. */}
+            <GlassButton
+              type="button"
+              size="lg"
+              onClick={() => {
+                setView("fit");
+                window.scrollTo({ top: 0 });
+              }}
+              iconPosition="start"
+              icon={<Compass className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+              className="w-full justify-start text-sm"
+            >
+              <span>
+                <span className="font-semibold">Find your fit →</span>
+              </span>
+            </GlassButton>
+          </div>
+        </header>
+
+        <section className="panel grid gap-6 rounded-3xl p-5 sm:p-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
+          {/* Left: what's being graded. The paste box stretches to fill the card. */}
+          <div className="flex flex-col gap-4 lg:min-h-0">
+            <div className="flex">
+              <GlassTabs
+                options={[
+                  { value: "resume", label: "Resume" },
+                  { value: "linkedin", label: "LinkedIn" },
+                ]}
+                value={mode}
+                onValueChange={switchMode}
+                aria-label="Mode"
+                size="md"
+                highlightClassName="bg-[#2e6be6] text-white"
+              />
+            </div>
+
+            {mode === "linkedin" && <LinkedInImport bookmarkRef={bookmarkRef} onNote={setNote} />}
+
+            <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1">
+              <label htmlFor="profile" className="text-sm font-medium">
+                {mode === "linkedin" ? "Or paste it" : COPY[mode].label}
+              </label>
+              {file ? (
+                <div className="flex min-h-12 items-center justify-between rounded-2xl border border-pass/40 bg-pass/5 px-4 text-sm">
+                  <span className="truncate">{file.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => setFile(null)}
+                    className="ml-3 inline-flex size-9 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:text-foreground"
+                    aria-label="Remove file"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+              ) : (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragging(false);
+                    onFile(e.dataTransfer.files[0]);
+                  }}
+                  className={`flex flex-col rounded-2xl border transition-colors focus-within:border-[#2e6be6]/60 focus-within:ring-4 focus-within:ring-[#2e6be6]/10 lg:min-h-0 lg:flex-1 ${
+                    dragging ? "border-[#2e6be6] bg-white/80" : "border-white/70 bg-white/55"
+                  }`}
+                >
+                  <textarea
+                    id="profile"
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder={COPY[mode].placeholder}
+                    rows={10}
+                    className="w-full resize-y rounded-t-2xl lg:min-h-0 lg:flex-1 lg:resize-none bg-transparent p-4 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none"
+                  />
+                  <div className="flex items-center justify-end gap-3 border-t border-white/70 px-4 py-2 text-sm text-muted-foreground">
+                    <GlassButton
+                      type="button"
+                      size="sm"
+                      material="tinted"
+                      className="bg-white/80 text-foreground"
+                      onClick={() => inputRef.current?.click()}
+                      iconPosition="start"
+                      icon={<FileUp className="size-4" aria-hidden />}
+                    >
+                      Upload
+                    </GlassButton>
+                    <input
+                      ref={inputRef}
+                      type="file"
+                      accept=".pdf,.docx,.txt,.md"
+                      className="hidden"
+                      onChange={(e) => onFile(e.target.files?.[0] ?? undefined)}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+          </div>
+
+          {/* Right: the job, the button, and progress */}
+          <div className="space-y-5 lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:border-l lg:border-white/70 lg:pl-10">
+            {note && <p className="rounded-2xl border border-white/70 bg-white/55 px-4 py-3 text-sm">{note}</p>}
+
+            {/* Target: industry, then job, then an optional location. Each step opens the next. */}
+            <div className="space-y-4">
+              <fieldset className="space-y-2">
+                <legend className="flex items-center gap-2 pb-2 text-sm font-medium">
+                  Target industry
+                  {guessing && (
+                    <span className="inline-flex items-center gap-1.5 font-normal" role="status">
+                      <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden />
+                      <TextShimmer className="text-sm">Reading your profile</TextShimmer>
+                    </span>
+                  )}
+                </legend>
+                <div id="target-industry" className={`flex flex-wrap gap-2 transition-opacity ${guessing ? "animate-pulse opacity-50" : ""}`}>
+                  {INDUSTRIES.map((i) =>
+                    pill(i.label, industry === i.id, () => pickIndustry(i.id))
+                  )}
+                  <input
+                    aria-label="Other industry"
+                    value={industryFor(industry) ? "" : industry}
+                    onChange={(e) => pickIndustry(e.target.value)}
+                    placeholder="Other industry"
+                    maxLength={40}
+                    className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                  />
+                </div>
+              </fieldset>
+              {industry.trim() && (
+                <fieldset className="space-y-2">
+                  <legend className="pb-2 text-sm font-medium">Target job</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {industryJobs.map((j) => pill(j, job === j, () => pickJob(j)))}
+                    <input
+                      aria-label="Other job"
+                      value={industryJobs.includes(job) ? "" : job}
+                      onChange={(e) => pickJob(e.target.value)}
+                      placeholder={industryJobs.length ? "Other job" : "Job"}
+                      maxLength={80}
+                      className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                    />
+                  </div>
+                </fieldset>
+              )}
+              {job.trim().length > 1 && (
+                <fieldset className="space-y-2">
+                  <legend className="pb-2 text-sm font-medium">
+                    Niche <span className="font-normal text-muted-foreground">(optional)</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {jobNiches.map((n) => pill(n, niche === n, () => pickNiche(niche === n ? "" : n)))}
+                    <input
+                      aria-label="Other niche"
+                      value={jobNiches.includes(niche) ? "" : niche}
+                      onChange={(e) => pickNiche(e.target.value)}
+                      placeholder="Other niche"
+                      maxLength={50}
+                      className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                    />
+                  </div>
+                </fieldset>
+              )}
+              {job.trim().length > 1 && (
+                <fieldset className="space-y-2">
+                  <legend className="pb-2 text-sm font-medium">
+                    Location <span className="font-normal text-muted-foreground">(optional)</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {LOCATIONS.map((l) => pill(l, location === l, () => pickLocation(location === l ? "" : l)))}
+                    <input
+                      aria-label="Other location"
+                      value={LOCATIONS.includes(location) ? "" : location}
+                      onChange={(e) => pickLocation(e.target.value)}
+                      placeholder="Other city"
+                      maxLength={60}
+                      className="min-h-8 w-32 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                    />
+                  </div>
+                </fieldset>
+              )}
+            </div>
+
+            {mode === "linkedin" && <PhotoInput images={images} screenshot={screenshot} onScreenshot={setScreenshot} />}
+
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+              <GlassButton
+                material="tinted"
+                size="lg"
+                className="bg-[#2e6be6] text-white"
+                disabled={!canGrade}
+                onClick={() => call("full")}
+              >
+                {loading === "full" ? "Grading…" : "Grade it"}
+              </GlassButton>
+              {loading && (
+                <PlainButton
+                  type="button"
+                  onClick={stop}
+                  size="lg"
+                  material="tinted"
+                  className="bg-white/80 text-foreground"
+                  iconPosition="start"
+      icon={<Square className="size-3.5 fill-current" aria-hidden />}
+                >
+                  Stop
+                </PlainButton>
+              )}
+            </div>
+
+            {error && (
+              <div role="alert" className="space-y-3 rounded-2xl border border-pen/30 bg-pen/5 px-4 py-3 text-sm text-pen">
+                <p>{error}</p>
+                {errorFix && (
+                  <div className="flex flex-wrap gap-2">
+                    {errorFix.switchTo && (
+                      <button
+                        type="button"
+                        onClick={() => regradeAs(errorFix.switchTo!)}
+                        className="inline-flex min-h-9 cursor-pointer items-center rounded-md bg-foreground px-3 text-xs font-medium text-background hover:opacity-90"
+                      >
+                        Grade it as a {errorFix.switchTo === "linkedin" ? "LinkedIn" : "resume"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => call("full", undefined, { force: true })}
+                      className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-pen/40 px-3 text-xs font-medium text-pen hover:bg-pen/10"
+                    >
+                      {errorFix.switchTo ? `No, grade it as a ${mode === "linkedin" ? "LinkedIn" : "resume"}` : "Grade anyway"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <AnimatePresence>
+              {run && (
+                <motion.div
+                  key={run.id}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="rounded-2xl border border-white/70 bg-white/55 p-4"
+                >
+                  <GradingProgress mode={run.mode} focus={run.focus} pdf={run.pdf} done={run.done} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </section>
+
+        </div>
+
+        <div ref={resultsRef} className="scroll-mt-8 [&:not(:empty)]:pb-24">
+          {grade && (
+            <div className="mt-10">
+              <p className="mb-3 text-center text-xs text-muted-foreground">Based on your pick: {gradedTarget}.</p>
+              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} profileText={file?.pdfBase64 ? undefined : profileText} />
+            </div>
+          )}
+        </div>
+        <footer className="pb-6 pt-10 text-center text-[11px] text-muted-foreground">
+          <details className="inline-block">
+            <summary className="cursor-pointer list-none hover:text-foreground [&::-webkit-details-marker]:hidden">Sources</summary>
+            <ul className="mt-2 space-y-0.5">
+              <li>Extern intern profile studies</li>
+              <li>U.S. Bureau of Labor Statistics, May 2025</li>
+              <li>O*NET 31.0 Database by USDOL/ETA, CC BY 4.0</li>
+              <li>Model resumes: {EXEMPLAR_SOURCES.join(", ")}</li>
+            </ul>
+          </details>
+        </footer>
+        </div>
+      </main>
+    </MotionConfig>
+  );
+}
+
+=== components/results.tsx (the grade results view) ===
+"use client";
+
+import {
+  ArrowRight, CircleCheck, Eye, Flag, IdCard, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
+  Crosshair, Target, Trophy, type LucideIcon,
+} from "lucide-react";
+
+import { CopyButton } from "./copy-button";
+import { AiHandoff } from "./ai-handoff";
+import { UNKNOWN_STAGE } from "@/lib/stage";
+import type { Grade, LinkedInGrade } from "@/lib/schema";
+import type { HistoryEntry } from "@/lib/history";
+import { checksWeight, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
+import type { KeywordHit, Place } from "@/lib/linkedin";
+import { AFTER_COUNT, GradeLine, RisingBar, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
+import { CountUp } from "./count-up";
+import { HoverIcon } from "./hover-icon";
+import { motion } from "motion/react";
+import { quipFor, rankFor } from "@/lib/quips";
+import { inkOf } from "@/lib/ink";
+import { marksOf } from "@/lib/marks";
+
+const PLACES: { key: Place; label: string }[] = [
+  { key: "headline", label: "Headline" },
+  { key: "about", label: "About" },
+  { key: "experience", label: "Experience" },
+  { key: "skills", label: "Skills" },
+];
+
+const DOT = { good: "var(--pass)", ok: "var(--warn)", bad: "var(--pen)" } as const;
+
+// "strong junior Finance major (graduating May 2028)", "strong Finance major, 3 years out of school".
+// "top-10% sophomore Finance major at State University (graduating May 2029), with 2 internships".
+function peerPhrase(b: { stage?: string; major?: string; school?: string; experience?: string }) {
+  const m = b.major ? `${b.major} major` : "candidate";
+  const at = b.school ? ` at ${b.school}` : "";
+  const st = b.stage ?? "";
+  const inSchool = st.match(/^College (senior|junior|sophomore|freshman), (graduating .+)$/);
+  const who = inSchool
+    ? `${inSchool[1]} ${m}${at} (${inSchool[2]})`
+    : st === "Recent graduate"
+    ? `recent ${b.major ? `${b.major} graduate` : "graduate"}${at}`
+    : /out of school$|of work experience$/.test(st)
+    ? `${m}${at}, ${st}`
+    : `early-career ${m}${at}`;
+  return `top-10% ${who}${b.experience ? `, with ${b.experience.replace(/, one current$/, "")}` : ""}`;
+}
+
+// Shown wherever nothing needs to change.
+function NoChanges() {
+  return (
+    <p className="flex items-center gap-1.5 text-sm font-medium text-pass">
+      <CircleCheck className="size-4" aria-hidden /> No changes needed
+    </p>
+  );
+}
+
+// Each section gets its own mark and color. Anything not listed is the target section.
+const SECTION_ICON: Record<string, [LucideIcon, string]> = {
+  Headline: [IdCard, "bg-sky-100 text-sky-600"],
+  "Above the fold": [Eye, "bg-emerald-100 text-emerald-600"],
+  "Search terms": [Search, "bg-blue-100 text-blue-600"],
+  "Start here": [Flag, "bg-amber-100 text-amber-600"],
+  Why: [Lightbulb, "bg-yellow-100 text-yellow-600"],
+  Checks: [ListChecks, "bg-green-100 text-green-700"],
+  Rewrites: [PenLine, "bg-violet-100 text-violet-600"],
+  "Do next": [Rocket, "bg-indigo-100 text-indigo-600"],
+  Cut: [Scissors, "bg-rose-100 text-rose-600"],
+  "By section": [LayoutList, "bg-teal-100 text-teal-600"],
+  Benchmark: [Trophy, "bg-orange-100 text-orange-600"],
+};
+
+export function SectionMark({ icon: Icon, tone }: { icon: LucideIcon; tone: string }) {
+  return (
+    <HoverIcon
+      icon={Icon}
+      className={`inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg ${tone}`}
+      iconClassName="size-4"
+      strokeWidth={2.25}
+    />
+  );
+}
+
+function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  const [Icon, tone] = SECTION_ICON[title] ?? [Target, "bg-red-100 text-red-600"];
+  return (
+    <section className="space-y-4 border-t border-white/70 pt-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight">
+          <SectionMark icon={Icon} tone={tone} />
+          {title}
+        </h2>
+        {note && <p className="text-sm text-muted-foreground">{note}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Score({ value }: { value: number }) {
+  return (
+    <span className="font-semibold tabular-nums" style={{ color: scoreColor(value) }}>
+      {value}
+    </span>
+  );
+}
+
+// LinkedIn only: the headline and the top of About are what most visitors ever read.
+function HeadlineSection({ g, dim }: { g: LinkedInGrade; dim: string }) {
+  return (
+    <div className={dim}>
+      <Section title="Headline" note="Max 220 characters. Role first.">
+        {g.headline.keep ? (
+          <>
+            <p className="font-medium leading-relaxed">{g.headline.current}</p>
+            <NoChanges />
+          </>
+        ) : (
+          <>
+            {g.headline.current && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{g.headline.current}</p>}
+            <p className="text-sm text-pen">{g.headline.problem}</p>
+            <ul className="space-y-3">
+              {g.headline.options.map((o, i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+                  <div className="flex-1">
+                    <p className="font-medium leading-relaxed">{o.text}</p>
+                    <p className={`text-xs tabular-nums ${o.text.length > 220 ? "text-pen" : "text-muted-foreground"}`}>{o.text.length}/220</p>
+                  </div>
+                  <CopyButton text={o.text} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Section>
+    </div>
+  );
+}
+
+function AboutSection({ g }: { g: LinkedInGrade }) {
+  const a = g.aboutOpening;
+  return (
+    <Section title="Above the fold" note="What shows before “see more”">
+      {a.current && !a.after ? (
+        <>
+          <p className="leading-relaxed">{a.current}</p>
+          {a.keep ? <NoChanges /> : <p className="text-sm text-pen">{a.problem}</p>}
+        </>
+      ) : (
+        <>
+          {a.current ? (
+            <p className="text-sm text-muted-foreground line-through decoration-pen/70">{a.current}</p>
+          ) : (
+            <p className="text-sm text-muted-foreground">No About yet.</p>
+          )}
+          <p className="text-sm text-pen">{a.problem}</p>
+          {a.after && (
+            <div className="flex items-start gap-3">
+              <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+              <p className="flex-1 font-medium leading-relaxed">{a.after}</p>
+              <CopyButton text={a.after} />
+            </div>
+          )}
+        </>
+      )}
+    </Section>
+  );
+}
+
+function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume" | "linkedin" } }) {
+  if (!g.keywordMap?.length) return null;
+  const li = g.mode === "linkedin";
+  const places = li ? PLACES : PLACES.filter((p) => p.key === "experience" || p.key === "skills");
+  const found = g.keywordMap.filter((k) => k.in.length).length;
+  const missing = g.keywordMap.filter((k) => !k.in.length).map((k) => k.term);
+  return (
+    <Section
+      title={li ? "Search terms" : "Skills"}
+      note={li ? `${found}/${g.keywordMap.length} on your profile · ${Math.round(SKILLS_SHARE * 100)}% of Findability` : `${found}/${g.keywordMap.length} on your resume`}
+    >
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-xs text-muted-foreground">
+              <th className="py-2 pr-3 font-normal">Term</th>
+              {places.map((p) => (
+                <th key={p.key} className="px-2 py-2 text-center font-normal">
+                  {p.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/70">
+            {g.keywordMap.map((k) => (
+              <tr key={k.term}>
+                <td className={`py-2 pr-3 ${k.in.length ? "" : "text-pen"}`} title={k.proof ? `“${k.proof}”` : undefined}>
+                  {k.term}
+                </td>
+                {places.map((p) => {
+                  const hit = k.in.includes(p.key);
+                  return (
+                    <td key={p.key} className="px-2 py-2 text-center">
+                      <span
+                        className={`inline-block size-2.5 rounded-full ${hit ? "" : "border border-border"}`}
+                        style={hit ? { background: "var(--pass)" } : undefined}
+                        aria-label={hit ? `In ${p.label}` : `Not in ${p.label}`}
+                      />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {missing.length > 0 ? (
+        <div className="flex items-start gap-3">
+          <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+          <p className="flex-1 font-medium leading-relaxed">
+            Add to Skills, if you use them: {missing.join(", ")}
+          </p>
+          <CopyButton text={missing.join(", ")} />
+        </div>
+      ) : (
+        <NoChanges />
+      )}
+    </Section>
+  );
+}
+
+// A before/after pair: old line struck through, new one ready to copy.
+function Change({ before, after }: { before?: string; after: string }) {
+  return (
+    <div className="space-y-1.5">
+      {before && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{before}</p>}
+      <div className="flex items-start gap-3">
+        <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+        <p className="flex-1 font-medium leading-relaxed">{after}</p>
+        <CopyButton text={after} />
+      </div>
+    </div>
+  );
+}
+
+// Since the last run in this browser: what moved, what's fixed, what's still open.
+function Progress({ grade, previous }: { grade: Grade; previous: HistoryEntry }) {
+  const now = grade.overall.score;
+  const d = now - previous.score;
+  const checks = grade.craft?.checks ?? [];
+  const fixed = checks.filter((c) => c.status === "good" && previous.checks[c.label] && previous.checks[c.label] !== "good").map((c) => c.label);
+  const open = checks.filter((c) => !c.info && c.status !== "good" && previous.checks[c.label] && previous.checks[c.label] !== "good").map((c) => c.label);
+  // Each part's move in overall points (its change × its weight), rounded so they add up to the total change.
+  const parts = BY_MODE[grade.mode ?? "resume"].map((p) => {
+    const cur = pillarOf(grade, p.key).score;
+    return { name: p.name, raw: ((cur - (previous.pillars[p.key] ?? cur)) * p.weight) / 100 };
+  });
+  if (grade.craft && previous.craft !== undefined)
+    parts.push({ name: "Checks", raw: ((grade.craft.score - previous.craft) * checksWeight(grade.mode ?? "resume")) / 100 });
+  // Fit scales the whole grade: its move is what the scaling took off now vs. last time.
+  if (grade.overall.raw !== undefined && previous.raw !== undefined)
+    parts.push({ name: "Fit", raw: grade.overall.score - grade.overall.raw - (previous.score - previous.raw) });
+  const pillars = parts.map((p) => ({ ...p, d: Math.trunc(p.raw) }));
+  let left = d - pillars.reduce((s, p) => s + p.d, 0);
+  for (const p of [...pillars].sort((a, b) => Math.abs(b.raw - b.d) - Math.abs(a.raw - a.d))) {
+    if (left === 0) break;
+    const step = Math.sign(left);
+    if (Math.sign(p.raw - p.d) === step || p.raw === p.d) continue;
+    p.d += step;
+    left -= step;
+  }
+  for (const p of [...pillars].sort((a, b) => Math.abs(b.raw) - Math.abs(a.raw))) {
+    if (left === 0) break;
+    p.d += Math.sign(left);
+    left -= Math.sign(left);
+  }
+  const moved = pillars.filter((p) => p.d !== 0);
+  const when = new Date(previous.at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return (
+    <div className="space-y-2 rounded-2xl border border-white/70 bg-white/55 px-4 py-3 text-sm">
+      <p>
+        <span className="text-muted-foreground">Last time ({when}):</span> <span className="tabular-nums">{previous.score}</span> → <Score value={now} />{" "}
+        <span className={`font-semibold tabular-nums ${d > 0 ? "text-pass" : d < 0 ? "text-pen" : "text-muted-foreground"}`}>
+          {d > 0 ? `+${d}` : d === 0 ? "no change" : d}
+        </span>
+      </p>
+      {moved.length > 0 && (
+        <p className="text-muted-foreground">
+          {moved.map((p, i) => (
+            <span key={p.name}>
+              {i > 0 && " · "}
+              {p.name} <span className={p.d > 0 ? "text-pass" : "text-pen"}>{p.d > 0 ? `+${p.d}` : p.d}</span>
+            </span>
+          ))}
+        </p>
+      )}
+      {fixed.length > 0 && <p><span className="font-medium text-pass">Fixed:</span> {fixed.join(", ")}</p>}
+      {open.length > 0 && <p><span className="font-medium text-pen">Still open:</span> {open.join(", ")}</p>}
+    </div>
+  );
+}
+
+// A line from his own profile, marked like the teacher would: highlighter for what earns the
+// score, red-pen squiggle for what holds it back.
+function MarkedLine({ pillar, score, text, bad }: { pillar: string; score: number; text: string; bad: boolean }) {
+  const { color, icon: Icon } = inkOf(pillar);
+  const name = [...BY_MODE.resume, ...BY_MODE.linkedin].find((p) => p.key === pillar)?.name ?? pillar;
+  return (
+    <figure className="space-y-1.5">
+      <blockquote className="text-[15px] leading-relaxed text-foreground">
+        {bad ? (
+          <span className="underline decoration-pen decoration-wavy decoration-[1.5px] underline-offset-[5px]">&ldquo;{text}&rdquo;</span>
+        ) : (
+          <mark
+            className="rounded-[3px] px-1 py-0.5 text-foreground [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
+            style={{ background: `color-mix(in oklch, ${color} 16%, transparent)` }}
+          >
+            &ldquo;{text}&rdquo;
+          </mark>
+        )}
+      </blockquote>
+      <figcaption className="flex items-center gap-1.5 text-xs font-medium" style={{ color: bad ? "var(--pen)" : color }}>
+        <Icon className="size-3.5" aria-hidden />
+        {name} {score}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Results({
+  grade,
+  target,
+  retargeting,
+  previous,
+  profileText,
+}: {
+  grade: Grade;
+  target: string;
+  retargeting: boolean;
+  previous?: HistoryEntry | null;
+  profileText?: string;
+}) {
+  const you = grade.overall.score;
+  const PILLARS = BY_MODE[grade.mode ?? "resume"];
+  const li = grade.mode === "linkedin" && "headline" in grade ? grade : null;
+  const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
+  const marks = marksOf(grade, PILLARS);
+  const quip = quipFor(grade.overall.score, `${profileText ?? ""}|${target}`);
+  const scoreCard = (
+        <div className="mx-auto w-64 space-y-3 sm:w-72">
+          <motion.p
+            className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl"
+            style={{ color: scoreColor(grade.overall.score) }}
+            initial={{ opacity: 0, y: -28, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: AFTER_COUNT, type: "spring", stiffness: 520, damping: 13, opacity: { delay: AFTER_COUNT, duration: 0.15 } }}
+          >
+            {rankFor(grade.overall.score)}
+          </motion.p>
+          <motion.p
+            className="text-balance text-center text-xl font-semibold leading-snug tracking-tight text-foreground/80 sm:text-2xl"
+            initial={{ opacity: 0, y: -18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: AFTER_COUNT + 0.2, type: "spring", stiffness: 420, damping: 15, opacity: { delay: AFTER_COUNT + 0.2, duration: 0.15 } }}
+          >
+            {quip}
+          </motion.p>
+          <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56" />
+          <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
+        </div>
+  );
+
+  return (
+    <article className="panel space-y-10 rounded-3xl p-5 sm:p-10">
+      {/* Verdict */}
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
+        <div className="shrink-0 self-center sm:self-auto">{scoreCard}</div>
+        <div className="min-w-0 flex-1 space-y-5">
+          <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{grade.overall.verdict}</p>
+          <dl className="grid gap-2.5">
+            {[
+              ...PILLARS.map((p) => ({ key: p.key, name: p.name, score: pillarOf(grade, p.key).score, ...inkOf(p.key) })),
+              ...(grade.fit ? [{ key: "fit", name: "Fit", score: grade.fit.score, color: "var(--muted-foreground)", icon: Crosshair }] : []),
+            ].map((r, i) => {
+              const at = AFTER_COUNT + 0.45 + i * 0.12;
+              return (
+                <motion.div
+                  key={r.key}
+                  className="grid grid-cols-[120px_1fr_32px] items-center gap-3 text-sm"
+                  initial={{ opacity: 0, x: -14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: at, type: "spring", stiffness: 380, damping: 22, opacity: { delay: at, duration: 0.15 } }}
+                >
+                  <dt className="flex items-center gap-2 text-muted-foreground">
+                    <HoverIcon icon={r.icon} className="inline-flex shrink-0" iconClassName="size-4" style={{ color: r.color }} />
+                    {r.name}
+                  </dt>
+                  <dd>
+                    <RisingBar score={r.score} delay={at + 0.05} />
+                  </dd>
+                  <dd className="text-right font-semibold" style={{ color: scoreColor(r.score) }}>
+                    <CountUp to={r.score} delay={at + 0.05} duration={0.7} className="justify-end" />
+                  </dd>
+                </motion.div>
+              );
+            })}
+          </dl>
+          {marks.length > 0 && (
+            <div className="grid gap-x-6 gap-y-4 border-t border-border pt-5 sm:grid-cols-2">
+              {marks.map((m) => (
+                <MarkedLine key={m.text} {...m} />
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {previous && <Progress grade={grade} previous={previous} />}
+
+      {/* The three biggest changes, ready to paste */}
+      {grade.startHere?.length === 0 && grade.overall.score >= 90 && (
+        <Section title="Start here">
+          <NoChanges />
+        </Section>
+      )}
+      {grade.startHere?.length > 0 && (
+        <Section title="Start here">
+          <ol className="space-y-6">
+            {grade.startHere.map((s, i) => (
+              <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
+                <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
+                <div className="space-y-2">
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-semibold">{s.change}</span>
+                    <span className="text-xs text-muted-foreground">Raises {s.lifts}</span>
+                  </p>
+                  <Change before={s.before} after={s.after} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
+
+      <AiHandoff grade={grade} target={target} profileText={profileText} />
+
+      {li && (
+        <div className="grid gap-10 lg:grid-cols-2">
+          <HeadlineSection g={li} dim={dim} />
+          <AboutSection g={li} />
+        </div>
+      )}
+
+      {/* Pillars */}
+      <Section title="Why">
+        <div className="divide-y divide-white/70">
+          {PILLARS.map((p) => {
+            const g = pillarOf(grade, p.key);
+            return (
+              <div key={p.key} className="grid gap-2 py-5 first:pt-0 md:grid-cols-[140px_1fr] md:gap-6">
+                <p className="flex items-baseline justify-between text-sm md:flex-col md:justify-start md:gap-1">
+                  <span className="font-semibold">{p.name}</span>
+                  <Score value={g.score} />
+                </p>
+                <div className="space-y-2">
+                  <p className="text-[15px] leading-relaxed">{g.why}</p>
+                  {g.evidence.slice(0, 2).map((e, i) => (
+                    <p key={i} className="border-l-2 border-pen/40 pl-3 text-sm text-muted-foreground">
+                      &ldquo;{e}&rdquo;
+                    </p>
+                  ))}
+                  {g.fix && !/^\s*keep\b/i.test(g.fix) ? (
+                    <p className="flex items-start gap-2 text-sm font-medium">
+                      <ArrowRight className="mt-0.5 size-4 shrink-0 text-pass" aria-hidden />
+                      {g.fix}
+                    </p>
+                  ) : g.score >= 90 ? (
+                    <NoChanges />
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Section>
+
+      {/* Rule checks: counted, not guessed */}
+      {grade.craft && (
+        <Section title="Checks" note={`Craft ${grade.craft.score}/100`}>
+          <ul className="divide-y divide-white/70">
+            {grade.craft.checks.map((c) => (
+              <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_140px_1fr_1fr] sm:items-baseline">
+                <span
+                  className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center"
+                  style={{ background: c.info ? "var(--border)" : DOT[c.status] }}
+                  aria-label={c.info ? "not scored" : c.status}
+                />
+                <span className="font-medium">{c.label}</span>
+                <span className="col-start-2 tabular-nums text-muted-foreground sm:col-start-auto">{c.value}</span>
+                <span className="col-start-2 sm:col-start-auto">
+                  {c.tip}
+                  {c.status !== "good" && (c.gain ?? 0) >= 0.5 && (
+                    <span className="ml-2 whitespace-nowrap text-xs text-muted-foreground">up to +{Math.round(c.gain ?? 0) || 1}</span>
+                  )}
+                </span>
+                {c.info ? null : c.sameAs && c.status !== "good" ? (
+                  <p className="col-start-2 mt-1 text-sm text-muted-foreground sm:col-span-3">Fixed by the change under {c.sameAs}.</p>
+                ) : c.fix && c.status !== "good" ? (
+                  <div className="col-start-2 mt-2 sm:col-span-3">
+                    <Change before={c.fix.before} after={c.fix.after} />
+                  </div>
+                ) : c.examples && c.examples.length > 0 && c.status !== "good" && (
+                  <ul className="col-start-2 mt-2 space-y-1 sm:col-span-3">
+                    {c.examples.map((e, i) => (
+                      <li key={i} className="border-l-2 border-pen/40 pl-3 text-muted-foreground">
+                        {e}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <div className={`space-y-10 ${dim}`}>
+        <div className={li || grade.keywordMap?.length ? "grid gap-10 lg:grid-cols-2" : ""}>
+        {/* Target fit */}
+        <Section title={target} note={`Fit ${grade.targetFit.score}/100`}>
+          <ScoreBar score={grade.targetFit.score} />
+          <p className="leading-relaxed">{grade.targetFit.summary}</p>
+          <ul className="space-y-2">
+            {grade.targetFit.gaps.map((g, i) => (
+              <li key={i} className="rounded-2xl border border-white/70 bg-white/55 px-3 py-2 text-sm">
+                {g}
+              </li>
+            ))}
+          </ul>
+        </Section>
+        <KeywordsSection g={grade} />
+        </div>
+
+        <div className="grid gap-10 lg:grid-cols-2">
+
+        {/* Rewrites */}
+        <Section title="Rewrites" note={grade.rewrites.length ? (li ? "Experience lines. Fill the brackets" : "Fill the brackets") : undefined}>
+          {grade.rewrites.length === 0 && grade.overall.score >= 90 && <NoChanges />}
+          <ul className="space-y-6">
+            {grade.rewrites.map((r, i) => (
+              <li key={i} className="space-y-2">
+                <p className="text-sm text-muted-foreground line-through decoration-pen/70">{r.before}</p>
+                <p className="text-sm text-pen">{r.problem}</p>
+                <div className="flex items-start gap-3">
+                  <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+                  <p className="flex-1 font-medium leading-relaxed">{r.after}</p>
+                  <CopyButton text={r.after} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        {/* Roadmap: a real sequence, so it's numbered */}
+        <Section title="Do next">
+          <ol className="space-y-3">
+            {grade.roadmap.slice(0, 4).map((r, i) => (
+              <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
+                <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="font-medium">{r.action}</span>
+                  <span className="text-xs text-muted-foreground">{r.timeframe}</span>
+                </p>
+              </li>
+            ))}
+          </ol>
+          {grade.stretch?.action && (
+            <div className="rounded-2xl border border-pen/40 bg-white/55 px-4 py-3">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-pen"><Mountain className="size-4" aria-hidden /> Bigger goal</p>
+              <p className="mt-1 font-medium">{grade.stretch.action}</p>
+              {grade.stretch.how && <p className="mt-1 text-sm text-muted-foreground">{grade.stretch.how}</p>}
+            </div>
+          )}
+        </Section>
+        </div>
+      </div>
+
+      {/* Cut + sections */}
+      <div className="grid gap-10 md:grid-cols-2">
+        <Section title="Cut">
+          {grade.cut.length === 0 && <NoChanges />}
+          <ul className="space-y-2">
+            {grade.cut.map((c, i) => (
+              <li key={i} className="text-sm">
+                <span className="line-through decoration-pen decoration-2">{c.text}</span>
+                <span className="block text-muted-foreground">{c.reason}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+        <Section title="By section">
+          <ul className="space-y-4">
+            {grade.sections.map((s, i) => (
+              <li key={i} className="space-y-1.5">
+                <p className="flex items-baseline justify-between text-sm">
+                  <span className="font-medium">{s.name}</span>
+                  <Score value={s.score} />
+                </p>
+                <ScoreBar score={s.score} />
+                <p className="text-sm text-muted-foreground">{s.fix}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      </div>
+
+      {/* Benchmark */}
+      {/* Missing only if the benchmark call failed; the grade still stands. */}
+      {grade.benchmark && (
+        <Section title="Benchmark" note="Top 10% of people at your point, same target">
+          <dl className="grid gap-2.5 text-sm">
+            <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
+              <dt className="text-muted-foreground">Top 10% peer</dt>
+              <dd>
+                <ScoreBar score={grade.benchmark.score} color="var(--foreground)" />
+              </dd>
+              <dd className="text-right font-semibold tabular-nums">{grade.benchmark.score}</dd>
+            </div>
+            <div className="grid grid-cols-[96px_1fr_32px] items-center gap-3">
+              <dt className="text-muted-foreground">You</dt>
+              <dd>
+                <ScoreBar score={you} />
+              </dd>
+              <dd className="text-right">
+                <Score value={you} />
+              </dd>
+            </div>
+          </dl>
+          {grade.benchmark.stage && (
+            <p className="text-sm text-muted-foreground">
+              <>
+                  Compared with a <span className="font-medium text-foreground">{peerPhrase(grade.benchmark)}</span> aiming for {target}
+                  {grade.benchmark.location ? (grade.benchmark.location === "Remote" ? ", remote" : ` in ${grade.benchmark.location}`) : ""}.
+                  {grade.benchmark.missing?.length ? (
+                    <span className="mt-1 block">
+                      Add {grade.benchmark.missing.join(", ")} for a closer match{grade.benchmark.stage === UNKNOWN_STAGE ? " (e.g. “Expected May 2027”)" : ""}.
+                    </span>
+                  ) : null}
+              </>
+            </p>
+          )}
+          <p className="text-sm font-medium">They have, you don&apos;t yet</p>
+          <ul className="-mt-2 list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
+            {grade.benchmark.has.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ul>
+          {/* Real data behind the bar, with where it came from. */}
+          {(grade.benchmark.source || grade.benchmark.marketWhy) && (
+            <div className="space-y-1 border-t border-white/70 pt-3 text-xs leading-relaxed text-muted-foreground">
+              {grade.benchmark.source && (
+                <p>
+                  {grade.benchmark.source.text}{" "}
+                  <a href={grade.benchmark.source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                    {grade.benchmark.source.source}, {grade.benchmark.source.n} profiles, 2024–26
+                  </a>
+                </p>
+              )}
+              {grade.benchmark.marketWhy && grade.benchmark.location && (
+                <p>
+                  {grade.benchmark.location === "Remote" ? "Remote" : grade.benchmark.location}: {grade.benchmark.marketWhy}.
+                </p>
+              )}
+            </div>
+          )}
+        </Section>
+      )}
+    </article>
+  );
+}

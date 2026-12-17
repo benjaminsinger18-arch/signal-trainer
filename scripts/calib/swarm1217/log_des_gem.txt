@@ -1,0 +1,2 @@
+engine gemini model gemini-3.5-flash-lite: 1 to run, 0 skipped (resume)
+🐝🌼 PASS /Users/benjaminsinger/signal-trainer/scripts/calib/swarm1217/design_in/app_ui.txt :: ok 64779ms

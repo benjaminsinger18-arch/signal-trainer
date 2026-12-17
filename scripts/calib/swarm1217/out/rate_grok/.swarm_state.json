@@ -1,0 +1,15 @@
+{
+ "completed": [
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b01.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b02.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b03.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b04.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b05.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b06.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b07.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b08.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b09.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_batch2/b10.txt"
+ ],
+ "failed": {}
+}

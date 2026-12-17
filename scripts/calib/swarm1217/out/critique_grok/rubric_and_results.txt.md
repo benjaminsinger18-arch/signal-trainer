@@ -1,0 +1,22 @@
+The grader is too generous on senior profiles at employers it cannot place. The batch2 bands are the right height.
+
+- Blind passes sat inside the bands the grader missed by the most: b03 at 81 and 82 inside 72–86, b08 at 70 and 72 inside 60–76, b04 at 81 and 82 inside 72–86. The grader is the outlier, at 94, 83, and 88.
+- The same grader is in band on all 16 of set16 and on 9 of 10 random10 profiles, and the random10 miss (r06) is one point low. Batch2 is senior titles, dense figures, and firm names with no selectivity (Meridian Property Group, SecureWave, HealthBridge, Riverstone Home), scored in the same 92–98 credibility range as the set16 elites.
+- Five of the eight misses are one or two points over the ceiling (b01 95 vs 94, b02 96 vs 94, b05 95 vs 94, b09 64 vs 62, b10 75 vs 74). b03 shows the mechanism: Proof was 86, while Findability 96, Hook 92, and Credibility 94 carried the grade to 94. b04 has almost no numbers and still scored 88. b08 is a second case: internship metrics (120K views, $250K earned media) plus Columbia got the stage lift reserved for a founded product, a national prize, teaching at a top school, or money raised.
+
+1. Replace the 92–100 band sentence with: "92–100 is elite only with selectivity or traction a stranger can place: a widely known employer, a selective program, a major award, highly cited work, a large public audience, or a founder with users, revenue, or funding. Self-reported assets, budget, occupancy, or headcount at an employer you cannot place never puts any pillar at 92 or above."
+Moves b01 about 95→92, b02 about 96→92, b05 about 95→91, all into band. b03 only to about 90 until the rules below. Set16 elites stay at 92+ on known employers, audience, and awards. Random10 profiles under 92 do not move. operator_sparse and creative_sparse lose a point or two only if their employers do not place, and both bands have room.
+
+2. Add to Proof: "A number that only sizes the assignment (assets overseen, occupancy held, budget managed) is scope, not an owned result. Duty verbs (oversee, coordinate, assist, support) plus that kind of figure cap Proof at 81. Owned deltas (grew X from A to B, cut X by Y, revenue or quota he closed, hires he made) score as high as the rest of the career supports, and team size or quota at an employer a recruiter already knows still counts as scope."
+Moves b03 Proof 86→about 78, roughly 3 points on the grade. sales_star, star_recruiter, and a known-employer engineering manager keep quota, hires, and team size.
+
+3. Add to Hook: "A title plus a book-size number at an employer you cannot place is a solid hook, 70–81. Audience scale, a major award, a known employer, or a product he founded is still a strong hook, including a sparse or creative headline that already carries that proof."
+Moves b03 Hook 92→about 78, roughly 3 points. Creator and designer profiles in set16 keep audience-scale hooks.
+
+4. Add to Credibility: "An employer or school name is Credibility only when a recruiter would recognize it or something else vouches: a quoted recommendation, a selective program, a named award, or a certification recruiters trust. Unknown firms and one ordinary university cap Credibility at 81."
+Moves b03 Credibility 94→about 78 (about 2 points) and b04 from 88 to about 86, into 72–86. With 1–3, b03 lands near 85, inside 72–86. career_changer loses under a point if its employers do not place, and 87 is the top of 76–87. The cap does not touch a pillar already under 81, so r06 at 61 stays. A random10 profile on the bottom edge of its band, with unknown firms and Credibility in the 80s, could slip about 2 points.
+
+5. Add after the stage-lift sentence: "Views, click-through, follower growth, and earned-media dollars on an internship are not that lift. When every role is an internship or a school activity and he has not founded a product with 1,000+ users, taught at a top university, won a national competition, or raised money, Findability, Hook, Proof, and Story top out at 74. Credibility may still score a selective school or a quoted recommendation, and tops out at 85."
+Moves b08 from 83 to about 76, on the top of 60–76. avg_new_grad only has Findability above 74 (78); that pillar falls to 74 and the grade from 72 to about 71, still inside 66–78. student_founder keeps the founded-product lift and stays at 84. These are fixed ceilings, so the same profile gets the same ceiling on every run.
+
+b09 and b10 stay one and two points over. These rules do not reach them.
