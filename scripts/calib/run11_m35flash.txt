@@ -1,0 +1,11 @@
+OK   r01                 86 want 76-87  raw 85.89 fit 88 loc undefined checks 92  P {"findability":85,"hook":80,"proof":82,"credibility":84,"story":86} AI {} bad Connections by gemini-3.5-flash
+MISS r02                 30 want 35-52  raw 40.37 fit 0 loc undefined checks 47  P {"findability":36,"hook":35,"proof":45,"credibility":60,"story":40} AI {} bad About,Buzzwords by gemini-3.5-flash
+OK   r03                 65 want 62-75  raw 64.72 fit 95 loc undefined checks 43  P {"findability":71,"hook":62,"proof":58,"credibility":82,"story":74} AI {} bad About,Numbers,Connections by gemini-3.5-flash
+MISS r04                 29 want 40-58  raw 29.22 fit 92 loc undefined checks 36  P {"findability":34,"hook":25,"proof":30,"credibility":45,"story":35} AI {} bad Headline,About,Numbers,Connections by gemini-3.5-flash
+MISS r05                 74 want 76-88  raw 73.63 fit 98 loc undefined checks 73  P {"findability":86,"hook":68,"proof":58,"credibility":78,"story":82} AI {} bad About length,Numbers by gemini-3.5-flash
+OK   r06                 71 want 62-78  raw 70.98 fit 95 loc undefined checks 49  P {"findability":76,"hook":72,"proof":64,"credibility":82,"story":76} AI {} bad About length,Numbers,Connections by gemini-3.5-flash
+OK   r07                 89 want 84-94  raw 89.32 fit 98 loc undefined checks 75  P {"findability":85,"hook":84,"proof":90,"credibility":91,"story":89} AI {} bad Headline,Connections by gemini-3.5-flash
+MISS r08                 32 want 45-62  raw 43.22 fit 0 loc undefined checks 66  P {"findability":33,"hook":30,"proof":52,"credibility":75,"story":25} AI {} bad About,Connections by gemini-3.5-flash
+MISS r09                 72 want 74-86  raw 72.35 fit 95 loc undefined checks 66  P {"findability":80,"hook":68,"proof":62,"credibility":78,"story":80} AI {} bad About length,Numbers by gemini-3.5-flash
+MISS r10                 61 want 62-75  raw 60.58 fit 92 loc undefined checks 62  P {"findability":67,"hook":58,"proof":50,"credibility":72,"story":65} AI {} bad About length,Numbers,Connections by gemini-3.5-flash
+4/10 in band
