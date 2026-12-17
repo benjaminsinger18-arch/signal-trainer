@@ -42,6 +42,8 @@ export function GradingProgress({
 
   // Eases toward 95% so it never stalls and never claims to be finished early.
   const pct = done ? 100 : 95 * (1 - Math.exp(-t / (expected * 0.55)));
+  // Near the 95% stop, while the run is still going.
+  const stalled = !done && pct >= 90 && reduced === false;
   // Each step owns an equal slice of the first 85% of the expected time; the last one waits for the answer.
   const current = done ? steps.length : Math.min(steps.length - 1, Math.floor((t / (expected * 0.85)) * (steps.length - 1)));
 
@@ -59,7 +61,9 @@ export function GradingProgress({
         aria-valuenow={Math.round(pct)}
         aria-label="Grading progress"
       >
-        <div className="h-full rounded-full bg-pen transition-[width] duration-200 ease-linear" style={{ width: `${pct}%` }} />
+        <div className="relative h-full overflow-hidden rounded-full bg-pen transition-[width] duration-200 ease-linear" style={{ width: `${pct}%` }}>
+          {stalled && <span aria-hidden className="grade-stripe pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-white/40" />}
+        </div>
       </div>
       <ol className="space-y-2 text-sm">
         {steps.map((s, i) => {

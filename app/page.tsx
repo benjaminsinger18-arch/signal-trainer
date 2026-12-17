@@ -108,6 +108,8 @@ export default function Home() {
   // What the server suggested when it refused the text: another tab, or grading anyway.
   const [errorFix, setErrorFix] = useState<{ kind: string; switchTo?: Mode } | null>(null);
   const [dragging, setDragging] = useState(false);
+  // Pen ring on the required field that is still empty after Grade is pressed.
+  const [missing, setMissing] = useState({ profile: false, industry: false, job: false });
   const [note, setNote] = useState<string | null>(null);
   const [previous, setPrevious] = useState<HistoryEntry | null>(null);
   // The loader outlives the request by a beat so it can show 100%.
@@ -127,7 +129,8 @@ export default function Home() {
 
   const profileText = file?.text ?? text;
   const hasProfile = Boolean(file?.pdfBase64 || profileText.trim().length > 40);
-  const canGrade = hasProfile && target.trim().length > 1 && !loading;
+  const industryOk = Boolean(industryFor(industry) || industry.trim().length > 1);
+  const jobOk = job.trim().length >= 2;
 
   async function onFile(f: File | undefined) {
     if (!f) return;
@@ -226,6 +229,15 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, file]);
 
+  useEffect(() => {
+    setMissing((m) => {
+      if (!m.profile && !m.industry && !m.job) return m;
+      const next = { profile: m.profile && !hasProfile, industry: m.industry && !industryOk, job: m.job && !jobOk };
+      if (next.profile === m.profile && next.industry === m.industry && next.job === m.job) return m;
+      return next;
+    });
+  }, [hasProfile, industryOk, jobOk]);
+
   // Overrides let the bookmarklet grade before React state has caught up.
   async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string; images?: ProfileImages }, opts?: { mode?: Mode; force?: boolean }) {
     const m = o?.mode ?? opts?.mode ?? mode;
@@ -306,7 +318,7 @@ export default function Home() {
         setPrevious(lastGrade(m, t));
         saveGrade(m, data as Grade, t);
         setGrade(data as Grade);
-        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 100);
       } else {
         setGrade((g) => (g ? withFit(g, data as TargetGrade) : g));
       }
@@ -332,6 +344,22 @@ export default function Home() {
     abortRef.current = null;
     setLoading(null);
     setRun(null);
+  }
+
+  function tryGrade() {
+    if (loading) return;
+    const next = { profile: !hasProfile, industry: !industryOk, job: !jobOk };
+    if (next.profile || next.industry || next.job) {
+      setMissing(next);
+      const id = next.profile ? "profile-field" : next.industry ? "target-industry" : "target-job";
+      document.getElementById(id)?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "center",
+      });
+      return;
+    }
+    setMissing({ profile: false, industry: false, job: false });
+    void call("full");
   }
 
   // Arrived from the "Grade my LinkedIn" bookmarklet: load the profile, grade it if we know the target.
@@ -495,7 +523,7 @@ export default function Home() {
                 {mode === "linkedin" ? "Or paste it" : COPY[mode].label}
               </label>
               {file ? (
-                <div className="flex min-h-12 items-center justify-between rounded-2xl border border-pass/40 bg-pass/5 px-4 text-sm">
+                <div id="profile-field" className={`flex min-h-12 items-center justify-between rounded-2xl border border-pass/40 bg-pass/5 px-4 text-sm ${missing.profile ? "ring-2 ring-pen" : ""}`}>
                   <span className="truncate">{file.name}</span>
                   <button
                     type="button"
@@ -508,6 +536,7 @@ export default function Home() {
                 </div>
               ) : (
                 <div
+                  id="profile-field"
                   onDragOver={(e) => {
                     e.preventDefault();
                     setDragging(true);
@@ -520,7 +549,7 @@ export default function Home() {
                   }}
                   className={`flex flex-col rounded-2xl border transition-colors focus-within:border-[#2e6be6]/60 focus-within:ring-4 focus-within:ring-[#2e6be6]/10 lg:min-h-0 lg:flex-1 ${
                     dragging ? "border-[#2e6be6] bg-white/80" : "border-white/70 bg-white/55"
-                  }`}
+                  } ${missing.profile ? "ring-2 ring-pen" : ""}`}
                 >
                   <textarea
                     id="profile"
@@ -528,6 +557,7 @@ export default function Home() {
                     onChange={(e) => setText(e.target.value)}
                     placeholder={COPY[mode].placeholder}
                     rows={10}
+                    aria-invalid={missing.profile || undefined}
                     className="w-full resize-y rounded-t-2xl lg:min-h-0 lg:flex-1 lg:resize-none bg-transparent p-4 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none"
                   />
                   <div className="flex items-center justify-end gap-3 border-t border-white/70 px-4 py-2 text-sm text-muted-foreground">
@@ -562,7 +592,7 @@ export default function Home() {
 
             {/* Target: industry, then job, then an optional location. Each step opens the next. */}
             <div className="space-y-4">
-              <fieldset className="space-y-2">
+              <fieldset className="space-y-2" aria-invalid={missing.industry || undefined}>
                 <legend className="flex items-center gap-2 pb-2 text-sm font-medium">
                   Target industry
                   {guessing && (
@@ -572,7 +602,7 @@ export default function Home() {
                     </span>
                   )}
                 </legend>
-                <div id="target-industry" className={`flex flex-wrap gap-2 transition-opacity ${guessing ? "animate-pulse opacity-50" : ""}`}>
+                <div id="target-industry" className={`flex flex-wrap gap-2 transition-opacity ${guessing ? "animate-pulse opacity-50" : ""} ${missing.industry ? "rounded-2xl ring-2 ring-pen" : ""}`}>
                   {INDUSTRIES.map((i) =>
                     pill(i.label, industry === i.id, () => pickIndustry(i.id))
                   )}
@@ -587,9 +617,9 @@ export default function Home() {
                 </div>
               </fieldset>
               {industry.trim() && (
-                <fieldset className="space-y-2">
+                <fieldset className="space-y-2" aria-invalid={missing.job || undefined}>
                   <legend className="pb-2 text-sm font-medium">Target job</legend>
-                  <div className="flex flex-wrap gap-2">
+                  <div id="target-job" className={`flex flex-wrap gap-2 ${missing.job ? "rounded-2xl ring-2 ring-pen" : ""}`}>
                     {industryJobs.map((j) => pill(j, job === j, () => pickJob(j)))}
                     <input
                       aria-label="Other job"
@@ -647,10 +677,18 @@ export default function Home() {
                 material="tinted"
                 size="lg"
                 className="bg-[#2e6be6] text-white"
-                disabled={!canGrade}
-                onClick={() => call("full")}
+                disabled={loading !== null}
+                aria-busy={loading === "full"}
+                onClick={tryGrade}
               >
-                {loading === "full" ? "Grading…" : "Grade it"}
+                <span className="inline-grid">
+                  <span className={`col-start-1 row-start-1 ${loading === "full" ? "invisible" : ""}`} aria-hidden={loading === "full" || undefined}>
+                    Grade it
+                  </span>
+                  <span className={`col-start-1 row-start-1 ${loading === "full" ? "" : "invisible"}`} aria-hidden={loading !== "full" || undefined}>
+                    Grading…
+                  </span>
+                </span>
               </GlassButton>
               {loading && (
                 <PlainButton

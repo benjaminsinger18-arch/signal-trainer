@@ -179,7 +179,7 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
       try {
         sessionStorage.setItem(`${KEY}-result`, JSON.stringify(data));
       } catch {}
-      setTimeout(() => document.getElementById("fit-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      setTimeout(() => document.getElementById("fit-result")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 50);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
     } finally {

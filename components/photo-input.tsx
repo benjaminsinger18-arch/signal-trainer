@@ -3,7 +3,7 @@
 // The LinkedIn tab's "Photo & banner" row. The bookmarklet sends the image addresses
 // on its own; anyone who pasted text can add a screenshot of the top of their profile.
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Check, ImagePlus, X } from "lucide-react";
 import type { ProfileImages } from "@/lib/bookmarklet";
 import { PlainButton } from "@/components/plain-button";
@@ -31,7 +31,14 @@ export function PhotoInput({
   onScreenshot: (s: Screenshot) => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
+  const dragDepth = useRef(0);
+  const [over, setOver] = useState(false);
   const fromLinkedIn = Boolean(images.photo || images.banner);
+
+  async function take(f?: File) {
+    if (!f || !(/^image\/(png|jpeg|webp)$/.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name))) return;
+    onScreenshot({ data: await shrink(f), name: f.name });
+  }
 
   if (fromLinkedIn && !screenshot) {
     const noPhoto = images.photo === "none";
@@ -51,7 +58,30 @@ export function PhotoInput({
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-white/70 bg-white/55 px-3 py-2.5 text-sm">
+    <div
+      onDragEnter={(e) => {
+        e.preventDefault();
+        dragDepth.current += 1;
+        setOver(true);
+      }}
+      onDragOver={(e) => e.preventDefault()}
+      onDragLeave={() => {
+        dragDepth.current -= 1;
+        if (dragDepth.current <= 0) {
+          dragDepth.current = 0;
+          setOver(false);
+        }
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        dragDepth.current = 0;
+        setOver(false);
+        void take(e.dataTransfer.files?.[0]);
+      }}
+      className={`flex items-center justify-between gap-3 rounded-2xl border border-dashed px-3 py-2.5 text-sm transition-colors ${
+        over ? "border-[#2e6be6] bg-[#2e6be6]/5" : "border-white/70 bg-white/55"
+      }`}
+    >
       {screenshot ? (
         <>
           <span className="flex min-w-0 items-center gap-2">
@@ -59,8 +89,8 @@ export function PhotoInput({
             <img src={`data:image/jpeg;base64,${screenshot.data}`} alt="" className="h-8 w-14 shrink-0 rounded object-cover" />
             <span className="truncate">{screenshot.name}</span>
           </span>
-          <button type="button" onClick={() => onScreenshot(null)} aria-label="Remove screenshot" className="cursor-pointer rounded p-1 text-muted-foreground hover:text-foreground">
-            <X className="size-4" />
+          <button type="button" onClick={() => onScreenshot(null)} aria-label="Remove screenshot" className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:text-foreground">
+            <X className="size-4" aria-hidden />
           </button>
         </>
       ) : (
@@ -89,7 +119,7 @@ export function PhotoInput({
         onChange={async (e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
-          if (f) onScreenshot({ data: await shrink(f), name: f.name });
+          if (f) await take(f);
         }}
       />
     </div>

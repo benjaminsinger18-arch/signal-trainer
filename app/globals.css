@@ -191,11 +191,21 @@ body {
   outline-offset: 2px;
 }
 
+/* One light band sliding along the grading fill once it has eased near its stop. */
+@keyframes grade-stripe {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.grade-stripe {
+  animation: grade-stripe 3.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+  .grade-stripe { animation: none !important; }
 }
 /* Hover icons (components/hover-icon.tsx): each icon acts out what it is, once per hover. */
 .hover-icon > span { display: inline-flex; }

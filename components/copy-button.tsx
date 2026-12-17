@@ -25,6 +25,7 @@ export function CopyButton({ text }: { text: string }) {
   };
 
   return (
+    <span className="relative inline-flex">
     <PlainButton
       type="button"
       onClick={copy}
@@ -54,5 +55,9 @@ export function CopyButton({ text }: { text: string }) {
         </motion.span>
       </AnimatePresence>
     </PlainButton>
+    <span className="sr-only" aria-live="polite">
+      {copied ? "Copied" : ""}
+    </span>
+    </span>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowRight, CircleCheck, Eye, Flag, IdCard, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
+  ArrowRight, Check, CircleCheck, Eye, Flag, IdCard, LayoutList, Lightbulb, ListChecks, Minus, Mountain, PenLine, Rocket, Scissors, Search,
   Crosshair, Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
@@ -158,7 +158,7 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
           {a.after && (
             <div className="flex items-start gap-3">
               <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-              <p className="flex-1 font-medium leading-relaxed">{a.after}</p>
+              <p className="flex-1 font-medium leading-relaxed">{withBlanks(a.after)}</p>
               <CopyButton text={a.after} />
             </div>
           )}
@@ -201,11 +201,9 @@ function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume"
                   const hit = k.in.includes(p.key);
                   return (
                     <td key={p.key} className="px-2 py-2 text-center">
-                      <span
-                        className={`inline-block size-2.5 rounded-full ${hit ? "" : "border border-border"}`}
-                        style={hit ? { background: "var(--pass)" } : undefined}
-                        aria-label={hit ? `In ${p.label}` : `Not in ${p.label}`}
-                      />
+                      <span className="inline-flex size-4 items-center justify-center" aria-label={hit ? `In ${p.label}` : `Not in ${p.label}`}>
+                        {hit ? <Check className="size-3.5 text-pass" strokeWidth={3} aria-hidden /> : <Minus className="size-3.5 text-muted-foreground" strokeWidth={3} aria-hidden />}
+                      </span>
                     </td>
                   );
                 })}
@@ -229,6 +227,19 @@ function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume"
   );
 }
 
+// [bracketed] blanks in a rewrite, underlined in pen so they aren't only a color.
+function withBlanks(text: string) {
+  return text.split(/(\[[^\]]*\])/g).map((part, i) =>
+    part.startsWith("[") && part.endsWith("]") ? (
+      <span key={i} className="underline decoration-pen decoration-[1.5px] underline-offset-[3px]">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 // A before/after pair: old line struck through, new one ready to copy.
 function Change({ before, after }: { before?: string; after: string }) {
   return (
@@ -236,7 +247,7 @@ function Change({ before, after }: { before?: string; after: string }) {
       {before && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{before}</p>}
       <div className="flex items-start gap-3">
         <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-        <p className="flex-1 font-medium leading-relaxed">{after}</p>
+        <p className="flex-1 font-medium leading-relaxed">{withBlanks(after)}</p>
         <CopyButton text={after} />
       </div>
     </div>
@@ -371,7 +382,7 @@ export function Results({
   );
 
   return (
-    <article className="panel space-y-10 rounded-3xl p-5 sm:p-10">
+    <article className="panel space-y-10 rounded-3xl p-5 sm:p-10" aria-busy={retargeting}>
       {/* Verdict */}
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
         <div className="shrink-0 self-center sm:self-auto">{scoreCard}</div>
@@ -553,7 +564,7 @@ export function Results({
                 <p className="text-sm text-pen">{r.problem}</p>
                 <div className="flex items-start gap-3">
                   <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-                  <p className="flex-1 font-medium leading-relaxed">{r.after}</p>
+                  <p className="flex-1 font-medium leading-relaxed">{withBlanks(r.after)}</p>
                   <CopyButton text={r.after} />
                 </div>
               </li>
