@@ -1,0 +1,39 @@
+TARGET: Data & Analytics at a media or entertainment company
+TODAY: 2026-12-17
+
+Liam Chen
+Junior Data Analyst at Warner Bros. Discovery
+Los Angeles, California · Contact info
+184 connections
+
+Experience
+
+Junior Data Analyst
+Warner Bros. Discovery · Full-time
+Aug 2024 - Present · 5 mos
+Burbank, California
+Assisted in analyzing streaming viewership metrics and user engagement trends for digital releases.
+
+Data Analytics Intern
+Universal Pictures · Internship
+Jan 2024 - Jun 2024 · 6 mos
+Universal City, California
+Pulled box office and digital rental datasets using SQL and generated weekly performance reports.
+
+Education
+
+University of California, Los Angeles
+Bachelor of Science - BS, Statistics
+2020 - 2024
+
+Skills
+
+SQL
+Python
+Data Analysis
+
+Interests
+
+Warner Bros. Discovery
+Universal Pictures
+UCLA

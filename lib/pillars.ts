@@ -105,6 +105,10 @@ export const TENURE_YEARS = 2;
 // The current role, or most roles, with no description: Proof (Signal on a resume) tops out here.
 export const EMPTY_ROLES_CAP = 88;
 export const TENURE_CAP = 87;
+// LinkedIn: no proof a stranger can place = no pillar in the elite band (92+).
+export const UNPLACED_CAP = 91;
+// Numbers that only size the assignment are scope, not results: Proof tops out here (not for students).
+export const SCOPE_PROOF_CAP = 81;
 // Pillars averaging this or more before the cap (the rubric's elite band) skip the tenure cap:
 // a profile that already proves elite work isn't held to a B+ for being new to the title.
 export const TENURE_ELITE = 92;
