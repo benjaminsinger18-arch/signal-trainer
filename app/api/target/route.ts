@@ -2,6 +2,7 @@
 // fills the picker and grades on it; he can change it and grade again. Every level can be
 // "other" with his own words when no listed option fits.
 // Profiles are never logged or stored.
+import { profileOnly } from "@/lib/linkedin";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
@@ -90,7 +91,8 @@ export async function POST(req: Request) {
   } catch (e) {
     return NextResponse.json({ error: e instanceof z.ZodError ? e.issues[0]?.message : "Bad request." }, { status: 400 });
   }
-  const text = (body.text?.trim() || (body.pdfBase64 ? await pdfText(body.pdfBase64) : "")).slice(0, 20000);
+  // LinkedIn side panels (other people) change every load and must not steer the guess.
+  const text = profileOnly(body.text?.trim() || (body.pdfBase64 ? await pdfText(body.pdfBase64) : "")).slice(0, 20000);
   const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = text
     ? [{ text: [recencyBlock(text), `PROFILE:\n"""\n${text}\n"""`].filter(Boolean).join("\n\n") }]
     : [{ inlineData: { mimeType: "application/pdf", data: body.pdfBase64! } }, { text: "PROFILE: the attached PDF." }];
