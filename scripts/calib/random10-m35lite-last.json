@@ -1,0 +1,306 @@
+[
+ {
+  "file": "r01",
+  "score": 81,
+  "want": "76-87",
+  "ok": true,
+  "raw": 81.64,
+  "fit": 78,
+  "checks": 92,
+  "pillars": {
+   "findability": 86,
+   "hook": 75,
+   "proof": 74,
+   "credibility": 82,
+   "story": 80
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "Connections"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "r02",
+  "score": 35,
+  "want": "35-52",
+  "ok": true,
+  "raw": 45.38,
+  "fit": 10,
+  "checks": 47,
+  "pillars": {
+   "findability": 41,
+   "hook": 40,
+   "proof": 50,
+   "credibility": 65,
+   "story": 45
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "About",
+   "Buzzwords"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "r03",
+  "score": 67,
+  "want": "62-75",
+  "ok": true,
+  "raw": 67.03,
+  "fit": 90,
+  "checks": 43,
+  "pillars": {
+   "findability": 76,
+   "hook": 60,
+   "proof": 65,
+   "credibility": 87,
+   "story": 65
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "About",
+   "Numbers",
+   "Connections"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "r04",
+  "score": 46,
+  "want": "40-58",
+  "ok": true,
+  "raw": 45.78,
+  "fit": 85,
+  "checks": 36,
+  "pillars": {
+   "findability": 54,
+   "hook": 45,
+   "proof": 40,
+   "credibility": 65,
+   "story": 50
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "Headline",
+   "About",
+   "Numbers",
+   "Connections"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "r05",
+  "score": 78,
+  "want": "76-88",
+  "ok": true,
+  "raw": 78.4,
+  "fit": 100,
+  "checks": 73,
+  "pillars": {
+   "findability": 90,
+   "hook": 70,
+   "proof": 65,
+   "credibility": 90,
+   "story": 80
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "About length",
+   "Numbers"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "r06",
+  "score": 61,
+  "want": "62-78",
+  "ok": false,
+  "raw": 61.4,
+  "fit": 90,
+  "checks": 49,
+  "pillars": {
+   "findability": 65,
+   "hook": 60,
+   "proof": 55,
+   "credibility": 75,
+   "story": 70
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "About length",
+   "Numbers",
+   "Connections"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "r07",
+  "score": 91,
+  "want": "84-94",
+  "ok": true,
+  "raw": 91.32,
+  "fit": 95,
+  "checks": 75,
+  "pillars": {
+   "findability": 93,
+   "hook": 85,
+   "proof": 90,
+   "credibility": 90,
+   "story": 90
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "Headline",
+   "Connections"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "r08",
+  "score": 51,
+  "want": "45-62",
+  "ok": true,
+  "raw": 68.53,
+  "fit": 0,
+  "checks": 66,
+  "pillars": {
+   "findability": 61,
+   "hook": 60,
+   "proof": 75,
+   "credibility": 80,
+   "story": 65
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "About",
+   "Connections"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "r09",
+  "score": 79,
+  "want": "74-86",
+  "ok": true,
+  "raw": 78.62,
+  "fit": 100,
+  "checks": 66,
+  "pillars": {
+   "findability": 90,
+   "hook": 70,
+   "proof": 68,
+   "credibility": 90,
+   "story": 82
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "About length",
+   "Numbers"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "r10",
+  "score": 68,
+  "want": "62-75",
+  "ok": true,
+  "raw": 67.61,
+  "fit": 85,
+  "checks": 62,
+  "pillars": {
+   "findability": 78,
+   "hook": 65,
+   "proof": 58,
+   "credibility": 72,
+   "story": 70
+  },
+  "ai": {},
+  "measured": {},
+  "bad": [
+   "About length",
+   "Numbers",
+   "Connections"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ }
+]
