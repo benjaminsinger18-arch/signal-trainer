@@ -120,6 +120,14 @@ export const NO_CHANGE_PROOF_CAP = 74;
 // 6+ years in, under 18 months in the target function, without known-firm elite proof.
 export const NEW_FUNCTION_CAP = 62;
 export const NEW_FUNCTION_YEARS = 6;
+export const NEW_FUNCTION_MAX_YEARS = 1.5;
+// 1-5 years out, under 2 years in this function, nothing placeable and weak Proof: a new hire whose
+// page still reads as duties. The grade tops out at EARLY_BASE + EARLY_PER_YEAR × years in function.
+export const EARLY_MAX_OUT = 5;
+export const EARLY_MAX_FN = 2;
+export const EARLY_PROOF = 60;
+export const EARLY_BASE = 44;
+export const EARLY_PER_YEAR = 8;
 // Veterans: Proof that never left the typical band takes the stage cut twice (15+ years), and a
 // profile with every pillar 96+ keeps at least its average less a gentler cut (20+ years).
 export const STALE_PROOF = 70;

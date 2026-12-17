@@ -1,0 +1,13 @@
+v01 429 {"error":"Too many runs. Wait a minute."}
+v01 429 {"error":"Too many runs. Wait a minute."}
+OK   v01                 90 want 0-100  raw 89.69 fit 100 loc undefined checks 93  P {"findability":98,"hook":96,"proof":98,"credibility":98,"story":97} AI {} bad  by gemini-3.5-flash-lite
+OK   v02                 46 want 0-100  raw 49.28 fit 60 loc undefined checks 79  P {"findability":82,"hook":70,"proof":62,"credibility":62,"story":75} AI {} bad Weak phrases by gemini-3.5-flash-lite
+OK   v03                 87 want 0-100  raw 86.75 fit 90 loc undefined checks 97  P {"findability":99,"hook":98,"proof":98,"credibility":98,"story":98} AI {} bad  by gemini-3.5-flash-lite
+OK   v04                 73 want 0-100  raw 73.45 fit 100 loc undefined checks 95  P {"findability":88,"hook":94,"proof":88,"credibility":62,"story":95} AI {} bad  by gemini-3.5-flash-lite
+OK   v05                 72 want 0-100  raw 71.89 fit 95 loc undefined checks 85  P {"findability":90,"hook":70,"proof":72,"credibility":90,"story":75} AI {} bad About length,Connections by gemini-3.5-flash-lite
+OK   e01                 75 want 0-100  raw 75.33 fit 85 loc undefined checks 87  P {"findability":81,"hook":72,"proof":84,"credibility":62,"story":78} AI {} bad Connections by gemini-3.5-flash-lite
+OK   e02                 84 want 0-100  raw 84.08 fit 95 loc undefined checks 93  P {"findability":88,"hook":92,"proof":88,"credibility":62,"story":95} AI {} bad Connections by gemini-3.5-flash-lite
+e03 429 {"error":"Too many runs. Wait a minute."}
+e03 429 {"error":"Too many runs. Wait a minute."}
+OK   e03                 78 want 0-100  raw 78.23 fit 100 loc undefined checks 80  P {"findability":88,"hook":82,"proof":74,"credibility":62,"story":90} AI {} bad Buzzwords,Connections by gemini-3.5-flash-lite
+8/8 in band

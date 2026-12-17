@@ -257,9 +257,9 @@ export default function Home() {
       // sidebars and image links don't count as a change.
       // A retarget is cached too: same profile + same target = same fit, never a new roll.
       const content = contentOf(m, body.text, body.pdfBase64);
-      // LinkedIn is v8: career stage, years ramp and yes/no proof caps (2026-12-17). Saved
+      // LinkedIn is v9: career stage, years ramp, yes/no proof caps, early-career cap (2026-12-17). Saved
       // grades from the old scale don't match and regrade. The null holds an old slot so saved resume grades still match.
-      const v = m === "linkedin" ? 8 : 5;
+      const v = m === "linkedin" ? 9 : 5;
       // LinkedIn image links carry a rotating expiry and signature (?e=...&t=...): the same photo
       // gets a new link every few days. The path names the image, so the key keeps only that.
       const stable = (u?: string) => (u && u !== "none" ? u.split("?")[0] : u);

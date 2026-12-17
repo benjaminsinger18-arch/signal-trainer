@@ -24,6 +24,11 @@ import {
   NEW_FUNCTION_YEARS,
   STALE_PROOF,
   STALE_YEARS,
+  EARLY_MAX_OUT,
+  EARLY_MAX_FN,
+  EARLY_PROOF,
+  EARLY_BASE,
+  EARLY_PER_YEAR,
   STAGE_PEAK_YEARS,
   TENURE_PILLARS,
   TENURE_YEARS,
@@ -167,7 +172,8 @@ export function GradingGuide({ mode }: { mode: Mode }) {
                     your own (a major award, {"10,000+"} users, a {"100,000+"} audience): Credibility tops out at {UNPLACED_CAPS.credibility},
                     Findability and Proof at {UNPLACED_CAPS.proof}, and the checks can’t lift the grade. No change you caused in the last 3
                     years: Proof tops out at {NO_CHANGE_PROOF_CAP}. {NEW_FUNCTION_YEARS}+ years in and new to this function: the grade tops out
-                    at {NEW_FUNCTION_CAP}. After {STALE_YEARS} years, Proof of {STALE_PROOF} or less takes the years cut twice.
+                    at {NEW_FUNCTION_CAP}. After {STALE_YEARS} years, Proof of {STALE_PROOF} or less takes the years cut twice. Up to {EARLY_MAX_OUT} years out, under {EARLY_MAX_FN} years in this function, nothing a stranger can place and Proof of{" "}
+                    {EARLY_PROOF} or less: the grade tops out at {EARLY_BASE} + {EARLY_PER_YEAR} per year in the function.
                   </p>
                   <p>Caps apply, then the result is multiplied by the fit factor and rounded.</p>
                   <pre className="whitespace-pre-wrap break-words rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed">
