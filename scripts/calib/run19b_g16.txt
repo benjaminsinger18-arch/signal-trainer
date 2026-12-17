@@ -1,0 +1,14 @@
+OK   g01                 74 want 0-100  raw 74.16 fit 90 loc undefined checks 93  P {"findability":78,"hook":70,"proof":65,"credibility":72,"story":75} AI {} bad Connections by gemini-3.5-flash-lite
+1/1 in band
+OK   g02                 96 want 0-100  raw 96.19 fit 95 loc undefined checks 93  P {"findability":93,"hook":95,"proof":95,"credibility":95,"story":95} AI {} bad Connections by gemini-3.5-flash-lite
+1/1 in band
+OK   g03                 47 want 0-100  raw 48.04 fit 75 loc undefined checks 61  P {"findability":49,"hook":42,"proof":48,"credibility":55,"story":50} AI {} bad Headline,About length,Connections by gemini-3.5-flash-lite
+1/1 in band
+OK   g04                 43 want 0-100  raw 43.24 fit 90 loc undefined checks 34  P {"findability":53,"hook":42,"proof":40,"credibility":55,"story":50} AI {} bad Headline,Numbers,Weak phrases,Buzzwords,Connections by gemini-3.5-flash-lite
+1/1 in band
+OK   g05                 95 want 0-100  raw 95.16 fit 100 loc undefined checks 97  P {"findability":96,"hook":94,"proof":95,"credibility":94,"story":95} AI {} bad  by gemini-3.5-flash-lite
+1/1 in band
+OK   g06                 66 want 0-100  raw 66.19 fit 95 loc undefined checks 68  P {"findability":77,"hook":65,"proof":60,"credibility":62,"story":80} AI {} bad Numbers,Connections by gemini-3.5-flash-lite
+1/1 in band
+OK   g07                 77 want 0-100  raw 77.37 fit 95 loc undefined checks 58  P {"findability":78,"hook":72,"proof":88,"credibility":62,"story":90} AI {} bad Headline,Connections by gemini-3.5-flash-lite
+1/1 in band

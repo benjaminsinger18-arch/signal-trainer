@@ -1,13 +1,21 @@
 {
  "completed": [
-  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/e01.txt",
-  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/e02.txt",
-  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/e03.txt",
-  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v01.txt",
-  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v02.txt",
-  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v03.txt",
-  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v04.txt",
-  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v05.txt"
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g01.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g02.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g03.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g04.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g05.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g06.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g07.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g08.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g09.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g10.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g11.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g12.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g13.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g14.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g15.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g16.txt"
  ],
  "failed": {}
 }

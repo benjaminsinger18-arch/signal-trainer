@@ -262,5 +262,101 @@
   "duration_ms": 69200,
   "ok": true,
   "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g03.txt",
+  "duration_ms": 58940,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g01.txt",
+  "duration_ms": 71839,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g02.txt",
+  "duration_ms": 78206,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g04.txt",
+  "duration_ms": 39488,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g06.txt",
+  "duration_ms": 43337,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g05.txt",
+  "duration_ms": 66917,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g07.txt",
+  "duration_ms": 75221,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g08.txt",
+  "duration_ms": 66318,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g09.txt",
+  "duration_ms": 62333,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g10.txt",
+  "duration_ms": 72660,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g12.txt",
+  "duration_ms": 51411,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g11.txt",
+  "duration_ms": 65640,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g13.txt",
+  "duration_ms": 75508,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g15.txt",
+  "duration_ms": 69588,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g14.txt",
+  "duration_ms": 75096,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_g16/g16.txt",
+  "duration_ms": 134437,
+  "ok": true,
+  "total_tokens": null
  }
 ]

@@ -1,0 +1,41 @@
+g01 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g01 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g01 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g01 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g03 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g05 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g05 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g05 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g05 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g06 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g06 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g06 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g06 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g07 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g07 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g07 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g07 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+g08 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   g08                 94 want 0-100  raw 93.67 fit 98 loc undefined checks 97  P {"findability":95,"hook":88,"proof":96,"credibility":95,"story":95} AI {} bad  by gemini-3.5-flash-lite
+OK   g09                 85 want 0-100  raw 85.09 fit 100 loc undefined checks 89  P {"findability":93,"hook":85,"proof":74,"credibility":95,"story":90} AI {} bad  by gemini-3.5-flash-lite
+OK   g10                 81 want 0-100  raw 80.94 fit 100 loc undefined checks 90  P {"findability":88,"hook":88,"proof":88,"credibility":62,"story":95} AI {} bad  by gemini-3.5-flash-lite
+OK   g11                 76 want 0-100  raw 75.91 fit 95 loc undefined checks 79  P {"findability":88,"hook":82,"proof":74,"credibility":62,"story":92} AI {} bad Numbers by gemini-3.5-flash-lite+gemini-3.1-flash-lite
+OK   g12                 91 want 0-100  raw 90.75 fit 95 loc undefined checks 97  P {"findability":93,"hook":95,"proof":96,"credibility":94,"story":95} AI {} bad  by gemini-3.5-flash-lite
+OK   g13                 89 want 0-100  raw 88.58 fit 100 loc undefined checks 91  P {"findability":98,"hook":96,"proof":94,"credibility":98,"story":96} AI {} bad  by gemini-3.5-flash-lite+gemini-3.1-flash-lite
+OK   g14                 58 want 0-100  raw 58.24 fit 100 loc undefined checks 73  P {"findability":85,"hook":75,"proof":62,"credibility":62,"story":80} AI {} bad Numbers,Connections by gemini-3.5-flash-lite
+OK   g15                 89 want 0-100  raw 89.12 fit 100 loc undefined checks 90  P {"findability":96,"hook":94,"proof":96,"credibility":95,"story":93} AI {} bad  by gemini-3.5-flash-lite
+g16 429 {"error":"Too many runs. Wait a minute."}
+g16 429 {"error":"Too many runs. Wait a minute."}
+OK   g16                 91 want 0-100  raw 90.7 fit 100 loc undefined checks 96  P {"findability":98,"hook":98,"proof":98,"credibility":96,"story":98} AI {} bad  by gemini-3.5-flash-lite
+9/16 in band

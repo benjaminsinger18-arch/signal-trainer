@@ -1,0 +1,4 @@
+ID: g04
+TARGET: Healthcare Administration at a healthcare or life sciences company
+TODAY: 2026-12-17
+SPEC: recent graduate (0-1 years), one hospital internship, generic wording
