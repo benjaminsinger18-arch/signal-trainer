@@ -1,0 +1,506 @@
+[
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/aspiring_student.txt",
+  "duration_ms": 1302,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/avg_new_grad.txt",
+  "duration_ms": 1728,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b01.txt",
+  "duration_ms": 1331,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b02.txt",
+  "duration_ms": 1840,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b03.txt",
+  "duration_ms": 1295,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b04.txt",
+  "duration_ms": 1513,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b05.txt",
+  "duration_ms": 98,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b05.txt",
+  "duration_ms": 110,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b05.txt",
+  "duration_ms": 1750,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b06.txt",
+  "duration_ms": 102,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b06.txt",
+  "duration_ms": 89,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b06.txt",
+  "duration_ms": 990,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b07.txt",
+  "duration_ms": 95,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b07.txt",
+  "duration_ms": 1190,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b08.txt",
+  "duration_ms": 102,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b08.txt",
+  "duration_ms": 1399,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b09.txt",
+  "duration_ms": 94,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b09.txt",
+  "duration_ms": 104,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b09.txt",
+  "duration_ms": 2215,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/b10.txt",
+  "duration_ms": 2134,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/career_changer.txt",
+  "duration_ms": 107,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/career_changer.txt",
+  "duration_ms": 170,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/career_changer.txt",
+  "duration_ms": 1563,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creative_designer.txt",
+  "duration_ms": 99,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creative_designer.txt",
+  "duration_ms": 117,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creative_designer.txt",
+  "duration_ms": 1281,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creative_sparse.txt",
+  "duration_ms": 123,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creative_sparse.txt",
+  "duration_ms": 2126,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creator_pm.txt",
+  "duration_ms": 100,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creator_pm.txt",
+  "duration_ms": 119,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creator_pm.txt",
+  "duration_ms": 1418,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creator_sparse.txt",
+  "duration_ms": 93,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/creator_sparse.txt",
+  "duration_ms": 1668,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/larper.txt",
+  "duration_ms": 112,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/larper.txt",
+  "duration_ms": 129,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/larper.txt",
+  "duration_ms": 1130,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/lazy_outdated.txt",
+  "duration_ms": 1043,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/operator_sparse.txt",
+  "duration_ms": 106,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/operator_sparse.txt",
+  "duration_ms": 107,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/operator_sparse.txt",
+  "duration_ms": 2682,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r01.txt",
+  "duration_ms": 1741,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r02.txt",
+  "duration_ms": 101,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r02.txt",
+  "duration_ms": 124,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r02.txt",
+  "duration_ms": 1202,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r03.txt",
+  "duration_ms": 1871,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r04.txt",
+  "duration_ms": 104,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r04.txt",
+  "duration_ms": 2026,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r05.txt",
+  "duration_ms": 107,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r05.txt",
+  "duration_ms": 108,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r05.txt",
+  "duration_ms": 1526,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r06.txt",
+  "duration_ms": 1842,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r07.txt",
+  "duration_ms": 1357,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r08.txt",
+  "duration_ms": 109,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r08.txt",
+  "duration_ms": 109,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r08.txt",
+  "duration_ms": 910,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r09.txt",
+  "duration_ms": 1092,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r10.txt",
+  "duration_ms": 95,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/r10.txt",
+  "duration_ms": 1396,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/researcher_ml.txt",
+  "duration_ms": 123,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/researcher_ml.txt",
+  "duration_ms": 1615,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/sales_star.txt",
+  "duration_ms": 98,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/sales_star.txt",
+  "duration_ms": 94,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/sales_star.txt",
+  "duration_ms": 1883,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/solid_eng_manager.txt",
+  "duration_ms": 98,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/solid_eng_manager.txt",
+  "duration_ms": 117,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/solid_eng_manager.txt",
+  "duration_ms": 1905,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/star_recruiter.txt",
+  "duration_ms": 1421,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/student_founder.txt",
+  "duration_ms": 89,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/student_founder.txt",
+  "duration_ms": 1421,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/thin_recent_grad.txt",
+  "duration_ms": 111,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_all/thin_recent_grad.txt",
+  "duration_ms": 1720,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/e01.txt",
+  "duration_ms": 1380,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/e02.txt",
+  "duration_ms": 1567,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/e03.txt",
+  "duration_ms": 1479,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v01.txt",
+  "duration_ms": 2107,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v02.txt",
+  "duration_ms": 1419,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v03.txt",
+  "duration_ms": 101,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v03.txt",
+  "duration_ms": 3011,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v04.txt",
+  "duration_ms": 140,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v04.txt",
+  "duration_ms": 111,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v04.txt",
+  "duration_ms": 1737,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v05.txt",
+  "duration_ms": 113,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v05.txt",
+  "duration_ms": 104,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v05.txt",
+  "duration_ms": 1737,
+  "ok": true,
+  "total_tokens": null
+ }
+]

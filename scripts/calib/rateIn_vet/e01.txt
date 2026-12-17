@@ -1,0 +1,32 @@
+TARGET: Backend Engineering at a large tech company
+TODAY: 2026-12-17
+
+Colin Mercer
+Software Engineer at Halverton Systems
+Raleigh, North Carolina · Contact info
+348 connections
+About
+Software engineer with 3 years of experience on backend services for a B2B inventory product. Most of my time is Java and PostgreSQL: API endpoints, bug fixes, and the occasional performance pass. I have taken a few features from ticket to production on a small team and I share on-call for the services I touch. Looking to keep doing backend engineering on a larger codebase.
+Experience
+Software Engineer
+Halverton Systems · Full-time
+Dec 2023 - Present · 3 yrs
+Raleigh, North Carolina
+Work on REST services for inventory, orders, and billing used by about 180 mid-market customers. Shipped a bulk inventory adjustment endpoint that cut manual correction tickets by about 25% the following quarter. Added idempotency keys to the invoice webhook handler, bringing duplicate payment events down from roughly 6% of deliveries to under 1%. Reduced p95 latency on the order-status API from 340ms to 210ms by adding an index and caching the status lookup.
+Education
+North Carolina State University
+Bachelor of Science - BS, Computer Science
+2019 - 2023
+Skills
+Java
+SQL
+PostgreSQL
+REST APIs
+Spring Boot
+Git
+AWS
+Docker
+Interests
+Backend development
+Distributed systems
+PostgreSQL

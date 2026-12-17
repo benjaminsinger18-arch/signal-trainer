@@ -1,0 +1,69 @@
+TARGET: Data & Analytics at a financial services firm
+TODAY: 2026-12-17
+
+Elena Vossler
+Senior Data Analyst at Pellam Financial | Reporting and portfolio analytics
+Chicago, Illinois · Contact info
+412 connections
+
+About
+Data and analytics in financial services since 2008. Most of my time is SQL, recurring management reports, and tying figures back to the ledger. I am a senior data analyst at Pellam Financial.
+
+Experience
+Senior Data Analyst
+Pellam Financial · Full-time
+Feb 2021 - Present · 5 yrs 10 mos
+Chicago, Illinois
+Build the monthly portfolio performance pack for about 60 advisor teams. Returns, fees, and asset mix come out of the custodian files into SQL, then Tableau.
+Reconcile fee revenue to the general ledger each month. The unexplained difference is usually under 0.3% before the books close.
+Refresh the quarterly risk summary for the investment committee: tracking error, drawdown, and concentration against the firm limits.
+Keep the client-reporting file calendar, about 25 recurring deliveries a month, and fix breaks when a custodian file comes in short.
+
+Senior Data Analyst
+Kettering Mutual · Full-time
+May 2016 - Feb 2021 · 4 yrs 9 mos
+Chicago, Illinois
+Promoted from data analyst. Owned the personal-lines profitability workbook and the weekly loss-ratio report for underwriting.
+Rebuilt the catastrophe extract after the 2017 and 2020 storm seasons so claims could see losses by county the next morning instead of the following week.
+Checked premium, loss, and expense totals to the ledger each quarter and wrote up the breaks.
+Showed two new analysts how the warehouse was laid out and which tables the loss reports used.
+
+Data Analyst
+Kettering Mutual · Full-time
+Aug 2012 - May 2016 · 3 yrs 9 mos
+Chicago, Illinois
+Wrote the SQL behind the monthly claims triangle and a loss report that underwriting had been keeping in spreadsheets.
+Moved three Access databases onto scheduled queries. The monthly loss pack went from about five days of assembly to two.
+Answered ad hoc questions from product and claims on frequency, severity, and rate changes.
+
+Reporting Analyst
+Harrow Regional Bank · Full-time
+Dec 2008 - Aug 2012 · 3 yrs 8 mos
+Milwaukee, Wisconsin
+First job out of school. Put together the monthly board packet for retail banking: deposits, loans, and branch totals.
+Pulled data from the core system into Excel and kept about 40 recurring reports running.
+Helped finance with the quarterly loan-loss support schedule, tying balances back to the trial balance.
+
+Education
+University of Wisconsin-Madison
+Bachelor of Science - BS, Economics
+2004 - 2008
+
+Skills
+SQL
+Microsoft Excel
+Tableau
+Financial Reporting
+Data Analysis
+Python
+SAS
+Data Visualization
+Risk Reporting
+PowerPoint
+
+Interests
+The Wall Street Journal
+Tableau
+Bloomberg
+Pellam Financial
+Financial Modeling

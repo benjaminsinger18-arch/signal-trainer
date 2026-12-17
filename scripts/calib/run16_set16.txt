@@ -1,0 +1,21 @@
+OK   creator_pm          90 want 90-100  raw 90.02 fit 85 loc undefined checks 98  P {"findability":90,"hook":95,"proof":94,"credibility":95,"story":95} AI {} bad  by gemini-3.5-flash-lite
+OK   creative_designer   92 want 86-98  raw 91.54 fit 98 loc undefined checks 97  P {"findability":94,"hook":95,"proof":92,"credibility":96,"story":95} AI {} bad  by gemini-3.5-flash-lite
+MISS solid_eng_manager   79 want 80-92  raw 79.8 fit 75 loc undefined checks 82  P {"findability":90,"hook":82,"proof":74,"credibility":92,"story":90} AI {} bad Weak phrases by gemini-3.5-flash-lite
+OK   researcher_ml       90 want 88-100  raw 94.57 fit 65 loc undefined checks 97  P {"findability":96,"hook":95,"proof":98,"credibility":98,"story":97} AI {} bad  by gemini-3.5-flash-lite
+OK   sales_star          93 want 90-100  raw 92.75 fit 95 loc undefined checks 98  P {"findability":96,"hook":94,"proof":96,"credibility":95,"story":92} AI {} bad  by gemini-3.5-flash-lite
+OK   career_changer      87 want 76-87  raw 87 fit 90 loc undefined checks 94  P {"findability":90,"hook":92,"proof":87,"credibility":87,"story":95} AI {} bad Connections by gemini-3.5-flash-lite
+OK   avg_new_grad        66 want 66-78  raw 66.78 fit 78 loc undefined checks 79  P {"findability":69,"hook":60,"proof":74,"credibility":62,"story":72} AI {} bad Weak phrases,Connections by gemini-3.5-flash-lite
+MISS larper              36 want 40-58  raw 37.46 fit 65 loc undefined checks 81  P {"findability":37,"hook":35,"proof":30,"credibility":60,"story":45} AI {} bad Buzzwords by gemini-3.5-flash-lite
+aspiring_student 429 {"error":"Too many runs. Wait a minute."}
+aspiring_student 429 {"error":"Too many runs. Wait a minute."}
+OK   aspiring_student    46 want 38-55  raw 47.87 fit 65 loc undefined checks 33  P {"findability":54,"hook":45,"proof":48,"credibility":62,"story":55} AI {} bad Headline,Above the fold,Numbers,Weak phrases,Buzzwords by gemini-3.5-flash-lite
+OK   creator_sparse      91 want 90-100  raw 91.36 fit 85 loc undefined checks 98  P {"findability":91,"hook":95,"proof":95,"credibility":95,"story":92} AI {} bad  by gemini-3.5-flash-lite
+OK   creative_sparse     86 want 86-98  raw 86.41 fit 78 loc undefined checks 76  P {"findability":90,"hook":95,"proof":88,"credibility":96,"story":95} AI {} bad Numbers by gemini-3.5-flash-lite
+OK   operator_sparse     87 want 84-94  raw 87.19 fit 95 loc undefined checks 85  P {"findability":90,"hook":88,"proof":88,"credibility":98,"story":92} AI {} bad About length by gemini-3.5-flash-lite
+OK   student_founder     87 want 84-95  raw 87 fit 85 loc undefined checks 75  P {"findability":86,"hook":82,"proof":87,"credibility":87,"story":88} AI {} bad Headline,About length by gemini-3.5-flash-lite
+OK   thin_recent_grad    39 want 25-40  raw 42.43 fit 55 loc undefined checks 51  P {"findability":45,"hook":45,"proof":35,"credibility":60,"story":40} AI {} bad About,Skills,Connections by gemini-3.5-flash-lite
+OK   lazy_outdated       35 want 25-42  raw 35 fit 80 loc undefined checks 62  P {"findability":36,"hook":35,"proof":30,"credibility":50,"story":45} AI {} bad Headline,About length,Connections by gemini-3.5-flash-lite
+star_recruiter 429 {"error":"Too many runs. Wait a minute."}
+star_recruiter 429 {"error":"Too many runs. Wait a minute."}
+MISS star_recruiter      88 want 90-100  raw 88.36 fit 95 loc undefined checks 84  P {"findability":92,"hook":88,"proof":94,"credibility":95,"story":92} AI {} bad About length,Weak phrases by gemini-3.5-flash-lite
+13/16 in band

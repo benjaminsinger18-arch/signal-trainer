@@ -1,0 +1,93 @@
+TARGET: Product Management at a large tech company
+TODAY: 2026-12-17
+
+Cara Lindholm
+VP of Product at Google | YouTube creation and watch
+San Francisco Bay Area · Contact info
+500+ connections
+
+About
+Product leader with 22 years in consumer software, at Google since 2018. I am VP of Product for YouTube creation and the watch experience, with about 30 product managers. The launches we ship are in front of tens of millions of people a day.
+
+I came up through associate PM and PM at Northferry, a Seattle local-recommendations site, then senior PM and director at Halden, a consumer photo app. I still write the one-pager on a new bet, and I still sit in on user sessions most weeks.
+
+On YouTube, the 2023 watch-page redesign is now in front of about 80 million signed-in viewers a day, and a Shorts editing kit reached 28 million creators in its first year. I care about the first session and the hundredth, and about killing a bet when the test says so.
+
+Experience
+VP of Product, YouTube
+Google · Full-time
+Mar 2022 - Present · 4 yrs 9 mos
+San Francisco Bay Area
+Lead product for YouTube creation and the core watch experience. About 30 product managers across Shorts creation, the watch page, and creator analytics.
+Shipped a watch-page redesign in 2023 now seen by about 80 million signed-in viewers a day. Average session length on the new page is up 6%, and mid-roll abandonment fell 11%.
+Launched a Shorts editing kit used by 28 million creators in the first year. Creators who used it posted 1.9x more often over the next 90 days.
+Cut the time from a creator's first upload to a recommended impression by 34%, with trust and safety and recommendations, by rebuilding the new-creator ramp.
+
+Director of Product, YouTube
+Google · Full-time
+Aug 2018 - Mar 2022 · 3 yrs 7 mos
+San Francisco Bay Area
+Owned YouTube upload and editing, with 12 product managers.
+Shipped a mobile editor that reached 45 million monthly users within 18 months. Publish rate from that editor was 22% higher than the prior flow.
+Introduced chapter markers, added to 12 million long-form videos in the first year. Videos with chapters saw a 9% lift in average view duration.
+Hired 8 of the 12 PMs on the team and set the quarterly roadmap review the creation org still runs.
+
+Director of Product
+Halden · Full-time
+Apr 2014 - Aug 2018 · 4 yrs 4 mos
+San Francisco, California
+Led product at Halden, a consumer photo app, with 6 product managers, through the move from a desktop uploader to mobile.
+Grew monthly active users from 2.1 million to 9.4 million. Day-30 retention moved from 18% to 27% after we rebuilt the first-week album flow.
+Shipped shared albums, which drove 31% of new installs within two quarters of launch.
+Stopped a standalone messaging tab after a six-week test showed no retention lift, and moved that team onto sharing.
+
+Senior Product Manager
+Halden · Full-time
+Sep 2010 - Apr 2014 · 3 yrs 7 mos
+San Francisco, California
+Owned the mobile app from the first iOS release.
+Took the iOS app from launch to 1.6 million monthly active users. Crash-free sessions went from 96.2% to 99.4% after we staffed a reliability lane next to features.
+Ran the pricing test that moved Halden from a one-time purchase to a subscription. Paid conversion settled at 4.8%, and 12-month subscriber retention was 61%.
+Wrote the experimentation guide the company used after that, with a holdout on every launch.
+
+Product Manager
+Northferry · Full-time
+Jun 2007 - Sep 2010 · 3 yrs 3 mos
+Seattle, Washington
+Northferry was a local recommendations site. I owned search and the place page.
+Lifted search-to-click from 22% to 31% by rewriting ranking around recency and distance. Place-page saves rose 40% after we added hours, photos, and a short review summary.
+Shipped the first merchant dashboard, used by 8,000 businesses to update a listing. Support tickets about wrong hours dropped by about half.
+Promoted from associate PM after running the logged-out homepage test program for a year.
+
+Associate Product Manager
+Northferry · Full-time
+Dec 2004 - Jun 2007 · 2 yrs 6 mos
+Seattle, Washington
+First product role. Wrote specs for listing pages, ran weekly usability sessions, and shipped the review composer.
+The composer raised the share of visitors who left a review from 1.1% to 2.4%. Reviews with a photo, added in the second year, were about 3x more likely to be marked helpful.
+Kept the bug backlog for the place page and picked the five fixes each sprint with support.
+
+Education
+University of Washington
+Bachelor of Science - BS, Computer Science
+2000 - 2004
+
+Skills
+Product Strategy
+Consumer Product Management
+Experimentation
+A/B Testing
+Roadmapping
+User Research
+SQL
+Team Leadership
+Go-to-Market
+Creator Products
+
+Interests
+YouTube
+Google
+Lenny's Newsletter
+Stratechery
+The Information
+Reforge

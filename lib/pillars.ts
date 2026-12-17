@@ -112,10 +112,21 @@ export const STAGE_PEAK_YEARS = 25;
 export const STAGE_MAX_CUT = 0.16;
 export const stageFactor = (years: number | null | undefined) =>
   1 - STAGE_MAX_CUT * Math.min(Math.max(years ?? 0, 0), STAGE_PEAK_YEARS) / STAGE_PEAK_YEARS;
-// LinkedIn: no proof a stranger can place = no pillar in the elite band (92+).
-export const UNPLACED_CAP = 91;
-// Numbers that only size the assignment are scope, not results: Proof tops out here (not for students).
-export const SCOPE_PROOF_CAP = 81;
+// LinkedIn caps from the model's yes/no answers (Grok's calibration, 2026-12-17). Never for students.
+// No known employer and no public proof of his own: the page can't vouch for itself.
+export const UNPLACED_CAPS = { findability: 88, proof: 88, credibility: 62 } as const;
+// No change he caused in the last 3 years (only the size of things): Proof tops out here.
+export const NO_CHANGE_PROOF_CAP = 74;
+// 6+ years in, under 18 months in the target function, without known-firm elite proof.
+export const NEW_FUNCTION_CAP = 62;
+export const NEW_FUNCTION_YEARS = 6;
+// Veterans: Proof that never left the typical band takes the stage cut twice (15+ years), and a
+// profile with every pillar 96+ keeps at least its average less a gentler cut (20+ years).
+export const STALE_PROOF = 70;
+export const STALE_YEARS = 15;
+export const ELITE_PILLAR = 96;
+export const ELITE_VET_YEARS = 20;
+export const ELITE_VET_CUT = 0.09;
 // Pillars averaging this or more before the cap (the rubric's elite band) skip the tenure cap:
 // a profile that already proves elite work isn't held to a B+ for being new to the title.
 export const TENURE_ELITE = 92;

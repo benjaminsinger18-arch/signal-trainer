@@ -11,7 +11,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAP, SCOPE_PROOF_CAP, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
+import { A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAPS, NO_CHANGE_PROOF_CAP, NEW_FUNCTION_CAP, NEW_FUNCTION_YEARS, STALE_PROOF, STALE_YEARS, ELITE_PILLAR, ELITE_VET_YEARS, ELITE_VET_CUT, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
@@ -170,7 +170,7 @@ function inventsClaim(after: string, plain: string) {
   });
 }
 
-function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null) {
+function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null, rules = { noLift: false, newFunction: false }) {
   const pillars = PILLARS[mode];
   const years = (g.fit as { years?: number } | undefined)?.years;
   // Pillars already in the elite band (before any cap) prove the work: no tenure cap.
@@ -189,7 +189,16 @@ function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null) {
     // LinkedIn: the pillars are the grade; the checks move it up or down from there. Blending
     // them in as 10% meant perfect checks lifted an 89 to 90 at most.
     const base = (total * 100) / weight;
-    total = (base + (g.craft ? checkMove(g.craft.score, base) : 0)) * stageFactor(careerYears);
+    const y = careerYears ?? 0;
+    const move = g.craft ? checkMove(g.craft.score, base) : 0;
+    total = (base + (rules.noLift ? Math.min(0, move) : move)) * stageFactor(y);
+    // Veterans: typical Proof after 15+ years takes the stage cut again; a 20+ year profile with
+    // every pillar in the elite band keeps its average less a gentler cut.
+    if (y >= STALE_YEARS && pillarOf(g, "proof").score <= STALE_PROOF) total *= stageFactor(y);
+    if (y >= ELITE_VET_YEARS && pillars.every((p) => pillarOf(g, p.key).score >= ELITE_PILLAR))
+      total = Math.max(total, base * (1 - (ELITE_VET_CUT * Math.min(y, 25)) / 25));
+    // 6+ years in and new to this function: the earlier career doesn't prove this job.
+    if (rules.newFunction) total = Math.min(total, NEW_FUNCTION_CAP);
   } else {
     // No text to run checks on (scanned PDF): that weight goes to the last pillar (Presentation).
     const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
@@ -750,21 +759,28 @@ export async function POST(req: Request) {
         if (p.score > EMPTY_ROLES_CAP) p.score = EMPTY_ROLES_CAP;
       }
       // The model's yes/no answers, turned into caps here so every run applies them the same way.
-      const flags = parsed as { placeableProof?: boolean; scopeOnlyNumbers?: boolean };
-      if (mode === "linkedin") {
-        if (flags.placeableProof === false)
-          PILLARS[mode].forEach((x) => {
-            const p = pillarOf(parsed, x.key);
-            if (p.score > UNPLACED_CAP) p.score = UNPLACED_CAP;
-          });
-        if (flags.scopeOnlyNumbers === true && (yearsOut(plain) ?? 99) >= 1) {
-          const p = pillarOf(parsed, "proof");
-          if (p.score > SCOPE_PROOF_CAP) p.score = SCOPE_PROOF_CAP;
+      // Students (0 years out) are never touched: internships are their ceiling, not a flaw.
+      const flags = parsed as { knownEmployer?: boolean; ownPublicProof?: boolean; causedChange?: boolean; newToFunction?: boolean };
+      const careerYears = plain ? yearsOut(plain) : null;
+      const out = careerYears ?? 0;
+      const rules = { noLift: false, newFunction: false };
+      if (mode === "linkedin" && out >= 1) {
+        const cap = (k: string, v: number) => {
+          const p = pillarOf(parsed, k);
+          if (p.score > v) p.score = v;
+        };
+        if (flags.knownEmployer === false && flags.ownPublicProof === false) {
+          for (const [k, v] of Object.entries(UNPLACED_CAPS)) cap(k, v);
+          rules.noLift = true;
         }
+        if (flags.causedChange === false) cap("proof", NO_CHANGE_PROOF_CAP);
+        rules.newFunction = flags.newToFunction === true && out >= NEW_FUNCTION_YEARS && !(flags.knownEmployer === true && pillarOf(parsed, "proof").score >= 92);
       }
-      delete flags.placeableProof;
-      delete flags.scopeOnlyNumbers;
-      scoreOverall(parsed, mode, plain ? yearsOut(plain) : null);
+      delete flags.knownEmployer;
+      delete flags.ownPublicProof;
+      delete flags.causedChange;
+      delete flags.newToFunction;
+      scoreOverall(parsed, mode, careerYears, rules);
       sectionScores(parsed, mode);
       // An A is an A: drop wording polish (rewrites, line edits, fixes for minor checks) and
       // keep only real problems. The stretch goal still points somewhere bigger.
