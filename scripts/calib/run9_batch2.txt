@@ -1,0 +1,17 @@
+OK   b01                 92 want 82-94  raw 91.59 fit 85 loc undefined checks 72  P {"findability":92,"hook":88,"proof":90,"credibility":92,"story":89} AI {} bad About
+b02 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+MISS b02                 95 want 84-94  raw 94.7 fit 95 loc undefined checks 94  P {"findability":94,"hook":90,"proof":94,"credibility":92,"story":91} AI {} bad 
+MISS b03                 91 want 72-86  raw 90.69 fit 95 loc undefined checks 84  P {"findability":90,"hook":90,"proof":82,"credibility":90,"story":90} AI {} bad Weak phrases
+OK   b04                 86 want 72-86  raw 86.39 fit 95 loc undefined checks 77  P {"findability":90,"hook":85,"proof":75,"credibility":92,"story":86} AI {} bad About length,Numbers
+b05 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   b05                 92 want 82-94  raw 92.14 fit 100 loc undefined checks 70  P {"findability":92,"hook":90,"proof":93,"credibility":92,"story":85} AI {} bad About,Connections
+MISS b06                 69 want 50-66  raw 69.44 fit 85 loc undefined checks 42  P {"findability":74,"hook":68,"proof":70,"credibility":78,"story":72} AI {} bad About,Numbers,Weak phrases,Connections
+MISS b07                 68 want 45-62  raw 68.44 fit 85 loc undefined checks 58  P {"findability":75,"hook":65,"proof":64,"credibility":74,"story":70} AI {} bad Headline,Numbers,Connections
+b08 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+b08 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+MISS b08                 84 want 60-76  raw 83.55 fit 90 loc undefined checks 66  P {"findability":84,"hook":75,"proof":87,"credibility":85,"story":84} AI {} bad About,Connections
+b09 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+MISS b09                 66 want 45-62  raw 66.63 fit 75 loc undefined checks 62  P {"findability":71,"hook":65,"proof":60,"credibility":72,"story":70} AI {} bad Numbers,Connections
+b10 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   b10                 73 want 58-74  raw 73.43 fit 78 loc undefined checks 65  P {"findability":76,"hook":70,"proof":68,"credibility":82,"story":74} AI {} bad About length,Numbers,Connections
+4/10 in band

@@ -1,0 +1,14 @@
+r01 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   r01                 82 want 76-87  raw 82.89 fit 78 loc undefined checks 92  P {"findability":84,"hook":78,"proof":75,"credibility":87,"story":80} AI {} bad Connections
+OK   r02                 47 want 35-52  raw 60.33 fit 10 loc undefined checks 47  P {"findability":59,"hook":58,"proof":60,"credibility":80,"story":60} AI {} bad About,Buzzwords
+OK   r03                 65 want 62-75  raw 64.88 fit 95 loc undefined checks 43  P {"findability":73,"hook":60,"proof":65,"credibility":80,"story":60} AI {} bad About,Numbers,Connections
+r04 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   r04                 41 want 40-58  raw 40.8 fit 85 loc undefined checks 36  P {"findability":43,"hook":40,"proof":42,"credibility":55,"story":45} AI {} bad Headline,About,Numbers,Connections
+OK   r05                 79 want 76-88  raw 79.38 fit 100 loc undefined checks 73  P {"findability":89,"hook":75,"proof":68,"credibility":85,"story":78} AI {} bad About length,Numbers
+OK   r06                 68 want 62-78  raw 67.54 fit 90 loc undefined checks 49  P {"findability":75,"hook":65,"proof":62,"credibility":80,"story":70} AI {} bad About length,Numbers,Connections
+OK   r07                 90 want 84-94  raw 89.94 fit 95 loc undefined checks 75  P {"findability":90,"hook":82,"proof":92,"credibility":90,"story":85} AI {} bad Headline,Connections
+OK   r08                 45 want 45-62  raw 60.28 fit 0 loc undefined checks 66  P {"findability":52,"hook":50,"proof":68,"credibility":75,"story":55} AI {} bad About,Connections
+r09 503 {"error":"Lots of grading happening right now. Give it a minute and try again."}
+OK   r09                 84 want 74-86  raw 84.44 fit 95 loc undefined checks 66  P {"findability":90,"hook":82,"proof":78,"credibility":90,"story":82} AI {} bad About length,Numbers
+OK   r10                 69 want 62-75  raw 69.09 fit 85 loc undefined checks 62  P {"findability":75,"hook":68,"proof":62,"credibility":74,"story":70} AI {} bad About length,Numbers,Connections
+10/10 in band
