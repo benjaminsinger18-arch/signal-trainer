@@ -20,6 +20,7 @@ import { quipFor, rankFor } from "@/lib/quips";
 import { inkOf } from "@/lib/ink";
 import { marksOf } from "@/lib/marks";
 import { GradeHistory } from "./grade-history";
+import { ShareGrade } from "./share-grade";
 
 const PLACES: { key: Place; label: string }[] = [
   { key: "headline", label: "Headline" },
@@ -361,7 +362,7 @@ export function Results({
   const marks = marksOf(grade, PILLARS);
   const quip = quipFor(grade.overall.score, `${profileText ?? ""}|${target}`);
   const scoreCard = (
-        <div className="mx-auto w-64 space-y-3 sm:w-72">
+        <div className="mx-auto w-72 max-w-full space-y-3">
           <motion.p
             className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl"
             style={{ color: scoreColor(grade.overall.score) }}
@@ -383,6 +384,12 @@ export function Results({
           <div>
             <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
             <GradeHistory key={`${grade.mode ?? "resume"}|${target}|${profile ?? ""}`} mode={grade.mode ?? "resume"} target={target} profile={profile ?? ""} />
+            <ShareGrade
+              letter={grade.overall.grade}
+              score={grade.overall.score}
+              target={target}
+              pillars={PILLARS.map((p) => ({ key: p.key, name: p.name, score: pillarOf(grade, p.key).score }))}
+            />
           </div>
         </div>
   );
