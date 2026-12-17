@@ -5,7 +5,10 @@ import {
   Crosshair, Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+
 import { CopyButton } from "./copy-button";
+import { PlainButton } from "./plain-button";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Grade, LinkedInGrade } from "@/lib/schema";
@@ -83,7 +86,7 @@ export function SectionMark({ icon: Icon, tone }: { icon: LucideIcon; tone: stri
   );
 }
 
-function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+function Section({ title, note, action, children }: { title: string; note?: string; action?: React.ReactNode; children: React.ReactNode }) {
   const [Icon, tone] = SECTION_ICON[title] ?? [Target, "bg-red-100 text-red-600"];
   return (
     <section className="space-y-4 border-t border-white/70 pt-8">
@@ -93,6 +96,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
           {title}
         </h2>
         {note && <p className="text-sm text-muted-foreground">{note}</p>}
+        {action}
       </div>
       {children}
     </section>
@@ -239,6 +243,132 @@ function withBlanks(text: string) {
     ) : (
       part
     ),
+  );
+}
+
+// Focus mode is opt-in. The full list stays the default; this browser remembers the choice.
+const FOCUS_KEY = "st-start-focus";
+const focusEvent = "st-start-focus";
+
+function focusOn() {
+  try {
+    return localStorage.getItem(FOCUS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function subscribeFocus(cb: () => void) {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === FOCUS_KEY || e.key === null) cb();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(focusEvent, cb);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(focusEvent, cb);
+  };
+}
+
+function setFocusOn(on: boolean) {
+  try {
+    localStorage.setItem(FOCUS_KEY, on ? "1" : "0");
+  } catch {}
+  window.dispatchEvent(new Event(focusEvent));
+}
+
+type StartItem = Grade["startHere"][number];
+
+function StartHere({ items }: { items: StartItem[] }) {
+  const on = useSyncExternalStore(subscribeFocus, focusOn, () => false);
+  const [i, setI] = useState(0);
+  const [live, setLive] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+  const regionId = useId();
+  const n = items.length;
+  const at = Math.min(i, n - 1);
+  const item = items[at];
+
+  useEffect(() => {
+    const el = root.current;
+    const active = document.activeElement;
+    if (el && active instanceof HTMLButtonElement && active.disabled && el.contains(active)) el.focus();
+  }, [at]);
+
+  function go(next: number) {
+    const to = Math.max(0, Math.min(n - 1, next));
+    if (to === at) return;
+    setI(to);
+    setLive(`${to + 1} of ${n}. ${items[to].change}`);
+  }
+
+  function onKey(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    const k = e.key;
+    if (k !== "ArrowRight" && k !== "ArrowLeft" && k !== "ArrowDown" && k !== "ArrowUp" && k !== "Home" && k !== "End") return;
+    e.preventDefault();
+    go(k === "Home" ? 0 : k === "End" ? n - 1 : k === "ArrowRight" || k === "ArrowDown" ? at + 1 : at - 1);
+  }
+
+  return (
+    <Section
+      title="Start here"
+      action={
+        <PlainButton
+          size="sm"
+          aria-pressed={on}
+          aria-controls={regionId}
+          onClick={() => setFocusOn(!on)}
+          className={`min-h-11 ${on ? "border-transparent bg-foreground text-background" : "bg-white/80 text-foreground"}`}
+        >
+          Focus
+        </PlainButton>
+      }
+    >
+      {on ? (
+        <div
+          id={regionId}
+          ref={root}
+          tabIndex={0}
+          role="group"
+          aria-label={`${at + 1} of ${n}, ${item.change}`}
+          onKeyDown={onKey}
+          className="space-y-4 rounded-2xl border border-black/10 bg-white px-4 py-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] [overflow-wrap:anywhere]"
+        >
+          <p className="font-hand text-4xl font-bold leading-none text-pen">
+            {at + 1} of {n}
+          </p>
+          <h3 className="text-base font-semibold">{item.change}</h3>
+          <Change before={item.before} after={item.after} />
+          <div className="flex gap-2">
+            <PlainButton size="sm" className="min-h-11 flex-1 bg-white/80" disabled={at === 0} onClick={() => go(at - 1)}>
+              Back
+            </PlainButton>
+            <PlainButton size="sm" className="min-h-11 flex-1 bg-white/80" disabled={at === n - 1} onClick={() => go(at + 1)}>
+              Next
+            </PlainButton>
+          </div>
+          <p className="sr-only" aria-live="polite">
+            {live}
+          </p>
+        </div>
+      ) : (
+        <ol id={regionId} className="space-y-6">
+          {items.map((s, index) => (
+            <li key={index} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
+              <span className="font-hand text-2xl font-bold leading-none text-pen">{index + 1}</span>
+              <div className="space-y-2">
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="font-semibold">{s.change}</span>
+                  <span className="text-xs text-muted-foreground">Raises {s.lifts}</span>
+                </p>
+                <Change before={s.before} after={s.after} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Section>
   );
 }
 
@@ -447,24 +577,7 @@ export function Results({
           <NoChanges />
         </Section>
       )}
-      {grade.startHere?.length > 0 && (
-        <Section title="Start here">
-          <ol className="space-y-6">
-            {grade.startHere.map((s, i) => (
-              <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
-                <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
-                <div className="space-y-2">
-                  <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="font-semibold">{s.change}</span>
-                    <span className="text-xs text-muted-foreground">Raises {s.lifts}</span>
-                  </p>
-                  <Change before={s.before} after={s.after} />
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Section>
-      )}
+      {grade.startHere?.length > 0 && <StartHere key={grade.startHere.map((s) => `${s.change}\n${s.before}\n${s.after}`).join("\n\n")} items={grade.startHere} />}
 
       <AiHandoff grade={grade} target={target} profileText={profileText} />
 
