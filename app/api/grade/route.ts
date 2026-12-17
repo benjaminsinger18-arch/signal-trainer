@@ -15,7 +15,7 @@ import { A_GRADE, EMPTY_ROLES_CAP, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TEN
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
-import { isPageChrome, keywordCoverage, parseLinkedIn } from "@/lib/linkedin";
+import { isPageChrome, keywordCoverage, parseLinkedIn, profileOnly } from "@/lib/linkedin";
 import { measureLayout, type Layout } from "@/lib/layout";
 import { measuredPillars } from "@/lib/measures";
 import { suiteCovers } from "@/lib/suites";
@@ -302,6 +302,8 @@ export async function POST(req: Request) {
   let body;
   try {
     body = requestSchema.parse(await req.json());
+    // Same profile, same text: drop LinkedIn's changing side panels before anything reads it.
+    if (body.mode === "linkedin" && body.text) body.text = profileOnly(body.text);
   } catch (e) {
     const msg = e instanceof z.ZodError ? e.issues[0]?.message : "Bad request.";
     return NextResponse.json({ error: msg }, { status: 400 });
@@ -388,9 +390,12 @@ export async function POST(req: Request) {
   const planParts = onet ? [...parts, { text: onet.prompt }] : parts;
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
-  const models = [process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter(Boolean) as string[];
+  // GEMINI_ONLY (testing): grade with GEMINI_MODEL alone, no fallbacks, to measure one model.
+  const models = (process.env.GEMINI_ONLY && process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : [process.env.GEMINI_MODEL, ...FALLBACK_MODELS]).filter(Boolean) as string[];
 
-  const STEADY = new Set<Part>(["scores", "benchmark", "fit", "proof"]);
+  // Every scored part, photo and banner included, is answered by the lead model only, at
+  // temperature 0: another model scored the same profiles 5-19 points apart (2026-12-17 test).
+  const STEADY = new Set<Part>(["scores", "benchmark", "fit", "proof", "visuals"]);
   const configFor = (part: Part, schema: z.ZodType) => ({
     systemInstruction: buildSystemPrompt(mode, body.focus, part),
     responseMimeType: "application/json",
@@ -475,7 +480,9 @@ export async function POST(req: Request) {
   let sawBusy = false;
   async function generate(part: Part, schema: z.ZodType) {
     let lastErr: unknown;
-    for (let round = 0; left() > 9_000 && round < 4 && !req.signal.aborted; round++) {
+    // Scored parts never switch models: they keep asking the lead model while time allows.
+    const rounds = STEADY.has(part) ? 8 : 4;
+    for (let round = 0; left() > 9_000 && round < rounds && !req.signal.aborted; round++) {
       try {
         return await hedged(part, schema, round);
       } catch (e) {
@@ -487,7 +494,7 @@ export async function POST(req: Request) {
         if (errs.some(isBusy)) await new Promise((r) => setTimeout(r, Math.min(1_000 * (round + 1), Math.max(0, left() - 9_000))));
       }
     }
-    for (const model of slow) {
+    for (const model of STEADY.has(part) ? [] : slow) {
       if (left() < 5_000 || req.signal.aborted) break;
       try {
         return await callModel(model, part, schema, AbortSignal.any([req.signal, AbortSignal.timeout(Math.min(PER_CALL_MS, left()))]));

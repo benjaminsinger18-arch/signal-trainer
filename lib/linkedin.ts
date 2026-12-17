@@ -98,6 +98,23 @@ function locationLike(line: string) {
   return parts.every((p) => /^[A-Z]/.test(p)) && (PLACE.test(line) || STATE_CODE.test(line));
 }
 
+// LinkedIn's side panels ("People you may know", "More profiles for you"...) show other
+// people and change on every load. A copied page includes them, so the same profile read
+// twice gave different text and a different grade. Everything from the first panel heading
+// on is dropped. Only whole-line headings match, so a sentence in About never cuts.
+const SIDE_PANEL = /^(more profiles for you|explore premium profiles|people you may know|you might like|people also viewed|other similar profiles|people similar to .+|others named .+|explore more posts|explore collaborative articles|pages for you|add new skills with these courses|promoted|who your viewers also viewed)$/i;
+export function profileOnly(text: string): string {
+  const lines = text.split(/\r?\n/);
+  const cut = lines.findIndex((l, i) => i > 3 && SIDE_PANEL.test(l.replace(/\s+/g, " ").trim()));
+  const kept = cut === -1 ? lines : lines.slice(0, cut);
+  // Under Interests (now "Following"), the follower counts are other pages' and tick up between reads.
+  const interests = kept.findIndex((l) => /^(interests|following)$/i.test(l.trim()));
+  return kept
+    .filter((l, i) => interests === -1 || i < interests || !/^[\d,.]+\s*[kmb]?\s+followers$/i.test(l.trim()))
+    .join("\n")
+    .trim();
+}
+
 export function parseLinkedIn(text: string): LinkedInParts {
   const lines = text
     .split(/\r?\n/)

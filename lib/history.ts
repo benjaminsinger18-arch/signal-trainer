@@ -1,6 +1,6 @@
 // Past grades, kept in this browser only, so a regrade can show what moved.
 import type { Grade, Mode } from "./schema";
-import { parseLinkedIn } from "./linkedin";
+import { parseLinkedIn, profileOnly } from "./linkedin";
 import { PILLARS, pillarOf } from "./pillars";
 
 export type HistoryEntry = {
@@ -80,7 +80,7 @@ export function cacheGrade<G = Grade>(mode: Mode, k: string, g: G) {
 // sidebars and image links don't count as a change.
 export function contentOf(mode: Mode, text?: string, pdfBase64?: string): unknown {
   if (pdfBase64) return pdfBase64;
-  if (mode === "linkedin" && text) return { ...parseLinkedIn(text), activity: "" };
+  if (mode === "linkedin" && text) return { ...parseLinkedIn(profileOnly(text)), activity: "" };
   return (text ?? "").replace(/\s+/g, " ").trim();
 }
 
