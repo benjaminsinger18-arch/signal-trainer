@@ -1,0 +1,44 @@
+creator_pm          90 raters  80.5 diff  +10 y9 fn4.5 flags[KPC] 
+creative_designer   91 raters  90.0 diff   +1 y7 fn5.8 flags[KC] 
+solid_eng_manager   79 raters  81.0 diff   -2 y12 fn11.75 flags[K] 
+researcher_ml       90 raters  84.0 diff   +6 y5 fn4.2 flags[KPC] 
+sales_star          93 raters  89.5 diff   +4 y6 fn5 flags[KC] 
+career_changer      62 raters  58.0 diff   +4 y8 fn1 flags[C] NFNL
+avg_new_grad        66 raters  59.0 diff   +7 y2 fn0.33 flags[N] NL
+larper              36 raters  48.0 diff  -12 y4 fn0 flags[] NL
+aspiring_student    46 raters  47.0 diff   -1 y0 fn0 flags[N] 
+creator_sparse      91 raters  89.0 diff   +2 y7 fn3.5 flags[KPC] 
+creative_sparse     86 raters  84.0 diff   +2 y12 fn11.5 flags[KPC] 
+operator_sparse     87 raters  86.0 diff   +1 y10 fn7.5 flags[KC] 
+student_founder     87 raters  81.0 diff   +6 y0 fn1.3 flags[PC] 
+thin_recent_grad    39 raters  44.5 diff   -6 y0 fn0.25 flags[N] 
+lazy_outdated       35 raters  38.0 diff   -3 y8 fn5 flags[] NL
+star_recruiter      89 raters  85.5 diff   +4 y10 fn9.5 flags[KC] 
+r01                 75 raters  69.0 diff   +6 y3 fn0 flags[C] NL
+r02                 41 raters  31.0 diff  +10 y12 fn0 flags[KN] NF
+r03                 64 raters  61.0 diff   +3 y2 fn0.4 flags[KN] 
+r04                 42 raters  52.5 diff  -10 y7 fn3 flags[] NL
+r05                 58 raters  63.0 diff   -5 y14 fn14.5 flags[] NL
+r06                 63 raters  51.5 diff  +12 y5 fn1.83 flags[K] 
+r07                 87 raters  80.0 diff   +7 y3 fn4.5 flags[KC] 
+r08                 41 raters  39.0 diff   +2 y16 fn0 flags[CN] NFNL
+r09                 63 raters  59.0 diff   +4 y9 fn8.8 flags[] NL
+r10                 64 raters  47.5 diff  +16 y1 fn0.4 flags[N] NL
+b01                 81 raters  75.0 diff   +6 y13 fn3.25 flags[KC] 
+b02                 80 raters  81.5 diff   -2 y10 fn3.8 flags[C] NL
+b03                 78 raters  70.0 diff   +8 y9 fn9.33 flags[C] NL
+b04                 69 raters  66.0 diff   +3 y12 fn8.5 flags[] NL
+b05                 79 raters  83.0 diff   -4 y9 fn11.5 flags[C] NL
+b06                 63 raters  69.0 diff   -6 y0 fn0.67 flags[] 
+b07                 63 raters  59.0 diff   +4 y0 fn0.75 flags[N] 
+b08                 87 raters  86.5 diff   +0 y0 fn0.58 flags[C] 
+b09                 59 raters  43.5 diff  +16 y1 fn0.5 flags[N] NL
+b10                 65 raters  55.0 diff  +10 y3 fn1.9 flags[N] NL
+v01                 90 raters  90.5 diff   -0 y22 fn22 flags[KPC] 
+v02                 46 raters  46.5 diff   -0 y27 fn27 flags[] NL
+v03                 87 raters  86.0 diff   +1 y19 fn19 flags[KC] 
+v04                 73 raters  71.5 diff   +2 y24 fn24 flags[C] NL
+v05                 72 raters  64.0 diff   +8 y18 fn17 flags[K] 
+e01                 75 raters  74.5 diff   +0 y3 fn3 flags[C] NL
+e02                 84 raters  82.0 diff   +2 y4 fn4 flags[C] NL
+e03                 78 raters  74.5 diff   +4 y2 fn2 flags[] NL

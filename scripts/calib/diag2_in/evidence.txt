@@ -1,0 +1,242 @@
+NEW SINCE LAST ROUND (shipped): yes/no flags. Unplaced (no known employer and no own public proof, yearsOut>=1): findability/proof <=88, credibility <=62, no check lift (NL). causedChange false -> proof <=74. New to function (fit-pass years in function < 1.5, or flag) with yearsOut >= 6 -> grade <=62 (NF). Veteran rules. Students (yearsOut 0) never touched.
+=== RESULTS: id | grade | rater avg | diff | yearsOut | years in function (fit pass) | flags K=knownEmployer P=ownPublicProof C=causedChange N=newToFunction | rules NF/NL ===
+creator_pm          90 raters  80.5 diff  +10 y9 fn4.5 flags[KPC] 
+creative_designer   91 raters  90.0 diff   +1 y7 fn5.8 flags[KC] 
+solid_eng_manager   79 raters  81.0 diff   -2 y12 fn11.75 flags[K] 
+researcher_ml       90 raters  84.0 diff   +6 y5 fn4.2 flags[KPC] 
+sales_star          93 raters  89.5 diff   +4 y6 fn5 flags[KC] 
+career_changer      62 raters  58.0 diff   +4 y8 fn1 flags[C] NFNL
+avg_new_grad        66 raters  59.0 diff   +7 y2 fn0.33 flags[N] NL
+larper              36 raters  48.0 diff  -12 y4 fn0 flags[] NL
+aspiring_student    46 raters  47.0 diff   -1 y0 fn0 flags[N] 
+creator_sparse      91 raters  89.0 diff   +2 y7 fn3.5 flags[KPC] 
+creative_sparse     86 raters  84.0 diff   +2 y12 fn11.5 flags[KPC] 
+operator_sparse     87 raters  86.0 diff   +1 y10 fn7.5 flags[KC] 
+student_founder     87 raters  81.0 diff   +6 y0 fn1.3 flags[PC] 
+thin_recent_grad    39 raters  44.5 diff   -6 y0 fn0.25 flags[N] 
+lazy_outdated       35 raters  38.0 diff   -3 y8 fn5 flags[] NL
+star_recruiter      89 raters  85.5 diff   +4 y10 fn9.5 flags[KC] 
+r01                 75 raters  69.0 diff   +6 y3 fn0 flags[C] NL
+r02                 41 raters  31.0 diff  +10 y12 fn0 flags[KN] NF
+r03                 64 raters  61.0 diff   +3 y2 fn0.4 flags[KN] 
+r04                 42 raters  52.5 diff  -10 y7 fn3 flags[] NL
+r05                 58 raters  63.0 diff   -5 y14 fn14.5 flags[] NL
+r06                 63 raters  51.5 diff  +12 y5 fn1.83 flags[K] 
+r07                 87 raters  80.0 diff   +7 y3 fn4.5 flags[KC] 
+r08                 41 raters  39.0 diff   +2 y16 fn0 flags[CN] NFNL
+r09                 63 raters  59.0 diff   +4 y9 fn8.8 flags[] NL
+r10                 64 raters  47.5 diff  +16 y1 fn0.4 flags[N] NL
+b01                 81 raters  75.0 diff   +6 y13 fn3.25 flags[KC] 
+b02                 80 raters  81.5 diff   -2 y10 fn3.8 flags[C] NL
+b03                 78 raters  70.0 diff   +8 y9 fn9.33 flags[C] NL
+b04                 69 raters  66.0 diff   +3 y12 fn8.5 flags[] NL
+b05                 79 raters  83.0 diff   -4 y9 fn11.5 flags[C] NL
+b06                 63 raters  69.0 diff   -6 y0 fn0.67 flags[] 
+b07                 63 raters  59.0 diff   +4 y0 fn0.75 flags[N] 
+b08                 87 raters  86.5 diff   +0 y0 fn0.58 flags[C] 
+b09                 59 raters  43.5 diff  +16 y1 fn0.5 flags[N] NL
+b10                 65 raters  55.0 diff  +10 y3 fn1.9 flags[N] NL
+v01                 90 raters  90.5 diff   -0 y22 fn22 flags[KPC] 
+v02                 46 raters  46.5 diff   -0 y27 fn27 flags[] NL
+v03                 87 raters  86.0 diff   +1 y19 fn19 flags[KC] 
+v04                 73 raters  71.5 diff   +2 y24 fn24 flags[C] NL
+v05                 72 raters  64.0 diff   +8 y18 fn17 flags[K] 
+e01                 75 raters  74.5 diff   +0 y3 fn3 flags[C] NL
+e02                 84 raters  82.0 diff   +2 y4 fn4 flags[C] NL
+e03                 78 raters  74.5 diff   +4 y2 fn2 flags[] NL
+=== PROFILE b09 (TARGET: Cybersecurity at a consulting or professional services firm); pillars: P {"findability":64,"hook":58,"proof":55,"credibility":62,"story":70}
+Alex Chen  
+Cybersecurity Analyst · Passionate about protecting digital assets  
+Austin, Texas · Contact info  
+200+ connections  
+
+About  
+I transitioned into cybersecurity after working in customer service for over a decade, where I developed strong problem-solving skills and a deep understanding of how people interact with technology. I’m currently learning the fundamentals of network security and have completed several cybersecurity certifications. I'm eager to contribute to a team that values collaboration and continuous learning.  
+
+Featured  
+None  
+
+Activity  
+Alex Chen posted this • 2d  
+Why I switched careers to cybersecurity and what I wish I knew earlier.  
+
+Experience  
+Cybersecurity Analyst Intern  
+SecureNet Solutions · Full-time  
+Jun 2025 - Present · 6 mos  
+Austin, Texas  
+Assisting with vulnerability assessments and patch management under the guidance of senior analysts. Participating in internal training programs to deepen understanding of network security. Supporting the documentation of security protocols and incident response procedures.  
+
+Customer Service Representative  
+TechSupport Inc. · Full-time  
+Jan 2015 - Jun 2025 · 10 yr 6 mos  
+Austin, Texas  
+Provided technical support to customers using a variety of software and hardware products. Collaborated with cross-functional teams to resolve complex issues. Maintained a high customer satisfaction rating and was recognized for outstanding service in 2020 and 2022.  
+
+Education  
+University of Texas at Austin  
+Certificate in Cybersecurity Fundamentals  
+2024 - 2025  
+
+University of Texas at Austin  
+Associate of Applied Science - AAS, Information Technology  
+2022 - 2024  
+
+Skills  
+Network Security  
+Vulnerability Assessment  
+Incident Response  
+Customer Service  
+Problem Solving  
+Microsoft Office  
+Google Workspace  
+Cybersecurity Fundamentals  
+
+Recommendations  
+None  
+
+Interests  
+Cybersecurity  
+Technology  
+Learning  
+Reading  
+Hiking
+=== PROFILE r10 (TARGET: Marketing at a large tech company); pillars: P {"findability":76,"hook":60,"proof":55,"credibility":62,"story":75}
+Jordan Miller
+Marketing Coordinator at CloudScale Software
+Seattle, Washington · Contact info
+312 connections
+About
+Marketing graduate with hands-on internship experience supporting software product launches, content writing, and email campaigns. Passionate about clear messaging and connecting users with developer tools. Eager to grow within technology marketing teams.
+Featured
+CloudScale Q2 Product Update Blog
+Activity
+Jordan Miller posted this • 5d
+Excited to attend the Seattle Tech Marketers meetup this evening!
+Experience
+Marketing Coordinator
+CloudScale Software · Full-time
+Aug 2025 - Present · 5 mos
+Seattle, Washington
+Assist the product marketing team with writing release notes, updating website copy, and coordinating social media announcements for software updates. Help format weekly email newsletters and organize customer testimonial assets.
+Marketing Intern
+SaaSify Technologies · Internship
+Jan 2025 - Jun 2025 · 6 mos
+Bellevue, Washington
+Supported the content marketing team by proofreading blog posts, tagging digital media assets, and tracking campaign links in Google Analytics. Participated in weekly brainstorm sessions for upcoming product webinars.
+Education
+University of Washington
+Bachelor of Arts - BA, Marketing & Communications
+2021 - 2025
+Skills
+Content Writing
+Email Marketing
+Google Analytics
+Copywriting
+Social Media Management
+Canva
+Market Research
+Recommendations
+Interests
+
+=== PROFILE b10 (TARGET: Research & Development at a healthcare or life sciences company); pillars: P {"findability":78,"hook":65,"proof":60,"credibility":62,"story":70}
+Alex Rivera
+Research & Development Scientist | Clinical Trials Support | Translational Medicine Enthusiast
+Boston, Massachusetts · Contact info
+250+ connections
+
+About
+Transitioning from data analytics in finance to drug development, applying quantitative skills to R&D.
+
+Featured
+Data-Driven Clinical Trial Optimization – case study (PDF)
+
+Activity
+Alex Rivera posted this • 2d
+Excited to start my new role at HelixBio and bring a data‑focused approach to early‑stage research.
+
+Experience
+Associate Scientist
+HelixBio · Full-time
+Jan 2025 - Present · 1 yr 11 mos
+Boston, Massachusetts
+Support early‑stage assay development and perform data analysis for preclinical studies.
+
+Data Analyst
+Capital Investments · Full-time
+Jun 2021 - Dec 2024 · 3 yr 7 mos
+Boston, Massachusetts
+Analyzed financial datasets and built predictive models to inform investment decisions.
+
+Research Intern
+Boston University – Molecular Biology Lab · Internship
+May 2023 - Aug 2023 · 4 mos
+Boston, Massachusetts
+Assisted with PCR experiments and data entry for a gene‑expression project.
+
+Education
+University of Massachusetts Amherst
+Bachelor of Science - BS, Mathematics
+2016 - 2020
+Activities and societies: Math Club (Member)
+
+Skills
+Data Analysis
+Python
+R
+Statistical Modeling
+Laboratory Techniques
+Clinical Data Management
+
+Recommendations
+
+Interests
+Biotech startups
+Clinical research organizations
+Scientific publishing
+Healthcare innovation
+=== PROFILE r06 (TARGET: Communications & PR at a media or entertainment company); pillars: P {"findability":78,"hook":60,"proof":55,"credibility":82,"story":70}
+Elena Rostova
+Communications Assistant at Lionsgate
+New York, New York · Contact info
+245 connections
+
+About
+
+Transitioned into communications after working in retail store management. Currently supporting the publicity team at Lionsgate by drafting press releases, compiling media monitoring reports, and organizing interview schedules for talent press days.
+
+Experience
+
+Communications Assistant
+Lionsgate · Full-time
+Mar 2024 - Present · 1 yr 10 mos
+New York, New York
+Assist the publicity department with daily media monitoring, clipping news articles, updating press contact lists, and helping coordinate junkets and press screenings.
+
+Assistant Store Manager
+Beacon Books & Cafe · Full-time
+Jun 2021 - Feb 2024 · 2 yrs 9 mos
+Brooklyn, New York
+Managed daily floor operations, coordinated community author events and book release parties, handled customer service inquiries, and wrote weekly store newsletter updates.
+
+Education
+
+Fordham University
+Bachelor of Arts - BA, English Language and Literature
+2017 - 2021
+
+Skills
+
+Media Relations
+Press Releases
+Copywriting
+Internal Communications
+Customer Service
+Event Coordination
+
+Interests
+
+Lionsgate
+Netflix
+Penguin Random House
+Fordham University

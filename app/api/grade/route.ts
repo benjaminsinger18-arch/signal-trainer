@@ -11,7 +11,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAPS, NO_CHANGE_PROOF_CAP, NEW_FUNCTION_CAP, NEW_FUNCTION_YEARS, STALE_PROOF, STALE_YEARS, ELITE_PILLAR, ELITE_VET_YEARS, ELITE_VET_CUT, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
+import { A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAPS, NO_CHANGE_PROOF_CAP, NEW_FUNCTION_CAP, NEW_FUNCTION_YEARS, NEW_FUNCTION_MAX_YEARS, EARLY_MAX_OUT, EARLY_MAX_FN, EARLY_PROOF, EARLY_BASE, EARLY_PER_YEAR, STALE_PROOF, STALE_YEARS, ELITE_PILLAR, ELITE_VET_YEARS, ELITE_VET_CUT, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
@@ -170,7 +170,7 @@ function inventsClaim(after: string, plain: string) {
   });
 }
 
-function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null, rules = { noLift: false, newFunction: false }) {
+function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null, rules: { noLift: boolean; newFunction: boolean; earlyCap?: number } = { noLift: false, newFunction: false }) {
   const pillars = PILLARS[mode];
   const years = (g.fit as { years?: number } | undefined)?.years;
   // Pillars already in the elite band (before any cap) prove the work: no tenure cap.
@@ -199,6 +199,7 @@ function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null, r
       total = Math.max(total, base * (1 - (ELITE_VET_CUT * Math.min(y, 25)) / 25));
     // 6+ years in and new to this function: the earlier career doesn't prove this job.
     if (rules.newFunction) total = Math.min(total, NEW_FUNCTION_CAP);
+    if (rules.earlyCap !== undefined) total = Math.min(total, rules.earlyCap);
   } else {
     // No text to run checks on (scanned PDF): that weight goes to the last pillar (Presentation).
     const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
@@ -763,7 +764,7 @@ export async function POST(req: Request) {
       const flags = parsed as { knownEmployer?: boolean; ownPublicProof?: boolean; causedChange?: boolean; newToFunction?: boolean };
       const careerYears = plain ? yearsOut(plain) : null;
       const out = careerYears ?? 0;
-      const rules = { noLift: false, newFunction: false };
+      const rules: { noLift: boolean; newFunction: boolean; earlyCap?: number } = { noLift: false, newFunction: false };
       if (mode === "linkedin" && out >= 1) {
         const cap = (k: string, v: number) => {
           const p = pillarOf(parsed, k);
@@ -774,8 +775,15 @@ export async function POST(req: Request) {
           rules.noLift = true;
         }
         if (flags.causedChange === false) cap("proof", NO_CHANGE_PROOF_CAP);
-        rules.newFunction = flags.newToFunction === true && out >= NEW_FUNCTION_YEARS && !(flags.knownEmployer === true && pillarOf(parsed, "proof").score >= 92);
+        // Time in the function comes from the steady fit pass (years), with the model's yes/no as a
+        // fallback: the scores pass rarely called a recent career change "new to the function".
+        const fnYears = (parsed.fit as { years?: number } | undefined)?.years;
+        const isNew = (fnYears !== undefined && fnYears < NEW_FUNCTION_MAX_YEARS) || flags.newToFunction === true;
+        if (rules.noLift && out <= EARLY_MAX_OUT && fnYears !== undefined && fnYears < EARLY_MAX_FN && pillarOf(parsed, "proof").score <= EARLY_PROOF)
+          rules.earlyCap = EARLY_BASE + EARLY_PER_YEAR * fnYears;
+        rules.newFunction = isNew && out >= NEW_FUNCTION_YEARS && !(flags.knownEmployer === true && pillarOf(parsed, "proof").score >= 92);
       }
+      if (process.env.NODE_ENV !== "production") console.log("calib-flags", JSON.stringify({ ...flags, out, fnYears: (parsed.fit as { years?: number } | undefined)?.years, ...rules }));
       delete flags.knownEmployer;
       delete flags.ownPublicProof;
       delete flags.causedChange;
