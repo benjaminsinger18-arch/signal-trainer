@@ -259,7 +259,11 @@ export default function Home() {
       const content = contentOf(m, body.text, body.pdfBase64);
       // LinkedIn is v6: verifications left the grade. The two nulls hold old slots so saved resume grades still match.
       const v = m === "linkedin" ? 6 : 5;
-      const key = await profileKey([(focus === "full" ? "g" : "t") + v, m, t, body.location, body.industry, body.job, content, body.screenshotBase64 ?? null, body.images ?? null, null, ...(body.niche ? [body.niche] : [])]);
+      // LinkedIn image links carry a rotating expiry and signature (?e=...&t=...): the same photo
+      // gets a new link every few days. The path names the image, so the key keeps only that.
+      const stable = (u?: string) => (u && u !== "none" ? u.split("?")[0] : u);
+      const imageKey = body.images ? { photo: stable(body.images.photo), banner: stable(body.images.banner) } : null;
+      const key = await profileKey([(focus === "full" ? "g" : "t") + v, m, t, body.location, body.industry, body.job, content, body.screenshotBase64 ?? null, imageKey, null, ...(body.niche ? [body.niche] : [])]);
       const hit = cachedGrade<Grade | TargetGrade>(m, key);
       // The free model allows a few requests a minute. Another tab (or person) grading at the same
       // time can fill it: wait and ask again instead of failing.
