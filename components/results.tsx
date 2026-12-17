@@ -19,6 +19,7 @@ import { motion } from "motion/react";
 import { quipFor, rankFor } from "@/lib/quips";
 import { inkOf } from "@/lib/ink";
 import { marksOf } from "@/lib/marks";
+import { GradeHistory } from "./grade-history";
 
 const PLACES: { key: Place; label: string }[] = [
   { key: "headline", label: "Headline" },
@@ -344,12 +345,14 @@ export function Results({
   retargeting,
   previous,
   profileText,
+  profile,
 }: {
   grade: Grade;
   target: string;
   retargeting: boolean;
   previous?: HistoryEntry | null;
   profileText?: string;
+  profile?: string;
 }) {
   const you = grade.overall.score;
   const PILLARS = BY_MODE[grade.mode ?? "resume"];
@@ -377,7 +380,10 @@ export function Results({
             {quip}
           </motion.p>
           <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56" />
-          <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
+          <div>
+            <GradeLine grade={grade.overall.grade} score={grade.overall.score} />
+            <GradeHistory key={`${grade.mode ?? "resume"}|${target}|${profile ?? ""}`} mode={grade.mode ?? "resume"} target={target} profile={profile ?? ""} />
+          </div>
         </div>
   );
 

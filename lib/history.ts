@@ -11,23 +11,58 @@ export type HistoryEntry = {
   pillars: Record<string, number>;
   craft?: number;
   checks: Record<string, "good" | "ok" | "bad">;
+  profile?: string; // who was graded; same target for two people stays apart
 };
 
 const key = (mode: Mode) => `sc-history-${mode}`;
 
-// Last grade against the same target: a different target is a different test.
-export function lastGrade(mode: Mode, target: string): HistoryEntry | null {
+function read(mode: Mode): HistoryEntry[] {
   try {
-    const list = JSON.parse(localStorage.getItem(key(mode)) ?? "[]") as HistoryEntry[];
-    return list.filter((e) => e.target === target).pop() ?? null;
+    const list = JSON.parse(localStorage.getItem(key(mode)) ?? "[]") as unknown;
+    return Array.isArray(list) ? (list as HistoryEntry[]) : [];
   } catch {
-    return null;
+    return [];
   }
 }
 
-export function saveGrade(mode: Mode, g: Grade, target: string) {
+// Last grade against the same target: a different target is a different test.
+// With a profile, it's the last grade for that person, same rules as gradesFor.
+export function lastGrade(mode: Mode, target: string, profile = ""): HistoryEntry | null {
+  return gradesFor(mode, target, profile).pop() ?? null;
+}
+
+// LinkedIn: the /in/ slug, which stays put when the profile is edited.
+// Resume: the first short line (the name), or the file name when the resume is a PDF.
+export function profileStamp(mode: Mode, text?: string, fileName?: string): string {
+  if (mode === "linkedin") {
+    const slug = (text ?? "").replace(/-\s*\n\s*/g, "-").match(/linkedin\.com\/in\/([A-Za-z0-9_%-]+)/i)?.[1];
+    return slug ? slug.toLowerCase() : "";
+  }
+  const line = (text ?? "")
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .find((s) => s.length >= 2 && s.length <= 80);
+  if (line) return line.toLowerCase().replace(/\s+/g, " ");
+  return fileName ? fileName.toLowerCase().replace(/\.[a-z0-9]+$/, "") : "";
+}
+
+// This profile against this target, oldest first. Unstamped grades (saved before
+// profiles were recorded) count, until a different person has this same target.
+export function gradesFor(mode: Mode, target: string, profile = ""): HistoryEntry[] {
+  const list = read(mode).filter((e) => e?.target === target && typeof e.at === "string" && typeof e.score === "number");
+  if (!profile) return list;
+  if (list.some((e) => e.profile && e.profile !== profile)) return list.filter((e) => e.profile === profile);
+  return list.filter((e) => !e.profile || e.profile === profile);
+}
+
+export function saveGrade(mode: Mode, g: Grade, target: string, profile?: string) {
   try {
-    const list = JSON.parse(localStorage.getItem(key(mode)) ?? "[]") as HistoryEntry[];
+    const list = read(mode);
+    // Grades from before profiles were stored belong to whoever grades this target next,
+    // until a second person shows up.
+    if (profile && !list.some((e) => e?.target === target && e.profile && e.profile !== profile)) {
+      for (const e of list) if (e?.target === target && !e.profile) e.profile = profile;
+    }
     list.push({
       at: new Date().toISOString(),
       target,
@@ -36,6 +71,7 @@ export function saveGrade(mode: Mode, g: Grade, target: string) {
       pillars: Object.fromEntries(PILLARS[mode].map((p) => [p.key, pillarOf(g, p.key).score])),
       craft: g.craft?.score,
       checks: Object.fromEntries((g.craft?.checks ?? []).map((c) => [c.label, c.status])),
+      ...(profile ? { profile } : {}),
     });
     localStorage.setItem(key(mode), JSON.stringify(list.slice(-10)));
   } catch {}

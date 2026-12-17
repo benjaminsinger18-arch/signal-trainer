@@ -18,7 +18,7 @@ import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 import { withFit } from "@/lib/pillars";
 import { INDUSTRIES, LOCATIONS, industryFor, targetText } from "@/lib/targets";
 import { nichesFor } from "@/lib/niches";
-import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
+import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, profileStamp, saveGrade, type HistoryEntry } from "@/lib/history";
 
 
 const TITLE: Record<Mode, string> = { resume: "Grade your resume.", linkedin: "Grade your LinkedIn." };
@@ -63,6 +63,7 @@ type TabState = {
   grade: Grade | null;
   gradedTarget: string;
   gradedLocation: string;
+  gradedProfile: string;
   previous: HistoryEntry | null;
   note: string | null;
 };
@@ -102,6 +103,7 @@ export default function Home() {
   const [guessing, setGuessing] = useState(false);
   const [gradedTarget, setGradedTarget] = useState("");
   const [gradedLocation, setGradedLocation] = useState("");
+  const [gradedProfile, setGradedProfile] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
   const [loading, setLoading] = useState<"full" | "target" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -269,6 +271,7 @@ export default function Home() {
       // sidebars and image links don't count as a change.
       // A retarget is cached too: same profile + same target = same fit, never a new roll.
       const content = contentOf(m, body.text, body.pdfBase64);
+      const stamp = profileStamp(m, body.text, m === "resume" && !o ? file?.name : undefined);
       // LinkedIn is v9: career stage, years ramp, yes/no proof caps, early-career cap (2026-12-17). Saved
       // grades from the old scale don't match and regrade. The null holds an old slot so saved resume grades still match.
       const v = m === "linkedin" ? 9 : 5;
@@ -304,8 +307,9 @@ export default function Home() {
         const s = stash.current[m];
         if (s) {
           if (focus === "full") {
-            s.previous = lastGrade(m, t);
-            saveGrade(m, data as Grade, t);
+            s.previous = lastGrade(m, t, stamp);
+            saveGrade(m, data as Grade, t, stamp);
+            s.gradedProfile = stamp;
             s.grade = data as Grade;
           } else if (s.grade) s.grade = withFit(s.grade, data as TargetGrade);
           s.gradedTarget = t;
@@ -315,8 +319,9 @@ export default function Home() {
         return;
       }
       if (focus === "full") {
-        setPrevious(lastGrade(m, t));
-        saveGrade(m, data as Grade, t);
+        setPrevious(lastGrade(m, t, stamp));
+        saveGrade(m, data as Grade, t, stamp);
+        setGradedProfile(stamp);
         setGrade(data as Grade);
         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 100);
       } else {
@@ -400,7 +405,7 @@ export default function Home() {
   function switchMode(id: string) {
     const next = id as Mode;
     if (next === mode) return;
-    stash.current[mode] = { text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, note };
+    stash.current[mode] = { text, file, images, screenshot, grade, gradedTarget, gradedLocation, gradedProfile, previous, note };
     const s = stash.current[next];
     setMode(next);
     modeRef.current = next;
@@ -411,6 +416,7 @@ export default function Home() {
     setGrade(s?.grade ?? null);
     setGradedTarget(s?.gradedTarget ?? "");
     setGradedLocation(s?.gradedLocation ?? "");
+    setGradedProfile(s?.gradedProfile ?? "");
     setPrevious(s?.previous ?? null);
     setNote(s?.note ?? null);
     setError(null);
@@ -753,7 +759,7 @@ export default function Home() {
           {grade && (
             <div className="mt-10">
               <p className="mb-3 text-center text-xs text-muted-foreground">Based on your pick: {gradedTarget}.</p>
-              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} profileText={file?.pdfBase64 ? undefined : profileText} />
+              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} profileText={file?.pdfBase64 ? undefined : profileText} profile={gradedProfile} />
             </div>
           )}
         </div>
