@@ -159,6 +159,8 @@ export default function Home() {
     }
   }
 
+  // Shown when the target guess fails; cleared once a grade starts.
+  const NO_GUESS = "Couldn't guess your target. Pick one above and press Grade.";
   // Fill the picker from the profile, then grade on it. He can change the target and grade again.
   async function guessTarget(src: { text?: string; pdfBase64?: string }) {
     const key = (src.pdfBase64 ?? src.text ?? "").slice(0, 2000);
@@ -172,10 +174,21 @@ export default function Home() {
       if (!g) {
         // The server reads 20k characters at most; a whole LinkedIn page can be far longer.
         const send = src.text ? { text: src.text.slice(0, 20000) } : src;
-        const res = await fetch("/api/target", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(send), signal: AbortSignal.timeout(30_000) });
-        g = await res.json().catch(() => null);
-        if (!res.ok || !g) {
+        // The free model is often busy for a few seconds: ask again before giving up.
+        for (let attempt = 0; attempt < 3 && !picked.current; attempt++) {
+          if (attempt) await new Promise((r) => setTimeout(r, 6_000 * attempt));
+          try {
+            const res = await fetch("/api/target", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(send), signal: AbortSignal.timeout(30_000) });
+            g = res.ok ? await res.json().catch(() => null) : null;
+          } catch {
+            g = null;
+          }
+          if (g) break;
+        }
+        if (!g) {
           guessedFor.current = "";
+          // Without a guess nothing grades on its own: say so instead of sitting still.
+          if (!picked.current) setNote(NO_GUESS);
           return;
         }
         cacheTarget(k, g!);
@@ -255,6 +268,7 @@ export default function Home() {
     aimingFor.current = `${t}|${location.trim()}`;
     setError(null);
     setErrorFix(null);
+    setNote((n) => (n === NO_GUESS ? null : n));
     setRun({ id: Date.now(), mode: m, focus, pdf: !o && Boolean(file?.pdfBase64), done: false });
     try {
       const body = {
@@ -289,10 +303,11 @@ export default function Home() {
           body: JSON.stringify(body),
           signal: ctrl.signal,
         });
-        if (res.status !== 503 && res.status !== 502) break;
+        if (![429, 502, 503, 504].includes(res.status)) break;
         if (attempt < 2) await new Promise((r) => setTimeout(r, 12_000 * (attempt + 1)));
       }
-      const data = hit ?? (await res!.json());
+      // A timeout comes back as a plain-text page, not JSON.
+      const data = hit ?? (await res!.json().catch(() => ({ error: "The grader took too long. Try again." })));
       if (ctrl.signal.aborted) return;
       if (res && !res.ok) {
         if (data.kind === "wrongTab" || data.kind === "notProfile") setErrorFix({ kind: data.kind, switchTo: data.switchTo });

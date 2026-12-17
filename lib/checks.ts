@@ -523,6 +523,9 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
     if ("negative" in e && e.negative) {
       // Only ever found when it's on.
       if (v) add({ label: e.label, value: "On", status: "bad", tip: e.tip }, -points, 0);
+    } else if ("bonus" in e && e.bonus && !v) {
+      // Bonus-only (most people never add these): missing shows the tip but costs nothing.
+      checks.push({ label: e.label, value: values[e.key] ?? "None", status: "ok", tip: e.tip, info: true });
     } else {
       add({ label: e.label, value: values[e.key] ?? (v ? "Yes" : "None"), status: v ? "good" : "bad", tip: v ? "Counts." : e.tip }, v ? points : 0, points);
     }
