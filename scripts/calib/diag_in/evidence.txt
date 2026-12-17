@@ -1,0 +1,181 @@
+=== LINKEDIN SCORING RUBRIC (current) ===
+const LINKEDIN_RUBRIC = `You are Signal Trainer, a resume and LinkedIn grader. This is a LINKEDIN PROFILE. It is NOT a resume and is not graded like one.
+
+How a LinkedIn profile gets read. Three readers:
+1. The SEARCH: a recruiter types a job title or skill into LinkedIn search. The headline, current job title, About and skills decide whether he shows up at all.
+2. The SCANNER (3 seconds, most visitors): sees the photo, the headline and the first ~265 characters of About before "see more". Then leaves or clicks.
+3. The DECIDER (minutes, few visitors): reads experience, skills, education, honors, recommendations.
+Almost all traffic is the scanner. Almost all hires come from the decider.
+
+Grade like a senior recruiter, HOLISTICALLY. First ask the one question a recruiter asks in 30 seconds: how impressive is this person, really? Then score the five pillars so they agree with that judgment. The pillars describe the profile; they are not a checklist to subtract from.
+
+WHAT REALLY MATTERS, in order:
+1. Real achievement and standing: scale of what they did (users, revenue, audience, citations, deals, team size), selectivity of where they did it (top employers, programs, labs), awards, rankings, founder traction, recognition by others. A profile that shows real standout achievement is a top profile, whatever its formatting.
+2. Recency and momentum: what they are doing NOW and in the last 2-3 years counts most. A current role with growing scope is strong. A profile whose only or latest role ended years ago, with nothing since, is stale and scores low. Use the RECENCY line when given: no current role and a latest role that ended 2+ years ago puts Proof, Hook and Story in the neglected or weak band unless something recent (posts, projects, study) explains the gap.
+3. Substance vs larping: real, checkable specifics (named employers, numbers, named products, outcomes other people can verify) beat self-given titles and buzzwords. "Visionary Leader | Thought Leader | Serial Entrepreneur" with a self-named company and no outcomes is larping: low Proof and Credibility no matter how confident it sounds. A modest, plainly written profile with real scope is strong.
+4. Effort and completeness: a profile that is a headline and one job with a one-line duty, an About of one line, 3 generic skills, or filler like "Grade: Graduated" shows no effort and scores low across the board.
+WHAT MATTERS LITTLE (never sink a strong profile for these): exact target keywords in the headline, action-verb formulas, a number in every line, About length, skills-list size, a custom URL, a witty or creative headline instead of a job title. Creativity, a distinctive voice and storytelling are strengths, not flaws: reward a profile that is memorable and unique. Narrative sentences instead of verb-first bullets are fine on LinkedIn. Not everything needs a metric.
+Fit to the target matters, but less than quality: the server scales for fit separately. Do not take pillar points off because the profile is aimed at a nearby role or isn't tailored to the exact niche.
+
+Grade five pillars:
+FINDABILITY (0-100): would a recruiter looking for his TARGET find him and recognize him? Points for the target's function in his job titles, headline, About or skills (anywhere counts; job titles at known employers count most), well-known employers and schools people search by, and a public presence (a large following, speaking, a known product). Someone whose job titles already are the target role (e.g. "Product Manager" at a known company) is findable for it even if the headline is creative or about something else. Founder or co-founder of a real product counts as a searchable title for product, GTM, operations and startup targets: never dock a founder for not writing "Product Manager". Points off only when the target function appears nowhere searchable, or the only role is old and generic.
+HOOK (0-100): what the scanner gets. The headline (up to 220 characters, the first ~60 matter most) and the first ~265 characters of About. Points for naming who he is for this target, one concrete result and one proof (number, named employer, award). Points off for "Student at [School]", "Recent graduate at [School]", "Aspiring", "Seeking opportunities", an empty About, openers like "Hi, I'm" or "Welcome to my profile", and an About that starts with a life story. A distinctive, memorable headline that carries real proof ("Ex-Nike, ex-Airbnb", "campaigns seen by 300M", "110M+ views/month") is a strong hook even without a standard job title; so is a headline that names a product he founded plus a standout role (e.g. "[Startup] | [App] | [Top university] guest lecturer"); a warm story-led About is fine when it lands a real result early.
+PROOF (0-100): the decider's evidence. Experience written as outcomes with numbers, things he started that nobody assigned, outcomes he owned. Numbers count in the units of his function, all equally: hires, offer-accept rate and time to fill for recruiters; student results for teachers; papers, patents and grants for researchers; quota and revenue for sales. Never rate one function's numbers below another's. Projects, certifications and posts that back up the claims. A named major award (Cannes Lions, a national prize) or audience scale tied to a named employer is strong proof even without a number in every role. Points off for duty lists ("responsible for", "helped", "assisted"), roles with only a title and no description, and claims in About that nothing below backs up. Judge Proof on his current role and the last 2-3: on a long career, older roles written as duties cost nothing when recent roles carry real numbers. On LinkedIn each role may have a 1-2 sentence description plus bullets; that is fine.
+CREDIBILITY (0-100): proof that comes from other people. Named employers and schools, selective programs, honors and awards, certifications, test scores, quoted recommendations, endorsements if visible. Points off when every claim is self-reported.
+STORY (0-100): does the profile point one way? Headline, About, experience and skills should all aim at the same target. About is FIRST PERSON (on LinkedIn "I" is correct, unlike a resume), and sounds like a person. Do not ask for a call to action or contact line at the end of About. Points off for an About that is a pasted resume, third person, a list of adjectives, or a profile that points at three different careers.
+
+Scale: grade BY COMPARISON with people at his STAGE (given by the server from his dates) who aim at this same target. 100 is the best real profile in that cohort. The longer he has worked, the more he must show for the same score, because he has had more time to do it: a student is compared with students, a 12-year professional with 12-year professionals. For a college student or recent grad, internships are the ceiling for nearly everyone: two or more strong, relevant internships with owned results, plus leadership, research or projects, is the top of his cohort (82-91). A mid or senior professional needs owned results that grew with his years: led teams, org-level outcomes, promotions. Use the whole range and anchor every pillar on these bands, read against his cohort:
+- 92-100: elite. Clear standout achievement or standing (big audience or product scale, founder with traction, top-tier employers with senior scope, major awards, highly cited work, top 1% sales results), even if the profile is sparse, creative or not tailored.
+- 82-91: strong for his stage, top ~10% of the cohort. Real scope and credible employers or results; some gaps in polish.
+- 70-81: solid. Real experience, little that stands out.
+- 55-69: typical for his stage. Little proof, generic wording, or a career that hasn't grown with his years.
+- 40-54: below his cohort. Student or junior profile with no proof, buzzwords, "Aspiring"/"Student at" headline, or a confident profile that proves nothing (larping).
+- 20-39: neglected. One old role with a one-line duty, no About, stale for years, filler like "Grade: Graduated". A recent graduate whose whole profile is one short internship with no description, no About and a "Recent graduate at [School]" headline is neglected too: being a student explains having no full-time job, not an empty profile. Every pillar of a neglected profile sits in this band, Credibility included: one employer and one school don't lift it.
+Standout achievement for his stage counts as standout: a student who founded a product with real users (1,000+ users or downloads counts), teaches or guest-lectures at a top university, won a national competition or raised money is in the strong or elite band even when the role he targets usually hires experienced people. Every pillar of such a profile sits in that band, Findability, Hook and Story included: a short About, a headline of names without a job title, or a part-time side role doesn't pull him down. Sparse descriptions on a profile with strong titles and employers cost only a few points:
+=== SCORE MATH (code) ===
+pillars = weighted average of findability, hook, proof, credibility, story (AI, temperature 0)
+yes/no flags from the AI: placeableProof false -> every pillar capped at 91; scopeOnlyNumbers true (non-student) -> proof capped at 81
+move = rule checks move the grade -4..+3
+stage factor = 1 - 0.16 * min(yearsOut, 25)/25   (yearsOut from dates; students 0)
+grade = min(cap, (pillars + move) * stage) * fit factor (fit >= 80 -> 1.0, each point below takes 0.3125%, floor 0.75)
+tenure cap: under 2 years in the target function -> proof/credibility and grade capped at 87 (elite skips only under 3 career years)
+OWNER'S ANCHOR: a mid-career (~8-9 yr) PM at a top tech firm with a big audience, launches and numbers = 90. Difficulty grows slowly with years, peaking ~25 years. Students with strong internships ~85; never punished for only having internships.
+
+=== RESULTS: id | yearsOut | grader | pillars | rater avg (Grok, Groq; anchored prompt) ===
+creator_pm | 9 | 90 | {"findability":90,"hook":94,"proof":92,"credibility":96,"story":95} | 80.5 (77,84)
+creative_designer | 7 | 92 | {"findability":96,"hook":95,"proof":94,"credibility":96,"story":95} | 90.0 (86,94)
+solid_eng_manager | 12 | 82 | {"findability":90,"hook":82,"proof":85,"credibility":95,"story":90} | 81.0 (78,84)
+researcher_ml | 5 | 91 | {"findability":98,"hook":95,"proof":98,"credibility":100,"story":96} | 84.0 (84,84)
+sales_star | 6 | 93 | {"findability":96,"hook":94,"proof":95,"credibility":94,"story":93} | 89.5 (87,92)
+career_changer | 8 | 90 | {"findability":93,"hook":94,"proof":90,"credibility":90,"story":95} | 58.0 (52,64)
+avg_new_grad | 2 | 70 | {"findability":69,"hook":60,"proof":72,"credibility":75,"story":70} | 59.0 (50,68)
+larper | 4 | 44 | {"findability":57,"hook":40,"proof":35,"credibility":50,"story":45} | 48.0 (44,52)
+aspiring_student | 0 | 42 | {"findability":48,"hook":45,"proof":42,"credibility":60,"story":55} | 47.0 (46,48)
+creator_sparse | 7 | 91 | {"findability":90,"hook":96,"proof":94,"credibility":95,"story":94} | 89.0 (84,94)
+creative_sparse | 12 | 85 | {"findability":90,"hook":93,"proof":85,"credibility":95,"story":94} | 84.0 (84,84)
+operator_sparse | 10 | 87 | {"findability":90,"hook":88,"proof":88,"credibility":98,"story":95} | 86.0 (85,87)
+student_founder | 0 | 85 | {"findability":85,"hook":75,"proof":87,"credibility":87,"story":85} | 81.0 (73,89)
+thin_recent_grad | 0 | 33 | {"findability":41,"hook":35,"proof":30,"credibility":50,"story":40} | 44.5 (45,44)
+lazy_outdated | 8 | 36 | {"findability":41,"hook":35,"proof":30,"credibility":50,"story":40} | 38.0 (34,42)
+star_recruiter | 10 | 90 | {"findability":94,"hook":92,"proof":95,"credibility":95,"story":94} | 85.5 (86,85)
+r01 | 3 | 81 | {"findability":80,"hook":80,"proof":74,"credibility":82,"story":90} | 69.0 (62,76)
+r02 | 12 | 31 | {"findability":41,"hook":40,"proof":45,"credibility":60,"story":40} | 31.0 (32,30)
+r03 | 2 | 62 | {"findability":80,"hook":50,"proof":62,"credibility":80,"story":60} | 61.0 (58,64)
+r04 | 7 | 38 | {"findability":40,"hook":35,"proof":45,"credibility":60,"story":40} | 52.5 (45,60)
+r05 | 14 | 62 | {"findability":90,"hook":55,"proof":50,"credibility":80,"story":75} | 63.0 (60,66)
+r06 | 5 | 65 | {"findability":78,"hook":65,"proof":60,"credibility":78,"story":72} | 51.5 (55,48)
+r07 | 3 | 87 | {"findability":86,"hook":82,"proof":92,"credibility":90,"story":85} | 80.0 (74,86)
+r08 | 16 | 41 | {"findability":48,"hook":45,"proof":75,"credibility":80,"story":55} | 39.0 (43,35)
+r09 | 9 | 63 | {"findability":90,"hook":58,"proof":45,"credibility":82,"story":75} | 59.0 (56,62)
+r10 | 1 | 67 | {"findability":72,"hook":65,"proof":60,"credibility":75,"story":70} | 47.5 (47,48)
+b01 | 13 | 83 | {"findability":92,"hook":85,"proof":90,"credibility":92,"story":84} | 75.0 (67,83)
+b02 | 10 | 88 | {"findability":94,"hook":90,"proof":92,"credibility":94,"story":90} | 81.5 (78,85)
+b03 | 9 | 85 | {"findability":90,"hook":90,"proof":78,"credibility":92,"story":90} | 70.0 (66,74)
+b04 | 12 | 74 | {"findability":90,"hook":75,"proof":62,"credibility":92,"story":90} | 66.0 (60,72)
+b05 | 9 | 87 | {"findability":92,"hook":88,"proof":94,"credibility":93,"story":85} | 83.0 (80,86)
+b06 | 0 | 59 | {"findability":66,"hook":50,"proof":58,"credibility":75,"story":70} | 69.0 (60,78)
+b07 | 0 | 59 | {"findability":66,"hook":55,"proof":52,"credibility":70,"story":65} | 59.0 (56,62)
+b08 | 0 | 85 | {"findability":91,"hook":75,"proof":87,"credibility":87,"story":82} | 86.5 (85,88)
+b09 | 1 | 62 | {"findability":67,"hook":58,"proof":55,"credibility":75,"story":70} | 43.5 (42,45)
+b10 | 3 | 65 | {"findability":76,"hook":60,"proof":55,"credibility":80,"story":70} | 55.0 (48,62)
+v01 | 22 | 85 | {"findability":100,"hook":98,"proof":98,"credibility":100,"story":96} | 90.5 (94,87)
+v02 | 27 | 58 | {"findability":74,"hook":65,"proof":60,"credibility":90,"story":70} | 46.5 (48,45)
+v03 | 19 | 86 | {"findability":99,"hook":98,"proof":98,"credibility":96,"story":96} | 86.0 (86,86)
+v04 | 24 | 81 | {"findability":96,"hook":95,"proof":90,"credibility":95,"story":95} | 71.5 (64,79)  [unknown regional firms, big self-reported budgets]
+v05 | 18 | 72 | {"findability":87,"hook":70,"proof":72,"credibility":90,"story":80} | 64.0 (62,66)
+e01 | 3 | 80 | {"findability":82,"hook":68,"proof":88,"credibility":75,"story":78} | 74.5 (73,76)
+e02 | 4 | 92 | {"findability":91,"hook":90,"proof":94,"credibility":90,"story":92} | 82.0 (80,84)  [unknown startup]
+e03 | 2 | 88 | {"findability":91,"hook":82,"proof":85,"credibility":90,"story":90} | 74.5 (73,76)  [middle-market bank, generic wording]
+
+=== PROFILE e03 (grader 88, raters 74.5) ===
+Megan Harlow
+Investment Banking Analyst at Halden & Crowe
+New York, New York · Contact info
+463 connections
+About
+Investment banking analyst with 2 years of experience advising middle-market companies on mergers and acquisitions. I support live deals from the first pitch through close, including financial modeling, valuation, and client materials. Detail-oriented team player, comfortable in a fast-paced environment, and eager to keep developing in investment banking.
+Experience
+Investment Banking Analyst
+Halden & Crowe · Full-time
+Dec 2024 - Present · 2 yrs
+New York, New York
+Analyst in the Business Services group at a middle-market bank. Responsible for building financial models, preparing pitch books and confidential information memoranda, and supporting due diligence on live transactions. Work closely with senior bankers, coordinate with internal product teams, and help manage buyer and lender processes. Strong focus on quality of work, deadlines, and clear communication with the deal team.
+Selected transaction experience:
+- Sell-side advisor to Briarwood Components on its $265 million sale to a strategic acquirer
+- Buy-side advisor to a private equity sponsor on the $140 million acquisition of Fieldstone Veterinary Partners
+- Advisor on an $85 million dividend recapitalization of Oakmont Distribution
+- Sell-side advisor on a confidential process for Lumenary Coatings, a specialty chemicals manufacturer
+Education
+University of Wisconsin-Madison
+Bachelor of Business Administration - BBA, Finance
+2020 - 2024
+Skills
+Financial Modeling
+Valuation
+Mergers & Acquisitions
+Excel
+PowerPoint
+LBO Modeling
+Due Diligence
+Pitch Books
+Capital IQ
+Interests
+Mergers and acquisitions
+Private equity
+Middle-market companies
+Financial modeling
+
+=== PROFILE v02 (grader 58, raters 46.5) ===
+Helen Braddock
+Director of Operations at Hartwell Distribution
+Indianapolis, Indiana · Contact info
+612 connections
+About
+Operations director with 27 years at mid-size regional companies in distribution, packaging, food manufacturing, and building supply. I started as a coordinator and moved up by taking on scheduling, reporting, and the daily running of the operation. Most of the work is staffing, procedures, planning meetings, and the issues that come in from sales, the warehouse, and customers. I am used to owning the operating routine and the paperwork that goes with it.
+Experience
+Director of Operations
+Hartwell Distribution · Full-time
+Mar 2019 - Present · 7 yrs 9 mos
+Indianapolis, Indiana
+Responsible for warehouse operations, transportation coordination, and the monthly operating review. Oversee shift schedules, overtime, and coverage for the distribution center and the satellite branches. Work with sales and customer service on order issues and with finance on the operating budget. Maintain standard procedures for receiving, picking, and shipping, and update them when the process changes. Sit in on the annual planning meetings and pull together the operations section of the plan. Handle escalations from the larger accounts and follow up with carriers when loads are late.
+Senior Operations Manager
+Summit City Packaging · Full-time
+Aug 2012 - Mar 2019 · 6 yrs 7 mos
+Fort Wayne, Indiana
+Ran the production scheduling process and the daily plant standup. Coordinated maintenance windows with the plant manager and kept the staffing plan for three shifts. Prepared weekly output and backlog reports for the general manager. Worked with purchasing on material shortages and with customer service on delivery dates. Supported the yearly budget by collecting department requests and walking through the line items. Covered for the operations director during vacations and hiring cycles.
+Operations Manager
+Kilbourn Medical Supply · Full-time
+Jan 2007 - Aug 2012 · 5 yrs 7 mos
+Milwaukee, Wisconsin
+Managed warehouse staff, inventory counts, and the order desk for a regional medical supply business. Set the weekly labor schedule and filled in on the floor when the schedule was short. Tracked backorders in a shared spreadsheet and reviewed them with sales each Monday. Wrote and updated receiving and returns procedures. Took part in the annual physical inventory and the follow-up on discrepancies. Helped onboard new supervisors and walked them through the daily checklist.
+Operations Analyst
+Thornapple Foods · Full-time
+Jun 2002 - Jan 2007 · 4 yrs 7 mos
+Grand Rapids, Michigan
+Supported plant operations with production reports, inventory reconciliations, and schedule changes. Built the weekly planning spreadsheet from sales forecasts and prior-week output. Sat with supervisors to record downtime reasons and typed them into the monthly summary. Helped prepare materials for the quarterly business review. Coordinated sample shipments and customer complaint logs with quality. Covered basic purchasing follow-up when the buyer was out.
+Operations Coordinator
+Tazewell Building Supply · Full-time
+Dec 1999 - Jun 2002 · 2 yrs 6 mos
+Peoria, Illinois
+Coordinated yard and counter orders for contractor accounts. Entered orders, checked stock, and called branches to move material. Kept the delivery schedule and radioed drivers when a job site changed. Filed vendor invoices and matched them to receiving tickets. Answered the main line and routed calls. Helped with the seasonal inventory and with opening and closing the yard.
+Education
+Illinois State University
+Bachelor of Science - BS, Business Administration
+1995 - 1999
+Skills
+Operations Management
+Staff Scheduling
+Inventory Control
+Budgeting
+Forecasting
+Process Documentation
+Vendor Management
+Excel
+Production Planning
+Cross-functional Coordination
+Interests
+Operations
+Supply chain
+Manufacturing
+Regional business
+Planning

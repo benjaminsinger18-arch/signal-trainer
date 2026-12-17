@@ -1,0 +1,94 @@
+{
+ "seed": "vet-2026-12-17",
+ "profiles": "profiles_vet",
+ "cases": [
+  {
+   "id": "v01",
+   "industry": "bigtech",
+   "phrase": "a large tech company",
+   "job": "Product Management",
+   "spec": "22 years of work, VP Product at a widely known tech company, launches used by tens of millions, strong numbers, polished profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "v02",
+   "industry": "startups",
+   "phrase": "a venture-backed startup",
+   "job": "Operations & Strategy",
+   "spec": "27 years of work, mostly mid-size regional firms, steady but unremarkable, duty-heavy descriptions, few numbers",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "v03",
+   "industry": "startups",
+   "phrase": "a venture-backed startup",
+   "job": "GTM (Sales, Partnerships, Success)",
+   "spec": "19 years of work, enterprise sales leader, quota numbers at known SaaS companies, President's Club, solid profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "v04",
+   "industry": "consumer",
+   "phrase": "a consumer or retail company",
+   "job": "Brand & Marketing",
+   "spec": "24 years of work, marketing director at unknown regional companies, big self-reported budgets and reach numbers, little owned outcome",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "v05",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "Data & Analytics",
+   "spec": "18 years of work, senior analyst still individual contributor, never promoted past senior, decent skills, thin About",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "e01",
+   "industry": "bigtech",
+   "phrase": "a large tech company",
+   "job": "Backend Engineering",
+   "spec": "3 years of work, software engineer at a mid-tier company, a few shipped features with numbers, average profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "e02",
+   "industry": "startups",
+   "phrase": "a venture-backed startup",
+   "job": "Product Management",
+   "spec": "4 years of work, associate PM promoted to PM at an unknown startup, decent numbers, good About",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "e03",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "Investment Banking",
+   "spec": "2 years of work, analyst at a middle-market bank, deal list, generic wording",
+   "band": [
+    0,
+    100
+   ]
+  }
+ ]
+}

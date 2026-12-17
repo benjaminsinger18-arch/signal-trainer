@@ -18,6 +18,12 @@ import {
   SKILLS_SHARE,
   TENURE_CAP,
   STAGE_MAX_CUT,
+  UNPLACED_CAPS,
+  NO_CHANGE_PROOF_CAP,
+  NEW_FUNCTION_CAP,
+  NEW_FUNCTION_YEARS,
+  STALE_PROOF,
+  STALE_YEARS,
   STAGE_PEAK_YEARS,
   TENURE_PILLARS,
   TENURE_YEARS,
@@ -155,6 +161,13 @@ export function GradingGuide({ mode }: { mode: Mode }) {
                   <p>
                     The longer you have worked, the more you need to show: years since school (or of work) take off up to{" "}
                     {fmt(STAGE_MAX_CUT * 100, 0)}%, growing evenly until {STAGE_PEAK_YEARS} years. Students lose nothing.
+                  </p>
+                  <p>
+                    Out of school, the AI also answers four yes/no questions, and fixed caps follow. No known employer and no public proof of
+                    your own (a major award, {"10,000+"} users, a {"100,000+"} audience): Credibility tops out at {UNPLACED_CAPS.credibility},
+                    Findability and Proof at {UNPLACED_CAPS.proof}, and the checks can't lift the grade. No change you caused in the last 3
+                    years: Proof tops out at {NO_CHANGE_PROOF_CAP}. {NEW_FUNCTION_YEARS}+ years in and new to this function: the grade tops out
+                    at {NEW_FUNCTION_CAP}. After {STALE_YEARS} years, Proof of {STALE_PROOF} or less takes the years cut twice.
                   </p>
                   <p>Caps apply, then the result is multiplied by the fit factor and rounded.</p>
                   <pre className="whitespace-pre-wrap break-words rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed">

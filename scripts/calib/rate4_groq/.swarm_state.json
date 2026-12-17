@@ -1,0 +1,13 @@
+{
+ "completed": [
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/e01.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/e02.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/e03.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v01.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v02.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v03.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v04.txt",
+  "/Users/benjaminsinger/signal-trainer/scripts/calib/rateIn_vet/v05.txt"
+ ],
+ "failed": {}
+}

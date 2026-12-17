@@ -186,8 +186,10 @@ const resumeScores = scoresBase.extend(pillarsShape(RESUME_PILLARS));
 // Yes/no facts the server turns into caps (lib/pillars.ts): the model judged numeric caps loosely
 // in the rubric, but answers a plain question steadily.
 const proofFlags = {
-  placeableProof: z.boolean().describe("True only if the profile shows proof a stranger can place without taking his word for it: a widely known employer (for a student, a known-firm internship counts), a selective program, a major or national award, highly cited work, a large public audience, or a founder with users, revenue or funding. False for self-reported numbers at employers a recruiter wouldn't recognize."),
-  scopeOnlyNumbers: z.boolean().describe("True if the numbers in his current and recent roles mostly size the assignment (assets or accounts overseen, budget managed, occupancy held, team he joined) rather than results he changed (grew X from A to B, cut Y, closed Z). False when there are no numbers."),
+  knownEmployer: z.boolean().describe("True only if you already know his current employer's name as a national or global firm. False for regional or middle-market firms, a school district, a self-named company, or any name you are not sure of. Dollar figures, headcount and user counts don't count. A known school doesn't count."),
+  ownPublicProof: z.boolean().describe("True only if he founded a product with 10,000+ users, has a named national or major award, or has a public audience of 100,000+ that is his, not his employer's."),
+  causedChange: z.boolean().describe("True only if a role in his last 3 years states a change he caused: from A to B, or a verb of change with a number (grew, cut, raised, shipped, increased, decreased by X). False if every figure is the size of a deal, budget, book, team, audience or footprint, or if there is no figure."),
+  newToFunction: z.boolean().describe("True if his earliest job title in the TARGET's function started less than 18 months before today. A fellowship, bootcamp or his prior career doesn't count as that function."),
 };
 const linkedinScores = scoresBase.extend(pillarsShape(LINKEDIN_PILLARS)).extend(proofFlags);
 // One fix per pillar from the plan pass. The scores pass sometimes leaves a pillar under 90 with
