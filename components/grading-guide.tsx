@@ -165,7 +165,7 @@ export function GradingGuide({ mode }: { mode: Mode }) {
                   <p>
                     Out of school, the AI also answers four yes/no questions, and fixed caps follow. No known employer and no public proof of
                     your own (a major award, {"10,000+"} users, a {"100,000+"} audience): Credibility tops out at {UNPLACED_CAPS.credibility},
-                    Findability and Proof at {UNPLACED_CAPS.proof}, and the checks can't lift the grade. No change you caused in the last 3
+                    Findability and Proof at {UNPLACED_CAPS.proof}, and the checks can’t lift the grade. No change you caused in the last 3
                     years: Proof tops out at {NO_CHANGE_PROOF_CAP}. {NEW_FUNCTION_YEARS}+ years in and new to this function: the grade tops out
                     at {NEW_FUNCTION_CAP}. After {STALE_YEARS} years, Proof of {STALE_PROOF} or less takes the years cut twice.
                   </p>
