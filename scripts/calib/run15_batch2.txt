@@ -1,0 +1,13 @@
+OK   b01                 83 want 82-94  raw 82.81 fit 85 loc undefined checks 72  P {"findability":92,"hook":85,"proof":90,"credibility":92,"story":84} AI {} bad About by gemini-3.5-flash-lite
+OK   b02                 88 want 84-94  raw 88.36 fit 95 loc undefined checks 94  P {"findability":94,"hook":90,"proof":92,"credibility":94,"story":90} AI {} bad  by gemini-3.5-flash-lite
+OK   b03                 85 want 72-86  raw 84.63 fit 95 loc undefined checks 84  P {"findability":90,"hook":90,"proof":78,"credibility":92,"story":90} AI {} bad Weak phrases by gemini-3.5-flash-lite
+b04 429 {"error":"Too many runs. Wait a minute."}
+b04 429 {"error":"Too many runs. Wait a minute."}
+OK   b04                 74 want 72-86  raw 74.44 fit 95 loc undefined checks 77  P {"findability":90,"hook":75,"proof":62,"credibility":92,"story":90} AI {} bad About length,Numbers by gemini-3.5-flash-lite
+OK   b05                 87 want 82-94  raw 86.78 fit 100 loc undefined checks 70  P {"findability":92,"hook":88,"proof":94,"credibility":93,"story":85} AI {} bad About,Connections by gemini-3.5-flash-lite
+OK   b06                 59 want 50-66  raw 59.17 fit 85 loc undefined checks 42  P {"findability":66,"hook":50,"proof":58,"credibility":75,"story":70} AI {} bad About,Numbers,Weak phrases,Connections by gemini-3.5-flash-lite
+OK   b07                 59 want 45-62  raw 59.44 fit 85 loc undefined checks 58  P {"findability":66,"hook":55,"proof":52,"credibility":70,"story":65} AI {} bad Headline,Numbers,Connections by gemini-3.5-flash-lite
+MISS b08                 85 want 60-76  raw 85.15 fit 90 loc undefined checks 66  P {"findability":91,"hook":75,"proof":87,"credibility":87,"story":82} AI {} bad About,Connections by gemini-3.5-flash-lite
+OK   b09                 62 want 45-62  raw 62.58 fit 75 loc undefined checks 62  P {"findability":67,"hook":58,"proof":55,"credibility":75,"story":70} AI {} bad Numbers,Connections by gemini-3.5-flash-lite
+OK   b10                 65 want 58-74  raw 65.24 fit 78 loc undefined checks 65  P {"findability":76,"hook":60,"proof":55,"credibility":80,"story":70} AI {} bad About length,Numbers,Connections by gemini-3.5-flash-lite
+9/10 in band

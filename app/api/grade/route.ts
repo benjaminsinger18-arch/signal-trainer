@@ -11,7 +11,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, EMPTY_ROLES_CAP, UNPLACED_CAP, SCOPE_PROOF_CAP, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
+import { A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAP, SCOPE_PROOF_CAP, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
@@ -170,13 +170,15 @@ function inventsClaim(after: string, plain: string) {
   });
 }
 
-function scoreOverall(g: Grade, mode: Mode) {
+function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null) {
   const pillars = PILLARS[mode];
   const years = (g.fit as { years?: number } | undefined)?.years;
   // Pillars already in the elite band (before any cap) prove the work: no tenure cap.
   const weight = pillars.reduce((s, p) => s + p.weight, 0);
   const elite = pillars.reduce((s, p) => s + pillarOf(g, p.key).score * p.weight, 0) / weight >= TENURE_ELITE;
-  const short = years !== undefined && years < TENURE_YEARS && !elite;
+  // Elite skips the cap only early in a career: someone with years elsewhere who is new to this
+  // function is capped however strong the page looks (a career changer read as elite).
+  const short = years !== undefined && years < TENURE_YEARS && (!elite || (careerYears ?? 0) >= 3);
   if (short)
     for (const k of TENURE_PILLARS) {
       const p = pillars.some((x) => x.key === k) ? pillarOf(g, k) : null;
@@ -187,7 +189,7 @@ function scoreOverall(g: Grade, mode: Mode) {
     // LinkedIn: the pillars are the grade; the checks move it up or down from there. Blending
     // them in as 10% meant perfect checks lifted an 89 to 90 at most.
     const base = (total * 100) / weight;
-    total = base + (g.craft ? checkMove(g.craft.score, base) : 0);
+    total = (base + (g.craft ? checkMove(g.craft.score, base) : 0)) * stageFactor(careerYears);
   } else {
     // No text to run checks on (scanned PDF): that weight goes to the last pillar (Presentation).
     const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
@@ -762,7 +764,7 @@ export async function POST(req: Request) {
       }
       delete flags.placeableProof;
       delete flags.scopeOnlyNumbers;
-      scoreOverall(parsed, mode);
+      scoreOverall(parsed, mode, plain ? yearsOut(plain) : null);
       sectionScores(parsed, mode);
       // An A is an A: drop wording polish (rewrites, line edits, fixes for minor checks) and
       // keep only real problems. The stretch goal still points somewhere bigger.
