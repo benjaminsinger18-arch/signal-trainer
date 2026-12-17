@@ -105,6 +105,17 @@ export const TENURE_YEARS = 2;
 // The current role, or most roles, with no description: Proof (Signal on a resume) tops out here.
 export const EMPTY_ROLES_CAP = 88;
 export const TENURE_CAP = 87;
+// LinkedIn: the longer he has worked, the more he must show for the same grade. The cut grows
+// evenly with years since school (or of work) and peaks at STAGE_PEAK_YEARS. Students: none.
+// Set so an elite 8-year profile the model rates 95 lands near 90 (Ben, 2026-12-17).
+export const STAGE_PEAK_YEARS = 25;
+export const STAGE_MAX_CUT = 0.16;
+export const stageFactor = (years: number | null | undefined) =>
+  1 - STAGE_MAX_CUT * Math.min(Math.max(years ?? 0, 0), STAGE_PEAK_YEARS) / STAGE_PEAK_YEARS;
+// LinkedIn: no proof a stranger can place = no pillar in the elite band (92+).
+export const UNPLACED_CAP = 91;
+// Numbers that only size the assignment are scope, not results: Proof tops out here (not for students).
+export const SCOPE_PROOF_CAP = 81;
 // Pillars averaging this or more before the cap (the rubric's elite band) skip the tenure cap:
 // a profile that already proves elite work isn't held to a B+ for being new to the title.
 export const TENURE_ELITE = 92;

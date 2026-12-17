@@ -1,0 +1,13 @@
+OK   r01                 81 want 76-87  raw 81.06 fit 85 loc undefined checks 92  P {"findability":80,"hook":80,"proof":74,"credibility":82,"story":90} AI {} bad Connections by gemini-3.5-flash-lite
+MISS r02                 31 want 35-52  raw 39.43 fit 10 loc undefined checks 47  P {"findability":41,"hook":40,"proof":45,"credibility":60,"story":40} AI {} bad About,Buzzwords by gemini-3.5-flash-lite
+OK   r03                 62 want 62-75  raw 62.31 fit 95 loc undefined checks 43  P {"findability":80,"hook":50,"proof":62,"credibility":80,"story":60} AI {} bad About,Numbers,Connections by gemini-3.5-flash-lite
+MISS r04                 38 want 40-58  raw 38.1 fit 85 loc undefined checks 36  P {"findability":40,"hook":35,"proof":45,"credibility":60,"story":40} AI {} bad Headline,About,Numbers,Connections by gemini-3.5-flash-lite
+MISS r05                 62 want 76-88  raw 62.38 fit 95 loc undefined checks 73  P {"findability":90,"hook":55,"proof":50,"credibility":80,"story":75} AI {} bad About length,Numbers by gemini-3.5-flash-lite
+OK   r06                 65 want 62-78  raw 65.42 fit 90 loc undefined checks 49  P {"findability":78,"hook":65,"proof":60,"credibility":78,"story":72} AI {} bad About length,Numbers,Connections by gemini-3.5-flash-lite
+r07 429 {"error":"Too many runs. Wait a minute."}
+r07 429 {"error":"Too many runs. Wait a minute."}
+OK   r07                 87 want 84-94  raw 87.34 fit 95 loc undefined checks 75  P {"findability":86,"hook":82,"proof":92,"credibility":90,"story":85} AI {} bad Headline,Connections by gemini-3.5-flash-lite
+MISS r08                 41 want 45-62  raw 54.63 fit 0 loc undefined checks 66  P {"findability":48,"hook":45,"proof":75,"credibility":80,"story":55} AI {} bad About,Connections by gemini-3.5-flash-lite
+MISS r09                 63 want 74-86  raw 63.32 fit 95 loc undefined checks 66  P {"findability":90,"hook":58,"proof":45,"credibility":82,"story":75} AI {} bad About length,Numbers by gemini-3.5-flash-lite
+OK   r10                 67 want 62-75  raw 66.82 fit 85 loc undefined checks 62  P {"findability":72,"hook":65,"proof":60,"credibility":75,"story":70} AI {} bad About length,Numbers,Connections by gemini-3.5-flash-lite
+5/10 in band

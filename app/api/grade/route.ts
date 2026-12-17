@@ -2,7 +2,7 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
-import { peerBlock, peerProfile, yearsOut } from "@/lib/stage";
+import { peerBlock, peerProfile, readStage, yearsOut } from "@/lib/stage";
 import { marketFor, socFor } from "@/lib/markets";
 import { emptyRoles, recencyFact } from "@/lib/recency";
 import { nicheBlock } from "@/lib/niches";
@@ -11,7 +11,7 @@ import { onetTerms } from "@/lib/onet";
 import { partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals } from "@/lib/schema";
 import { buildBenchmarkPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
-import { A_GRADE, EMPTY_ROLES_CAP, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
+import { A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAP, SCOPE_PROOF_CAP, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, letter } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
@@ -170,13 +170,15 @@ function inventsClaim(after: string, plain: string) {
   });
 }
 
-function scoreOverall(g: Grade, mode: Mode) {
+function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null) {
   const pillars = PILLARS[mode];
   const years = (g.fit as { years?: number } | undefined)?.years;
   // Pillars already in the elite band (before any cap) prove the work: no tenure cap.
   const weight = pillars.reduce((s, p) => s + p.weight, 0);
   const elite = pillars.reduce((s, p) => s + pillarOf(g, p.key).score * p.weight, 0) / weight >= TENURE_ELITE;
-  const short = years !== undefined && years < TENURE_YEARS && !elite;
+  // Elite skips the cap only early in a career: someone with years elsewhere who is new to this
+  // function is capped however strong the page looks (a career changer read as elite).
+  const short = years !== undefined && years < TENURE_YEARS && (!elite || (careerYears ?? 0) >= 3);
   if (short)
     for (const k of TENURE_PILLARS) {
       const p = pillars.some((x) => x.key === k) ? pillarOf(g, k) : null;
@@ -187,7 +189,7 @@ function scoreOverall(g: Grade, mode: Mode) {
     // LinkedIn: the pillars are the grade; the checks move it up or down from there. Blending
     // them in as 10% meant perfect checks lifted an 89 to 90 at most.
     const base = (total * 100) / weight;
-    total = base + (g.craft ? checkMove(g.craft.score, base) : 0);
+    total = (base + (g.craft ? checkMove(g.craft.score, base) : 0)) * stageFactor(careerYears);
   } else {
     // No text to run checks on (scanned PDF): that weight goes to the last pillar (Presentation).
     const fallback = pillarOf(g, pillars[pillars.length - 1].key).score;
@@ -377,12 +379,12 @@ export async function POST(req: Request) {
   if (body.pdfBase64 && !modelText) parts.push({ inlineData: { mimeType: "application/pdf", data: body.pdfBase64 } });
   // Tells the model how many lines need rewriting, so it doesn't stop at 3.
   const weakLines = plain.length > 40 ? (craft ?? craftReport(plain, mode, null)).weakBullets : undefined;
-  // The benchmark pass gets its own prompt with the peer facts. The grading passes never
-  // see his year or school, so those can't move the grade.
+  // The benchmark pass gets its own prompt with the peer facts. LinkedIn grading sees only his
+  // career stage (from his dates): it's graded against his cohort, and more years need more proof.
   const peer = plain ? peerProfile(plain) : null;
   const pdfPart = parts.slice();
   const aim = [targetBlock(body.target, body.industry, body.job, body.niche), nicheBlock(body.industry, body.job, body.niche)].filter(Boolean).join("\n\n");
-  parts.push({ text: [modelText ? recencyFact(modelText) : "", buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined)].filter(Boolean).join("\n\n") });
+  parts.push({ text: [modelText ? recencyFact(modelText) : "", mode === "linkedin" && plain ? `STAGE (read off his dates by the server; grade him against this cohort): ${readStage(plain).label}.` : "", buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined)].filter(Boolean).join("\n\n") });
   const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job${market.why ? ` (${market.why})` : ""}` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
   // The fit pass sees only the target and the profile.
   const fitParts = [...pdfPart, { text: buildFitPrompt(aim, modelText) }];
@@ -747,7 +749,22 @@ export async function POST(req: Request) {
         const p = pillarOf(parsed, mode === "linkedin" ? "proof" : "signal");
         if (p.score > EMPTY_ROLES_CAP) p.score = EMPTY_ROLES_CAP;
       }
-      scoreOverall(parsed, mode);
+      // The model's yes/no answers, turned into caps here so every run applies them the same way.
+      const flags = parsed as { placeableProof?: boolean; scopeOnlyNumbers?: boolean };
+      if (mode === "linkedin") {
+        if (flags.placeableProof === false)
+          PILLARS[mode].forEach((x) => {
+            const p = pillarOf(parsed, x.key);
+            if (p.score > UNPLACED_CAP) p.score = UNPLACED_CAP;
+          });
+        if (flags.scopeOnlyNumbers === true && (yearsOut(plain) ?? 99) >= 1) {
+          const p = pillarOf(parsed, "proof");
+          if (p.score > SCOPE_PROOF_CAP) p.score = SCOPE_PROOF_CAP;
+        }
+      }
+      delete flags.placeableProof;
+      delete flags.scopeOnlyNumbers;
+      scoreOverall(parsed, mode, plain ? yearsOut(plain) : null);
       sectionScores(parsed, mode);
       // An A is an A: drop wording polish (rewrites, line edits, fixes for minor checks) and
       // keep only real problems. The stretch goal still points somewhere bigger.

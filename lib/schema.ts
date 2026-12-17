@@ -183,7 +183,13 @@ const scoresBase = gradeBase.omit({ targetFit: true, rewrites: true, roadmap: tr
 // The benchmark is its own pass, so the stage it reads can't move the grade.
 const benchmarkPart = gradeBase.pick({ benchmark: true });
 const resumeScores = scoresBase.extend(pillarsShape(RESUME_PILLARS));
-const linkedinScores = scoresBase.extend(pillarsShape(LINKEDIN_PILLARS));
+// Yes/no facts the server turns into caps (lib/pillars.ts): the model judged numeric caps loosely
+// in the rubric, but answers a plain question steadily.
+const proofFlags = {
+  placeableProof: z.boolean().describe("True only if the profile shows proof a stranger can place without taking his word for it: a widely known employer (for a student, a known-firm internship counts), a selective program, a major or national award, highly cited work, a large public audience, or a founder with users, revenue or funding. False for self-reported numbers at employers a recruiter wouldn't recognize."),
+  scopeOnlyNumbers: z.boolean().describe("True if the numbers in his current and recent roles mostly size the assignment (assets or accounts overseen, budget managed, occupancy held, team he joined) rather than results he changed (grew X from A to B, cut Y, closed Z). False when there are no numbers."),
+};
+const linkedinScores = scoresBase.extend(pillarsShape(LINKEDIN_PILLARS)).extend(proofFlags);
 // One fix per pillar from the plan pass. The scores pass sometimes leaves a pillar under 90 with
 // no fix; the server uses these then, so every pillar under 90 has its own change.
 function pillarFixes<K extends string>(keys: readonly { key: K }[]) {

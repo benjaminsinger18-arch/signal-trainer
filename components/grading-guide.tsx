@@ -17,6 +17,8 @@ import {
   SIGNALS,
   SKILLS_SHARE,
   TENURE_CAP,
+  STAGE_MAX_CUT,
+  STAGE_PEAK_YEARS,
   TENURE_PILLARS,
   TENURE_YEARS,
   TENURE_ELITE,
@@ -150,11 +152,16 @@ export function GradingGuide({ mode }: { mode: Mode }) {
                     The rule checks then move that grade: (check score − {CHECK_NEUTRAL}) × {fmt(CHECK_STEP, 3)} grade points. The move stays
                     between −{CHECK_DOWN} and +{CHECK_UP}.
                   </p>
+                  <p>
+                    The longer you have worked, the more you need to show: years since school (or of work) take off up to{" "}
+                    {fmt(STAGE_MAX_CUT * 100, 0)}%, growing evenly until {STAGE_PEAK_YEARS} years. Students lose nothing.
+                  </p>
                   <p>Caps apply, then the result is multiplied by the fit factor and rounded.</p>
                   <pre className="whitespace-pre-wrap break-words rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed">
                     {`pillars = Σ(pillar × weight) / ${pillarSum}
 move    = (checks − ${CHECK_NEUTRAL}) × ${fmt(CHECK_STEP, 3)}, from −${CHECK_DOWN} to +${CHECK_UP}
-grade   = min(cap, pillars + move) × fit factor`}
+stage   = 1 − ${fmt(STAGE_MAX_CUT, 2)} × min(years, ${STAGE_PEAK_YEARS}) / ${STAGE_PEAK_YEARS}
+grade   = min(cap, (pillars + move) × stage) × fit factor`}
                   </pre>
                 </>
               ) : (
