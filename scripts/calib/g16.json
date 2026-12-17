@@ -1,0 +1,182 @@
+{
+ "seed": "g16-2026-12-17",
+ "profiles": "profiles_g16",
+ "cases": [
+  {
+   "id": "g01",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "Sales & Trading",
+   "spec": "college junior, one internship at a regional broker, finance club, average profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g02",
+   "industry": "consulting",
+   "phrase": "a consulting or professional services firm",
+   "job": "Management Consulting",
+   "spec": "college senior, two strong internships including one at a well-known consulting firm with owned results, case competition win, polished profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g03",
+   "industry": "bigtech",
+   "phrase": "a large tech company",
+   "job": "Frontend Engineering",
+   "spec": "college sophomore, no internships yet, two class projects, thin About, 'Aspiring' headline",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g04",
+   "industry": "healthcare",
+   "phrase": "a healthcare or life sciences company",
+   "job": "Healthcare Administration",
+   "spec": "recent graduate (0-1 years), one hospital internship, generic wording",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g05",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "Equity Research",
+   "spec": "2 years of work as research associate at a well-known bank, published notes with calls and outcomes, strong profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g06",
+   "industry": "public",
+   "phrase": "a government agency or nonprofit",
+   "job": "Policy & Research",
+   "spec": "3 years of work at a small nonprofit, duty-heavy descriptions, no numbers, decent About",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g07",
+   "industry": "consumer",
+   "phrase": "a consumer or retail company",
+   "job": "Merchandising & Buying",
+   "spec": "2 years of work as assistant buyer at an unknown regional retailer, a few sell-through numbers she drove",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g08",
+   "industry": "bigtech",
+   "phrase": "a large tech company",
+   "job": "Design",
+   "spec": "3 years of work as product designer at a well-known tech company, shipped redesigns with measured lifts, portfolio link, polished",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g09",
+   "industry": "consulting",
+   "phrase": "a consulting or professional services firm",
+   "job": "Audit",
+   "spec": "6 years of work, senior associate to manager at a Big 4 firm, steady promotions, CPA, few numbers",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g10",
+   "industry": "industrial",
+   "phrase": "an industrial or energy company",
+   "job": "Supply Chain & Operations",
+   "spec": "8 years of work at unknown manufacturers, owned cost and lead-time reductions with numbers, solid profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g11",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "Wealth Management",
+   "spec": "7 years of work as advisor at a small independent firm, assets under management numbers only (no growth), self-promotional headline",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g12",
+   "industry": "media",
+   "phrase": "a media or entertainment company",
+   "job": "Content & Production",
+   "spec": "9 years of work, editor at a widely known publication, award-winning series, big audience, strong profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g13",
+   "industry": "healthcare",
+   "phrase": "a healthcare or life sciences company",
+   "job": "Research & Development",
+   "spec": "14 years of work, senior scientist at a well-known pharma company, patents and named drug programs, long but plain profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g14",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "FP&A",
+   "spec": "16 years of work, FP&A manager never promoted past manager, mid-size firms, duty lists, stale About",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g15",
+   "industry": "education",
+   "phrase": "a school, university or education organization",
+   "job": "Teaching (K-12)",
+   "spec": "12 years of work as a public school teacher, student results with numbers, state teaching award, solid profile",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "g16",
+   "industry": "startups",
+   "phrase": "a venture-backed startup",
+   "job": "Data Science & Analytics",
+   "spec": "20 years of work, head of data at known startups, led teams, revenue impact numbers, speaker, strong profile",
+   "band": [
+    0,
+    100
+   ]
+  }
+ ]
+}

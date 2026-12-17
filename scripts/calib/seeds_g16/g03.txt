@@ -1,0 +1,4 @@
+ID: g03
+TARGET: Frontend Engineering at a large tech company
+TODAY: 2026-12-17
+SPEC: college sophomore, no internships yet, two class projects, thin About, 'Aspiring' headline
