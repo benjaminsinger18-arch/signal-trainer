@@ -53,11 +53,12 @@ for (const [file, industry, job, lo, hi, phrase] of pick) {
     ai: Object.fromEntries(K.map((k) => [k, g.measured?.[k]?.ai])),
     measured: Object.fromEntries(K.map((k) => [k, g.measured?.[k]?.score])),
     bad: (g.craft?.checks ?? []).filter((c) => c.status === "bad").map((c) => c.label),
+    by: g.answeredBy ?? null,
     quotes: (g.quotes ?? g.headerQuotes ?? []).map?.((q) => q.score ?? q.rating) ?? null,
   };
   out.push(row);
-  console.log(`${ok ? "OK  " : "MISS"} ${file.padEnd(18)} ${String(s).padStart(3)} want ${row.want}  raw ${row.raw} fit ${row.fit} loc ${row.loc} checks ${row.checks}  P ${JSON.stringify(row.pillars)} AI ${JSON.stringify(row.ai)} bad ${row.bad.join(",")}`);
+  console.log(`${ok ? "OK  " : "MISS"} ${file.padEnd(18)} ${String(s).padStart(3)} want ${row.want}  raw ${row.raw} fit ${row.fit} loc ${row.loc} checks ${row.checks}  P ${JSON.stringify(row.pillars)} AI ${JSON.stringify(row.ai)} bad ${row.bad.join(",")} by ${[...new Set(Object.values(row.by ?? {}))].join("+")}`);
 }
-writeFileSync(`${dir}${set ? set + "-" : ""}last.json`, JSON.stringify(out, null, 1));
+writeFileSync(`${dir}${set ? set + "-" : ""}${process.env.TAG ? process.env.TAG + "-" : ""}last.json`, JSON.stringify(out, null, 1));
 const miss = out.filter((r) => !r.ok).length;
 console.log(`${out.length - miss}/${out.length} in band`);
