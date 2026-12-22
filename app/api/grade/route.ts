@@ -68,9 +68,19 @@ function isBusy(e: unknown) {
   const x = e as { status?: number; message?: string };
   return x?.status === 429 || x?.status === 503 || /RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|\b429\b|\b503\b/i.test(String(x?.message ?? ""));
 }
+// The free quota for the whole day is gone: nothing works until it resets, so don't retry.
+function isDaily(e: unknown): boolean {
+  if (e instanceof AggregateError) return e.errors.some(isDaily);
+  return /PerDay|per day/i.test(String((e as { message?: string })?.message ?? ""));
+}
+// Google resets daily quotas at midnight Pacific.
+function nextReset() {
+  const [h, m, s] = new Date().toLocaleTimeString("en-GB", { timeZone: "America/Los_Angeles", hour12: false }).split(":").map(Number);
+  return new Date(Date.now() + (86_400 - ((h % 24) * 3600 + m * 60 + s)) * 1000).toISOString();
+}
 function describe(e: unknown) {
   const x = e as { status?: number; name?: string; message?: string };
-  return `${x?.status ?? x?.name ?? "error"}: ${String(x?.message ?? e).slice(0, 120)}`;
+  return `${x?.status ?? x?.name ?? "error"}${isDaily(e) ? " (daily quota)" : ""}: ${String(x?.message ?? e).slice(0, 120)}`;
 }
 const BUDGET_MS = 55_000;
 
@@ -483,7 +493,8 @@ export async function POST(req: Request) {
           .catch((e) => {
             if (done) return;
             errs.push(e);
-            if (ctrls.length < order.length) {
+            // Same model, same empty quota: asking twice only wastes time.
+            if (ctrls.length < order.length && !(STEADY.has(part) && isDaily(e))) {
               clearTimeout(hedge);
               launch();
             } else if (errs.length === ctrls.length) {
@@ -510,6 +521,7 @@ export async function POST(req: Request) {
         lastErr = e;
         const errs = e instanceof AggregateError ? e.errors : [e];
         console.warn(`${part}: fast models failed (round ${round + 1}):`, errs.map(describe).join(" | ").slice(0, 300));
+        if (STEADY.has(part) && isDaily(e)) throw e;
         // Busy, not broken: wait a moment before asking again.
         if (errs.some(isBusy)) sawBusy = true;
         if (errs.some(isBusy)) await new Promise((r) => setTimeout(r, Math.min(1_000 * (round + 1), Math.max(0, left() - 9_000))));
@@ -890,6 +902,7 @@ export async function POST(req: Request) {
   } catch (e) {
     const errs = e instanceof AggregateError ? e.errors : [e];
     console.error("grade failed:", errs.map(describe).join(" | "));
+    if (errs.some(isDaily)) return NextResponse.json({ error: "Out of free grades today.", kind: "daily", resetAt: nextReset() }, { status: 429 });
     if (sawBusy || errs.some(isBusy))
       return NextResponse.json({ error: "Lots of grading happening right now. Give it a minute and try again." }, { status: 503 });
     return NextResponse.json({ error: "Failed. Try again, or paste text." }, { status: 502 });
