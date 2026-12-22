@@ -215,7 +215,13 @@ export const fitSchema = z.object({
     sameFunction: z.boolean().describe("True when his current or latest full-time work is the target job's own function, in any industry, leading a team that does it included (a SaaS account executive for a healthcare Sales job, a tech recruiter for HR at a bank). False for a related or adjacent function, or when only internships or coursework touch it."),
   }),
 });
-export type Fit = z.infer<typeof fitSchema>["fit"];
+// Resume only: a widely known firm on his record in this function vouches for a short track (trackFactor).
+export const resumeFitSchema = z.object({
+  fit: fitSchema.shape.fit.extend({
+    knownEmployer: z.boolean().describe("True only if a role in the target's function, internships included, was at a widely known national or global firm. False for regional, unknown or self-named companies, schools, clubs and projects."),
+  }),
+});
+export type Fit = z.infer<typeof fitSchema>["fit"] & { knownEmployer?: boolean };
 
 export type Part = "scores" | "plan" | "benchmark" | "visuals" | "fit" | "proof";
 
@@ -225,13 +231,13 @@ export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; sc
     return [
       { part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : resumeTargetSchema },
       { part: "benchmark", schema: benchmarkPart },
-      { part: "fit", schema: fitSchema },
+      { part: "fit", schema: mode === "resume" ? resumeFitSchema : fitSchema },
     ];
   return [
     { part: "scores", schema: mode === "linkedin" ? linkedinScores : resumeScores },
     { part: "plan", schema: mode === "linkedin" ? linkedinPlan : resumePlan },
     { part: "benchmark", schema: benchmarkPart },
-    { part: "fit", schema: fitSchema },
+    { part: "fit", schema: mode === "resume" ? resumeFitSchema : fitSchema },
   ];
 }
 
