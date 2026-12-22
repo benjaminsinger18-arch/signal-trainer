@@ -146,6 +146,20 @@ export const checkMove = (craft: number, pillars = 0) => {
   if (move < 0) return Math.max(-CHECK_DOWN, move);
   return Math.min(CHECK_UP, move) * Math.max(0, Math.min(1, (100 - pillars) / 10));
 };
+// LinkedIn About: read as a person's own words, not as a resume. Each trait 0-100 by its own AI
+// pass that sees only the About (lib/prompts.ts ABOUT); the average is the About score. It earns the
+// About check's points and is ABOUT_SHARE of Story.
+export const ABOUT_TRAITS = [
+  { key: "humanity", name: "Humanity", what: "Sounds like a person talking." },
+  { key: "purpose", name: "Purpose", what: "Says what drives you and where you're headed." },
+  { key: "readability", name: "Readability", what: "Plain words, short sentences, easy to scan." },
+  { key: "conciseness", name: "Conciseness", what: "Every sentence earns its place." },
+  { key: "originality", name: "Originality", what: "Only you could have written it." },
+] as const;
+export type AboutTrait = (typeof ABOUT_TRAITS)[number]["key"];
+export const ABOUT_SHARE = 0.4;
+export const aboutScore = (a: Record<AboutTrait, { score: number }>) =>
+  Math.round(ABOUT_TRAITS.reduce((s, t) => s + a[t.key].score, 0) / ABOUT_TRAITS.length);
 // LinkedIn: share of Findability that is search-term coverage on his profile.
 export const SKILLS_SHARE = 0.1;
 
@@ -187,9 +201,7 @@ export const RESUME_CHECKS: CheckDef[] = [
 
 export const LINKEDIN_CHECKS: CheckDef[] = [
   { label: "Headline", what: "Not generic (“Student at”), 60 to 220 characters, a role recruiters search, one proof.", points: 15 },
-  { label: "Above the fold", what: "First ~265 characters of About: no “Hi, I'm” opener, a role or a number.", points: 12 },
-  { label: "About length", what: "1,000 to 2,600 characters.", points: 5 },
-  { label: "Voice", what: "About written in first person.", points: 5 },
+  { label: "About", what: "AI rates it as writing, not as a resume: humanity, purpose, readability, conciseness, originality, averaged. Wins and numbers are never required.", points: 22 },
   { label: "Numbers", what: "Experience lines with a number: %, $, a count.", points: 12 },
   { label: "Weak phrases", what: "“Responsible for”, “helped”, “assisted” and the like.", points: 8 },
   { label: "Buzzwords", what: "“Passionate”, “guru”, “aspiring” and the like.", points: 8 },
@@ -281,4 +293,4 @@ export function withFit<G extends Scaled, T extends { fit?: { score: number } }>
 
 // Rule checks whose verdict is a judgment on text, not a count. The model may dispute one
 // with a quote from the profile; an accepted dispute stops scoring that check.
-export const DISPUTABLE = ["Custom URL", "Headline", "Above the fold", "Voice", "Buzzwords", "Weak phrases", "Action verbs", "Numbers", "Bullet length", "Structure"] as const;
+export const DISPUTABLE = ["Custom URL", "Headline", "Buzzwords", "Weak phrases", "Action verbs", "Numbers", "Bullet length", "Structure"] as const;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LINKEDIN_PILLARS, RESUME_PILLARS, type LinkedInPillar, type Mode, type ResumePillar } from "./pillars";
+import { ABOUT_TRAITS, LINKEDIN_PILLARS, RESUME_PILLARS, type AboutTrait, type LinkedInPillar, type Mode, type ResumePillar } from "./pillars";
 import type { KeywordHit } from "./linkedin";
 
 export type { Mode } from "./pillars";
@@ -65,7 +65,7 @@ const aboutFix = z.object({
   problem: z.string().describe("Max 15 words. Why a scanner stops or leaves here. If it clears the BAR, why it works."),
   after: z
     .string()
-    .describe("A new opening, max 265 characters, first person. Who he is for this target, one result, one proof. [Brackets] for numbers he must fill. Empty when his clears the BAR."),
+    .describe("A new opening, max 265 characters, first person, the way he would say it out loud: what he cares about or why he does this work, in plain words, from facts on his profile. Not a resume line: no list of wins, no numbers he did not put in his About, no brackets. Empty when his clears the BAR."),
   afterScore: rating("the new opening (0 if empty)"),
   keep: z.boolean().optional().describe("Leave empty."),
 });
@@ -217,7 +217,17 @@ export const fitSchema = z.object({
 });
 export type Fit = z.infer<typeof fitSchema>["fit"];
 
-export type Part = "scores" | "plan" | "benchmark" | "visuals" | "fit" | "proof";
+// The About on its own terms (lib/pillars.ts ABOUT_TRAITS), in its own steady pass.
+const trait = z.object({
+  score: z.number().int().min(0).max(100).describe("0-100 against the ABOUT RUBRIC for this trait only."),
+  fix: z.string().describe("Max 18 words. The one edit that raises this trait: quote his words and say what to do. Never add a win, a number or a metric. Empty when the score is 80 or more."),
+});
+export const aboutSchema = z.object({
+  about: z.object(Object.fromEntries(ABOUT_TRAITS.map((t) => [t.key, trait])) as Record<AboutTrait, typeof trait>),
+});
+export type About = z.infer<typeof aboutSchema>["about"];
+
+export type Part = "scores" | "plan" | "benchmark" | "visuals" | "fit" | "proof" | "about";
 
 export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; schema: z.ZodType }[] {
   // A new target or location also gets a new benchmark.
@@ -263,7 +273,7 @@ export type Pillar = z.infer<typeof pillar>;
 // measured: each pillar's rule-counted half and the AI's own score, before they were blended.
 // fit: the fit pass. overall.raw: the grade before fit scaled it.
 type Server = { craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number; rawExact?: number; exact?: number } };
-type LinkedInServer = { keywordMap: KeywordHit[] };
+type LinkedInServer = { keywordMap: KeywordHit[]; about?: About };
 // What the API returns: the model's grade plus server-computed fields.
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & Partial<LinkedInServer> & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };

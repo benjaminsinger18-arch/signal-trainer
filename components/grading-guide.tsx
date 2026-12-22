@@ -10,6 +10,8 @@ import {
   CHECK_UP,
   DISPUTABLE,
   EMPTY_ROLES_CAP,
+  ABOUT_SHARE,
+  ABOUT_TRAITS,
   FIT_FLOOR,
   FIT_FULL, FIT_SAME_FUNCTION,
   FIT_STEP,
@@ -59,6 +61,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function source(c: CheckDef) {
   if (IMAGE_CHECKS.includes(c.label)) return "AI, from images";
+  if (c.label === "About") return "AI, from your About alone";
   if (SIGNAL_LABELS.includes(c.label)) return "Code, read off the page";
   if ((DISPUTABLE as readonly string[]).includes(c.label)) return "Code, AI may overrule";
   return "Code";
@@ -231,6 +234,12 @@ grade = min(cap, raw) × fit factor`}
                   </li>
                 ))}
               </ul>
+              {li && (
+                <p>
+                  About is rated as writing, not as a resume: {ABOUT_TRAITS.map((t) => t.name.toLowerCase()).join(", ")}, averaged. That is{" "}
+                  {Math.round(ABOUT_SHARE * 100)}% of Story. Wins and numbers are never required there.
+                </p>
+              )}
               {li ? (
                 <p className="text-muted-foreground">Share of the pillar grade (weight ÷ {pillarSum}).</p>
               ) : (
