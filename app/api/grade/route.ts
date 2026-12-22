@@ -12,6 +12,7 @@ import { aboutSchema, partsFor, pillarOf, proofSchema, requestSchema, visualsSch
 import { aiHit, aiPhrases } from "@/lib/ai-language";
 import { buildBenchmarkPrompt, buildAboutPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
+import { askGateway, GATEWAY_FILES, GATEWAY_MODEL, GATEWAY_WRITER, onGateway } from "@/lib/gateway";
 import { ABOUT_SHARE, ABOUT_TRAITS, aboutScore, A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAPS, NO_CHANGE_PROOF_CAP, NEW_FUNCTION_CAP, NEW_FUNCTION_YEARS, NEW_FUNCTION_MAX_YEARS, EARLY_MAX_OUT, EARLY_MAX_FN, EARLY_PROOF, EARLY_BASE, EARLY_PER_YEAR, STALE_PROOF, STALE_YEARS, ELITE_PILLAR, ELITE_VET_YEARS, ELITE_VET_CUT, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, steadyFit, letter, trackFactor } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
 import type { KeywordHit, Place } from "@/lib/linkedin";
@@ -85,11 +86,11 @@ const isOut = (model: string) => Date.now() < (outUntil.get(model) ?? 0);
 // The free quota for the whole day is gone: nothing works until it resets, so don't retry.
 function isDaily(e: unknown): boolean {
   if (e instanceof AggregateError) return e.errors.some(isDaily);
-  return /PerDay|per day/i.test(String((e as { message?: string })?.message ?? ""));
+  return /PerDay|per day|free credit unavailable/i.test(String((e as { message?: string })?.message ?? ""));
 }
 // Over the per-minute limit: Google says how long to wait ("Please retry in 6.6s").
 const retryIn = (e: unknown) => {
-  const m = String((e as { message?: string })?.message ?? "").match(/retry in ([\d.]+)s/i);
+  const m = String((e as { message?: string })?.message ?? "").match(/retry (?:in|after) ([\d.]+)s/i);
   return m && !isDaily(e) ? Number(m[1]) * 1000 : null;
 };
 // Google resets daily quotas at midnight Pacific.
@@ -476,13 +477,20 @@ export async function POST(req: Request) {
   // One call to one model for one half. Throws unless the answer fits the schema.
   async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal, beat?: () => void) {
     const t0 = Date.now();
+    const input = part === "proof" ? proofParts : part === "about" ? [{ text: buildAboutPrompt(li?.about ?? "") }] : part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : part === "fit" ? fitParts : parts;
     const ask = {
       model,
-      contents: [{ role: "user", parts: part === "proof" ? proofParts : part === "about" ? [{ text: buildAboutPrompt(li?.about ?? "") }] : part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : part === "fit" ? fitParts : parts }],
+      contents: [{ role: "user", parts: input }],
       config: { ...configFor(part, schema, model), abortSignal: signal },
     };
     // Streamed only when someone watches for a stall.
     const read = async () => {
+      if (onGateway(model)) {
+        const c = configFor(part, schema, model);
+        const r = await askGateway({ model, system: c.systemInstruction, parts: input, schema: c.responseJsonSchema, temperature: c.temperature, signal, token: gatewayToken ?? "" });
+        console.log(`${part}: vercel credit $${r.cost.toFixed(4)}`);
+        return r;
+      }
       if (!beat) return ai.models.generateContent(ask);
       let text = "";
       let usageMetadata: GenerateContentResponseUsageMetadata | undefined;
@@ -510,7 +518,12 @@ export async function POST(req: Request) {
   const racers = [fastA, fastB].filter(Boolean);
   // One model scores a whole grade: the lead, or the backup when the lead's day is gone.
   const canBackUp = !process.env.GEMINI_ONLY && racers[0] !== BACKUP_MODEL;
-  let scorer = canBackUp && isOut(racers[0]) ? BACKUP_MODEL : racers[0];
+  // On Vercel every request carries the project's own login; without one (local) there's no gateway.
+  const gatewayToken = req.headers.get("x-vercel-oidc-token") ?? process.env.VERCEL_OIDC_TOKEN;
+  const gatewayModel = parts.some((p) => "inlineData" in p) ? GATEWAY_FILES : GATEWAY_MODEL;
+  const scorers = canBackUp ? [racers[0], BACKUP_MODEL, ...(gatewayToken ? [gatewayModel] : [])] : [racers[0]];
+  const nextScorer = () => scorers.find((m) => !isOut(m));
+  let scorer = nextScorer() ?? racers[0];
 
   function hedged(part: Part, schema: z.ZodType, first: number) {
     return new Promise<Record<string, unknown>>((resolve, reject) => {
@@ -520,9 +533,10 @@ export async function POST(req: Request) {
       // and the same profile must get the same grade.
       // Writing parts skip a model that is out for the day; with one left, the second ask goes to it too.
       const live = racers.filter((m) => !isOut(m));
-      const pool = live.length ? live : racers;
-      const lead = STEADY.has(part) ? scorer : pool[first % pool.length];
-      const order = STEADY.has(part) || pool.length === 1 ? [lead, lead] : [lead, ...pool.filter((_, k) => k !== first % pool.length)];
+      const pool = live.length ? live : scorers.includes(gatewayModel) && !isOut(gatewayModel) ? [GATEWAY_WRITER] : racers;
+      const lead = part === "visuals" && scorer === gatewayModel ? GATEWAY_WRITER : STEADY.has(part) ? scorer : pool[first % pool.length];
+      // The gateway allows 5 asks a minute, so no speed backup there.
+      const order = onGateway(lead) ? [lead] : STEADY.has(part) || pool.length === 1 ? [lead, lead] : [lead, ...pool.filter((_, k) => k !== first % pool.length)];
       if (order.includes(BACKUP_MODEL)) while (order.length < MAX_ASKS) order.push(BACKUP_MODEL);
       const ctrls: AbortController[] = [];
       const errs: unknown[] = [];
@@ -588,6 +602,8 @@ export async function POST(req: Request) {
         // Busy, not broken: wait a moment before asking again.
         if (errs.some(isBusy)) sawBusy = true;
         const told = errs.map(retryIn).filter((x) => x !== null);
+        // The gateway's minute is full and there's no time to wait it out: say so now.
+        if (told.length && onGateway(scorer) && Math.min(...told) > left() - 9_000) throw e;
         const wait = told.length ? Math.min(...told) + 300 : 1_000 * (round + 1);
         if (errs.some(isBusy)) await new Promise((r) => setTimeout(r, Math.min(wait, Math.max(0, left() - 9_000))));
       }
@@ -989,13 +1005,19 @@ export async function POST(req: Request) {
             : generate(c.part, c.schema)
       )
     );
-    const halves = await runAll().catch((e) => {
-      if (!isDaily(e) || !canBackUp || scorer === BACKUP_MODEL) throw e;
-      scorer = BACKUP_MODEL;
-      console.warn("lead model out for the day: grading on the backup");
-      return runAll();
-    });
-    return NextResponse.json({ ...finish(Object.assign({}, ...halves)), answeredBy, ...(scorer === BACKUP_MODEL && canBackUp ? { backup: true } : {}) });
+    // A model that runs out for the day hands the whole grade to the next one.
+    const grade = async (): Promise<Record<string, unknown>[]> => {
+      const by = scorer;
+      return runAll().catch((e) => {
+        const next = isDaily(e) ? nextScorer() : undefined;
+        if (!next || next === by) throw e;
+        scorer = next;
+        console.warn(`${by} is out for the day: grading on ${next}`);
+        return grade();
+      });
+    };
+    const halves = await grade();
+    return NextResponse.json({ ...finish(Object.assign({}, ...halves)), answeredBy, ...(scorer !== racers[0] ? { backup: true } : {}) });
   } catch (e) {
     const errs = e instanceof AggregateError ? e.errors : [e];
     console.error("grade failed:", errs.map(describe).join(" | "));
