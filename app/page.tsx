@@ -515,12 +515,16 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <GlassTabs
                 options={[
-                  { value: "resume", label: "Resume", icon: <FileText className="size-4" aria-hidden /> },
+                  {
+                    value: "resume",
+                    label: <span className={mode === "resume" ? "text-white" : ""}>Resume</span>,
+                    icon: <FileText className={`size-4 ${mode === "resume" ? "text-white" : ""}`} aria-hidden />,
+                  },
                   {
                     value: "linkedin",
-                    label: "LinkedIn",
+                    label: <span className={mode === "linkedin" ? "text-white" : ""}>LinkedIn</span>,
                     // eslint-disable-next-line @next/next/no-img-element
-                    icon: <img src="/ai/linkedin.svg" alt="" aria-hidden className="size-4" />,
+                    icon: <img src="/ai/linkedin.svg" alt="" aria-hidden className={`size-4 ${mode === "linkedin" ? "brightness-0 invert" : ""}`} />,
                   },
                 ]}
                 value={mode}
