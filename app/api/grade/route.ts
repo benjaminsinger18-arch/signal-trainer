@@ -63,6 +63,11 @@ function isBusy(e: unknown) {
   const x = e as { status?: number; message?: string };
   return x?.status === 429 || x?.status === 503 || /RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|\b429\b|\b503\b/i.test(String(x?.message ?? ""));
 }
+// Grades alone when the lead model's free day is used up. It has its own daily quota and scores
+// about 5 points lower on average (up to 12 off, random10), so its grades are labeled and never saved.
+const BACKUP_MODEL = "gemini-3.1-flash-lite";
+// When the lead's quota is known to be empty, skip it until it resets.
+let leadOutUntil = 0;
 // The free quota for the whole day is gone: nothing works until it resets, so don't retry.
 function isDaily(e: unknown): boolean {
   if (e instanceof AggregateError) return e.errors.some(isDaily);
@@ -456,6 +461,9 @@ export async function POST(req: Request) {
   // off and retry until the time budget runs low; then the slow model gets a turn.
   const [fastA, fastB, ...slow] = [...new Set(models)];
   const racers = [fastA, fastB].filter(Boolean);
+  // One model scores a whole grade: the lead, or the backup when the lead's day is gone.
+  const canBackUp = !process.env.GEMINI_ONLY && racers[0] !== BACKUP_MODEL;
+  let scorer = canBackUp && Date.now() < leadOutUntil ? BACKUP_MODEL : racers[0];
 
   function hedged(part: Part, schema: z.ZodType, first: number) {
     return new Promise<Record<string, unknown>>((resolve, reject) => {
@@ -463,7 +471,7 @@ export async function POST(req: Request) {
       // another model scores differently. The other model only steps in after a failure (next round).
       // Steady parts always lead with the same model: a different model scores 5-10 points apart,
       // and the same profile must get the same grade.
-      const lead = STEADY.has(part) ? racers[0] : racers[first % racers.length];
+      const lead = STEADY.has(part) ? scorer : racers[first % racers.length];
       const order = STEADY.has(part) ? [lead, lead] : [lead, ...racers.filter((_, k) => k !== first % racers.length)];
       const ctrls: AbortController[] = [];
       const errs: unknown[] = [];
@@ -854,16 +862,25 @@ export async function POST(req: Request) {
 
   try {
     // The benchmark is extra: if only it fails, the grade still goes out without it.
-    const halves = await Promise.all(
+    // The plan (rewrites, next steps) isn't scored, so a switch to the backup keeps it.
+    let plan: Promise<Record<string, unknown>> | null = null;
+    const runAll = () => Promise.all(
       calls.map((c) =>
         c.part === "benchmark" || c.part === "visuals"
           ? generate(c.part, c.schema).catch((e) => (console.warn(`${c.part} dropped:`, describe(e)), {}))
           : c.part === "plan"
-            ? generate(c.part, c.schema).then(withSkillProof)
+            ? (plan ??= generate(c.part, c.schema)).then(withSkillProof)
             : generate(c.part, c.schema)
       )
     );
-    return NextResponse.json({ ...finish(Object.assign({}, ...halves)), answeredBy });
+    const halves = await runAll().catch((e) => {
+      if (!isDaily(e) || !canBackUp || scorer === BACKUP_MODEL) throw e;
+      leadOutUntil = Date.parse(nextReset());
+      scorer = BACKUP_MODEL;
+      console.warn("lead model out for the day: grading on the backup");
+      return runAll();
+    });
+    return NextResponse.json({ ...finish(Object.assign({}, ...halves)), answeredBy, ...(scorer === BACKUP_MODEL && canBackUp ? { backup: true } : {}) });
   } catch (e) {
     const errs = e instanceof AggregateError ? e.errors : [e];
     console.error("grade failed:", errs.map(describe).join(" | "));

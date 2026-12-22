@@ -262,13 +262,14 @@ export type Visuals = z.infer<typeof visualsSchema>["visuals"];
 export type Pillar = z.infer<typeof pillar>;
 // measured: each pillar's rule-counted half and the AI's own score, before they were blended.
 // fit: the fit pass. overall.raw: the grade before fit scaled it.
-type Server = { craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number; rawExact?: number; exact?: number } };
+// backup: the lead model was out of free quota, so the backup model graded it. Shown, never saved.
+type Server = { backup?: boolean; craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number; rawExact?: number; exact?: number } };
 type LinkedInServer = { keywordMap: KeywordHit[] };
 // What the API returns: the model's grade plus server-computed fields.
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & Partial<LinkedInServer> & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };
 export type Grade = ResumeGrade | LinkedInGrade;
-export type TargetGrade = z.infer<typeof targetSchema> & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>> & { fit?: Fit };
+export type TargetGrade = z.infer<typeof targetSchema> & Partial<z.infer<typeof linkedinTargetSchema> & LinkedInServer> & Partial<z.infer<typeof benchmarkPart>> & { fit?: Fit; backup?: boolean };
 export type PillarKey = ResumePillar | LinkedInPillar;
 
 export const requestSchema = z
