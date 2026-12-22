@@ -12,7 +12,7 @@ const schema = { type: "object", properties: { about: { type: "object", properti
 const cases = JSON.parse(readFileSync(`${dir}about.json`, "utf8"));
 const out = {};
 const one = async (c) => {
-  const body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: `ABOUT SECTION:\n"""\n${c.text}\n"""\n\nRate it. Return only JSON that matches the schema.` }] }], generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0, seed: 7, thinkingConfig: { thinkingLevel: "LOW" } } };
+  const body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: `ABOUT SECTION:\n"""\n${c.text}\n"""\n\nRate it. Return only JSON that matches the schema.` }] }], generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0, seed: 7, thinkingConfig: { thinkingLevel: model.includes("3.1") ? "MINIMAL" : "LOW" } } };
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(40000) });
   const j = await r.json();
   if (!r.ok) return console.log(c.id, r.status, j.error?.message?.slice(0, 90));
