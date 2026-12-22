@@ -11,7 +11,7 @@ import { Results } from "@/components/results";
 import { HowGraded } from "@/components/how-graded";
 import { FitFinder } from "@/components/fit-finder";
 import type { Grade, Mode, TargetGrade } from "@/lib/schema";
-import { LinkedInImport } from "@/components/linkedin-import";
+import { LinkedInImport, useDemo } from "@/components/linkedin-import";
 import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
@@ -127,6 +127,7 @@ export default function Home() {
 
   const profileText = file?.text ?? text;
   const hasProfile = Boolean(file?.pdfBase64 || profileText.trim().length > 40);
+  const demo = useDemo(hasProfile);
   const canGrade = hasProfile && target.trim().length > 1 && !loading;
 
   async function onFile(f: File | undefined) {
@@ -474,7 +475,7 @@ export default function Home() {
         <section className="panel grid gap-6 rounded-3xl p-5 sm:p-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
           {/* Left: what's being graded. The paste box stretches to fill the card. */}
           <div className="flex flex-col gap-4 lg:min-h-0">
-            <div className="flex">
+            <div className="flex items-center gap-3">
               <GlassTabs
                 options={[
                   { value: "resume", label: "Resume" },
@@ -486,9 +487,14 @@ export default function Home() {
                 size="md"
                 highlightClassName="bg-[#2e6be6] text-white"
               />
+              {mode === "linkedin" && (
+                <PlainButton type="button" size="sm" material="tinted" onClick={demo.toggle} className="ml-auto bg-white/80 text-foreground">
+                  {demo.shown ? "Hide demo" : "Show demo"}
+                </PlainButton>
+              )}
             </div>
 
-            {mode === "linkedin" && <LinkedInImport bookmarkRef={bookmarkRef} onNote={setNote} />}
+            {mode === "linkedin" && <LinkedInImport bookmarkRef={bookmarkRef} onNote={setNote} demo={demo} />}
 
             <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1">
               <label htmlFor="profile" className="text-sm font-medium">
@@ -642,6 +648,8 @@ export default function Home() {
 
             {mode === "linkedin" && <PhotoInput images={images} screenshot={screenshot} onScreenshot={setScreenshot} />}
 
+            {/* Always in reach: stays at the bottom while the picks above scroll. */}
+            <div className="sticky bottom-0 z-10 -mx-2 space-y-3 rounded-2xl bg-white/95 px-2 py-3 backdrop-blur-md">
             <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
               <GlassButton
                 material="tinted"
@@ -706,6 +714,7 @@ export default function Home() {
                 </motion.div>
               )}
             </AnimatePresence>
+            </div>
           </div>
         </section>
 

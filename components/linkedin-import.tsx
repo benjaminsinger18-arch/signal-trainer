@@ -46,8 +46,39 @@ function Step({ n, icon, tint, label, done, children }: { n: number; icon: React
   );
 }
 
-export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject<HTMLAnchorElement | null>; onNote: (n: string) => void }) {
+// The demo shows until he has dragged the button or pasted a profile. His own Show or Hide wins and is remembered.
+const DEMO = "st-demo";
+export function useDemo(hasProfile: boolean) {
   const [dragged, setDragged] = useState(false);
+  const [parked, setParked] = useState(false);
+  const [choice, setChoice] = useState<string | null>(null);
+  useEffect(() => {
+    const d = localStorage.getItem(DRAGGED) === "1";
+    setDragged(d);
+    setParked(d);
+    setChoice(localStorage.getItem(DEMO));
+  }, []);
+  const shown = choice ? choice === "show" : !parked && !hasProfile;
+  return {
+    shown,
+    dragged,
+    toggle: () => {
+      const next = shown ? "hide" : "show";
+      localStorage.setItem(DEMO, next);
+      setChoice(next);
+    },
+    dragStart: () => {
+      localStorage.setItem(DRAGGED, "1");
+      setDragged(true);
+    },
+    // Hidden only once the drag ends: moving the button mid-drag makes Chrome drop it.
+    dragEnd: () => setParked(true),
+  };
+}
+export type Demo = ReturnType<typeof useDemo>;
+
+export function LinkedInImport({ bookmarkRef, onNote, demo }: { bookmarkRef: RefObject<HTMLAnchorElement | null>; onNote: (n: string) => void; demo: Demo }) {
+  const { dragged } = demo;
   const [link, setLink] = useState("");
   const [bad, setBad] = useState(false);
   const mac = useIsMac();
@@ -58,7 +89,6 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
   ].sort((a, b) => Number(b.mine) - Number(a.mine));
 
   useEffect(() => {
-    setDragged(localStorage.getItem(DRAGGED) === "1");
     localStorage.removeItem(OLD_LINK);
   }, []);
 
@@ -68,7 +98,7 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
 
   return (
     <div className="flex flex-col gap-3">
-    <BookmarkletDemo />
+    {demo.shown && <BookmarkletDemo />}
     <ol className="grid gap-px overflow-hidden rounded-2xl border border-white/70 bg-white/70 text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
       <Step n={1} done={dragged} tint="#2e6be6" label="Drag to bar" icon={<ArrowUp className="size-5" strokeWidth={2.25} aria-hidden />}>
         <a
@@ -78,10 +108,8 @@ export function LinkedInImport({ bookmarkRef, onNote }: { bookmarkRef: RefObject
             e.preventDefault();
             onNote("Drag it to your bookmarks bar.");
           }}
-          onDragStart={() => {
-            localStorage.setItem(DRAGGED, "1");
-            setDragged(true);
-          }}
+          onDragStart={demo.dragStart}
+          onDragEnd={demo.dragEnd}
           title="Drag to your bookmarks bar"
           className="inline-flex min-h-10 cursor-grab items-center whitespace-nowrap justify-center gap-2 rounded-2xl bg-foreground px-3 text-sm font-medium text-background transition-opacity hover:opacity-90 active:cursor-grabbing"
         >
