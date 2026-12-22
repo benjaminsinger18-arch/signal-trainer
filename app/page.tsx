@@ -478,8 +478,8 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <GlassTabs
                 options={[
-                  { value: "resume", label: "Resume" },
-                  { value: "linkedin", label: "LinkedIn" },
+                  { value: "resume", label: <span className={mode === "resume" ? "text-white" : ""}>Resume</span> },
+                  { value: "linkedin", label: <span className={mode === "linkedin" ? "text-white" : ""}>LinkedIn</span> },
                 ]}
                 value={mode}
                 onValueChange={switchMode}
