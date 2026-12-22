@@ -328,14 +328,16 @@ export default function Home() {
           throw new Error(`${data.error} Back at ${new Date(data.resetAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`);
         throw new Error(data.error ?? "Broke. Try again.");
       }
-      if (!hit) cacheGrade(m, key, data as Grade | TargetGrade);
+      // A backup grade scores differently: show it, but never save it or compare it with his others.
+      const backup = Boolean((data as Grade).backup);
+      if (!hit && !backup) cacheGrade(m, key, data as Grade | TargetGrade);
       // He switched tabs while this ran: file the result under its own tab, not the one on screen.
       if (modeRef.current !== m) {
         const s = stash.current[m];
         if (s) {
           if (focus === "full") {
-            s.previous = lastGrade(m, t);
-            saveGrade(m, data as Grade, t);
+            s.previous = backup ? null : lastGrade(m, t);
+            if (!backup) saveGrade(m, data as Grade, t);
             s.grade = data as Grade;
           } else if (s.grade) s.grade = withFit(s.grade, data as TargetGrade);
           s.gradedTarget = t;
@@ -345,8 +347,8 @@ export default function Home() {
         return;
       }
       if (focus === "full") {
-        setPrevious(lastGrade(m, t));
-        saveGrade(m, data as Grade, t);
+        setPrevious(backup ? null : lastGrade(m, t));
+        if (!backup) saveGrade(m, data as Grade, t);
         setGrade(data as Grade);
         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
       } else {

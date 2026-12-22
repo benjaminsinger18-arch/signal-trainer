@@ -265,7 +265,10 @@ export function fitScore(raw: number, fit: number) {
 // A re-aim brings a new fit: rescale the grade from its unscaled score (server and browser).
 type Scaled = { overall: { score: number; grade: string; raw?: number; rawExact?: number; exact?: number } };
 export function withFit<G extends Scaled, T extends { fit?: { score: number } }>(g: G, t: T): G {
-  const merged = { ...g, ...t } as G;
+  // "Backup grader" shows while the pillars or the current fit came from the backup model.
+  const flags = g as { backup?: boolean; pillarsBackup?: boolean };
+  const pillarsBackup = flags.pillarsBackup ?? Boolean(flags.backup);
+  const merged = { ...g, ...t, pillarsBackup, backup: pillarsBackup || Boolean((t as { backup?: boolean }).backup) } as G;
   if (!t.fit) return merged;
   const raw = g.overall.raw ?? g.overall.score;
   // Same chain as the server: one exact number gives the decimal, the score and the letter.

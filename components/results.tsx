@@ -401,6 +401,9 @@ export function Results({
           </motion.p>
           <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56 lg:w-full" />
           <GradeLine grade={grade.overall.grade} score={grade.overall.score} className="mx-auto w-52 sm:w-60 lg:w-full" />
+          {grade.backup && (
+            <p className="mx-auto w-fit rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">Backup grader</p>
+          )}
         </div>
   );
 
