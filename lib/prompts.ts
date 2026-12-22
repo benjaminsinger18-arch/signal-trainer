@@ -137,10 +137,11 @@ If an image wasn't given, return null for it.`;
 const fitRubric = (what: string) => `You judge one thing: how squarely this ${what} is aimed at the TARGET job. Not how good it is. A weak profile aimed exactly at the job scores high; an excellent profile aimed at another job scores low.
 FIT RUBRIC (whole numbers, use the full range):
 - 90-100: aimed at this exact job. Headline/summary, titles, experience, projects and skills point at this role and industry.
-- 75-89: same function, not tailored. The right kind of work, but generic or aimed at a nearby flavor of the role or another industry.
+- 75-89: same function, not tailored. The right kind of work, but generic, a nearby flavor of the role, or done in another industry.
 - 50-74: adjacent function. Overlapping skills (e.g. data analyst for product management, sales for marketing), but the profile is built for a different role.
 - 25-49: different function. Some transferable skills, but built for another career.
 - 0-24: unrelated.
+FUNCTION FIRST: decide whether his work is the target's function, then look at industry. Industry alone never takes the same function below 75: a tech recruiter aimed at HR in financial services is 75-89, not 50. Recruiting is HR. This holds whether he picked one job or is undecided.
 why: max 12 words, plain, naming what points toward or away from the target.`;
 
 export function buildFitPrompt(target: string, text: string | undefined) {

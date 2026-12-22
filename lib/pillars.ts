@@ -251,6 +251,10 @@ export function letter(score: number) {
 export const FIT_FULL = 80;
 export const FIT_STEP = 0.3125;
 export const FIT_FLOOR = 0.75;
+// The right function in another industry is still the right function: industry alone never takes
+// fit under this, whether he picked one job or is undecided.
+export const FIT_SAME_FUNCTION = 75;
+export const steadyFit = (score: number, sameFunction?: boolean) => (sameFunction ? Math.max(FIT_SAME_FUNCTION, score) : score);
 export function fitFactor(fit: number) {
   return Math.max(FIT_FLOOR, Math.min(1, 1 - ((FIT_FULL - fit) * FIT_STEP) / 100));
 }

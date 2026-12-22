@@ -123,7 +123,7 @@ export function targetBlock(target: string, industryId?: string, job?: string, n
       `- Industry: ${ind ? `${ind.label} (${ind.phrase})` : typedInd}`,
       `- Job: undecided, open to any job in this industry${ind ? `: ${ind.jobs.join("; ")}` : ""}`,
       `- The TARGET job is the ${ind ? "listed job" : "job in this industry"} closest to the work he does now. Match on function, not on his past employers' industry: a recruiter's is ${HR_JOB}, a salesperson's is sales, a software engineer's is engineering. Grade, benchmark and rewrite for that job, and count his years in that function.`,
-      "- Fit is scored on that closest job: the same function at another kind of employer is 75-89. Below 50 only when no job here matches his function. Never mark him down for not naming one job.",
+      "- Fit is scored on that closest job, by the same rubric as a picked job. Below 50 only when no job here matches his function. Never mark him down for not naming one job.",
       `- targetFit.summary names the 2 ${ind ? "listed jobs, in the list's words," : "jobs in this industry"} that fit him best.`,
     ].join("\n");
   const picked = Boolean(ind?.jobs.includes(j));
