@@ -1,5 +1,6 @@
 "use client";
 
+import { AI_FREE_UNDER, AI_HIT_MAX } from "@/lib/ai-language";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Info, X } from "lucide-react";
 import {
@@ -10,8 +11,10 @@ import {
   CHECK_UP,
   DISPUTABLE,
   EMPTY_ROLES_CAP,
+  ABOUT_SHARE,
+  ABOUT_TRAITS,
   FIT_FLOOR,
-  FIT_FULL, FIT_SAME_FUNCTION,
+  FIT_FULL, FIT_SAME_FUNCTION, TRACK_ABLE, TRACK_CUT, TRACK_YEARS,
   FIT_STEP,
   PILLARS,
   SIGNALS,
@@ -59,6 +62,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function source(c: CheckDef) {
   if (IMAGE_CHECKS.includes(c.label)) return "AI, from images";
+  if (c.label === "About") return "AI, from your About alone";
   if (SIGNAL_LABELS.includes(c.label)) return "Code, read off the page";
   if ((DISPUTABLE as readonly string[]).includes(c.label)) return "Code, AI may overrule";
   return "Code";
@@ -231,6 +235,12 @@ grade = min(cap, raw) × fit factor`}
                   </li>
                 ))}
               </ul>
+              {li && (
+                <p>
+                  About is rated as writing, not as a resume: {ABOUT_TRAITS.map((t) => t.name.toLowerCase()).join(", ")}, averaged. That is{" "}
+                  {Math.round(ABOUT_SHARE * 100)}% of Story. Wins and numbers are never required there. AI language takes up to {AI_HIT_MAX} points off the grade before fit: {AI_HIT_MAX} × the share of your About that reads as AI. Under {AI_FREE_UNDER}% costs nothing. It is an estimate from the wording, not proof.
+                </p>
+              )}
               {li ? (
                 <p className="text-muted-foreground">Share of the pillar grade (weight ÷ {pillarSum}).</p>
               ) : (
@@ -332,6 +342,10 @@ grade = min(cap, raw) × fit factor`}
                 A separate AI pass scores fit to the target from 0 to 100, seeing only the target and the profile. Fit {FIT_FULL} or more keeps
                 the full grade. Each point below {FIT_FULL} takes off {fmt(FIT_STEP, 4)}%. The factor never goes under {fmt(FIT_FLOOR, 2)}, reached at
                 fit {fmt(floorAt, 0)}. The same function in another industry never goes under fit {FIT_SAME_FUNCTION}, for a picked job or Undecided.
+              </p>
+              <p>
+                Resume, under {TRACK_YEARS} years in the target&apos;s function: up to {TRACK_CUT * 100}% off, shrinking to 0 at {TRACK_YEARS} years.
+                Intelligence {TRACK_ABLE} or more, or a widely known employer in that function: nothing off.
               </p>
               <pre className="whitespace-pre-wrap break-words rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed">
                 {`factor = max(${FIT_FLOOR}, min(1, 1 − (${FIT_FULL} − fit) × ${FIT_STEP}%))`}

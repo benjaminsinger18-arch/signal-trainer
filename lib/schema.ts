@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LINKEDIN_PILLARS, RESUME_PILLARS, type LinkedInPillar, type Mode, type ResumePillar } from "./pillars";
+import { ABOUT_TRAITS, LINKEDIN_PILLARS, RESUME_PILLARS, type AboutTrait, type LinkedInPillar, type Mode, type ResumePillar } from "./pillars";
 import type { KeywordHit } from "./linkedin";
 
 export type { Mode } from "./pillars";
@@ -65,7 +65,7 @@ const aboutFix = z.object({
   problem: z.string().describe("Max 15 words. Why a scanner stops or leaves here. If it clears the BAR, why it works."),
   after: z
     .string()
-    .describe("A new opening, max 265 characters, first person. Who he is for this target, one result, one proof. [Brackets] for numbers he must fill. Empty when his clears the BAR."),
+    .describe("A new opening, max 265 characters, first person, the way he would say it out loud: what he cares about or why he does this work, in plain words, from facts on his profile. Not a resume line: no list of wins, no numbers he did not put in his About, no brackets. Empty when his clears the BAR."),
   afterScore: rating("the new opening (0 if empty)"),
   keep: z.boolean().optional().describe("Leave empty."),
 });
@@ -215,9 +215,27 @@ export const fitSchema = z.object({
     sameFunction: z.boolean().describe("True when his current or latest full-time work is the target job's own function, in any industry, leading a team that does it included (a SaaS account executive for a healthcare Sales job, a tech recruiter for HR at a bank). False for a related or adjacent function, or when only internships or coursework touch it."),
   }),
 });
-export type Fit = z.infer<typeof fitSchema>["fit"];
+// Resume only: a widely known firm on his record in this function vouches for a short track (trackFactor).
+export const resumeFitSchema = z.object({
+  fit: fitSchema.shape.fit.extend({
+    knownEmployer: z.boolean().describe("True only if a role in the target's function, internships included, was at a widely known national or global firm. False for regional, unknown or self-named companies, schools, clubs and projects."),
+  }),
+});
+export type Fit = z.infer<typeof fitSchema>["fit"] & { knownEmployer?: boolean };
 
-export type Part = "scores" | "plan" | "benchmark" | "visuals" | "fit" | "proof";
+// The About on its own terms (lib/pillars.ts ABOUT_TRAITS), in its own steady pass.
+const trait = z.object({
+  score: z.number().int().min(0).max(100).describe("0-100 against the ABOUT RUBRIC for this trait only."),
+  fix: z.string().describe("Max 18 words. The one edit that raises this trait: quote his words and say what to do. Never add a win, a number or a metric. Empty when the score is 80 or more."),
+});
+export const aboutSchema = z.object({
+  about: z.object(Object.fromEntries(ABOUT_TRAITS.map((t) => [t.key, trait])) as Record<AboutTrait, typeof trait>),
+  aiPercent: z.number().int().min(0).max(100).describe("0-100: how much of his About reads as AI-written, as a share of the text. See the anchors."),
+  aiPhrases: z.array(z.string()).describe("Up to 5 exact phrases from his About (2 to 10 words each) that read as AI-written or templated. Empty when it reads like a person."),
+});
+export type About = z.infer<typeof aboutSchema>["about"];
+
+export type Part = "scores" | "plan" | "benchmark" | "visuals" | "fit" | "proof" | "about";
 
 export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; schema: z.ZodType }[] {
   // A new target or location also gets a new benchmark.
@@ -225,13 +243,13 @@ export function partsFor(mode: Mode, focus: "full" | "target"): { part: Part; sc
     return [
       { part: "plan", schema: mode === "linkedin" ? linkedinTargetSchema : resumeTargetSchema },
       { part: "benchmark", schema: benchmarkPart },
-      { part: "fit", schema: fitSchema },
+      { part: "fit", schema: mode === "resume" ? resumeFitSchema : fitSchema },
     ];
   return [
     { part: "scores", schema: mode === "linkedin" ? linkedinScores : resumeScores },
     { part: "plan", schema: mode === "linkedin" ? linkedinPlan : resumePlan },
     { part: "benchmark", schema: benchmarkPart },
-    { part: "fit", schema: fitSchema },
+    { part: "fit", schema: mode === "resume" ? resumeFitSchema : fitSchema },
   ];
 }
 
@@ -264,7 +282,7 @@ export type Pillar = z.infer<typeof pillar>;
 // fit: the fit pass. overall.raw: the grade before fit scaled it.
 // backup: the lead model was out of free quota, so the backup model graded it. Shown, never saved.
 type Server = { backup?: boolean; craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number; rawExact?: number; exact?: number } };
-type LinkedInServer = { keywordMap: KeywordHit[] };
+type LinkedInServer = { keywordMap: KeywordHit[]; about?: About; aiPhrases?: string[]; aiPercent?: number };
 // What the API returns: the model's grade plus server-computed fields.
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & Partial<LinkedInServer> & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "a01_nurse_human",
+  "want": "high",
+  "text": "I became a nurse because of a night in 2011 when a stranger in blue scrubs sat with my grandmother so she wouldn't be alone.\n\nI still think about her. She never told us her name.\n\nThese days I work nights in the ICU, and I try to be that person for somebody else's family. I like the quiet hours, the bad coffee, and the moment a patient asks for real food again.\n\nI'm moving toward teaching. New nurses learn the machines fast. I want to help them learn the sitting down part."
+ },
+ {
+  "id": "a02_nurse_resume",
+  "want": "low",
+  "text": "ICU Registered Nurse with 9+ years of experience. Reduced central line infections 38% across a 24-bed unit. Precepted 17 new graduate nurses with 94% retention. Managed 2:1 patient ratios. Led sepsis bundle rollout, cutting time-to-antibiotics from 74 to 41 minutes. DAISY Award 2022. Certified CCRN, ACLS, PALS. Skills: Epic, ventilator management, CRRT, patient education, quality improvement."
+ },
+ {
+  "id": "a03_sales_human",
+  "want": "high",
+  "text": "I sold my first thing at nine: my brother's bike, to my brother.\n\nI've been in software sales for six years now, and what I like hasn't changed. I like finding out what somebody actually needs, and I like telling them when it isn't us. That second part has cost me a few deals and won me most of my friends in this business.\n\nOutside work I coach a girls' under-10 soccer team that has never won a game and does not care at all."
+ },
+ {
+  "id": "a04_sales_resume",
+  "want": "low",
+  "text": "Results-driven sales professional with a proven track record of exceeding quota. 142% of quota in 2024, 131% in 2023. Closed $4.2M in new ARR. Built a pipeline of $11M. President's Club 3x. Managed 60+ enterprise accounts across EMEA and North America. Expert in Salesforce, Outreach, Gong, MEDDPICC, and consultative selling. Passionate about driving impact and delivering value to stakeholders."
+ },
+ {
+  "id": "a05_student_short",
+  "want": "high",
+  "text": "I study economics because rent doubled on my street and nobody could tell my mom why.\n\nI want to work on housing. Right now I'm learning to read zoning maps, which are stranger and funnier than they sound."
+ },
+ {
+  "id": "a06_student_generic",
+  "want": "low",
+  "text": "I am a motivated and hardworking student passionate about business and technology. I am a team player with strong communication skills who is eager to learn and grow. I am seeking opportunities to leverage my skills in a dynamic environment and make a meaningful impact."
+ },
+ {
+  "id": "a07_engineer_long",
+  "want": "mid",
+  "text": "I have always been interested in how things work. When I was a child I took apart many things, including radios and clocks, and this led me to study engineering, where I learned a great deal about many different systems. After university I joined a company where I worked on many projects, and then I joined another company where I also worked on many projects, and at both of these companies I learned a lot about teamwork and about how to build systems that work well. I care about building software that my own parents could use without calling me, and I think about that a lot, because they do call me, most Sundays. In addition to this I have worked with a wide range of technologies and stakeholders, and I am always looking to learn new things and to continue to grow in my career while continuing to build systems that work well for the people who use them."
+ },
+ {
+  "id": "a08_consultant_thirdperson",
+  "want": "low",
+  "text": "Jordan Vale is a visionary leader and globally recognized strategist who empowers organizations to unlock transformational growth. He has advised Fortune 500 executives and is known for his unparalleled ability to synergize cross-functional teams. Jordan is a sought-after keynote speaker and thought leader."
+ },
+ {
+  "id": "a09_designer_mixed",
+  "want": "high",
+  "text": "Most forms are written by people who will never have to fill them in. I redesign the ones people fill in on bad days: hospital intake, unemployment, lost luggage.\n\nLast year a county in Ohio cut its benefits form from 11 pages to 3 with my help. A woman emailed to say she finished it on the bus. I printed that email.\n\nIf your form makes people cry, I'd love to see it."
+ },
+ {
+  "id": "a10_oneline",
+  "want": "low",
+  "text": "Finance professional."
+ },
+ {
+  "id": "a11_ai_written",
+  "want": "low",
+  "text": "At the intersection of technology and human connection, I help organizations turn complexity into clarity. Over the past decade, I've learned that great products aren't just built, they're nurtured through empathy, curiosity, and relentless iteration.\n\nWhether it's leading cross-functional teams, shaping bold strategies, or mentoring the next generation of leaders, I believe that meaningful change begins with listening. My approach blends analytical rigor with creative vision, ensuring that every solution delivers lasting value.\n\nLet's connect and build something extraordinary together."
+ },
+ {
+  "id": "a12_formal_human",
+  "want": "mid",
+  "text": "I am an accountant. I have been one for nineteen years, all in Dayton, mostly for family restaurants and two funeral homes.\n\nMy clients are not people who enjoy paperwork. I enjoy it for them. I return calls the same day, except in the second week of April, when I return them eventually.\n\nI trained under Mr. Pruitt, who checked every column twice with a ruler. I still have the ruler."
+ }
+]

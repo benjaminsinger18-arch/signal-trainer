@@ -5,12 +5,13 @@ import {
   Crosshair, Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
+import { aiHit } from "@/lib/ai-language";
 import { CopyButton } from "./copy-button";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Check, Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
-import { checksWeight, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
+import { ABOUT_TRAITS, aboutScore, checksWeight, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { AFTER_COUNT, GradeLine, RisingBar, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
 import { CountUp } from "./count-up";
@@ -58,7 +59,7 @@ function NoChanges() {
 // Each section gets its own mark and color. Anything not listed is the target section.
 const SECTION_ICON: Record<string, [LucideIcon, string]> = {
   Headline: [IdCard, "bg-sky-100 text-sky-600"],
-  "Above the fold": [Eye, "bg-emerald-100 text-emerald-600"],
+  About: [Eye, "bg-emerald-100 text-emerald-600"],
   "Search terms": [Search, "bg-blue-100 text-blue-600"],
   "Start here": [Flag, "bg-amber-100 text-amber-600"],
   Why: [Lightbulb, "bg-yellow-100 text-yellow-600"],
@@ -158,8 +159,49 @@ function HeadlineSection({ g, dim }: { g: LinkedInGrade; dim: string }) {
 
 function AboutSection({ g }: { g: LinkedInGrade }) {
   const a = g.aboutOpening;
+  // Points the AI language took off the grade, one decimal.
+  const aiOff = Math.round(aiHit(g.aiPercent ?? 0) * 10) / 10;
   return (
-    <Section title="Above the fold" note="What shows before “see more”">
+    <Section title="About" note={g.about ? `${aboutScore(g.about)}/100` : undefined}>
+      {g.about && (
+        <dl className="grid gap-2.5">
+          {ABOUT_TRAITS.map((t) => {
+            const x = g.about![t.key];
+            return (
+              <div key={t.key} className="grid grid-cols-[104px_1fr_32px] items-center gap-x-3 gap-y-1 text-sm">
+                <dt className="text-muted-foreground">{t.name}</dt>
+                <dd>
+                  <ScoreBar score={x.score} />
+                </dd>
+                <dd className="text-right font-semibold tabular-nums" style={{ color: scoreColor(x.score) }}>
+                  {x.score}
+                </dd>
+                {x.fix && <dd className="col-span-3 text-muted-foreground">{x.fix}</dd>}
+              </div>
+            );
+          })}
+        </dl>
+      )}
+      {g.aiPhrases && (
+        <div className="space-y-2">
+          <h3 className="flex items-baseline justify-between gap-3 text-sm font-semibold">
+            AI language
+            <span className={`tabular-nums ${aiOff ? "text-pen" : "text-pass"}`}>
+              {g.aiPercent ?? 0}%{aiOff ? ` · −${aiOff}` : ""}
+            </span>
+          </h3>
+          {g.aiPhrases.length ? (
+            <ul className="flex flex-wrap gap-1.5">
+              {g.aiPhrases.map((p) => (
+                <li key={p} className="rounded-full bg-pen/10 px-2.5 py-1 text-xs font-medium text-pen">
+                  {p}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      )}
+      <h3 className="text-sm font-semibold">First 3 lines</h3>
       {a.current && !a.after ? (
         <>
           <p className="leading-relaxed">{a.current}</p>

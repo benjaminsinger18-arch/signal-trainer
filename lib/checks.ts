@@ -1,8 +1,8 @@
 // Deterministic resume checks. Same text in, same numbers out; the LLM can't move these.
 // Weights borrowed from open-source ATS scorers (action verbs, quantified impact,
 // weak phrases, length, sections, contact), tuned for students.
-import type { Check, CraftReport, Mode, Visuals } from "./schema";
-import { CHECKS, CHECKS_WEIGHT, LI_CHECKS_WEIGHT, NO_BULLETS_CHECK_CAP, SIGNALS, pts as P } from "./pillars";
+import type { About, Check, CraftReport, Mode, Visuals } from "./schema";
+import { ABOUT_TRAITS, aboutScore, CHECKS, CHECKS_WEIGHT, LI_CHECKS_WEIGHT, NO_BULLETS_CHECK_CAP, SIGNALS, pts as P } from "./pillars";
 import type { Layout } from "./layout";
 import { parseResume, type ResumeParts } from "./resume";
 import { RANGES } from "./exemplars";
@@ -92,9 +92,10 @@ export function craftReport(
   pages: number | null,
   headlineOverride?: string | null,
   layout?: Layout | null,
-  visuals?: Visuals | null
+  visuals?: Visuals | null,
+  aboutRated?: About | null
 ): CraftReport {
-  if (mode === "linkedin") return linkedinReport(text, headlineOverride, undefined, visuals);
+  if (mode === "linkedin") return linkedinReport(text, headlineOverride, undefined, visuals, aboutRated);
   const parsed = parseResume(text);
   const bullets = resumeBullets(text, parsed);
   const n = bullets.length;
@@ -326,7 +327,6 @@ const GENERIC_HEADLINE = /\b(student at|aspiring|seeking|looking for|open to (ne
 const ROLE_TERMS =
   /\b(analyst|associate|engineer|developer|designer|scientist|consultant|banker|banking|investment|equity|finance|financial|accounting|accountant|trader|trading|sales|account executive|sdr|bdr|business development|marketing|marketer|growth|product|operations|ops|strategy|founder|co-founder|cofounder|manager|lead|director|head of|researcher|writer|data|software|ai|ml|sql|python|excel|valuation|dcf|modeling|m&a|private equity|venture|real estate|supply chain|recruiter|recruiting|customer success|economics|cfa|cpa)\b/i;
 const PROOF = /(\d|\$|%|\be?x-[A-Z]|\b(cfa|cpa|mba|phd|summa|magna|dean'?s list|award|winner|won|1st|first place|founder|co-founder|cofounder)\b|\s(at|@)\s?[A-Z])/i;
-const BAD_OPEN = /^(hi|hello|hey|welcome|thanks for|thank you for|my name is)\b/i;
 const GENERIC_SKILL =
   /^(leadership|communication|communications|teamwork|team work|team leadership|microsoft office|microsoft word|microsoft powerpoint|powerpoint|public speaking|time management|problem solving|customer service|management|research|social media|interpersonal skills|critical thinking|organization|hard working)$/i;
 
@@ -334,7 +334,7 @@ function liBullets(experience: string) {
   return bulletLines(experience).filter((l) => !DATE_LINE.test(l));
 }
 
-export function linkedinReport(text: string, headlineOverride?: string | null, parsed?: LinkedInParts, visuals?: Visuals | null): CraftReport {
+export function linkedinReport(text: string, headlineOverride?: string | null, parsed?: LinkedInParts, visuals?: Visuals | null, aboutRated?: About | null): CraftReport {
   const p = parsed ?? parseLinkedIn(text);
   const headline = p.headline ?? headlineOverride ?? null;
   const checks: Check[] = [];
@@ -379,54 +379,24 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
     checks.push({ label: "Headline", value: "Not found", status: "ok", tip: "Paste from the top of your profile so the headline comes along.", info: true });
   }
 
-  // About: above the fold, length, voice
+  // About: rated as writing by its own AI pass (lib/pillars.ts ABOUT_TRAITS), never by counting
+  // wins or characters. Before that pass answers, or if it fails, nothing is counted.
   const about = p.about;
   if (!about) {
-    const aboutMax = ["Above the fold", "About length", "Voice"].reduce((s, l) => s + P("linkedin", l), 0);
-    add({ label: "About", value: "Missing", status: "bad", tip: "Write one. The top 3 lines are prime space." }, 0, aboutMax);
-  } else {
-    const fold = about.replace(/\s+/g, " ").slice(0, 265);
-    const goodOpen = !BAD_OPEN.test(fold);
-    const foldProof = NUMBER.test(fold.replace(YEAR, "")) || ROLE_TERMS.test(fold);
-    const foldMax = P("linkedin", "Above the fold");
-    const foldPts = ((goodOpen ? 1 : 0) + (foldProof ? 1 : 0)) * (foldMax / 2);
+    add({ label: "About", value: "Missing", status: "bad", tip: "Write one. Say why you do this work." }, 0, P("linkedin", "About"));
+  } else if (aboutRated) {
+    const score = aboutScore(aboutRated);
+    const weakest = ABOUT_TRAITS.reduce((a, b) => (aboutRated[b.key].score < aboutRated[a.key].score ? b : a));
     add(
       {
-        label: "Above the fold",
-        value: `${foldPts}/${foldMax}`,
-        status: foldPts === foldMax ? "good" : foldPts > 0 ? "ok" : "bad",
-        tip: !goodOpen ? "“Hi, I'm” burns the only lines most people read." : !foldProof ? "First 3 lines: no role, no number." : "Opens strong.",
-        examples: foldPts < foldMax ? [fold.length > 120 ? fold.slice(0, 117).trimEnd() + "…" : fold] : [],
+        label: "About",
+        value: `${score}/100`,
+        status: score >= 75 ? "good" : score >= 50 ? "ok" : "bad",
+        tip: score >= 75 ? "Sounds like you." : `Weakest: ${weakest.name.toLowerCase()}.`,
+        ...(score < 75 && aboutRated[weakest.key].fix ? { fix: { before: "", after: aboutRated[weakest.key].fix } } : {}),
       },
-      foldPts,
-      foldMax
-    );
-
-    const chars = about.length;
-    const lenStatus: Check["status"] = chars >= 1000 && chars <= 2600 ? "good" : chars >= 300 ? "ok" : "bad";
-    add(
-      {
-        label: "About length",
-        value: `${chars} chars`,
-        status: lenStatus,
-        tip: chars < 300 ? "Too thin to say anything." : chars < 1000 ? "Room for 2 more wins." : chars > 2600 ? "Over LinkedIn's limit." : "Right size.",
-      },
-      P("linkedin", "About length") * (lenStatus === "good" ? 1 : lenStatus === "ok" ? 0.6 : 0),
-      P("linkedin", "About length")
-    );
-
-    const first = (about.match(/\b(I|I'm|I've|I'd|my|me)\b/g) ?? []).length;
-    const third = (about.match(/\b(he|she|his|her)\b/gi) ?? []).length;
-    const voice: Check["status"] = first > 0 && first >= third ? "good" : third > first ? "bad" : "ok";
-    add(
-      {
-        label: "Voice",
-        value: third > first ? "Third person" : first ? "First person" : "No voice",
-        status: voice,
-        tip: voice === "good" ? "Sounds like you." : voice === "bad" ? "Third person reads like a press release. Use I." : "Write it as you. I built, I sold.",
-      },
-      P("linkedin", "Voice") * (voice === "good" ? 1 : voice === "ok" ? 0.4 : 0),
-      P("linkedin", "Voice")
+      (P("linkedin", "About") * score) / 100,
+      P("linkedin", "About")
     );
   }
 

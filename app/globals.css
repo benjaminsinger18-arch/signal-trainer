@@ -178,6 +178,11 @@
   padding: 0 0.15em;
 }
 
+html {
+  /* Glass canvases can outlast a resize; they never make the page scroll sideways. */
+  overflow-x: clip;
+}
+
 /* Liquid glass: clear glass needs colour behind it to bend. Soft wifi-blue light on the desk.
    Plain radial and linear gradients only: the glass engine can read those (not conic, masks or filters). */
 body {

@@ -1,3 +1,4 @@
+import { ABOUT_TRAITS } from "./pillars";
 import type { Grade } from "./schema";
 
 // One prompt that hands the grade to any chat AI (ChatGPT, Claude, Gemini, Copilot) so it can make the edits.
@@ -57,6 +58,12 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
       if (a.current) out.push(`Current opening: "${line(a.current)}" (${line(a.problem)})`);
       out.push(`New opening: ${line(a.after)}`);
     }
+    if (li.about) {
+      out.push(`Rated as writing, not as a resume: ${ABOUT_TRAITS.map((t) => `${t.name} ${li.about![t.key].score}`).join(", ")}.`);
+      ABOUT_TRAITS.forEach((t) => li.about![t.key].fix && out.push(`- ${t.name}: ${line(li.about![t.key].fix)}`));
+    }
+    if (li.aiPhrases?.length) out.push(`Reads as AI-written, say it my way instead: ${li.aiPhrases.map((p) => `"${p}"`).join(", ")}.`);
+    out.push("My About should sound like me talking: why I do this work, in plain words. Ask me what drives me. No list of wins or numbers.");
     const missing = li.keywordMap?.filter((k) => !k.in.length).map((k) => k.term) ?? [];
     if (missing.length) out.push("", `SEARCH TERMS to work in naturally (only where true): ${missing.join(", ")}`);
     out.push("");
