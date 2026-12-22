@@ -129,7 +129,7 @@ export default function Home() {
   const [note, setNote] = useState<string | null>(null);
   const [previous, setPrevious] = useState<HistoryEntry | null>(null);
   // The loader outlives the request by a beat so it can show 100%.
-  const [run, setRun] = useState<{ id: number; mode: Mode; focus: "full" | "target"; pdf: boolean; done: boolean } | null>(null);
+  const [run, setRun] = useState<{ id: number; mode: Mode; focus: "full" | "target"; pdf: boolean; done: boolean; retry?: boolean } | null>(null);
   // Each tab keeps its own input and results, so switching away and back loses nothing.
   // The target picks are shared: people usually grade both for the same job.
   const stash = useRef<Partial<Record<Mode, TabState>>>({});
@@ -302,7 +302,13 @@ export default function Home() {
       // The free model allows a few requests a minute. Another tab (or person) grading at the same
       // time can fill it: wait and ask again instead of failing.
       let res: Response | null = null;
-      for (let attempt = 0; !hit && attempt < 3; attempt++) {
+      for (let attempt = 0; !hit && attempt < 2; attempt++) {
+        if (attempt) {
+          // Say so before waiting: never a silent restart.
+          setRun((r) => (r ? { ...r, retry: true } : r));
+          await new Promise((r) => setTimeout(r, 12_000));
+          if (ctrl.signal.aborted) return;
+        }
         res = await fetch("/api/grade", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -310,13 +316,16 @@ export default function Home() {
           signal: ctrl.signal,
         });
         if (![429, 502, 503, 504].includes(res.status)) break;
-        if (attempt < 2) await new Promise((r) => setTimeout(r, 12_000 * (attempt + 1)));
+        // The day's quota is gone: waiting won't help.
+        if ((await res.clone().json().catch(() => ({}))).kind === "daily") break;
       }
       // A timeout comes back as a plain-text page, not JSON.
       const data = hit ?? (await res!.json().catch(() => ({ error: "The grader took too long. Try again." })));
       if (ctrl.signal.aborted) return;
       if (res && !res.ok) {
         if (data.kind === "wrongTab" || data.kind === "notProfile") setErrorFix({ kind: data.kind, switchTo: data.switchTo });
+        if (data.kind === "daily" && data.resetAt)
+          throw new Error(`${data.error} Back at ${new Date(data.resetAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`);
         throw new Error(data.error ?? "Broke. Try again.");
       }
       if (!hit) cacheGrade(m, key, data as Grade | TargetGrade);
@@ -756,7 +765,7 @@ export default function Home() {
                   exit={{ opacity: 0 }}
                   className="rounded-2xl border border-white/70 bg-white/55 p-4"
                 >
-                  <GradingProgress mode={run.mode} focus={run.focus} pdf={run.pdf} done={run.done} />
+                  <GradingProgress mode={run.mode} focus={run.focus} pdf={run.pdf} done={run.done} retry={run.retry} />
                 </motion.div>
               )}
             </AnimatePresence>
