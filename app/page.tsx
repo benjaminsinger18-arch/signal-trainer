@@ -16,7 +16,7 @@ import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 import { withFit } from "@/lib/pillars";
-import { INDUSTRIES, LOCATIONS, industryFor, targetText } from "@/lib/targets";
+import { INDUSTRIES, LOCATIONS, UNDECIDED_JOB, industryFor, targetText } from "@/lib/targets";
 import { nichesFor } from "@/lib/niches";
 import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
 
@@ -425,7 +425,7 @@ export default function Home() {
       {label}
     </PlainButton>
   );
-  const industryJobs = industryFor(industry)?.jobs ?? [];
+  const industryJobs = [...(industryFor(industry)?.jobs ?? []), UNDECIDED_JOB];
   const jobNiches = nichesFor(industry, job);
 
   return (
@@ -595,14 +595,14 @@ export default function Home() {
                       aria-label="Other job"
                       value={industryJobs.includes(job) ? "" : job}
                       onChange={(e) => pickJob(e.target.value)}
-                      placeholder={industryJobs.length ? "Other job" : "Job"}
+                      placeholder={industryJobs.length > 1 ? "Other job" : "Job"}
                       maxLength={80}
-                      className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                      className="min-h-8 min-w-24 max-w-36 flex-1 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
                     />
                   </div>
                 </fieldset>
               )}
-              {job.trim().length > 1 && (
+              {job.trim().length > 1 && job !== UNDECIDED_JOB && (
                 <fieldset className="space-y-2">
                   <legend className="pb-2 text-sm font-medium">
                     Niche <span className="font-normal text-muted-foreground">(optional)</span>

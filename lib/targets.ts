@@ -11,6 +11,10 @@ export type Industry = { id: string; label: string; phrase: string; jobs: string
 // Recruiters, sourcers, talent acquisition and HR, in every industry.
 export const HR_JOB = "HR";
 
+// Shown last in every industry's job list. Not in the lists themselves, so the target guess and
+// the fit finder never pick it: only he can say he's undecided.
+export const UNDECIDED_JOB = "Undecided";
+
 const TECH_JOBS = [
   "Frontend Engineering",
   "Backend Engineering",
@@ -113,6 +117,15 @@ export function targetBlock(target: string, industryId?: string, job?: string, n
   const typedInd = !ind && industryId?.trim() ? industryId.trim() : "";
   const j = job?.trim();
   if ((!ind && !typedInd) || !j) return `TARGET DIRECTION (typed by him): ${target}`;
+  if (j === UNDECIDED_JOB)
+    return [
+      `TARGET (${ind ? "industry picked" : "industry typed"} by him; he hasn't decided on a job yet):`,
+      `- Industry: ${ind ? `${ind.label} (${ind.phrase})` : typedInd}`,
+      `- Job: undecided, open to any job in this industry${ind ? `: ${ind.jobs.join("; ")}` : ""}`,
+      `- The TARGET job is the ${ind ? "listed job" : "job in this industry"} closest to the work he does now. Match on function, not on his past employers' industry: a recruiter's is ${HR_JOB}, a salesperson's is sales, a software engineer's is engineering. Grade, benchmark and rewrite for that job, and count his years in that function.`,
+      "- Fit is scored on that closest job: the same function at another kind of employer is 75-89. Below 50 only when no job here matches his function. Never mark him down for not naming one job.",
+      `- targetFit.summary names the 2 ${ind ? "listed jobs, in the list's words," : "jobs in this industry"} that fit him best.`,
+    ].join("\n");
   const picked = Boolean(ind?.jobs.includes(j));
   return [
     `TARGET (${ind ? "industry picked" : "industry typed"}, ${picked ? "job picked from the list" : "job typed"} by him; use these exact words, never another role):`,
@@ -131,5 +144,5 @@ export function targetText(industryId: string, job: string, niche?: string) {
   const j = job.trim();
   const n = niche?.trim();
   if (j.length < 2 || (!ind && !typed)) return "";
-  return `${j}${n ? ` (${n})` : ""} ${ind ? `at ${ind.phrase}` : `in ${typedPhrase(typed)}`}`;
+  return `${j === UNDECIDED_JOB ? "Any job" : j}${n ? ` (${n})` : ""} ${ind ? `at ${ind.phrase}` : `in ${typedPhrase(typed)}`}`;
 }
