@@ -224,6 +224,8 @@ const trait = z.object({
 });
 export const aboutSchema = z.object({
   about: z.object(Object.fromEntries(ABOUT_TRAITS.map((t) => [t.key, trait])) as Record<AboutTrait, typeof trait>),
+  aiPercent: z.number().int().min(0).max(100).describe("0-100: how much of his About reads as AI-written, as a share of the text. See the anchors."),
+  aiPhrases: z.array(z.string()).describe("Up to 5 exact phrases from his About (2 to 10 words each) that read as AI-written or templated. Empty when it reads like a person."),
 });
 export type About = z.infer<typeof aboutSchema>["about"];
 
@@ -273,7 +275,7 @@ export type Pillar = z.infer<typeof pillar>;
 // measured: each pillar's rule-counted half and the AI's own score, before they were blended.
 // fit: the fit pass. overall.raw: the grade before fit scaled it.
 type Server = { craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number; rawExact?: number; exact?: number } };
-type LinkedInServer = { keywordMap: KeywordHit[]; about?: About };
+type LinkedInServer = { keywordMap: KeywordHit[]; about?: About; aiPhrases?: string[]; aiPercent?: number };
 // What the API returns: the model's grade plus server-computed fields.
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & Partial<LinkedInServer> & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };

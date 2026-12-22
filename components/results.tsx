@@ -5,6 +5,7 @@ import {
   Crosshair, Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
+import { aiHit } from "@/lib/ai-language";
 import { CopyButton } from "./copy-button";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
@@ -140,6 +141,8 @@ function HeadlineSection({ g, dim }: { g: LinkedInGrade; dim: string }) {
 
 function AboutSection({ g }: { g: LinkedInGrade }) {
   const a = g.aboutOpening;
+  // Points the AI language took off the grade, one decimal.
+  const aiOff = Math.round(aiHit(g.aiPercent ?? 0) * 10) / 10;
   return (
     <Section title="About" note={g.about ? `${aboutScore(g.about)}/100` : undefined}>
       {g.about && (
@@ -160,6 +163,25 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
             );
           })}
         </dl>
+      )}
+      {g.aiPhrases && (
+        <div className="space-y-2">
+          <h3 className="flex items-baseline justify-between gap-3 text-sm font-semibold">
+            AI language
+            <span className={`tabular-nums ${aiOff ? "text-pen" : "text-pass"}`}>
+              {g.aiPercent ?? 0}%{aiOff ? ` · −${aiOff}` : ""}
+            </span>
+          </h3>
+          {g.aiPhrases.length ? (
+            <ul className="flex flex-wrap gap-1.5">
+              {g.aiPhrases.map((p) => (
+                <li key={p} className="rounded-full bg-pen/10 px-2.5 py-1 text-xs font-medium text-pen">
+                  {p}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       )}
       <h3 className="text-sm font-semibold">First 3 lines</h3>
       {a.current && !a.after ? (

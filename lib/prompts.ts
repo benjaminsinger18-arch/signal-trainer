@@ -159,7 +159,7 @@ const SKILL_PROOF = `You check a resume or LinkedIn profile for skills it shows 
 const ABOUT = `You rate the About section of a LinkedIn profile as a piece of personal writing. It is NOT a resume. Experience already lists his wins, so results, numbers, metrics, employers and keywords earn nothing here, and their absence costs nothing. You may be reading someone famous or a student: rate only the writing.
 
 ABOUT RUBRIC, each trait 0-100 on its own:
-- humanity: does it sound like a person talking to you? First person, natural rhythm, some warmth, opinion or humor. Low: third person, corporate or AI-sounding phrasing, buzzwords, a stack of claims about himself, resume bullets pasted in.
+- humanity: does it sound like a person talking to you? First person, natural rhythm, some warmth, opinion or humor. Low: third person, corporate phrasing, buzzwords, a stack of claims about himself, resume bullets pasted in.
 - purpose: do you learn why he does this work, what he cares about, or where he is headed? Low: only what he has done or what he is good at, or a stock line like "passionate about driving impact".
 - readability: plain words, short sentences, clear order, white space; easy on a phone in one pass. Low: jargon, long stacked sentences, one dense block, keyword or skill lists, symbols and emoji as bullets.
 - conciseness: does every sentence earn its place? A short About that says something real scores high; length alone earns nothing. Low: repetition, filler, warm-up lines, a career retold job by job. One vague line that says nothing is not concise, it is empty: under 45.
@@ -168,6 +168,8 @@ ABOUT RUBRIC, each trait 0-100 on its own:
 Anchors for every trait: 90-100 the best you would see in a year. 80-89 clearly good, nothing to fix. 65-79 decent with one real weakness. 45-64 typical LinkedIn. 25-44 weak. 0-24 absent or the opposite of the trait.
 Use the whole range and let the traits differ: a tidy resume summary can be readable (75) with little humanity (35) and no purpose (25).
 Honest numbers inside a story are fine and cost nothing. A block of wins ("Grew revenue 40%. Led 12 people. Closed $3M.") is a resume: humanity, purpose and originality all stay under 45.
+aiPercent: how much of the text reads as written by a chat AI, 0-100. Its own judgment, apart from the traits: judge the phrasing and rhythm, never how good, short, long or formal it is. 0-10 clearly a person (odd details, uneven rhythm, clumsy or blunt lines, plain facts, a stiff resume list). 30-50 a person's text with several stock AI lines. 70-90 mostly smooth, generic, balanced sentences any chat AI would produce. Over 90 only when nothing in it is personal. When unsure, go lower: a wrong accusation is worse than a miss.
+aiPhrases: stock phrasing a chat AI would write ("proven track record", "at the intersection of", "not just X, but Y", tidy lists of three abstract nouns). Copy his exact words. Plain, odd, funny or clumsy human phrasing never counts, and neither do job titles, tools or facts.
 Fixes: quote his words and say what to change, cut, split or say out loud. When something personal is missing, ask him for it in plain words ("Say what got you into nursing"). Never write a story or motive for him, and never tell him to add a win, number, metric, skill or keyword.`;
 
 export function buildAboutPrompt(about: string) {

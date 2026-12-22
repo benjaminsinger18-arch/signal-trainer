@@ -9,6 +9,7 @@ import { nicheBlock } from "@/lib/niches";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
 import { aboutSchema, partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals, type About } from "@/lib/schema";
+import { aiHit, aiPhrases } from "@/lib/ai-language";
 import { buildBenchmarkPrompt, buildAboutPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
 import { ABOUT_SHARE, ABOUT_TRAITS, aboutScore, A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAPS, NO_CHANGE_PROOF_CAP, NEW_FUNCTION_CAP, NEW_FUNCTION_YEARS, NEW_FUNCTION_MAX_YEARS, EARLY_MAX_OUT, EARLY_MAX_FN, EARLY_PROOF, EARLY_BASE, EARLY_PER_YEAR, STALE_PROOF, STALE_YEARS, ELITE_PILLAR, ELITE_VET_YEARS, ELITE_VET_CUT, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, steadyFit, letter } from "@/lib/pillars";
@@ -174,7 +175,7 @@ function inventsClaim(after: string, plain: string) {
   });
 }
 
-function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null, rules: { noLift: boolean; newFunction: boolean; earlyCap?: number } = { noLift: false, newFunction: false }) {
+function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null, rules: { noLift: boolean; newFunction: boolean; earlyCap?: number } = { noLift: false, newFunction: false }, aiPercent = 0) {
   const pillars = PILLARS[mode];
   const years = (g.fit as { years?: number } | undefined)?.years;
   // Pillars already in the elite band (before any cap) prove the work: no tenure cap.
@@ -211,6 +212,8 @@ function scoreOverall(g: Grade, mode: Mode, careerYears: number | null = null, r
   }
   // A short track record in this function tops out at a B+, however polished the page.
   total = Math.max(0, Math.min(short ? TENURE_CAP : 100, total));
+  // AI language in the About: up to AI_HIT_MAX points, scaled by how much of it reads as AI.
+  total = Math.max(0, total - aiHit(aiPercent));
   // Unscaled, kept so a re-aim can rescale it with the new fit.
   g.overall.raw = Math.round(total);
   // One chain: the shown decimal, the whole score and the letter all come from the same number,
@@ -540,11 +543,15 @@ export async function POST(req: Request) {
     const about = (raw.about as About | undefined) ?? null;
     // The About never gets resume advice: an edit to it can't bring in a number he didn't put there.
     const numbersInAbout = (before: string, after: string) => Boolean(li?.about && before && inText(before, li.about)) && [...after.matchAll(/\d[\d,.]*|\[[^\]]*\]/g)].some((m) => !li?.about.includes(m[0].replace(/[.,]$/, "")));
-    if (about)
+    const stock = about && li ? aiPhrases(li.about, raw.aiPhrases as string[] | undefined) : [];
+    delete (parsed as { aiPhrases?: unknown }).aiPhrases;
+    if (about) {
+      (parsed as { aiPhrases?: string[] }).aiPhrases = stock;
       for (const t of ABOUT_TRAITS) {
         const x = about[t.key];
         x.fix = x.score >= KEEP_ABOUT ? "" : x.fix.trim();
       }
+    }
     // Only lines below the bar, and only rewrites that clearly beat them.
     parsed.rewrites = parsed.rewrites
       .filter((r) => r.beforeScore < KEEP_AT && r.afterScore >= r.beforeScore + MIN_GAIN)
@@ -812,7 +819,7 @@ export async function POST(req: Request) {
       delete flags.ownPublicProof;
       delete flags.causedChange;
       delete flags.newToFunction;
-      scoreOverall(parsed, mode, careerYears, rules);
+      scoreOverall(parsed, mode, careerYears, rules, about ? ((parsed as { aiPercent?: number }).aiPercent ?? 0) : 0);
       sectionScores(parsed, mode);
       // One About rating everywhere: the section shows the About pass's score and its weakest trait's fix.
       const aboutRow = about && parsed.sections.find((x) => /^(about|summary)\b/i.test(x.name));
