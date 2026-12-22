@@ -1,0 +1,116 @@
+{
+ "mode": "resume",
+ "profiles": "profiles_res2",
+ "cases": [
+  {
+   "id": "h01",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "Wealth Management",
+   "spec": "college junior at a mid-tier state university, 3.5 GPA, one summer at a local credit union, treasurer of a club; decent bullets with a few numbers",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "h02",
+   "industry": "bigtech",
+   "phrase": "a large tech company",
+   "job": "Product Management",
+   "spec": "college senior at a selective university, 3.8 GPA, two product internships at widely known tech companies with shipped features and metrics, built an app with 4,000 users",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "h03",
+   "industry": "consulting",
+   "phrase": "a consulting or professional services firm",
+   "job": "Audit",
+   "spec": "recent accounting graduate, 3.7 GPA, one winter internship at a widely known accounting firm, CPA exam in progress, clean factual bullets",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "h04",
+   "industry": "media",
+   "phrase": "a media or entertainment company",
+   "job": "Content & Production",
+   "spec": "college sophomore, no internship, runs a small video channel with 9,000 subscribers, campus TV club",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "h05",
+   "industry": "education",
+   "phrase": "a school, university or education organization",
+   "job": "Teaching (K-12)",
+   "spec": "5 years teaching middle-school science in public schools, state certified, test-score gains with numbers",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "h06",
+   "industry": "realestate",
+   "phrase": "a real estate firm",
+   "job": "Asset & Property Management",
+   "spec": "4 years as assistant property manager, duty-only bullets, no numbers, long skills list of soft skills",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "h07",
+   "industry": "healthcare",
+   "phrase": "a healthcare or life sciences company",
+   "job": "Data & Analytics",
+   "spec": "career changer: 6 years as a registered nurse, part-time analytics master's degree in progress, SQL and Tableau capstone using hospital data",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "h08",
+   "industry": "industrial",
+   "phrase": "an industrial or energy company",
+   "job": "Engineering",
+   "spec": "10 years mechanical engineer at widely known industrial companies, two patents, cost and reliability results",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "h09",
+   "industry": "startups",
+   "phrase": "a venture-backed startup",
+   "job": "Marketing",
+   "spec": "1 year as marketing associate at an unknown startup, polished confident bullets with large unexplained growth percentages",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "h10",
+   "industry": "consumer",
+   "phrase": "a consumer or retail company",
+   "job": "Sales",
+   "spec": "15 years in consumer goods sales, regional manager, sound numbers but last role ended 18 months ago",
+   "band": [
+    0,
+    100
+   ]
+  }
+ ]
+}

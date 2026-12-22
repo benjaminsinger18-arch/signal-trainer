@@ -1,0 +1,186 @@
+{
+ "mode": "resume",
+ "profiles": "profiles_res",
+ "cases": [
+  {
+   "id": "c01",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "Investment Banking",
+   "spec": "college junior, 3.6 GPA at a state school, one regional-bank internship, finance club member; duty-style bullets, few numbers",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c02",
+   "industry": "consulting",
+   "phrase": "a consulting or professional services firm",
+   "job": "Management Consulting",
+   "spec": "college senior at a highly selective university, 3.9 GPA, two internships at widely known firms with owned quantified results, founded a student consulting group, case competition win; polished",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c03",
+   "industry": "bigtech",
+   "phrase": "a large tech company",
+   "job": "Backend Engineering",
+   "spec": "college sophomore, no internships, two class projects, campus cafeteria job, 3.2 GPA, generic skills list",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c04",
+   "industry": "consumer",
+   "phrase": "a consumer or retail company",
+   "job": "Brand & Marketing",
+   "spec": "recent graduate, retail cashier plus one marketing internship; 'responsible for' bullets, soft-skill filler, an objective statement",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c05",
+   "industry": "startups",
+   "phrase": "a venture-backed startup",
+   "job": "GTM (Sales, Partnerships, Success)",
+   "spec": "3 years as SDR then account executive at a small unknown SaaS company; 120%+ quota with real numbers, clear bullets",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c06",
+   "industry": "healthcare",
+   "phrase": "a healthcare or life sciences company",
+   "job": "Clinical Operations",
+   "spec": "6 years as clinical research coordinator then manager at a regional hospital; solid but mostly duties, two numbers",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c07",
+   "industry": "bigtech",
+   "phrase": "a large tech company",
+   "job": "Product Management",
+   "spec": "8 years, senior product manager at widely known tech companies, launches with user and revenue numbers, strong ownership; excellent resume",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c08",
+   "industry": "industrial",
+   "phrase": "an industrial or energy company",
+   "job": "Supply Chain & Operations",
+   "spec": "12 years, operations director at a mid-size unknown manufacturer; cost savings and team size quantified, dense wording",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c09",
+   "industry": "bigtech",
+   "phrase": "a large tech company",
+   "job": "Data Science & Analytics",
+   "spec": "career changer: 5 years high-school math teacher, bootcamp, three portfolio projects, no data job yet",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c10",
+   "industry": "startups",
+   "phrase": "a venture-backed startup",
+   "job": "Operations & Strategy",
+   "spec": "buzzword-heavy: 'visionary leader', self-named company, no numbers or checkable outcomes, 4 years",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c11",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "Data & Analytics",
+   "spec": "2 years as analyst at a widely known bank; good technical bullets, about half with numbers",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "c12",
+   "industry": "public",
+   "phrase": "a government agency or nonprofit",
+   "job": "Program Management",
+   "spec": "5 years at two nonprofits, sparse one-line entries, no numbers, missing dates on one role",
+   "band": [
+    0,
+    100
+   ]
+  },
+  {
+   "id": "p01",
+   "industry": "finance",
+   "phrase": "a financial services firm",
+   "job": "Investment Banking",
+   "spec": "strong rewrite of c01: same person, jobs, dates",
+   "band": [
+    0,
+    100
+   ],
+   "base": "c01"
+  },
+  {
+   "id": "p02",
+   "industry": "consumer",
+   "phrase": "a consumer or retail company",
+   "job": "Brand & Marketing",
+   "spec": "strong rewrite of c04: same person, jobs, dates",
+   "band": [
+    0,
+    100
+   ],
+   "base": "c04"
+  },
+  {
+   "id": "p03",
+   "industry": "healthcare",
+   "phrase": "a healthcare or life sciences company",
+   "job": "Clinical Operations",
+   "spec": "strong rewrite of c06: same person, jobs, dates",
+   "band": [
+    0,
+    100
+   ],
+   "base": "c06"
+  },
+  {
+   "id": "p04",
+   "industry": "startups",
+   "phrase": "a venture-backed startup",
+   "job": "Operations & Strategy",
+   "spec": "strong rewrite of c10: same person, jobs, dates",
+   "band": [
+    0,
+    100
+   ],
+   "base": "c10"
+  }
+ ]
+}

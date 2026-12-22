@@ -1,0 +1,38 @@
+TARGET: Product Management at a large tech company
+TODAY: 2026-12-22
+
+John Doe  
+San Francisco, CA • john.doe@example.com • (555) 123-4567  
+
+Education  
+Stanford University, Stanford, CA  
+B.S. Computer Science, Expected May 2027  
+GPA: 3.8  
+
+Experience  
+Google, Product Management Intern, Mountain View, CA  
+Jun 2026 – Aug 2026  
+• Defined requirements and launched a UI personalization feature for Google Photos, resulting in a 12% increase in daily active users (DAU) and 8% higher session length.  
+• Conducted A/B tests on 150,000 users, analyzed data with SQL and Python, and presented findings to senior leadership, influencing roadmap prioritization.  
+• Coordinated cross‑functional team of 8 engineers, designers, and data scientists, delivering the feature two weeks ahead of schedule.  
+
+Microsoft, Product Management Intern, Redmond, WA  
+Jun 2025 – Aug 2025  
+• Owned end‑to‑end development of a collaboration widget for Microsoft Teams, shipped to 1.2 M users and driving a 5% boost in weekly active users.  
+• Scoped and prioritized backlog of 30+ user stories, reducing time‑to‑market for subsequent releases by 20%.  
+• Implemented analytics dashboard using Power BI, enabling product managers to track feature adoption and user satisfaction.  
+
+Projects  
+StudyBuddy – Mobile app for peer‑to‑peer tutoring (iOS/Android)  
+• Conceptualized, designed, and launched the app, achieving 4,000+ active users within three months of release.  
+• Integrated Stripe payments and Firebase analytics, generating $2,300 in revenue and providing insight into user retention (71% 30‑day retention).  
+• Led a small team of 3 developers, handling product roadmap, UI/UX decisions, and beta testing.  
+
+Leadership  
+Student Product Club, Stanford University  
+President, Sep 2024 – Present  
+• Organized weekly workshops and speaker series with industry product leaders, increasing member participation by 60% to 150 students.  
+• Mentored 20+ undergraduate members on product discovery, roadmap planning, and interview preparation.  
+
+Skills  
+Product Tools: Jira, Confluence, Asana, Aha!; Analytics: SQL, Python (pandas, NumPy), Tableau, Power BI; Design: Figma, Sketch; Languages: Java, Kotlin, Swift, JavaScript; Other: Agile Scrum, A/B testing, Roadmapping, User Research.

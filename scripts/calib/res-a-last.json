@@ -1,0 +1,641 @@
+[
+ {
+  "file": "c01",
+  "score": 65,
+  "want": "0-100",
+  "ok": true,
+  "raw": 65.24,
+  "fit": 85,
+  "checks": 83,
+  "pillars": {
+   "signal": 62,
+   "agency": 46,
+   "ownership": 52,
+   "intelligence": 71,
+   "presentation": 84
+  },
+  "ai": {
+   "signal": 72,
+   "agency": 60,
+   "ownership": 65,
+   "intelligence": 82,
+   "presentation": 85
+  },
+  "measured": {
+   "signal": 46,
+   "agency": 25,
+   "ownership": 32,
+   "intelligence": 54,
+   "presentation": 83
+  },
+  "bad": [
+   "Length"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c02",
+  "score": 87,
+  "want": "0-100",
+  "ok": true,
+  "raw": 87,
+  "fit": 95,
+  "checks": 98,
+  "pillars": {
+   "signal": 87,
+   "agency": 75,
+   "ownership": 83,
+   "intelligence": 90,
+   "presentation": 96
+  },
+  "ai": {
+   "signal": 95,
+   "agency": 92,
+   "ownership": 93,
+   "intelligence": 95,
+   "presentation": 94
+  },
+  "measured": {
+   "signal": 80,
+   "agency": 50,
+   "ownership": 68,
+   "intelligence": 71,
+   "presentation": 98
+  },
+  "bad": [],
+  "by": {
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.1-flash-lite",
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c03",
+  "score": 49,
+  "want": "0-100",
+  "ok": true,
+  "raw": 54.39,
+  "fit": 50,
+  "checks": 85,
+  "pillars": {
+   "signal": 38,
+   "agency": 39,
+   "ownership": 50,
+   "intelligence": 45,
+   "presentation": 76
+  },
+  "ai": {
+   "signal": 40,
+   "agency": 35,
+   "ownership": 50,
+   "intelligence": 60,
+   "presentation": 70
+  },
+  "measured": {
+   "signal": 35,
+   "agency": 44,
+   "ownership": 49,
+   "intelligence": 23,
+   "presentation": 85
+  },
+  "bad": [],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.1-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c04",
+  "score": 55,
+  "want": "0-100",
+  "ok": true,
+  "raw": 54.71,
+  "fit": 90,
+  "checks": 69,
+  "pillars": {
+   "signal": 53,
+   "agency": 40,
+   "ownership": 39,
+   "intelligence": 63,
+   "presentation": 70
+  },
+  "ai": {
+   "signal": 65,
+   "agency": 60,
+   "ownership": 65,
+   "intelligence": 75,
+   "presentation": 70
+  },
+  "measured": {
+   "signal": 34,
+   "agency": 9,
+   "ownership": 0,
+   "intelligence": 46,
+   "presentation": 69
+  },
+  "bad": [
+   "Weak phrases",
+   "First person"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.1-flash-lite",
+   "proof": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c05",
+  "score": 85,
+  "want": "0-100",
+  "ok": true,
+  "raw": 84.73,
+  "fit": 95,
+  "checks": 93,
+  "pillars": {
+   "signal": 94,
+   "agency": 84,
+   "ownership": 77,
+   "intelligence": 62,
+   "presentation": 94
+  },
+  "ai": {
+   "signal": 94,
+   "agency": 90,
+   "ownership": 92,
+   "intelligence": 88,
+   "presentation": 95
+  },
+  "measured": {
+   "signal": 94,
+   "agency": 74,
+   "ownership": 55,
+   "intelligence": 22,
+   "presentation": 93
+  },
+  "bad": [],
+  "by": {
+   "benchmark": "gemini-3.5-flash-lite",
+   "fit": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.1-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c06",
+  "score": 74,
+  "want": "0-100",
+  "ok": true,
+  "raw": 73.71,
+  "fit": 95,
+  "checks": 87,
+  "pillars": {
+   "signal": 71,
+   "agency": 63,
+   "ownership": 76,
+   "intelligence": 59,
+   "presentation": 88
+  },
+  "ai": {
+   "signal": 90,
+   "agency": 85,
+   "ownership": 92,
+   "intelligence": 85,
+   "presentation": 88
+  },
+  "measured": {
+   "signal": 43,
+   "agency": 31,
+   "ownership": 51,
+   "intelligence": 20,
+   "presentation": 87
+  },
+  "bad": [
+   "Structure"
+  ],
+  "by": {
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "fit": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c07",
+  "score": 87,
+  "want": "0-100",
+  "ok": true,
+  "raw": 86.5,
+  "fit": 100,
+  "checks": 98,
+  "pillars": {
+   "signal": 91,
+   "agency": 78,
+   "ownership": 78,
+   "intelligence": 79,
+   "presentation": 93
+  },
+  "ai": {
+   "signal": 95,
+   "agency": 90,
+   "ownership": 92,
+   "intelligence": 94,
+   "presentation": 90
+  },
+  "measured": {
+   "signal": 86,
+   "agency": 61,
+   "ownership": 58,
+   "intelligence": 56,
+   "presentation": 98
+  },
+  "bad": [],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.1-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c08",
+  "score": 82,
+  "want": "0-100",
+  "ok": true,
+  "raw": 82.35,
+  "fit": 100,
+  "checks": 89,
+  "pillars": {
+   "signal": 94,
+   "agency": 68,
+   "ownership": 83,
+   "intelligence": 65,
+   "presentation": 91
+  },
+  "ai": {
+   "signal": 98,
+   "agency": 90,
+   "ownership": 95,
+   "intelligence": 90,
+   "presentation": 92
+  },
+  "measured": {
+   "signal": 89,
+   "agency": 35,
+   "ownership": 65,
+   "intelligence": 27,
+   "presentation": 89
+  },
+  "bad": [
+   "Contact"
+  ],
+  "by": {
+   "benchmark": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.1-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "fit": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c09",
+  "score": 67,
+  "want": "0-100",
+  "ok": true,
+  "raw": 73.43,
+  "fit": 50,
+  "checks": 95,
+  "pillars": {
+   "signal": 62,
+   "agency": 71,
+   "ownership": 70,
+   "intelligence": 63,
+   "presentation": 80
+  },
+  "ai": {
+   "signal": 65,
+   "agency": 75,
+   "ownership": 70,
+   "intelligence": 85,
+   "presentation": 70
+  },
+  "measured": {
+   "signal": 57,
+   "agency": 65,
+   "ownership": 71,
+   "intelligence": 30,
+   "presentation": 95
+  },
+  "bad": [],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c10",
+  "score": 45,
+  "want": "0-100",
+  "ok": true,
+  "raw": 44.76,
+  "fit": 85,
+  "checks": 70,
+  "pillars": {
+   "signal": 19,
+   "agency": 44,
+   "ownership": 42,
+   "intelligence": 44,
+   "presentation": 58
+  },
+  "ai": {
+   "signal": 25,
+   "agency": 55,
+   "ownership": 45,
+   "intelligence": 60,
+   "presentation": 50
+  },
+  "measured": {
+   "signal": 10,
+   "agency": 27,
+   "ownership": 37,
+   "intelligence": 20,
+   "presentation": 70
+  },
+  "bad": [
+   "Numbers"
+  ],
+  "by": {
+   "benchmark": "gemini-3.5-flash-lite",
+   "fit": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.1-flash-lite",
+   "proof": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c11",
+  "score": 86,
+  "want": "0-100",
+  "ok": true,
+  "raw": 85.75,
+  "fit": 100,
+  "checks": 98,
+  "pillars": {
+   "signal": 90,
+   "agency": 72,
+   "ownership": 77,
+   "intelligence": 83,
+   "presentation": 94
+  },
+  "ai": {
+   "signal": 95,
+   "agency": 90,
+   "ownership": 92,
+   "intelligence": 95,
+   "presentation": 92
+  },
+  "measured": {
+   "signal": 75,
+   "agency": 46,
+   "ownership": 55,
+   "intelligence": 64,
+   "presentation": 98
+  },
+  "bad": [],
+  "by": {
+   "benchmark": "gemini-3.5-flash-lite",
+   "fit": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "c12",
+  "score": 44,
+  "want": "0-100",
+  "ok": true,
+  "raw": 43.69,
+  "fit": 85,
+  "checks": 54,
+  "pillars": {
+   "signal": 32,
+   "agency": 43,
+   "ownership": 38,
+   "intelligence": 47,
+   "presentation": 55
+  },
+  "ai": {
+   "signal": 35,
+   "agency": 45,
+   "ownership": 40,
+   "intelligence": 50,
+   "presentation": 55
+  },
+  "measured": {
+   "signal": 6,
+   "agency": 22,
+   "ownership": 22,
+   "intelligence": 20,
+   "presentation": 54
+  },
+  "bad": [
+   "Numbers",
+   "Length",
+   "Contact"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "p01",
+  "score": 81,
+  "want": "0-100",
+  "ok": true,
+  "raw": 81.41,
+  "fit": 85,
+  "checks": 92,
+  "pillars": {
+   "signal": 87,
+   "agency": 70,
+   "ownership": 77,
+   "intelligence": 72,
+   "presentation": 88
+  },
+  "ai": {
+   "signal": 88,
+   "agency": 84,
+   "ownership": 85,
+   "intelligence": 86,
+   "presentation": 85
+  },
+  "measured": {
+   "signal": 94,
+   "agency": 49,
+   "ownership": 65,
+   "intelligence": 52,
+   "presentation": 92
+  },
+  "bad": [
+   "Contact"
+  ],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "p02",
+  "score": 73,
+  "want": "0-100",
+  "ok": true,
+  "raw": 73.26,
+  "fit": 78,
+  "checks": 87,
+  "pillars": {
+   "signal": 76,
+   "agency": 63,
+   "ownership": 67,
+   "intelligence": 66,
+   "presentation": 78
+  },
+  "ai": {
+   "signal": 82,
+   "agency": 75,
+   "ownership": 78,
+   "intelligence": 80,
+   "presentation": 72
+  },
+  "measured": {
+   "signal": 67,
+   "agency": 44,
+   "ownership": 51,
+   "intelligence": 46,
+   "presentation": 87
+  },
+  "bad": [],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.1-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "p03",
+  "score": 80,
+  "want": "0-100",
+  "ok": true,
+  "raw": 79.54,
+  "fit": 95,
+  "checks": 90,
+  "pillars": {
+   "signal": 92,
+   "agency": 66,
+   "ownership": 76,
+   "intelligence": 59,
+   "presentation": 89
+  },
+  "ai": {
+   "signal": 92,
+   "agency": 88,
+   "ownership": 90,
+   "intelligence": 85,
+   "presentation": 88
+  },
+  "measured": {
+   "signal": 91,
+   "agency": 32,
+   "ownership": 55,
+   "intelligence": 20,
+   "presentation": 90
+  },
+  "bad": [
+   "Contact"
+  ],
+  "by": {
+   "benchmark": "gemini-3.5-flash-lite",
+   "fit": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.5-flash-lite",
+   "proof": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ },
+ {
+  "file": "p04",
+  "score": 84,
+  "want": "0-100",
+  "ok": true,
+  "raw": 83.97,
+  "fit": 90,
+  "checks": 95,
+  "pillars": {
+   "signal": 90,
+   "agency": 78,
+   "ownership": 77,
+   "intelligence": 68,
+   "presentation": 93
+  },
+  "ai": {
+   "signal": 95,
+   "agency": 90,
+   "ownership": 88,
+   "intelligence": 94,
+   "presentation": 92
+  },
+  "measured": {
+   "signal": 76,
+   "agency": 61,
+   "ownership": 60,
+   "intelligence": 28,
+   "presentation": 95
+  },
+  "bad": [],
+  "by": {
+   "fit": "gemini-3.5-flash-lite",
+   "plan": "gemini-3.1-flash-lite",
+   "proof": "gemini-3.5-flash-lite",
+   "scores": "gemini-3.5-flash-lite",
+   "benchmark": "gemini-3.5-flash-lite"
+  },
+  "quotes": []
+ }
+]

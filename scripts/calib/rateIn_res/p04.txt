@@ -1,0 +1,32 @@
+TARGET: Operations & Strategy at a venture-backed startup
+TODAY: 2026-12-22
+
+John Doe  
+San Francisco, CA | john.doe@example.com | 555-123-4567  
+
+Education  
+Bachelor of Science in Business Administration, Stanford University, May 2022  
+
+Experience  
+Vanguard Horizons – Founder & Chief Strategy Officer, San Francisco, Jan 2023 – Dec 2026  
+- Launched a boutique strategy firm that secured 12 corporate clients and generated $540,000 in revenue within the first three years.  
+- Built and led a cross‑functional team of 5 analysts, achieving an average client satisfaction score of 4.7/5.  
+- Designed and delivered 20+ strategic roadmaps that increased client top‑line growth by an average of 12% year‑over‑year.  
+- Negotiated three partnership agreements with industry accelerators, expanding service reach to two additional markets.  
+- Implemented an agile workflow using Asana and Miro, reducing project turnaround time by 28% while maintaining quality standards.  
+
+Nimbus Edge Partners – Operations & Strategy Analyst, New York, Jan 2022 – Dec 2022  
+- Developed a financial forecasting model in Excel that identified $210,000 in cost‑avoidance opportunities for a $15M portfolio.  
+- Streamlined quarterly reporting with Power BI dashboards, cutting report preparation time from 10 days to 4 days.  
+- Conducted market‑sizing analyses that informed a go‑to‑market strategy projected to add $1.3M in new revenue.  
+- Facilitated six workshops for senior leadership, resulting in adoption of three new operational initiatives.  
+- Coordinated data integration between SQL databases and Tableau, improving data accuracy by 15%.  
+
+Projects & Leadership  
+Startup Sprint Accelerator – Co‑Creator & Mentor, Remote, Mar 2023 – Oct 2023  
+- Co‑designed a 12‑week accelerator curriculum and mentored 8 early‑stage founders; five secured seed funding totaling $1.2 M.  
+- Delivered weekly strategy sessions that helped participating startups reduce burn rate by an average of 18% through improved unit economics.  
+- Established a peer‑review feedback system that raised pitch‑deck approval rates from 45% to 78% before demo day.  
+
+Skills  
+Strategic Planning • Operational Design • Market Analysis • Financial Modeling (Excel, SQL) • Data Visualization (Power BI, Tableau, Looker) • Project Management (Asana, Trello, Notion) • Agile Methodologies (Scrum) • Workshop Facilitation • Stakeholder Communication • Python (pandas, matplotlib) • Miro • Slack

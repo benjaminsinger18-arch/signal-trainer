@@ -1,0 +1,21 @@
+{
+ "completed": [
+  "rateIn_res/c01.txt",
+  "rateIn_res/c02.txt",
+  "rateIn_res/c03.txt",
+  "rateIn_res/c04.txt",
+  "rateIn_res/c05.txt",
+  "rateIn_res/c06.txt",
+  "rateIn_res/c07.txt",
+  "rateIn_res/c08.txt",
+  "rateIn_res/c09.txt",
+  "rateIn_res/c10.txt",
+  "rateIn_res/c11.txt",
+  "rateIn_res/c12.txt",
+  "rateIn_res/p01.txt",
+  "rateIn_res/p02.txt",
+  "rateIn_res/p03.txt",
+  "rateIn_res/p04.txt"
+ ],
+ "failed": {}
+}

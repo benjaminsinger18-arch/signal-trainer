@@ -1,0 +1,39 @@
+TARGET: Data & Analytics at a healthcare or life sciences company
+TODAY: 2026-12-22
+
+Alex Morgan  
+Chicago, IL • (555) 123‑4567 • alex.morgan@example.com  
+
+Education  
+Master of Science, Analytics (part‑time) – Expected May 2028  
+Northwestern University – Chicago, IL  
+• Coursework: Data Mining, Predictive Modeling, Healthcare Data Systems  
+
+Bachelor of Science, Nursing – May 2019  
+University of Illinois at Chicago – Chicago, IL  
+• Graduated Cum Laude  
+
+Experience  
+St. Luke’s Medical Center – Chicago, IL  
+Registered Nurse, Medical‑Surgical Unit Jan 2020 – Dec 2025  
+• Delivered direct patient care to an average of 12 acute‑care patients per shift, maintaining a 98% satisfaction rating.  
+• Led a unit‑wide quality‑improvement initiative that reduced medication errors by 22% through data‑driven workflow changes.  
+• Trained new staff on electronic health record (EHR) documentation standards, improving chart completion times by 15%.  
+• Collaborated with interdisciplinary teams to analyze readmission trends, contributing to a 10% decrease in 30‑day readmissions.  
+
+Projects  
+Healthcare Analytics Capstone – Northwestern University Sep 2026 – Dec 2026  
+• Extracted, transformed, and loaded 3+ years of de‑identified hospital admission data into a PostgreSQL database.  
+• Developed interactive Tableau dashboards to monitor key performance indicators such as length of stay, readmission rates, and resource utilization.  
+• Applied logistic regression and survival analysis to identify predictors of readmission, achieving an AUC of 0.84.  
+• Presented findings to a panel of clinicians and data scientists, receiving commendation for actionable insights.  
+
+Leadership & Volunteer  
+Volunteer Data Analyst, Chicago Health Alliance Mar 2025 – Present  
+• Provide pro‑bono analytics support, creating quarterly reports on community health outcomes using SQL and Tableau.  
+
+Skills  
+• Data Tools: SQL (PostgreSQL, MySQL), Tableau, Python (pandas, scikit‑learn), Excel  
+• Analytics: Data cleaning, ETL, statistical modeling, predictive analytics, data visualization  
+• Healthcare Knowledge: Clinical workflows, EMR (Epic, Cerner), patient safety metrics, HIPAA compliance  
+• Soft Skills: Clinical communication, interdisciplinary collaboration, project management

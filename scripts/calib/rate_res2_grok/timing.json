@@ -1,0 +1,62 @@
+[
+ {
+  "file": "rateIn_res2/h01.txt",
+  "duration_ms": 45200,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res2/h04.txt",
+  "duration_ms": 51474,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res2/h03.txt",
+  "duration_ms": 53122,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res2/h05.txt",
+  "duration_ms": 57207,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res2/h02.txt",
+  "duration_ms": 62498,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res2/h06.txt",
+  "duration_ms": 21128,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res2/h09.txt",
+  "duration_ms": 44928,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res2/h07.txt",
+  "duration_ms": 45542,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res2/h08.txt",
+  "duration_ms": 53099,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res2/h10.txt",
+  "duration_ms": 69646,
+  "ok": true,
+  "total_tokens": null
+ }
+]
