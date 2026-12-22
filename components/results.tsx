@@ -372,6 +372,9 @@ export function Results({
   profileText?: string;
 }) {
   const you = grade.overall.score;
+  // The grade before a weak fit took its cut; null when fit cost nothing.
+  const before = grade.overall.raw;
+  const fitCut = grade.fit && before != null && before > you ? before : null;
   const PILLARS = BY_MODE[grade.mode ?? "resume"];
   const li = grade.mode === "linkedin" && "headline" in grade ? grade : null;
   const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
@@ -434,6 +437,11 @@ export function Results({
                   <dd className="text-right font-semibold" style={{ color: scoreColor(r.score) }}>
                     <CountUp to={r.score} delay={at + 0.05} duration={0.7} className="justify-end" />
                   </dd>
+                  {r.key === "fit" && fitCut && (
+                    <dd className="col-start-2 -mt-2 text-xs tabular-nums text-muted-foreground">
+                      Grade {fitCut} → <span className="font-semibold text-pen">{you}</span>
+                    </dd>
+                  )}
                 </motion.div>
               );
             })}
