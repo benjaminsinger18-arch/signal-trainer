@@ -977,11 +977,12 @@ export async function POST(req: Request) {
 
   try {
     // The benchmark is extra: if only it fails, the grade still goes out without it.
+    // The About rating is not: without it the same profile graded 91 instead of 85.
     // The plan (rewrites, next steps) isn't scored, so a switch to the backup keeps it.
     let plan: Promise<Record<string, unknown>> | null = null;
     const runAll = (by = scorer) => Promise.all(
       calls.map((c) =>
-        c.part === "benchmark" || c.part === "visuals" || c.part === "about"
+        c.part === "benchmark" || c.part === "visuals"
           ? generate(c.part, c.schema).catch((e) => (console.warn(`${c.part} dropped:`, describe(e)), {}))
           : c.part === "plan"
             ? (plan ??= generate(c.part, c.schema)).then((p) => (by === scorer ? withSkillProof(p) : p))
