@@ -1,0 +1,222 @@
+{
+ "a01_nurse_human": {
+  "humanity": {
+   "score": 95,
+   "fix": ""
+  },
+  "purpose": {
+   "score": 95,
+   "fix": ""
+  },
+  "readability": {
+   "score": 95,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 95,
+   "fix": ""
+  },
+  "originality": {
+   "score": 95,
+   "fix": ""
+  }
+ },
+ "a05_student_short": {
+  "humanity": {
+   "score": 95,
+   "fix": ""
+  },
+  "purpose": {
+   "score": 95,
+   "fix": ""
+  },
+  "readability": {
+   "score": 95,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 95,
+   "fix": ""
+  },
+  "originality": {
+   "score": 95,
+   "fix": ""
+  }
+ },
+ "a03_sales_human": {
+  "humanity": {
+   "score": 95,
+   "fix": ""
+  },
+  "purpose": {
+   "score": 85,
+   "fix": ""
+  },
+  "readability": {
+   "score": 95,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 95,
+   "fix": ""
+  },
+  "originality": {
+   "score": 95,
+   "fix": ""
+  }
+ },
+ "a04_sales_resume": {
+  "humanity": {
+   "score": 20,
+   "fix": "Delete the corporate jargon. Write in the first person about what you actually enjoy doing."
+  },
+  "purpose": {
+   "score": 25,
+   "fix": "Remove 'passionate about driving impact.' Explain why you chose sales as a career path."
+  },
+  "readability": {
+   "score": 60,
+   "fix": "The sentences are short, but the content is a dense list. Break it into paragraphs."
+  },
+  "conciseness": {
+   "score": 40,
+   "fix": "Delete the entire list of metrics and tools; they belong in your Experience section."
+  },
+  "originality": {
+   "score": 10,
+   "fix": "This could be anyone. Share a specific moment or belief that defines your sales approach."
+  }
+ },
+ "a02_nurse_resume": {
+  "humanity": {
+   "score": 20,
+   "fix": "Remove the resume bullets. Write about why you chose ICU nursing in your own voice."
+  },
+  "purpose": {
+   "score": 20,
+   "fix": "Explain what drives you to care for critically ill patients beyond just performing tasks."
+  },
+  "readability": {
+   "score": 50,
+   "fix": "Break the dense block of text into short, punchy paragraphs for easier mobile reading."
+  },
+  "conciseness": {
+   "score": 30,
+   "fix": "Delete the list of certifications and skills; they belong in the Experience or Skills section."
+  },
+  "originality": {
+   "score": 15,
+   "fix": "Share a specific, non-clinical moment that defines your approach to patient care."
+  }
+ },
+ "a09_designer_mixed": {
+  "humanity": {
+   "score": 95,
+   "fix": ""
+  },
+  "purpose": {
+   "score": 95,
+   "fix": ""
+  },
+  "readability": {
+   "score": 95,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 95,
+   "fix": ""
+  },
+  "originality": {
+   "score": 95,
+   "fix": ""
+  }
+ },
+ "a06_student_generic": {
+  "humanity": {
+   "score": 30,
+   "fix": "Remove 'motivated and hardworking student.' Tell us what you actually do or enjoy outside of school."
+  },
+  "purpose": {
+   "score": 25,
+   "fix": "Replace 'make a meaningful impact' with a specific problem you want to solve in business."
+  },
+  "readability": {
+   "score": 70,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 40,
+   "fix": "Delete the entire paragraph; it is generic filler that says nothing about you."
+  },
+  "originality": {
+   "score": 10,
+   "fix": "Share a specific moment or curiosity that sparked your interest in business and technology."
+  }
+ },
+ "a07_engineer_long": {
+  "humanity": {
+   "score": 75,
+   "fix": "Remove the generic career summary at the end; keep the charming story about your parents."
+  },
+  "purpose": {
+   "score": 60,
+   "fix": "Replace 'I am always looking to learn' with why you specifically enjoy building software."
+  },
+  "readability": {
+   "score": 65,
+   "fix": "Break the long, repetitive middle sentence into three shorter, punchier sentences."
+  },
+  "conciseness": {
+   "score": 50,
+   "fix": "Cut 'I have worked with a wide range of technologies and stakeholders'—it is filler."
+  },
+  "originality": {
+   "score": 70,
+   "fix": "Expand on the childhood radio/clock story; it is the most unique part of your profile."
+  }
+ },
+ "a10_oneline": {
+  "humanity": {
+   "score": 20,
+   "fix": "Replace this label with a sentence about what you actually enjoy doing in finance."
+  },
+  "purpose": {
+   "score": 20,
+   "fix": "Explain why you chose finance or what specific problems you love solving for people."
+  },
+  "readability": {
+   "score": 60,
+   "fix": "It is readable, but too short to convey anything. Add a paragraph about yourself."
+  },
+  "conciseness": {
+   "score": 40,
+   "fix": "This is empty, not concise. Write a few sentences about your actual work philosophy."
+  },
+  "originality": {
+   "score": 10,
+   "fix": "Share a specific moment or belief that defines your approach to your work."
+  }
+ },
+ "a08_consultant_thirdperson": {
+  "humanity": {
+   "score": 15,
+   "fix": "Delete the third-person intro. Start with 'I' and describe how you actually talk to people."
+  },
+  "purpose": {
+   "score": 20,
+   "fix": "Replace 'unlock transformational growth' with a specific problem you actually care about solving for others."
+  },
+  "readability": {
+   "score": 60,
+   "fix": "The sentences are short, but the corporate jargon makes it feel dense. Use plain, everyday language."
+  },
+  "conciseness": {
+   "score": 40,
+   "fix": "Cut 'visionary leader' and 'globally recognized strategist.' These empty labels add nothing to your story."
+  },
+  "originality": {
+   "score": 10,
+   "fix": "Remove the buzzwords. Share a specific moment or belief that defines your approach to your work."
+  }
+ }
+}

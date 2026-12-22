@@ -27,6 +27,8 @@ export const maxDuration = 60;
 // Gemini rejects the "$schema" meta key, so drop it.
 // An About trait at this score or more needs no edit.
 const KEEP_ABOUT = 80;
+// Humanity under this: the About reads like a resume.
+const ABOUT_STIFF = 50;
 function jsonSchemaFor(schema: z.ZodType) {
   const json = z.toJSONSchema(schema) as Record<string, unknown>;
   delete json.$schema;
@@ -560,6 +562,11 @@ export async function POST(req: Request) {
         a.after = "";
       }
       if (numbersInAbout(a.current, a.after)) a.after = "";
+      // The opening is written by another pass: it can't be fine when the About reads like a resume.
+      if (about && a.keep && about.humanity.score < ABOUT_STIFF) {
+        a.keep = false;
+        a.problem = "Reads like a resume.";
+      }
     }
     // Never "pin X to Featured" when X is already pinned.
     const pinned = (t: string) => {
@@ -807,6 +814,13 @@ export async function POST(req: Request) {
       delete flags.newToFunction;
       scoreOverall(parsed, mode, careerYears, rules);
       sectionScores(parsed, mode);
+      // One About rating everywhere: the section shows the About pass's score and its weakest trait's fix.
+      const aboutRow = about && parsed.sections.find((x) => /^(about|summary)\b/i.test(x.name));
+      if (about && aboutRow) {
+        const weakest = ABOUT_TRAITS.reduce((a, b) => (about[b.key].score < about[a.key].score ? b : a));
+        aboutRow.score = aboutScore(about);
+        aboutRow.fix = about[weakest.key].fix || (aboutRow.score >= 90 ? "No changes needed." : "");
+      }
       // An A is an A: drop wording polish (rewrites, line edits, fixes for minor checks) and
       // keep only real problems. The stretch goal still points somewhere bigger.
       if (parsed.overall.score >= A_GRADE) {
