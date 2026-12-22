@@ -1,6 +1,6 @@
 "use client";
 
-import { AI_HIT_MAX } from "@/lib/ai-language";
+import { AI_FREE_UNDER, AI_HIT_MAX } from "@/lib/ai-language";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Info, X } from "lucide-react";
 import {
@@ -238,7 +238,7 @@ grade = min(cap, raw) × fit factor`}
               {li && (
                 <p>
                   About is rated as writing, not as a resume: {ABOUT_TRAITS.map((t) => t.name.toLowerCase()).join(", ")}, averaged. That is{" "}
-                  {Math.round(ABOUT_SHARE * 100)}% of Story. Wins and numbers are never required there. AI language takes up to {AI_HIT_MAX} points off the grade before fit: {AI_HIT_MAX} × the share of your About that reads as AI. It is an estimate from the wording, not proof.
+                  {Math.round(ABOUT_SHARE * 100)}% of Story. Wins and numbers are never required there. AI language takes up to {AI_HIT_MAX} points off the grade before fit: {AI_HIT_MAX} × the share of your About that reads as AI. Under {AI_FREE_UNDER}% costs nothing. It is an estimate from the wording, not proof.
                 </p>
               )}
               {li ? (

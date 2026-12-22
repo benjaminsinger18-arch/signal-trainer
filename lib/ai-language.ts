@@ -22,9 +22,11 @@ const TELLS: RegExp[] = [
   /\bwhether (it'?s|you'?re|through)\b[^.!?\n]{2,60}\bor\b/gi,
   /\blet'?s (connect|collaborate|build something)\b/gi,
 ];
-// The AI hit: this many points off the grade at 100% AI, scaled by the About's AI % (Ben, 2026-12-22).
+// The AI hit: this many points off the grade at 100% AI, scaled by the About's AI %. Under
+// AI_FREE_UNDER it costs nothing (Ben, 2026-12-22).
 export const AI_HIT_MAX = 3;
-export const aiHit = (percent: number) => (AI_HIT_MAX * Math.max(0, Math.min(100, percent))) / 100;
+export const AI_FREE_UNDER = 30;
+export const aiHit = (percent: number) => (percent < AI_FREE_UNDER ? 0 : (AI_HIT_MAX * Math.min(100, percent)) / 100);
 
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 // quoted: phrases the About pass picked out. They count only when they are really his words. A number makes it a fact.
