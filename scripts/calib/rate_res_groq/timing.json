@@ -1,0 +1,218 @@
+[
+ {
+  "file": "rateIn_res/c02.txt",
+  "duration_ms": 935,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c03.txt",
+  "duration_ms": 100,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c01.txt",
+  "duration_ms": 1172,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c04.txt",
+  "duration_ms": 1046,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c05.txt",
+  "duration_ms": 95,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c03.txt",
+  "duration_ms": 998,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c06.txt",
+  "duration_ms": 100,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c05.txt",
+  "duration_ms": 124,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c06.txt",
+  "duration_ms": 856,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c07.txt",
+  "duration_ms": 122,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c05.txt",
+  "duration_ms": 119,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c07.txt",
+  "duration_ms": 100,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c07.txt",
+  "duration_ms": 969,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c08.txt",
+  "duration_ms": 101,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c08.txt",
+  "duration_ms": 747,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c09.txt",
+  "duration_ms": 92,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c05.txt",
+  "duration_ms": 137,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c09.txt",
+  "duration_ms": 971,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c10.txt",
+  "duration_ms": 120,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c10.txt",
+  "duration_ms": 98,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c10.txt",
+  "duration_ms": 1005,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c11.txt",
+  "duration_ms": 99,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c11.txt",
+  "duration_ms": 1102,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c12.txt",
+  "duration_ms": 95,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c12.txt",
+  "duration_ms": 740,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p01.txt",
+  "duration_ms": 113,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p01.txt",
+  "duration_ms": 813,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p02.txt",
+  "duration_ms": 104,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p03.txt",
+  "duration_ms": 101,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p02.txt",
+  "duration_ms": 1098,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p04.txt",
+  "duration_ms": 112,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p03.txt",
+  "duration_ms": 131,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p04.txt",
+  "duration_ms": 100,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p03.txt",
+  "duration_ms": 917,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p04.txt",
+  "duration_ms": 136,
+  "ok": false,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p04.txt",
+  "duration_ms": 1171,
+  "ok": true,
+  "total_tokens": null
+ }
+]

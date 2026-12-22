@@ -1,0 +1,47 @@
+TARGET: Product Management at a large tech company
+TODAY: 2026-12-22
+
+Alex Morgan  
+San Francisco, CA | alex.morgan@example.com | 555-123-4567  
+
+Education  
+University of Washington – Seattle, WA  
+B.S. Computer Science, Sep 2014 – Jun 2018  
+GPA: 3.8/4.0  
+
+Experience  
+
+Google – Mountain View, CA  
+Senior Product Manager, Dec 2024 – Dec 2026  
+• Launched Google Workspace AI Assist, reaching 15 M MAU within six months and delivering $120 M incremental revenue in year one.  
+• Defined product vision, roadmap, and OKRs for a cross‑functional team of 45 engineers, designers, and analysts.  
+• Negotiated strategic partnerships with 12 enterprise clients, securing $45 M in multi‑year contracts.  
+• Instituted data‑driven decision framework that cut feature cycle time by 22 %.  
+
+Amazon – Seattle, WA  
+Product Manager, Dec 2022 – Nov 2024  
+• Led launch of Alexa Shopping Recommendations, achieving 8 M active users and $80 M revenue in the first twelve months.  
+• Owned full product lifecycle from concept through A/B testing, release, and post‑launch optimization.  
+• Championed a unified analytics dashboard that improved cohort retention reporting accuracy by 30 %.  
+
+Microsoft – Redmond, WA  
+Associate Product Manager, Dec 2020 – Nov 2022  
+• Managed rollout of Teams Collaboration Insights, driving a 12 % increase in daily active users (≈4 M users).  
+• Coordinated with security, compliance, and legal teams to certify product for GDPR and CCPA, reducing time‑to‑market by 15 %.  
+• Authored product requirement documents and user stories for a backlog of 200+ items.  
+
+Uber – San Francisco, CA  
+Product Analyst, Jun 2018 – Nov 2020  
+• Conducted market analysis that informed the introduction of Uber Lite, resulting in 3 M new riders and $25 M incremental revenue.  
+• Built predictive demand models that improved driver‑rider matching efficiency by 18 %.  
+• Presented quarterly performance reviews to senior leadership, influencing roadmap prioritization.  
+
+Leadership  
+
+Women in Product – San Francisco Chapter  
+Community Lead, Jan 2023 – Present  
+• Organize monthly networking events and mentorship programs for 150+ members.  
+• Secure sponsorships totaling $60 K to fund workshops and speaker series.  
+
+Skills  
+Product Strategy • Roadmapping • Agile & Scrum • Data Analysis (SQL, Python) • A/B Testing • User Research • Go‑to‑Market Planning • Stakeholder Management • Financial Modeling • UX/UI Collaboration  

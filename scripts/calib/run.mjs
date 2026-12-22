@@ -28,12 +28,13 @@ const cases = [
 const set = process.env.CASES;
 const extra = set ? JSON.parse(readFileSync(`${dir}${set}.json`, "utf8")).cases.map((c) => [c.id, c.industry, c.job, c.band[0], c.band[1], c.phrase]) : null;
 const pick = (extra ?? cases).filter((c) => !only || c[0].includes(only));
+const mode = set ? (JSON.parse(readFileSync(`${dir}${set}.json`, "utf8")).mode ?? "linkedin") : "linkedin";
 const pdir = set ? (JSON.parse(readFileSync(`${dir}${set}.json`, "utf8")).profiles ?? "profiles4") : "profiles";
-const K = ["findability", "hook", "proof", "credibility", "story"];
+const K = mode === "resume" ? ["signal", "agency", "ownership", "intelligence", "presentation"] : ["findability", "hook", "proof", "credibility", "story"];
 const out = [];
 for (const [file, industry, job, lo, hi, phrase] of pick) {
   const text = readFileSync(`${dir}${pdir}/${file}.txt.md`, "utf8");
-  const body = { mode: "linkedin", focus: "full", target: `${job} at ${phrase ?? P[industry]}`, industry, job, text };
+  const body = { mode, focus: "full", target: `${job} at ${phrase ?? P[industry]}`, industry, job, text };
   let g;
   for (let a = 0; a < 4; a++) {
     const r = await fetch(base + "/api/grade", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

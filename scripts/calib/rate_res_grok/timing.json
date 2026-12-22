@@ -1,0 +1,98 @@
+[
+ {
+  "file": "rateIn_res/c03.txt",
+  "duration_ms": 29214,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c04.txt",
+  "duration_ms": 30846,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c01.txt",
+  "duration_ms": 36671,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c02.txt",
+  "duration_ms": 52537,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c05.txt",
+  "duration_ms": 30293,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c06.txt",
+  "duration_ms": 40812,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c07.txt",
+  "duration_ms": 38812,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c08.txt",
+  "duration_ms": 39415,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c09.txt",
+  "duration_ms": 40400,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c10.txt",
+  "duration_ms": 32379,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c11.txt",
+  "duration_ms": 47987,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/c12.txt",
+  "duration_ms": 32325,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p01.txt",
+  "duration_ms": 37332,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p02.txt",
+  "duration_ms": 47439,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p03.txt",
+  "duration_ms": 40961,
+  "ok": true,
+  "total_tokens": null
+ },
+ {
+  "file": "rateIn_res/p04.txt",
+  "duration_ms": 58574,
+  "ok": true,
+  "total_tokens": null
+ }
+]

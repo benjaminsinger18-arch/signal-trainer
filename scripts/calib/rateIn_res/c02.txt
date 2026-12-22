@@ -1,0 +1,42 @@
+TARGET: Management Consulting at a consulting or professional services firm
+TODAY: 2026-12-22
+
+Alex Jordan  
+Boston, MA | alex.jordan@example.com | 555-123-4567  
+
+EDUCATION  
+Harvard University, Cambridge, MA  
+Bachelor of Arts in Economics, Expected May 2027  
+GPA: 3.9  
+Relevant Coursework: Corporate Strategy, Econometrics, Data Analytics, Organizational Behavior  
+
+EXPERIENCE  
+McKinsey & Company, New York, NY  
+Summer Analyst | Jun 2025 – Aug 2025  
+• Conducted market sizing and financial modeling for a $2 B retail client, identifying $120 M in cost‑saving opportunities; recommendations adopted in final slide deck.  
+• Analyzed operational data for a health‑care provider, reducing patient wait times by 15% through process redesign.  
+• Synthesized interview findings into a 15‑page client presentation delivered to senior leadership.  
+
+Boston Consulting Group, Boston, MA  
+Summer Business Analyst | Jun 2024 – Aug 2024  
+• Developed a go‑to‑market framework for a fintech startup, projecting a 25% increase in user acquisition over 12 months.  
+• Built a VBA‑driven dashboard tracking KPI performance for a manufacturing client, cutting reporting time by 40%.  
+• Collaborated with a cross‑functional team of 5 to deliver a 3‑week strategic roadmap, earning commendation from the engagement lead.  
+
+LEADERSHIP & PROJECTS  
+Founder & President, Harvard Consulting Club, Cambridge, MA  
+Sep 2022 – Present  
+• Established a student‑run consulting organization serving 12 campus nonprofits; delivered pro‑bono projects totaling 350 consulting hours.  
+• Recruited and mentored a team of 30 members, implementing weekly case‑prep sessions that boosted case interview pass rates by 30%.  
+• Led the club to 1st place in the 2025 Harvard Business School Case Competition, presenting a market‑entry strategy that projected $45 M incremental revenue for a biotech client.  
+
+Consulting Project – Boston Food Bank, Boston, MA  
+Jan 2025 – Mar 2025  
+• Conducted supply‑chain analysis for a regional food‑bank network, identifying logistics improvements that could increase distribution efficiency by 18%.  
+• Produced a final report and presented findings to the board of directors, resulting in immediate adoption of two recommended process changes.  
+
+SKILLS  
+Technical: Advanced Excel (pivot tables, VBA), PowerPoint, Stata, Tableau, Python (pandas, matplotlib)  
+Analytical: Financial modeling, market research, data visualization, strategic analysis  
+Languages: English (native), Mandarin (conversational)  
+Interpersonal: Team leadership, client communication, public speaking, workshop facilitation  
