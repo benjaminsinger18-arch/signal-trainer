@@ -8,7 +8,7 @@ import {
 import { CopyButton } from "./copy-button";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
-import type { Grade, LinkedInGrade } from "@/lib/schema";
+import type { Check, Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
 import { checksWeight, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { KeywordHit, Place } from "@/lib/linkedin";
@@ -354,6 +354,10 @@ function MarkedLine({ pillar, score, text, bad }: { pillar: string; score: numbe
   );
 }
 
+// Failing checks first, then warnings, passes, and unscored ones last. Ties keep their order.
+const URGENCY = { bad: 0, ok: 1, good: 2 } as const;
+const byUrgency = (checks: Check[]) => [...checks].sort((a, b) => (a.info ? 3 : URGENCY[a.status]) - (b.info ? 3 : URGENCY[b.status]));
+
 export function Results({
   grade,
   target,
@@ -471,10 +475,10 @@ export function Results({
         </Section>
       )}
 
-      <AiHandoff grade={grade} target={target} profileText={profileText} />
-
       {li && <HeadlineSection g={li} dim={dim} />}
       {li && <AboutSection g={li} />}
+
+      <AiHandoff grade={grade} target={target} profileText={profileText} />
 
       {/* Pillars */}
       <Section title="Why">
@@ -516,7 +520,7 @@ export function Results({
       {grade.craft && (
         <Section title="Checks" note={`Craft ${grade.craft.score}/100`}>
           <ul className="divide-y divide-white/70">
-            {grade.craft.checks.map((c) => (
+            {byUrgency(grade.craft.checks).map((c) => (
               <li key={c.label} className="grid grid-cols-[12px_1fr] gap-x-3 py-3 text-sm sm:grid-cols-[12px_140px_1fr_1fr] sm:items-baseline">
                 <span
                   className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center"
@@ -591,10 +595,13 @@ export function Results({
             {grade.roadmap.slice(0, 4).map((r, i) => (
               <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
                 <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
-                <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-medium">{r.action}</span>
-                  <span className="text-xs text-muted-foreground">{r.timeframe}</span>
-                </p>
+                <div className="space-y-1">
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-medium">{r.action}</span>
+                    <span className="text-xs text-muted-foreground">{r.timeframe}</span>
+                  </p>
+                  {r.how && <p className="text-sm text-muted-foreground">{r.how}</p>}
+                </div>
               </li>
             ))}
           </ol>
