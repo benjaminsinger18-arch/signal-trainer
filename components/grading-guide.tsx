@@ -11,7 +11,7 @@ import {
   DISPUTABLE,
   EMPTY_ROLES_CAP,
   FIT_FLOOR,
-  FIT_FULL,
+  FIT_FULL, FIT_SAME_FUNCTION,
   FIT_STEP,
   PILLARS,
   SIGNALS,
@@ -331,7 +331,7 @@ grade = min(cap, raw) × fit factor`}
               <p>
                 A separate AI pass scores fit to the target from 0 to 100, seeing only the target and the profile. Fit {FIT_FULL} or more keeps
                 the full grade. Each point below {FIT_FULL} takes off {fmt(FIT_STEP, 4)}%. The factor never goes under {fmt(FIT_FLOOR, 2)}, reached at
-                fit {fmt(floorAt, 0)}.
+                fit {fmt(floorAt, 0)}. The same function in another industry never goes under fit {FIT_SAME_FUNCTION}, for a picked job or Undecided.
               </p>
               <pre className="whitespace-pre-wrap break-words rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed">
                 {`factor = max(${FIT_FLOOR}, min(1, 1 − (${FIT_FULL} − fit) × ${FIT_STEP}%))`}

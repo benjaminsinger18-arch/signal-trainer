@@ -212,6 +212,7 @@ export const fitSchema = z.object({
       .min(0)
       .max(60)
       .describe("Years he has worked in the target's function itself: full-time roles doing this job. Internships, fellowships and student roles count for their actual months (a 3-month internship is 0.25). Other functions count 0, however related."),
+    sameFunction: z.boolean().describe("True when his current or latest full-time work is the target job's own function, in any industry, leading a team that does it included (a SaaS account executive for a healthcare Sales job, a tech recruiter for HR at a bank). False for a related or adjacent function, or when only internships or coursework touch it."),
   }),
 });
 export type Fit = z.infer<typeof fitSchema>["fit"];
