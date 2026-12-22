@@ -164,7 +164,8 @@
   --font-hand: var(--font-caveat);
 }
 
-html {
+html,
+body {
   /* Glass canvases can outlast a resize; they never make the page scroll sideways. */
   overflow-x: clip;
 }
