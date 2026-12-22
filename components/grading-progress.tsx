@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { Check } from "lucide-react";
+import { Check, TriangleAlert } from "lucide-react";
 import { TextShimmer } from "./text-shimmer";
 import type { Mode } from "@/lib/pillars";
 
@@ -17,17 +17,21 @@ function stepsFor(mode: Mode, focus: "full" | "target", pdf: boolean) {
 
 // Typical run length in seconds, from live timings.
 const EXPECTED: Record<Mode, number> = { resume: 10, linkedin: 14 };
+// Past this many seconds, say it's slow.
+const SLOW_AT = 25;
 
 export function GradingProgress({
   mode,
   focus,
   pdf,
   done,
+  retry,
 }: {
   mode: Mode;
   focus: "full" | "target";
   pdf: boolean;
   done: boolean;
+  retry?: boolean;
 }) {
   const reduced = useReducedMotion();
   const steps = stepsFor(mode, focus, pdf);
@@ -45,8 +49,15 @@ export function GradingProgress({
   // Each step owns an equal slice of the first 85% of the expected time; the last one waits for the answer.
   const current = done ? steps.length : Math.min(steps.length - 1, Math.floor((t / (expected * 0.85)) * (steps.length - 1)));
 
+  const notice = done ? null : retry ? "Grader is busy. Trying again." : t >= SLOW_AT ? "Slower than usual." : null;
+
   return (
     <div className="space-y-4" aria-live="polite">
+      {notice && (
+        <p role="status" className="flex items-center gap-2 rounded-xl bg-amber-100 px-3 py-2 text-sm font-medium text-amber-900">
+          <TriangleAlert className="size-4 shrink-0" aria-hidden /> {notice}
+        </p>
+      )}
       <div className="flex items-baseline justify-between text-sm">
         <span className="font-medium">{done ? "Done" : "Grading"}</span>
         <span className="tabular-nums text-muted-foreground">{Math.floor(t)}s</span>
