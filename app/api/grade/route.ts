@@ -36,6 +36,10 @@ const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemi
 // LinkedIn answers are longer (headline options, About opening, search terms): ~12-18s.
 // Each grade is split into two half-size calls (~5-9s each), so 20s per call is plenty.
 const PER_CALL_MS = 20_000;
+// The two long answers (plan, scores) can take over 20s when Google is slow. Cutting them off and
+// starting over never finished, so they may run on while the hedge asks a second time.
+const LONG_CALL_MS = 45_000;
+const LONG = new Set(["plan", "scores"]);
 // LinkedIn photo and banner. Only LinkedIn's own image host is fetched, never any other URL.
 const IMAGE_HOST = /^https:\/\/media\.licdn\.com\//;
 async function loadImage(url: string | undefined) {
@@ -66,8 +70,9 @@ function isBusy(e: unknown) {
 // Grades alone when the lead model's free day is used up. It has its own daily quota and scores
 // about 5 points lower on average (up to 12 off, random10), so its grades are labeled and never saved.
 const BACKUP_MODEL = "gemini-3.1-flash-lite";
-// When the lead's quota is known to be empty, skip it until it resets.
-let leadOutUntil = 0;
+// Models whose free day is known to be used up, and when each resets: skipped until then.
+const outUntil = new Map<string, number>();
+const isOut = (model: string) => Date.now() < (outUntil.get(model) ?? 0);
 // The free quota for the whole day is gone: nothing works until it resets, so don't retry.
 function isDaily(e: unknown): boolean {
   if (e instanceof AggregateError) return e.errors.some(isDaily);
@@ -423,7 +428,7 @@ export async function POST(req: Request) {
   // Every scored part, photo and banner included, is answered by the lead model only, at
   // temperature 0: another model scored the same profiles 5-19 points apart (2026-12-17 test).
   const STEADY = new Set<Part>(["scores", "benchmark", "fit", "proof", "visuals"]);
-  const configFor = (part: Part, schema: z.ZodType) => ({
+  const configFor = (part: Part, schema: z.ZodType, model: string) => ({
     systemInstruction: buildSystemPrompt(mode, body.focus, part),
     responseMimeType: "application/json",
     responseJsonSchema: jsonSchemaFor(schema),
@@ -432,8 +437,9 @@ export async function POST(req: Request) {
     temperature: STEADY.has(part) ? 0 : 0.8,
     ...(STEADY.has(part) ? { seed: 7 } : {}),
     // Writing passes skip most thinking: on 3.1 Flash-Lite it was ~1,700 thought tokens (~8s)
-    // for no better rewrites. Scored passes keep a little.
-    thinkingConfig: { thinkingLevel: STEADY.has(part) ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL },
+    // for no better rewrites. Scored passes keep a little, except on the backup: with any
+    // thinking it loops on long profiles (9,400+ thought tokens, no answer; 2026-12-22).
+    thinkingConfig: { thinkingLevel: STEADY.has(part) && model !== BACKUP_MODEL ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL },
   });
 
   // Filled once the plan pass names the keywords (see withSkillProof).
@@ -446,11 +452,16 @@ export async function POST(req: Request) {
 
   // One call to one model for one half. Throws unless the answer fits the schema.
   async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal) {
+    const t0 = Date.now();
     const res = await ai.models.generateContent({
       model,
       contents: [{ role: "user", parts: part === "proof" ? proofParts : part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : part === "fit" ? fitParts : parts }],
-      config: { ...configFor(part, schema), abortSignal: signal },
+      config: { ...configFor(part, schema, model), abortSignal: signal },
+    }).catch((e) => {
+      if (isDaily(e)) outUntil.set(model, Date.parse(nextReset()));
+      throw e;
     });
+    console.log(`${part}: ${model} ${((Date.now() - t0) / 1000).toFixed(1)}s, ${res.usageMetadata?.candidatesTokenCount ?? 0} tokens out, ${res.usageMetadata?.thoughtsTokenCount ?? 0} thinking`);
     const out = schema.parse(JSON.parse(res.text ?? "")) as Record<string, unknown>;
     answeredBy[part] = model;
     return out;
@@ -463,7 +474,7 @@ export async function POST(req: Request) {
   const racers = [fastA, fastB].filter(Boolean);
   // One model scores a whole grade: the lead, or the backup when the lead's day is gone.
   const canBackUp = !process.env.GEMINI_ONLY && racers[0] !== BACKUP_MODEL;
-  let scorer = canBackUp && Date.now() < leadOutUntil ? BACKUP_MODEL : racers[0];
+  let scorer = canBackUp && isOut(racers[0]) ? BACKUP_MODEL : racers[0];
 
   function hedged(part: Part, schema: z.ZodType, first: number) {
     return new Promise<Record<string, unknown>>((resolve, reject) => {
@@ -471,8 +482,11 @@ export async function POST(req: Request) {
       // another model scores differently. The other model only steps in after a failure (next round).
       // Steady parts always lead with the same model: a different model scores 5-10 points apart,
       // and the same profile must get the same grade.
-      const lead = STEADY.has(part) ? scorer : racers[first % racers.length];
-      const order = STEADY.has(part) ? [lead, lead] : [lead, ...racers.filter((_, k) => k !== first % racers.length)];
+      // Writing parts skip a model that is out for the day; with one left, the second ask goes to it too.
+      const live = racers.filter((m) => !isOut(m));
+      const pool = live.length ? live : racers;
+      const lead = STEADY.has(part) ? scorer : pool[first % pool.length];
+      const order = STEADY.has(part) || pool.length === 1 ? [lead, lead] : [lead, ...pool.filter((_, k) => k !== first % pool.length)];
       const ctrls: AbortController[] = [];
       const errs: unknown[] = [];
       let done = false;
@@ -481,7 +495,7 @@ export async function POST(req: Request) {
         if (!m) return;
         const c = new AbortController();
         ctrls.push(c);
-        callModel(m, part, schema, AbortSignal.any([c.signal, req.signal, AbortSignal.timeout(Math.max(1_000, Math.min(PER_CALL_MS, left())))]))
+        callModel(m, part, schema, AbortSignal.any([c.signal, req.signal, AbortSignal.timeout(Math.max(1_000, Math.min(LONG.has(part) ? LONG_CALL_MS : PER_CALL_MS, left())))]))
           .then((r) => {
             if (done) return;
             done = true;
@@ -493,7 +507,7 @@ export async function POST(req: Request) {
             if (done) return;
             errs.push(e);
             // Same model, same empty quota: asking twice only wastes time.
-            if (ctrls.length < order.length && !(STEADY.has(part) && isDaily(e))) {
+            if (ctrls.length < order.length && !(order[ctrls.length] === m && isDaily(e))) {
               clearTimeout(hedge);
               launch();
             } else if (errs.length === ctrls.length) {
@@ -864,18 +878,17 @@ export async function POST(req: Request) {
     // The benchmark is extra: if only it fails, the grade still goes out without it.
     // The plan (rewrites, next steps) isn't scored, so a switch to the backup keeps it.
     let plan: Promise<Record<string, unknown>> | null = null;
-    const runAll = () => Promise.all(
+    const runAll = (by = scorer) => Promise.all(
       calls.map((c) =>
         c.part === "benchmark" || c.part === "visuals"
           ? generate(c.part, c.schema).catch((e) => (console.warn(`${c.part} dropped:`, describe(e)), {}))
           : c.part === "plan"
-            ? (plan ??= generate(c.part, c.schema)).then(withSkillProof)
+            ? (plan ??= generate(c.part, c.schema)).then((p) => (by === scorer ? withSkillProof(p) : p))
             : generate(c.part, c.schema)
       )
     );
     const halves = await runAll().catch((e) => {
       if (!isDaily(e) || !canBackUp || scorer === BACKUP_MODEL) throw e;
-      leadOutUntil = Date.parse(nextReset());
       scorer = BACKUP_MODEL;
       console.warn("lead model out for the day: grading on the backup");
       return runAll();
@@ -884,7 +897,9 @@ export async function POST(req: Request) {
   } catch (e) {
     const errs = e instanceof AggregateError ? e.errors : [e];
     console.error("grade failed:", errs.map(describe).join(" | "));
-    if (errs.some(isDaily)) return NextResponse.json({ error: "Out of free grades today.", kind: "daily", resetAt: nextReset() }, { status: 429 });
+    // Only when every model is out: one slow model isn't "out of free grades".
+    if (errs.every(isDaily)) return NextResponse.json({ error: "Out of free grades today.", kind: "daily", resetAt: nextReset() }, { status: 429 });
+    if (errs.some((x) => /Abort|Timeout/i.test(String((x as Error)?.name)))) return NextResponse.json({ error: "Took too long. Try again." }, { status: 504 });
     if (sawBusy || errs.some(isBusy))
       return NextResponse.json({ error: "Lots of grading happening right now. Give it a minute and try again." }, { status: 503 });
     return NextResponse.json({ error: "Failed. Try again, or paste text." }, { status: 502 });
