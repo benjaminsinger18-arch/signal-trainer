@@ -87,6 +87,11 @@ function isDaily(e: unknown): boolean {
   if (e instanceof AggregateError) return e.errors.some(isDaily);
   return /PerDay|per day/i.test(String((e as { message?: string })?.message ?? ""));
 }
+// Over the per-minute limit: Google says how long to wait ("Please retry in 6.6s").
+const retryIn = (e: unknown) => {
+  const m = String((e as { message?: string })?.message ?? "").match(/retry in ([\d.]+)s/i);
+  return m && !isDaily(e) ? Number(m[1]) * 1000 : null;
+};
 // Google resets daily quotas at midnight Pacific.
 function nextReset() {
   const [h, m, s] = new Date().toLocaleTimeString("en-GB", { timeZone: "America/Los_Angeles", hour12: false }).split(":").map(Number);
@@ -431,7 +436,11 @@ export async function POST(req: Request) {
   parts.push({ text: [modelText ? recencyFact(modelText) : "", mode === "linkedin" && plain ? `STAGE (read off his dates by the server; grade him against this cohort): ${readStage(plain).label}.` : "", buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined)].filter(Boolean).join("\n\n") });
   const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job${market.why ? ` (${market.why})` : ""}` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
   // The fit pass sees only the target and the profile.
-  const fitParts = [...pdfPart, { text: buildFitPrompt(aim, modelText) }];
+  // LinkedIn: without the About. Fit is his jobs, and the same career read as another function when
+  // only the About's wording changed (fit 50 vs 75; 2026-12-22). A profile with no real Experience keeps it.
+  const aboutLines = new Set(li && li.experience.length > 200 ? li.about.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => l.length > 20) : []);
+  const fitText = !aboutLines.size ? modelText : modelText?.split("\n").filter((l) => l.trim() && !aboutLines.has(l.replace(/\s+/g, " ").trim())).join("\n");
+  const fitParts = [...pdfPart, { text: buildFitPrompt(aim, fitText) }];
   // Only the plan pass writes search terms, so only it sees the O*NET list.
   const planParts = onet ? [...parts, { text: onet.prompt }] : parts;
 
@@ -548,7 +557,7 @@ export async function POST(req: Request) {
             if (done) return;
             errs.push(e);
             // Same model, same empty quota: asking twice only wastes time.
-            if (ctrls.length < order.length && !(order[ctrls.length] === m && isDaily(e))) {
+            if (ctrls.length < order.length && !(order[ctrls.length] === m && (isDaily(e) || retryIn(e) !== null))) {
               clearTimeout(hedge);
               launch();
             } else if (errs.length === ctrls.length) {
@@ -567,7 +576,7 @@ export async function POST(req: Request) {
   async function generate(part: Part, schema: z.ZodType) {
     let lastErr: unknown;
     // Scored parts never switch models: they keep asking the lead model while time allows.
-    const rounds = STEADY.has(part) ? 8 : 4;
+    const rounds = 8;
     for (let round = 0; left() > 9_000 && round < rounds && !req.signal.aborted; round++) {
       try {
         return await hedged(part, schema, round);
@@ -578,7 +587,9 @@ export async function POST(req: Request) {
         if (STEADY.has(part) && isDaily(e)) throw e;
         // Busy, not broken: wait a moment before asking again.
         if (errs.some(isBusy)) sawBusy = true;
-        if (errs.some(isBusy)) await new Promise((r) => setTimeout(r, Math.min(1_000 * (round + 1), Math.max(0, left() - 9_000))));
+        const told = errs.map(retryIn).filter((x) => x !== null);
+        const wait = told.length ? Math.min(...told) + 300 : 1_000 * (round + 1);
+        if (errs.some(isBusy)) await new Promise((r) => setTimeout(r, Math.min(wait, Math.max(0, left() - 9_000))));
       }
     }
     for (const model of STEADY.has(part) ? [] : slow) {
@@ -608,7 +619,24 @@ export async function POST(req: Request) {
     const parsed = { ...raw, mode } as TargetGrade | Grade;
     const about = (raw.about as About | undefined) ?? null;
     // The About never gets resume advice: an edit to it can't bring in a number he didn't put there.
-    const numbersInAbout = (before: string, after: string) => Boolean(li?.about && before && inText(before, li.about)) && [...after.matchAll(/\d[\d,.]*|\[[^\]]*\]/g)].some((m) => !li?.about.includes(m[0].replace(/[.,]$/, "")));
+    const win = /\$\s?\d|\d[\d,.]*\s?(%|\+|x\b|[kmb]\b)/i;
+    const numbersInAbout = (before: string, after: string) => Boolean(li?.about && before && inText(before, li.about)) && (win.test(after) || [...after.matchAll(/\d[\d,.]*|\[[^\]]*\]/g)].some((m) => !li?.about.includes(m[0].replace(/[.,]$/, ""))));
+    // "Start About with: Closed $4.2M" is resume advice too: give the About's own weakest fix instead.
+    const aboutTip = (fix: string) => {
+      if (!about || !/\babout\b/i.test(fix) || !win.test(fix)) return fix;
+      return ABOUT_TRAITS.map((t) => about[t.key]).filter((x) => x.fix).sort((x, y) => x.score - y.score)[0]?.fix ?? "";
+    };
+    if (about && "overall" in parsed) {
+      const own = (parsed as { pillarFixes?: Record<string, string> }).pillarFixes;
+      for (const p of PILLARS[mode]) {
+        const g = pillarOf(parsed, p.key);
+        g.fix = aboutTip(g.fix ?? "");
+        if (own?.[p.key]) own[p.key] = aboutTip(own[p.key]);
+      }
+      parsed.sections.forEach((x) => (x.fix = aboutTip(x.fix)));
+      parsed.startHere = parsed.startHere.filter((x) => aboutTip(`${x.change} ${x.after}`) === `${x.change} ${x.after}`);
+    }
+    parsed.roadmap = parsed.roadmap.filter((x) => aboutTip(x.action) === x.action);
     const stock = about && li ? aiPhrases(li.about, raw.aiPhrases as string[] | undefined) : [];
     delete (parsed as { aiPhrases?: unknown }).aiPhrases;
     if (about) {
@@ -624,7 +652,7 @@ export async function POST(req: Request) {
       // Education, coursework and Skills lines are facts: never rewritten as action bullets.
       .filter((r) => !isFact(r.before))
       // LinkedIn: only text he wrote on his profile. Posts stay as they are.
-      .filter((r) => !li || inText(r.before, li.own))
+      .filter((r) => !li || (inText(r.before, li.own) && !numbersInAbout(r.before, r.after)))
       // No made-up endorsements, approvals, pilots or sales.
       .filter((r) => !inventsClaim(r.after, entryOf(r.before, plain)) && sameWork(r.before, r.after))
       .slice(0, 8);
@@ -690,6 +718,12 @@ export async function POST(req: Request) {
           delete (s as { post?: boolean }).post;
           return s;
         });
+      // A weak About stays a step even when the model's own edit was dropped for bringing wins in.
+      const opening = "aboutOpening" in parsed ? parsed.aboutOpening : null;
+      if (about && opening?.after && aboutScore(about) < 50 && !parsed.startHere.some((x) => Boolean(x.before && li && inText(x.before, li.about)))) {
+        const weakest = ABOUT_TRAITS.map((t) => about[t.key]).filter((x) => x.fix).sort((x, y) => x.score - y.score)[0];
+        if (weakest) parsed.startHere = [{ change: weakest.fix, before: opening.current, after: opening.after, lifts: "Story" }, ...parsed.startHere].slice(0, 3);
+      }
     }
     if (mode === "linkedin" && "headline" in parsed && parsed.headline && parsed.keywords) {
       const h = parsed.headline;
