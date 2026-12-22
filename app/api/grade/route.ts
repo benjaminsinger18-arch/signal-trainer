@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, type GenerateContentResponseUsageMetadata } from "@google/genai";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { detectKind } from "@/lib/detect";
@@ -40,6 +40,10 @@ const PER_CALL_MS = 20_000;
 // starting over never finished, so they may run on while the hedge asks a second time.
 const LONG_CALL_MS = 45_000;
 const LONG = new Set(["plan", "scores"]);
+// The backup model starts writing within 2s and never pauses 2s (12 timed calls), but some
+// calls hang at Google. Silent this long = stuck: ask again while the first keeps running.
+const STALL_MS = 4_000;
+const MAX_ASKS = 4;
 // LinkedIn photo and banner. Only LinkedIn's own image host is fetched, never any other URL.
 const IMAGE_HOST = /^https:\/\/media\.licdn\.com\//;
 async function loadImage(url: string | undefined) {
@@ -451,13 +455,26 @@ export async function POST(req: Request) {
   const left = () => BUDGET_MS - (Date.now() - started);
 
   // One call to one model for one half. Throws unless the answer fits the schema.
-  async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal) {
+  async function callModel(model: string, part: Part, schema: z.ZodType, signal: AbortSignal, beat?: () => void) {
     const t0 = Date.now();
-    const res = await ai.models.generateContent({
+    const ask = {
       model,
       contents: [{ role: "user", parts: part === "proof" ? proofParts : part === "benchmark" ? benchParts : part === "visuals" ? visualParts : part === "plan" ? planParts : part === "fit" ? fitParts : parts }],
       config: { ...configFor(part, schema, model), abortSignal: signal },
-    }).catch((e) => {
+    };
+    // Streamed only when someone watches for a stall.
+    const read = async () => {
+      if (!beat) return ai.models.generateContent(ask);
+      let text = "";
+      let usageMetadata: GenerateContentResponseUsageMetadata | undefined;
+      for await (const c of await ai.models.generateContentStream(ask)) {
+        beat();
+        text += c.text ?? "";
+        usageMetadata = c.usageMetadata ?? usageMetadata;
+      }
+      return { text, usageMetadata };
+    };
+    const res = await read().catch((e) => {
       if (isDaily(e)) outUntil.set(model, Date.parse(nextReset()));
       throw e;
     });
@@ -487,6 +504,7 @@ export async function POST(req: Request) {
       const pool = live.length ? live : racers;
       const lead = STEADY.has(part) ? scorer : pool[first % pool.length];
       const order = STEADY.has(part) || pool.length === 1 ? [lead, lead] : [lead, ...pool.filter((_, k) => k !== first % pool.length)];
+      if (order.includes(BACKUP_MODEL)) while (order.length < MAX_ASKS) order.push(BACKUP_MODEL);
       const ctrls: AbortController[] = [];
       const errs: unknown[] = [];
       let done = false;
@@ -495,7 +513,20 @@ export async function POST(req: Request) {
         if (!m) return;
         const c = new AbortController();
         ctrls.push(c);
-        callModel(m, part, schema, AbortSignal.any([c.signal, req.signal, AbortSignal.timeout(Math.max(1_000, Math.min(LONG.has(part) ? LONG_CALL_MS : PER_CALL_MS, left())))]))
+        let last = Date.now();
+        const watched = m === BACKUP_MODEL;
+        // Writing parts also stop waiting on a model another part just found out of quota.
+        const watch = watched || !STEADY.has(part)
+          ? setInterval(() => {
+              if (!done && !(watched ? Date.now() - last >= STALL_MS : isOut(m))) return;
+              clearInterval(watch);
+              if (done || c !== ctrls[ctrls.length - 1]) return;
+              console.warn(`${part}: ${m} ${watched ? `silent for ${STALL_MS / 1000}s` : "is out"}, asking again`);
+              launch();
+            }, 500)
+          : undefined;
+        callModel(m, part, schema, AbortSignal.any([c.signal, req.signal, AbortSignal.timeout(Math.max(1_000, Math.min(LONG.has(part) ? LONG_CALL_MS : PER_CALL_MS, left())))]), watched ? () => (last = Date.now()) : undefined)
+          .finally(() => clearInterval(watch))
           .then((r) => {
             if (done) return;
             done = true;
