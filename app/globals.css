@@ -164,11 +164,14 @@
   --font-hand: var(--font-caveat);
 }
 
+html {
+  /* Glass canvases can outlast a resize; they never make the page scroll sideways. */
+  overflow-x: clip;
+}
+
 /* Liquid glass: clear glass needs colour behind it to bend. Soft wifi-blue light on the desk.
    Plain radial and linear gradients only: the glass engine can read those (not conic, masks or filters). */
 body {
-  /* Glass canvases can outlast a resize; they never make the page scroll sideways. */
-  overflow-x: clip;
   background-color: var(--background);
   background-image:
     radial-gradient(60rem 40rem at 8% -10%, rgba(46, 107, 230, 0.22), transparent 60%),
