@@ -7,28 +7,12 @@ import { motion, useReducedMotion, type TargetAndTransition, type Transition } f
 // it stutters, clouds over, rains, sags, collapses, flatlines. Each plays once, then rests.
 export const moodOf = (score: number) => Math.max(0, Math.min(9, Math.floor(Math.round(score) / 10)));
 
-// Where the letter comes to rest: upright in its circle down to flat on its side.
-const LEAN: Record<number, { rotate: number; y: number; opacity?: number }> = {
-  9: { rotate: -6, y: 0 },
-  8: { rotate: -6, y: 0 },
-  7: { rotate: -6, y: 0 },
-  6: { rotate: 10, y: 3 },
-  5: { rotate: 18, y: 6 },
-  4: { rotate: 24, y: 8 },
-  3: { rotate: 31, y: 9 },
-  2: { rotate: 40, y: 12 },
-  1: { rotate: 62, y: 15, opacity: 0.8 },
-  0: { rotate: 90, y: 19, opacity: 0.6 },
-};
-
-export function letterMood(score: number, at: number): { animate: TargetAndTransition; transition: Transition } {
+// The letter always stands straight in its circle. An A pops and a B hops; the rest stay still.
+export function letterMood(score: number, at: number): { animate?: TargetAndTransition; transition?: Transition } {
   const m = moodOf(score);
-  const end = { opacity: 1, ...LEAN[m] };
-  if (m === 9) return { animate: { ...end, scale: [1, 1.35, 0.94, 1.08, 1] }, transition: { delay: at, duration: 0.8 } };
-  if (m === 8) return { animate: { ...end, y: [0, -12, 0, -4, 0] }, transition: { delay: at, duration: 0.7 } };
-  if (m === 7) return { animate: { ...end, rotate: [-6, 5, -11, -6] }, transition: { delay: at, duration: 0.9 } };
-  // Lower grades fall further and settle slower.
-  return { animate: end, transition: { delay: at, type: "spring", stiffness: 40 + m * 14, damping: 5 + (6 - m) * 0.8 } };
+  if (m === 9) return { animate: { scale: [1, 1.35, 0.94, 1.08, 1] }, transition: { delay: at, duration: 0.8 } };
+  if (m === 8) return { animate: { y: [0, -12, 0, -4, 0] }, transition: { delay: at, duration: 0.7 } };
+  return {};
 }
 
 // The four empty arcs: they sag in the 20s and lie in a heap under 20.
