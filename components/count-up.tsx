@@ -31,14 +31,14 @@ function Digit({ value, place }: { value: MotionValue<number>; place: number }) 
   );
 }
 
-// The rising value behind the count: eases from 0 to `to` once `ref` scrolls into view, and lands
+// The rising value behind the count: eases from `from` (0, or his last grade) to `to` once `ref` scrolls into view, and lands
 // exactly at delay + duration, so whatever drops in after it finds the final number.
 // Shared so other visuals (the wifi meter) can rise in step with the number.
-export function useCountUp<T extends Element>(to: number, { duration = 1.2, delay = 0 } = {}) {
+export function useCountUp<T extends Element>(to: number, { duration = 1.2, delay = 0, from = 0 } = {}) {
   const ref = useRef<T>(null);
   const reduced = useReducedMotion();
   const target = Math.max(0, Math.round(to));
-  const value = useMotionValue(reduced ? target : 0);
+  const value = useMotionValue(reduced ? target : from);
   const inView = useInView(ref, { once: true });
 
   useEffect(() => {
@@ -48,11 +48,11 @@ export function useCountUp<T extends Element>(to: number, { duration = 1.2, dela
     return () => run.stop();
   }, [inView, reduced, target, delay, duration, value]);
 
-  return { ref, value, target };
+  return { ref, value, target, inView };
 }
 
-export function CountUp({ to, duration = 1.2, delay = 0, className }: { to: number; duration?: number; delay?: number; className?: string }) {
-  const { ref, value, target } = useCountUp<HTMLSpanElement>(to, { duration, delay });
+export function CountUp({ to, from, duration = 1.2, delay = 0, className }: { to: number; from?: number; duration?: number; delay?: number; className?: string }) {
+  const { ref, value, target } = useCountUp<HTMLSpanElement>(to, { duration, delay, from });
   const places = String(target).length;
   return (
     <span ref={ref} className={`inline-flex tabular-nums ${className ?? ""}`} aria-label={String(target)}>

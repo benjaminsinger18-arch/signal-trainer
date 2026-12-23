@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { motion, useMotionValueEvent } from "motion/react";
+import { motion, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { CountUp, useCountUp } from "./count-up";
+import { SignalMood, arcMood, dotMood, letterMood, litMood } from "./signal-mood";
 
 // Stoplight, one color per 10 points: red -> orange -> yellow -> green. Used for numbers, bars and the grade.
 const STOPLIGHT = [
@@ -44,11 +45,16 @@ const arcPath = (r: number) => {
 // The count under the meter (GradeLine): the bars rise with the same number, on the same clock.
 export const COUNT_DELAY = 0.4;
 export const COUNT_DURATION = 1.2;
+// Once the number lands and the rank has dropped in, the signal reacts to it.
+const MOOD_AT = COUNT_DELAY + COUNT_DURATION + 0.7;
 
 // The main attraction: a wifi signal. Better score, more bars. The bars and blue climb live with
 // the red number: each arc lights the moment the count passes its threshold.
-export function SignalMeter({ score, className = "" }: { score: number; className?: string }) {
-  const { ref, value, target } = useCountUp<SVGSVGElement>(score, { duration: COUNT_DURATION, delay: COUNT_DELAY });
+export function SignalMeter({ score, from, className = "" }: { score: number; from?: number; className?: string }) {
+  const { ref, value, target, inView } = useCountUp<SVGSVGElement>(score, { duration: COUNT_DURATION, delay: COUNT_DELAY, from });
+  const reduced = Boolean(useReducedMotion());
+  const lit = reduced || !inView ? {} : litMood(score, MOOD_AT);
+  const dot = reduced || !inView ? {} : dotMood(score, MOOD_AT);
   const [live, setLive] = useState(() => Math.round(value.get()));
   useMotionValueEvent(value, "change", (v) => setLive(Math.round(v)));
   const bars = signalBars(live);
@@ -57,16 +63,26 @@ export function SignalMeter({ score, className = "" }: { score: number; classNam
   // copy is hidden the arcs paint nothing (only the dot showed).
   const ink = `signal-ink-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <svg ref={ref} viewBox="-10 -2 220 172" className={className} role="img" aria-label={`Signal: ${signalBars(target)} of 4 bars`}>
+    <svg ref={ref} viewBox="-10 -2 220 172" className={`overflow-visible ${className}`} role="img" aria-label={`Signal: ${signalBars(target)} of 4 bars`}>
       <defs>
         <linearGradient id={ink} x1="0" y1={CY} x2="0" y2={CY - RADII[3]} gradientUnits="userSpaceOnUse">
           <motion.stop offset="0" initial={false} animate={{ stopColor: weak }} transition={{ duration: 0.3 }} />
           <motion.stop offset="1" initial={false} animate={{ stopColor: strong }} transition={{ duration: 0.3 }} />
         </linearGradient>
       </defs>
-      {RADII.map((r) => (
-        <path key={r} d={arcPath(r)} fill="none" stroke="var(--border)" strokeWidth={17} strokeLinecap="round" />
+      {RADII.map((r, i) => (
+        <motion.path
+          key={r}
+          d={arcPath(r)}
+          fill="none"
+          stroke="var(--border)"
+          strokeWidth={17}
+          strokeLinecap="round"
+          animate={inView ? arcMood(score, r, i) : undefined}
+          transition={reduced ? { duration: 0 } : { delay: MOOD_AT + 0.6 + (3 - i) * 0.35, type: "spring", stiffness: 70, damping: 9 }}
+        />
       ))}
+      <motion.g {...lit}>
       {RADII.slice(0, bars).map((r) => (
         <motion.path
           key={r}
@@ -80,14 +96,18 @@ export function SignalMeter({ score, className = "" }: { score: number; classNam
           transition={{ duration: 0.3, ease: "easeOut" }}
         />
       ))}
+      </motion.g>
+      <motion.g {...dot}>
       <motion.circle cx={CX} cy={CY - 2} r={13} initial={{ scale: 0, fill: weak }} animate={{ scale: 1, fill: weak }} transition={{ duration: 0.25 }} style={{ transformOrigin: `${CX}px ${CY - 2}px` }} />
+      </motion.g>
+      {inView && <SignalMood score={score} at={MOOD_AT} reduced={reduced} arc={arcPath(RADII[3])} cx={CX} cy={CY} />}
     </svg>
   );
 }
 
 // Under the signal: letter bottom left in a red-pen circle, number bottom right, same red handwriting.
 // The number is the whole score (rounded), the same one the letter is read from.
-export function GradeLine({ grade, score, className = "mx-auto w-52 sm:w-60" }: { grade: string; score: number; className?: string }) {
+export function GradeLine({ grade, score, from, className = "mx-auto w-52 sm:w-60" }: { grade: string; score: number; from?: number; className?: string }) {
   const shown = Math.round(score);
   return (
     <div className={`flex items-center justify-between ${className}`} aria-label={`Grade ${grade}, ${shown} out of 100`}>
@@ -106,14 +126,16 @@ export function GradeLine({ grade, score, className = "mx-auto w-52 sm:w-60" }: 
         </svg>
         <motion.span
           initial={{ opacity: 0, scale: 0.8, rotate: -8 }}
-          animate={{ opacity: 1, scale: 1, rotate: -6 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ delay: 0.5, duration: 0.35 }}
           className="font-hand text-5xl font-bold leading-none text-pen"
         >
-          {grade}
+          <motion.span className="inline-block" initial={{ rotate: 0 }} {...letterMood(score, MOOD_AT)}>
+            {grade}
+          </motion.span>
         </motion.span>
       </div>
-      <CountUp to={shown} delay={COUNT_DELAY} duration={COUNT_DURATION} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
+      <CountUp to={shown} from={from} delay={COUNT_DELAY} duration={COUNT_DURATION} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
     </div>
   );
 }
