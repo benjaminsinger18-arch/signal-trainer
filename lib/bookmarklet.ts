@@ -1,6 +1,7 @@
 // "Grade my LinkedIn" bookmarklet. Runs on the user's own LinkedIn profile, in their
 // logged-in browser: scrolls so every section loads (LinkedIn now scrolls inside <main>,
-// not the page, so it scrolls whichever box scrolls furthest), opens "see more", reads the page
+// not the page, so it scrolls whichever box scrolls furthest), waits for About and Featured (LinkedIn
+// fills those in last, a second or two after the rest), opens "see more", reads the page
 // text, then opens Signal Trainer with the text in the URL fragment (#linkedin=...).
 // The fragment never leaves the browser, and LinkedIn's CSP blocks sending data out
 // with fetch, so navigating is the only way across. It also passes the addresses of
@@ -9,7 +10,7 @@
 export const HASH_KEY = "linkedin";
 // Bumped whenever the bookmarklet's code changes. A saved bookmark keeps the code from the
 // day it was dragged, so the page checks this and asks old bookmarks to be replaced.
-export const BOOKMARKLET_VERSION = 6;
+export const BOOKMARKLET_VERSION = 7;
 export const MAX_CHARS = 58_000;
 
 const SOURCE = (origin: string) => `(async()=>{
@@ -24,10 +25,13 @@ let el=document.scrollingElement||document.documentElement;
 for(const e of document.querySelectorAll("main,body>div,body>div>div")){if(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight-e.clientHeight>el.scrollHeight-el.clientHeight)el=e}
 let last=-1;
 for(let i=0;i<60;i++){el.scrollBy(0,el.clientHeight);await w(250);if(el.scrollTop+el.clientHeight>=el.scrollHeight-5){if(el.scrollHeight===last)break;last=el.scrollHeight;await w(600)}}
+const m=document.querySelector("main")||document.body;
+const has=()=>/^\\s*(About|Summary)\\s*$[^]*^\\s*(Experience|Education)\\s*$/m.test(m.innerText||"");
+let n=0,still=0;
+for(let i=0;i<32;i++){el.scrollTo(0,has()?0:el.clientHeight*(i>>2)%(el.clientHeight*4));await w(250);const l=(m.innerText||"").length;still=l===n?still+1:0;n=l;if(has()&&still>=5)break}
 document.querySelectorAll("button").forEach(b=>{if(/^\\s*(…|\\.\\.\\.)?\\s*see more\\s*$/i.test(b.innerText||""))b.click()});
 await w(400);
 el.scrollTo(0,0);
-const m=document.querySelector("main")||document.body;
 const t=(m.innerText||"").replace(/[ \\t]+\\n/g,"\\n").replace(/\\n{3,}/g,"\\n\\n").trim().slice(0,${MAX_CHARS});
 if(t.length<100){d.textContent="Signal Trainer: couldn't read this page. Copy and paste it instead.";return}
 const src=[...m.querySelectorAll("img")].map(i=>i.currentSrc||i.src||"");

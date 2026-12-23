@@ -16,6 +16,7 @@ import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 import { jumpTo } from "@/lib/jump";
+import { parseLinkedIn, profileOnly } from "@/lib/linkedin";
 import { withFit } from "@/lib/pillars";
 import { INDUSTRIES, LOCATIONS, UNDECIDED_JOB, industryFor, targetText } from "@/lib/targets";
 import { nichesFor } from "@/lib/niches";
@@ -244,8 +245,17 @@ export default function Home() {
   }, [text, file]);
 
   // Overrides let the bookmarklet grade before React state has caught up.
-  async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string; images?: ProfileImages }, opts?: { mode?: Mode; force?: boolean }) {
+  async function call(focus: "full" | "target", o?: { mode: Mode; text: string; target: string; images?: ProfileImages }, opts?: { mode?: Mode; force?: boolean; noAbout?: boolean }) {
     const m = o?.mode ?? opts?.mode ?? mode;
+    // LinkedIn loads About late, so a read can miss it. Ask before grading a profile without one.
+    if (m === "linkedin" && focus === "full" && !opts?.noAbout && !opts?.force && (o || !file?.pdfBase64)) {
+      const p = parseLinkedIn(profileOnly(o?.text ?? profileText));
+      if (p.sections.includes("experience") && (!p.about || /^accessibility\b/i.test(p.about))) {
+        setError("No About found.");
+        setErrorFix({ kind: "noAbout" });
+        return;
+      }
+    }
     const t = (o?.target ?? target).trim();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -745,7 +755,7 @@ export default function Home() {
                     )}
                     <button
                       type="button"
-                      onClick={() => call("full", undefined, { force: true })}
+                      onClick={() => call("full", undefined, errorFix.kind === "noAbout" ? { noAbout: true } : { force: true })}
                       className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-pen/40 px-3 text-xs font-medium text-pen hover:bg-pen/10"
                     >
                       {errorFix.switchTo ? `No, grade it as a ${mode === "linkedin" ? "LinkedIn" : "resume"}` : "Grade anyway"}
