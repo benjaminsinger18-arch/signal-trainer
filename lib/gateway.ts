@@ -3,8 +3,8 @@
 // charged. Never buy credits or turn on auto top-up (Ben, 2026-12-22).
 // The two Lite models aren't on Vercel's free tier; these are. The free tier allows 5 requests a
 // minute per model and provider, and a grade needs 6 or 7. Refused requests count too.
-// Text: several providers serve it, so grades don't queue. On res2 it lands 5.7 points off the
-// lead model on average (worst 13), 10 of 10 answered (2026-12-22).
+// Text: several providers serve it, so grades don't queue. On res2 it lands 3.2 points off the
+// lead model on average (worst 7), 10 of 10 answered (2026-12-23).
 export const GATEWAY_MODEL = "openai/gpt-oss-120b";
 // Files (a PDF resume): the model above can't read them. About one grade a minute.
 export const GATEWAY_FILES = "google/gemini-2.5-flash";
