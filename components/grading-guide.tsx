@@ -322,6 +322,7 @@ grade = min(cap, raw) × fit factor`}
                   Empty roles: if the current role has no description, or more than half the roles have none, {emptyPillar} tops out at{" "}
                   {EMPTY_ROLES_CAP}.
                 </li>
+                {li && <li>Blank profile: no headline, About, jobs or projects scores 0.</li>}
                 <li>A pillar the AI marks as needing no change, scored {KEEP_FROM} or more, is raised to {KEEP_FLOOR}.</li>
                 {li ? (
                   <>

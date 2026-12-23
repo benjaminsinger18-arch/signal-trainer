@@ -430,6 +430,8 @@ export function Results({
   const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
   const marks = marksOf(grade, PILLARS);
   const quip = quipFor(grade.overall.score, `${profileText ?? ""}|${target}`);
+  // A blank profile (lib/blank.ts) has no lines to rewrite or cut.
+  const blank = Boolean(li && !grade.craft && you === 0);
   const jumps = [
     ...(grade.startHere?.length || you >= 90 ? [{ id: slug("Start here"), label: "Start here" }] : []),
     ...(li ? [{ id: slug("Headline"), label: "Headline" }, { id: slug("About"), label: "About" }] : []),
@@ -438,7 +440,7 @@ export function Results({
     ...(grade.craft ? [{ id: slug("Checks"), label: "Checks" }] : []),
     { id: "s-fit", label: "Fit" },
     ...(grade.keywordMap?.length ? (li ? [{ id: slug("Search terms"), label: "Search terms" }] : [{ id: slug("Skills"), label: "Skills" }]) : []),
-    ...["Rewrites", "Do next", "Cut", "By section"].map((t) => ({ id: slug(t), label: t })),
+    ...(blank ? ["By section"] : ["Rewrites", "Do next", "Cut", "By section"]).map((t) => ({ id: slug(t), label: t })),
     ...(grade.benchmark ? [{ id: slug("Benchmark"), label: "Benchmark" }] : []),
   ];
   const scoreCard = (
@@ -672,7 +674,7 @@ export function Results({
         <KeywordsSection g={grade} />
         </div>
 
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <div className={blank ? "hidden" : "grid grid-cols-1 gap-10 lg:grid-cols-2"}>
 
         {/* Rewrites */}
         <Section title="Rewrites" note={grade.rewrites.length ? (li ? "Experience lines. Fill the brackets" : "Fill the brackets") : undefined}>
@@ -723,17 +725,19 @@ export function Results({
 
       {/* Cut + sections */}
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
-        <Section title="Cut">
-          {grade.cut.length === 0 && <NoChanges />}
-          <ul className="space-y-2">
-            {grade.cut.map((c, i) => (
-              <li key={i} className="text-sm">
-                <Struck strong>{c.text}</Struck>
-                <span className="block text-muted-foreground">{c.reason}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
+        {!blank && (
+          <Section title="Cut">
+            {grade.cut.length === 0 && <NoChanges />}
+            <ul className="space-y-2">
+              {grade.cut.map((c, i) => (
+                <li key={i} className="text-sm">
+                  <Struck strong>{c.text}</Struck>
+                  <span className="block text-muted-foreground">{c.reason}</span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
         <Section title="By section">
           <ul className="space-y-4">
             {grade.sections.map((s, i) => (

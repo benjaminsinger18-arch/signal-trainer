@@ -15,6 +15,7 @@ import { craftReport, inText } from "@/lib/checks";
 import { askGateway, GATEWAY_FILES, GATEWAY_MODEL, GATEWAY_WRITER, onGateway } from "@/lib/gateway";
 import { ABOUT_SHARE, ABOUT_TRAITS, aboutScore, A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAPS, NO_CHANGE_PROOF_CAP, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, steadyFit, letter, trackFactor, UNPLACED_PULL, NO_CHANGE_PULL, pullTo, yearsCeiling, staleFactor, eliteVet } from "@/lib/pillars";
 import { INDUSTRIES, targetBlock } from "@/lib/targets";
+import { blankGrade, isBlankProfile } from "@/lib/blank";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { factLines, parseResume, resumeKeywordCoverage, resumePlaces } from "@/lib/resume";
 import { isPageChrome, keywordCoverage, parseLinkedIn, profileOnly } from "@/lib/linkedin";
@@ -392,6 +393,9 @@ export async function POST(req: Request) {
   // Get plain text whichever way it came in, for the rule checks.
   const fromPdf = body.pdfBase64 ? await pdfText(body.pdfBase64) : null;
   const plain = (fromPdf?.text || body.text || "").trim();
+
+  // Nothing on the page: 0 by rule, no model call.
+  if (mode === "linkedin" && isBlankProfile(plain, parseLinkedIn(plain))) return NextResponse.json(blankGrade());
 
   // Not a profile, or the wrong tab: say so now instead of spending a model call.
   // A scanned PDF has no text layer, so the model gets to read that one itself.
