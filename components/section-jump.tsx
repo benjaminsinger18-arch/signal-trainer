@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { jumpTo } from "@/lib/jump";
 
 // Sticky row of section names over the results. The pill slides to the section on screen.
@@ -9,6 +9,10 @@ export function SectionJump({ items }: { items: { id: string; label: string }[] 
   const [active, setActive] = useState("");
   const clicked = useRef("");
   const row = useRef<HTMLElement>(null);
+  const settle = useRef(0); // a jump is under way: the pill goes straight to the pick
+  const startJump = useRef(() => {});
+  const [pill, setPill] = useState<{ x: number; width: number } | null>(null);
+  const reduced = useReducedMotion();
   const ids = items.map((i) => i.id).join("|");
 
   useEffect(() => {
@@ -28,17 +32,50 @@ export function SectionJump({ items }: { items: { id: string; label: string }[] 
       setActive((level.find((t) => t.id === clicked.current) ?? level[0]).id);
     };
     const onScroll = () => {
+      if (settle.current) return hold(150);
       frame ||= requestAnimationFrame(read);
     };
+    // Wait until the page has been still for `ms`, then follow the scroll again.
+    const hold = (ms: number) => {
+      window.clearTimeout(settle.current);
+      settle.current = window.setTimeout(release, ms);
+    };
+    const release = () => {
+      if (!settle.current) return;
+      window.clearTimeout(settle.current);
+      settle.current = 0;
+      frame ||= requestAnimationFrame(read);
+    };
+    startJump.current = () => hold(400);
     read();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchmove", release, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(settle.current);
+      settle.current = 0;
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchmove", release);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
   }, [ids]);
+
+  // The pill is placed inside the row, so page scrolling can't move it.
+  useEffect(() => {
+    const r = row.current;
+    if (!r) return;
+    const place = () => {
+      const b = r.querySelector<HTMLElement>("[aria-current]");
+      if (b) setPill((p) => (p?.x === b.offsetLeft && p.width === b.offsetWidth ? p : { x: b.offsetLeft, width: b.offsetWidth }));
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(r);
+    return () => ro.disconnect();
+  }, [active, ids]);
 
   // Phones: keep the current name in view inside the row, without moving the page.
   useEffect(() => {
@@ -53,6 +90,16 @@ export function SectionJump({ items }: { items: { id: string; label: string }[] 
       aria-label="Sections"
       className="sticky top-2 z-20 flex gap-1 overflow-x-auto rounded-full border border-white/80 bg-white/90 p-1 shadow-sm backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
+      {pill && (
+        <motion.span
+          data-pill
+          aria-hidden
+          className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-[#2e6be6]/12"
+          initial={{ ...pill, opacity: 0 }}
+          animate={{ ...pill, opacity: active ? 1 : 0 }}
+          transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 38, opacity: { duration: 0.15 } }}
+        />
+      )}
       {items.map((i) => (
         <button
           key={i.id}
@@ -61,13 +108,11 @@ export function SectionJump({ items }: { items: { id: string; label: string }[] 
           onClick={() => {
             clicked.current = i.id;
             setActive(i.id); // a side-by-side section may need no scroll
+            startJump.current();
             jumpTo(i.id);
           }}
-          className={`relative min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 text-sm transition-colors lg:flex-1 ${active === i.id ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          className={`relative min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors lg:flex-1 ${active === i.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
         >
-          {active === i.id && (
-            <motion.span layoutId="section-jump" className="absolute inset-0 rounded-full bg-[#2e6be6]/12" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
-          )}
           <span className="relative">{i.label}</span>
         </button>
       ))}
