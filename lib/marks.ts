@@ -10,6 +10,9 @@ type PillarScore = ReturnType<typeof pillarOf>;
 export const GOOD_AT = 85;
 export const BAD_UNDER = 66;
 
+// Pillars scored on what the work lines say.
+const LINE_PILLARS = new Set(["signal", "agency", "ownership", "proof", "credibility"]);
+
 export type Mark = { pillar: string; score: number; text: string; bad: boolean };
 
 export const clearMark = (m: Mark) => (m.bad ? m.score < BAD_UNDER : m.score >= GOOD_AT);
@@ -37,14 +40,21 @@ export function markedLines(
     .filter((m) => !weak.has(m.text.trim()))
     .filter(clearMark)
     .filter((m) => fresh(m.text));
-  const low = [...pillars].reverse();
+  // The pillar a weak line really hurts: the low one that names the line, else the low one about
+  // work lines. No such pillar means no tag fits, so the line isn't shown.
+  const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const low = [...pillars].reverse().filter((x) => x.g.score < BAD_UNDER);
+  const hurts = (text: string) => {
+    const t = flat(text);
+    const names = (s?: string) => Boolean(s && flat(s).split(" ").length >= 3 && (flat(s).includes(t) || t.includes(flat(s))));
+    return low.find((x) => [...(x.g.evidence ?? []), x.g.why, x.g.fix].some(names)) ?? low.find((x) => LINE_PILLARS.has(x.key));
+  };
   const bad: Mark[] = [
-    ...(grade.rewrites ?? []).filter((r) => r.before.trim()).map((r) => ({
-      pillar: low[0]?.key ?? "signal",
-      score: low[0]?.g.score ?? 0,
-      text: r.before.replace(/^\s*[•●▪◦■\-–*·➢►]\s*/, ""),
-      bad: true,
-    })),
+    ...(grade.rewrites ?? []).filter((r) => r.before.trim()).flatMap((r) => {
+      const text = r.before.replace(/^\s*[•●▪◦■\-–*·➢►]\s*/, "");
+      const p = hurts(text);
+      return p ? [{ pillar: p.key, score: p.g.score, text, bad: true }] : [];
+    }),
   ]
     .filter(clearMark)
     .filter((m) => fresh(m.text));

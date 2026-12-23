@@ -10,7 +10,7 @@ const SEASONS: Record<string, number> = { spring: 3, summer: 6, fall: 9, autumn:
 const M = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|spring|summer|fall|autumn|winter)[a-z]*\\.?";
 const D = `(?:${M}\\s*)?(?:19|20)\\d{2}`;
 // A range: "Jan 2024 - Present", "2019 – 2022", "Jun 2022 to Aug 2022", "Summer 2023 - Fall 2023".
-const RANGE = new RegExp(`\\b${D}\\s*(?:-|–|—|to)\\s*(?:${D}|present|current|now)\\b`, "i");
+export const RANGE = new RegExp(`\\b${D}\\s*(?:-|–|—|to)\\s*(?:${D}|present|current|now)\\b`, "i");
 const TOKEN = new RegExp(`\\b(?:${M.replace("(?:", "(")}\\s*)?((?:19|20)\\d{2})\\b|\\b(present|current|now)\\b`, "gi");
 
 const GLYPH = /^\s*[•●▪◦■\-–*·➢►]/;
@@ -18,7 +18,7 @@ const SKIP = /^(education|academic background|skills|top skills|technical skills
 const WORK = /^(experience|work experience|professional experience|employment|internships?|leadership|activities|projects|volunteer|volunteering|about|summary)\b/i;
 
 // Months since year 0 for every date in a line; "Present" is this month.
-function dates(line: string) {
+export function dates(line: string) {
   const out: { v: number; now: boolean }[] = [];
   const today = new Date();
   for (const m of line.matchAll(TOKEN)) {

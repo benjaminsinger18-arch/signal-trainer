@@ -220,6 +220,10 @@ body {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/* A section a jump link moved to: focus is there for the next Tab, with nothing drawn around it. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

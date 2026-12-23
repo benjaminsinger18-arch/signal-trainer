@@ -86,7 +86,7 @@ function industryLabel(id: string) {
   return INDUSTRIES.find((i) => i.id === id)?.label ?? id;
 }
 
-function PickCard({ p, top }: { p: FitPick; top?: boolean }) {
+function PickCard({ p, top, onPick }: { p: FitPick; top?: boolean; onPick: (p: FitPick) => void }) {
   return (
     <div className={`panel space-y-3 p-5 ${top ? "rounded-3xl border-foreground" : "rounded-2xl"}`}>
       <div className="flex items-start justify-between gap-4">
@@ -115,11 +115,20 @@ function PickCard({ p, top }: { p: FitPick; top?: boolean }) {
         <Scale className="mt-0.5 size-4 shrink-0" aria-label="Tradeoff" />
         {p.tradeoff}
       </p>
+      <PlainButton
+        type="button"
+        size={top ? "md" : "sm"}
+        aria-label={`Grade for this: ${p.job}, ${industryLabel(p.industryId)}, ${p.city}`}
+        onClick={() => onPick(p)}
+        className={top ? "bg-[#2e6be6] text-white" : "bg-white/80 text-foreground"}
+      >
+        Grade for this
+      </PlainButton>
     </div>
   );
 }
 
-export function FitFinder({ onBack }: { onBack: () => void }) {
+export function FitFinder({ onBack, onPick }: { onBack: () => void; onPick: (p: FitPick) => void }) {
   const [a, setA] = useState<FitAnswers>({});
   const [result, setResult] = useState<FitResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -349,11 +358,11 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
 
       {result && (
         <section id="fit-result" className="scroll-mt-8 space-y-4">
-          <PickCard p={result.top} top />
+          <PickCard p={result.top} top onPick={onPick} />
           {result.alternates.length > 0 && (
             <div className="grid gap-4 md:grid-cols-2">
               {result.alternates.map((p, i) => (
-                <PickCard key={i} p={p} />
+                <PickCard key={i} p={p} onPick={onPick} />
               ))}
             </div>
           )}
