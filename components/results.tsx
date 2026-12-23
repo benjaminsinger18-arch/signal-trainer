@@ -427,6 +427,7 @@ export function Results({
 }) {
   const grade = useMemo(() => oneFix(raw), [raw]);
   const cuts = openCuts(grade);
+  const hasRewrites = grade.rewrites.length > 0 || grade.overall.score >= 90;
   // Rewrites printed here in full; the rest point to Start here.
   const blanks = grade.rewrites.some((r) => /\[[^\]]+\]/.test(r.after) && !startFix(grade, r.before, r.after));
   const [done, setDone] = useState(() => {
@@ -463,7 +464,7 @@ export function Results({
     ...(compared ? [{ id: "s-mismatches", label: "Mismatches" }] : []),
     { id: "s-fit", label: "Fit" },
     ...(grade.keywordMap?.length ? (li ? [{ id: slug("Search terms"), label: "Search terms" }] : [{ id: slug("Skills"), label: "Skills" }]) : []),
-    ...(blank ? ["By section"] : ["Rewrites", "Do next", "Cut", "By section"]).map((t) => ({ id: slug(t), label: t })),
+    ...(blank ? ["By section"] : [...(hasRewrites ? ["Rewrites"] : []), "Do next", "Cut", "By section"]).map((t) => ({ id: slug(t), label: t })),
     ...(grade.benchmark ? [{ id: slug("Benchmark"), label: "Benchmark" }] : []),
   ];
   const scoreCard = (
@@ -730,9 +731,10 @@ export function Results({
         <KeywordsSection g={grade} />
         </div>
 
-        <div className={blank ? "hidden" : "grid grid-cols-1 gap-10 lg:grid-cols-2"}>
+        <div className={blank ? "hidden" : `grid grid-cols-1 gap-10 ${hasRewrites ? "lg:grid-cols-2" : ""}`}>
 
         {/* Rewrites */}
+        {hasRewrites && (
         <Section title="Rewrites" note={[li && grade.rewrites.length > 0 && "Experience lines", blanks && "Fill the brackets"].filter(Boolean).join(". ") || undefined}>
           {grade.rewrites.length === 0 && grade.overall.score >= 90 && <NoChanges />}
           <ul className="space-y-6">
@@ -751,6 +753,7 @@ export function Results({
             ))}
           </ul>
         </Section>
+        )}
 
         {/* Roadmap: a real sequence, so it's numbered */}
         <Section title="Do next">

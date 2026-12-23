@@ -3,14 +3,19 @@
 // "Find your fit": separate from the ranker. Its answers stay in this browser tab and go only
 // to /api/fit; nothing here touches a grade. Icons carry most of the meaning; the answer
 // values sent to the API are the full labels in lib/fit.ts.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft, BarChart3, BookOpen, Cake, Cog, Compass, Crown, Flame, FlaskConical, Globe, GraduationCap, Hammer,
-  HandHeart, Heart, Laptop, LifeBuoy, MapPin, Megaphone, MessageSquare, Microscope, Network, Palette, Rocket, Rows3, Scale,
-  Info, Shield, SlidersHorizontal, Target, TrendingUp, Trophy, Truck, User, Users, X, Zap, type LucideIcon,
+  ArrowLeft, BarChart3, CircleCheck, Cog, Crown, Flame, FlaskConical, Hammer, HandHeart, Heart, Info, LifeBuoy, Megaphone,
+  Microscope, Network, Palette, Rocket, Rows3, Scale, Shield, SlidersHorizontal, Square, Target, TrendingUp, User, Users, X, Zap,
+  type LucideIcon,
 } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass";
 import { PlainButton } from "@/components/plain-button";
+import { CountUp } from "@/components/count-up";
+import { StepProgress } from "@/components/grading-progress";
+import { SectionMark } from "@/components/results";
+import { COUNT_DELAY, COUNT_DURATION, RisingBar, SignalMeter, scoreColor } from "@/components/score-gauge";
+import { jumpTo } from "@/lib/jump";
 import { AGES, EDUCATION, MOVE, SLIDERS, WORK, answered, type FitAnswers, type FitPick, type FitResult, type SliderKey } from "@/lib/fit";
 import { INDUSTRIES, LOCATIONS } from "@/lib/targets";
 
@@ -38,7 +43,6 @@ const SLIDER_UI: Record<SliderKey, [[LucideIcon, string, string], [LucideIcon, s
   risk: [[Shield, "Stable", C.teal], [TrendingUp, "Upside", C.green]],
   hours: [[Scale, "Balanced", C.blue], [Flame, "All-in", C.red]],
 };
-const PLACE_ICON: Record<string, [LucideIcon, string]> = { Anywhere: [Globe, C.blue], Remote: [Laptop, C.violet] };
 
 function Pill({ label, icon: Icon, color, active, onClick }: { label: string; icon?: LucideIcon; color?: string; active: boolean; onClick: () => void }) {
   return (
@@ -57,24 +61,19 @@ function Pill({ label, icon: Icon, color, active, onClick }: { label: string; ic
   );
 }
 
-function Field({ icon: Icon, color, label, children }: { icon: LucideIcon; color: string; label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-2">
-      <legend className="inline-flex items-center gap-1.5 pb-1 text-sm font-medium">
-        <Icon className="size-4" style={{ color }} aria-hidden />
-        {label}
-      </legend>
+      <legend className="pb-2 text-sm font-medium">{label}</legend>
       {children}
     </fieldset>
   );
 }
 
-function Title({ icon: Icon, color, children }: { icon: LucideIcon; color: string; children: React.ReactNode }) {
+function Title({ icon, tone, children }: { icon: LucideIcon; tone: string; children: React.ReactNode }) {
   return (
-    <h2 className="inline-flex items-center gap-2 font-semibold tracking-tight">
-      <span className="inline-flex size-8 items-center justify-center rounded-lg" style={{ background: `color-mix(in oklab, ${color} 14%, transparent)`, color }}>
-        <Icon className="size-4" aria-hidden />
-      </span>
+    <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight">
+      <SectionMark icon={icon} tone={tone} />
       {children}
     </h2>
   );
@@ -86,44 +85,69 @@ function industryLabel(id: string) {
   return INDUSTRIES.find((i) => i.id === id)?.label ?? id;
 }
 
-function PickCard({ p, top, onPick }: { p: FitPick; top?: boolean; onPick: (p: FitPick) => void }) {
+const place = (p: FitPick) => `${industryLabel(p.industryId)} · ${p.city}`;
+const gradeLabel = (p: FitPick) => `Grade for this: ${p.job}, ${industryLabel(p.industryId)}, ${p.city}`;
+
+function Tradeoff({ text }: { text: string }) {
   return (
-    <div className={`panel space-y-3 p-5 ${top ? "rounded-3xl border-foreground" : "rounded-2xl"}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          {top && <Trophy className="mb-1 size-5 text-amber-500" aria-label="Best fit" />}
-          <p className={`font-semibold tracking-tight ${top ? "text-2xl" : "text-lg"}`}>{p.job}</p>
-          <p className="text-sm text-muted-foreground">
-            {industryLabel(p.industryId)} · {p.city}
-          </p>
-        </div>
-        <div className="text-right">
-          <p className={`font-semibold tabular-nums ${top ? "text-3xl" : "text-xl"}`}>{p.fit}%</p>
-          <p className="text-xs text-muted-foreground">fit</p>
-        </div>
+    <p className="flex items-start gap-2 text-sm text-muted-foreground">
+      <Scale className="mt-0.5 size-4 shrink-0" aria-label="Tradeoff" />
+      {text}
+    </p>
+  );
+}
+
+// The best pick, laid out like the top of a grade: the signal on the left, the reasons on the right.
+function TopPick({ p, onPick }: { p: FitPick; onPick: (p: FitPick) => void }) {
+  return (
+    <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10">
+      <div className="w-64 shrink-0 space-y-3 self-center sm:w-72">
+        <SignalMeter score={p.fit} className="mx-auto w-48 sm:w-56" />
+        <p className="flex items-center justify-center text-5xl font-bold tracking-tight" style={{ color: scoreColor(p.fit) }} aria-label={`${p.fit}% fit`}>
+          <CountUp to={p.fit} delay={COUNT_DELAY} duration={COUNT_DURATION} />%
+        </p>
       </div>
-      {top ? (
-        <ul className="list-disc space-y-1 pl-5 text-[15px] marker:text-muted-foreground">
+      <div className="min-w-0 flex-1 space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">{p.job}</h2>
+          <p className="text-muted-foreground">{place(p)}</p>
+        </div>
+        <ul className="space-y-2">
           {p.why.map((w, i) => (
-            <li key={i}>{w}</li>
+            <li key={i} className="flex items-start gap-2 text-[15px] leading-relaxed">
+              <CircleCheck className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
+              {w}
+            </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-sm">{p.why[0]}</p>
-      )}
-      <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
-        <Scale className="mt-0.5 size-4 shrink-0" aria-label="Tradeoff" />
-        {p.tradeoff}
-      </p>
-      <PlainButton
-        type="button"
-        size={top ? "md" : "sm"}
-        aria-label={`Grade for this: ${p.job}, ${industryLabel(p.industryId)}, ${p.city}`}
-        onClick={() => onPick(p)}
-        className={top ? "bg-[#2e6be6] text-white" : "bg-white/80 text-foreground"}
-      >
-        Grade for this
-      </PlainButton>
+        <Tradeoff text={p.tradeoff} />
+        <GlassButton type="button" material="tinted" size="lg" className="bg-[#2e6be6] text-white" aria-label={gradeLabel(p)} onClick={() => onPick(p)}>
+          Grade for this
+        </GlassButton>
+      </div>
+    </header>
+  );
+}
+
+function NextPick({ p, n, onPick }: { p: FitPick; n: number; onPick: (p: FitPick) => void }) {
+  return (
+    <div className="grid min-w-0 grid-cols-[28px_minmax(0,1fr)] gap-3 border-t border-white/70 pt-8">
+      <span className="font-hand text-3xl font-bold leading-none text-pen">{n}</span>
+      <div className="space-y-3">
+        <div>
+          <p className="flex items-baseline justify-between gap-4 text-xl font-semibold tracking-tight">
+            {p.job}
+            <span className="tabular-nums" style={{ color: scoreColor(p.fit) }}>{p.fit}%</span>
+          </p>
+          <p className="text-sm text-muted-foreground">{place(p)}</p>
+        </div>
+        <RisingBar score={p.fit} delay={COUNT_DELAY + n * 0.12} />
+        <p className="text-[15px] leading-relaxed">{p.why[0]}</p>
+        <Tradeoff text={p.tradeoff} />
+        <PlainButton type="button" size="sm" aria-label={gradeLabel(p)} onClick={() => onPick(p)} className="bg-white/80 text-foreground">
+          Grade for this
+        </PlainButton>
+      </div>
     </div>
   );
 }
@@ -176,68 +200,84 @@ export function FitFinder({ onBack, onPick }: { onBack: () => void; onPick: (p: 
   );
 
   const count = answered(a);
+  const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
 
   async function submit() {
+    const ctrl = new AbortController();
+    abort.current = ctrl;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/fit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) });
+      const res = await fetch("/api/fit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a), signal: ctrl.signal });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Something went wrong. Try again.");
       setResult(data);
       try {
         sessionStorage.setItem(`${KEY}-result`, JSON.stringify(data));
       } catch {}
-      setTimeout(() => document.getElementById("fit-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      setTimeout(() => jumpTo("fit-result"), 50);
     } catch (e) {
+      if (ctrl.signal.aborted) return;
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
     } finally {
-      setLoading(false);
+      if (abort.current === ctrl) setLoading(false);
     }
   }
 
   return (
-    <div className="space-y-6 pb-24 pt-8 sm:pt-10 lg:pt-7">
-      <button type="button" onClick={onBack} className="-ml-2 inline-flex min-h-9 cursor-pointer px-2 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" aria-hidden /> Back
-      </button>
-      <h1 className="flex items-center gap-3 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-        <Compass className="size-9 sm:size-11" aria-hidden /> Find your fit.
-      </h1>
+    <div className="flex flex-col gap-6 pb-24 pt-8 sm:pt-10 lg:gap-5 lg:pt-7">
+      <header className="grid gap-5 lg:grid-cols-[1fr_minmax(0,480px)] lg:items-start">
+        <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+          Find your fit.
+          <br />
+          Then grade for it.
+        </h1>
+        <GlassButton
+          type="button"
+          size="lg"
+          onClick={onBack}
+          iconPosition="start"
+          icon={<ArrowLeft className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+          className="w-full justify-start text-sm"
+        >
+          <span className="font-semibold">Back</span>
+        </GlassButton>
+      </header>
 
-      <section className="panel grid gap-8 rounded-3xl p-5 sm:p-7 lg:grid-cols-2 lg:gap-10">
+      <section className="panel grid gap-8 rounded-3xl p-5 sm:p-7 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-6">
         <div className="space-y-6">
-          <Title icon={User} color={C.blue}>About you</Title>
-          <Field icon={Cake} color={C.pink} label="Age">
+          <Title icon={User} tone="bg-sky-100 text-sky-600">About you</Title>
+          <Field label="Age">
             {pills(a.age, AGES, (v) => set({ age: v }))}
           </Field>
-          <Field icon={GraduationCap} color={C.blue} label="School">
+          <Field label="School">
             {pills(a.education, EDUCATION, (v) => set({ education: v }))}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field icon={BookOpen} color={C.violet} label="Major">
+            <Field label="Major">
               <input aria-label="Major or background" value={a.field ?? ""} maxLength={120} onChange={(e) => set({ field: e.target.value })} placeholder="Economics" className={input} />
             </Field>
-            <Field icon={MapPin} color={C.red} label="Home">
+            <Field label="Home">
               <input aria-label="Where you live now" value={a.city ?? ""} maxLength={80} onChange={(e) => set({ city: e.target.value })} placeholder="Columbus, OH" className={input} />
             </Field>
           </div>
-          <Field icon={Truck} color={C.teal} label="Move?">
+          <Field label="Move?">
             {pills(a.move, MOVE, (v) => set({ move: v }))}
           </Field>
 
           <div className="pt-2">
-            <Title icon={Target} color={C.amber}>Goals</Title>
+            <Title icon={Target} tone="bg-red-100 text-red-600">Goals</Title>
           </div>
-          <Field icon={Globe} color={C.blue} label="Live">
+          <Field label="Live">
             <div className="flex flex-wrap gap-2">
               {["Anywhere", ...LOCATIONS].map((l) => (
-                <Pill key={l} label={l} icon={PLACE_ICON[l]?.[0]} color={PLACE_ICON[l]?.[1]} active={!!a.places?.includes(l)} onClick={() => set({ places: toggle(a.places, l) })} />
+                <Pill key={l} label={l} active={!!a.places?.includes(l)} onClick={() => set({ places: toggle(a.places, l) })} />
               ))}
               <input aria-label="Other places" value={a.placesOther ?? ""} maxLength={80} onChange={(e) => set({ placesOther: e.target.value })} placeholder="Other" className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10" />
             </div>
           </Field>
-          <Field icon={Heart} color={C.pink} label="Work you enjoy">
+          <Field label="Work you enjoy">
             <div className="flex flex-wrap gap-2">
               {WORK.map((w) => {
                 const [Icon, label, color] = WORK_UI[w];
@@ -248,8 +288,8 @@ export function FitFinder({ onBack, onPick }: { onBack: () => void; onPick: (p: 
           </Field>
         </div>
 
-        <div className="space-y-6">
-          <Title icon={SlidersHorizontal} color={C.violet}>How you like to work</Title>
+        <div className="space-y-6 lg:border-l lg:border-white/70 lg:pl-10">
+          <Title icon={SlidersHorizontal} tone="bg-violet-100 text-violet-600">How you like to work</Title>
           <div className="space-y-5">
             {SLIDERS.map((s) => {
               const v = a.style?.[s.key];
@@ -305,9 +345,9 @@ export function FitFinder({ onBack, onPick }: { onBack: () => void; onPick: (p: 
           </div>
 
           <div className="pt-2">
-            <Title icon={Flame} color={C.pink}>What drives you</Title>
+            <Title icon={Heart} tone="bg-rose-100 text-rose-600">What drives you</Title>
           </div>
-          <Field icon={Heart} color={C.red} label="Passions">
+          <Field label="Passions">
             <textarea
               aria-label="What are you passionate about?"
               value={a.passions ?? ""}
@@ -318,7 +358,7 @@ export function FitFinder({ onBack, onPick }: { onBack: () => void; onPick: (p: 
               className={`${input} resize-none py-2`}
             />
           </Field>
-          <Field icon={MessageSquare} color={C.teal} label="Else">
+          <Field label="Else">
             <textarea
               aria-label="Anything else?"
               value={a.other ?? ""}
@@ -329,44 +369,59 @@ export function FitFinder({ onBack, onPick }: { onBack: () => void; onPick: (p: 
               className={`${input} resize-none py-2`}
             />
           </Field>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <GlassButton
-              type="button"
-              material="tinted"
-              size="lg"
-              className="bg-[#2e6be6] text-white"
-              onClick={submit}
-              disabled={count < 3 || loading}
-            >
-              {loading ? "Thinking..." : "Find my fit"}
+        {/* Always in reach, like Grade it. */}
+        <div className="sticky bottom-0 z-10 -mx-2 space-y-3 rounded-2xl bg-white/95 px-2 py-3 backdrop-blur-md lg:col-span-2">
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+            <GlassButton type="button" material="tinted" size="lg" className="bg-[#2e6be6] text-white" onClick={submit} disabled={count < 3 || loading}>
+              {loading ? "Matching…" : "Find my fit"}
             </GlassButton>
-            <div className="flex items-center gap-1.5" role="status" aria-label={`${count} answered`}>
-              {[0, 1, 2].map((i) => (
-                <span key={i} className={`size-2.5 rounded-full transition-colors ${i < count ? "bg-foreground" : "bg-border"}`} />
-              ))}
-              {count > 3 && <span className="pl-1 text-sm tabular-nums text-muted-foreground">{count}</span>}
-            </div>
+            {loading && (
+              <PlainButton
+                type="button"
+                size="lg"
+                onClick={() => {
+                  abort.current?.abort();
+                  setLoading(false);
+                }}
+                className="bg-white/80 text-foreground"
+                iconPosition="start"
+                icon={<Square className="size-3.5 fill-current" aria-hidden />}
+              >
+                Stop
+              </PlainButton>
+            )}
+            {count < 3 && (
+              <p role="status" className="self-start rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground sm:self-auto">
+                {3 - count} more
+              </p>
+            )}
           </div>
           {error && (
-            <p role="alert" className="text-sm text-pen">
+            <p role="alert" className="rounded-2xl border border-pen/30 bg-pen/5 px-4 py-3 text-sm text-pen">
               {error}
             </p>
+          )}
+          {loading && (
+            <div className="rounded-2xl border border-white/70 bg-white/55 p-4">
+              <StepProgress label="Matching" steps={["Reading your answers", "Matching jobs", "Picking cities"]} expected={5} done={false} />
+            </div>
           )}
         </div>
       </section>
 
       {result && (
-        <section id="fit-result" className="scroll-mt-8 space-y-4">
-          <PickCard p={result.top} top onPick={onPick} />
+        <article id="fit-result" key={JSON.stringify(result)} className="panel mt-4 scroll-mt-8 space-y-10 rounded-3xl p-5 sm:p-10">
+          <TopPick p={result.top} onPick={onPick} />
           {result.alternates.length > 0 && (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
               {result.alternates.map((p, i) => (
-                <PickCard key={i} p={p} onPick={onPick} />
+                <NextPick key={i} p={p} n={i + 2} onPick={onPick} />
               ))}
             </div>
           )}
-        </section>
+        </article>
       )}
     </div>
   );
