@@ -2,7 +2,8 @@
 // logged-in browser: scrolls so every section loads (LinkedIn now scrolls inside <main>,
 // not the page, so it scrolls whichever box scrolls furthest), waits for About and Featured (LinkedIn
 // fills those in last, a second or two after the rest), opens "see more", reads the page
-// text, then opens Signal Trainer with the text in the URL fragment (#linkedin=...).
+// text, adds the full Skills list (the profile page names only two; the rest sit on
+// /details/skills/, read in a hidden frame that is tall so every row loads), then opens Signal Trainer with the text in the URL fragment (#linkedin=...).
 // The fragment never leaves the browser, and LinkedIn's CSP blocks sending data out
 // with fetch, so navigating is the only way across. It also passes the addresses of
 // the profile photo and banner (&photo=...&banner=...), so the server can rate them.
@@ -10,7 +11,7 @@
 export const HASH_KEY = "linkedin";
 // Bumped whenever the bookmarklet's code changes. A saved bookmark keeps the code from the
 // day it was dragged, so the page checks this and asks old bookmarks to be replaced.
-export const BOOKMARKLET_VERSION = 7;
+export const BOOKMARKLET_VERSION = 8;
 export const MAX_CHARS = 58_000;
 
 const SOURCE = (origin: string) => `(async()=>{
@@ -21,6 +22,11 @@ d.style.cssText="position:fixed;z-index:2147483647;top:16px;right:16px;backgroun
 d.textContent="Signal Trainer: reading your profile...";
 document.body.appendChild(d);
 const w=ms=>new Promise(r=>setTimeout(r,ms));
+const f=document.createElement("iframe");
+f.style.cssText="position:fixed;left:-3000px;top:0;width:1200px;height:12000px;visibility:hidden";
+f.src=location.pathname.match(/^\\/in\\/[^\\/]+/)[0]+"/details/skills/";
+document.body.appendChild(f);
+const names=()=>{try{return [...new Set([...f.contentDocument.querySelectorAll('main [componentkey*="profile.skill"]')].map(e=>((e.querySelector("p")||{}).innerText||"").trim()).filter(s=>s&&s.length<=80))]}catch(e){return []}};
 let el=document.scrollingElement||document.documentElement;
 for(const e of document.querySelectorAll("main,body>div,body>div>div")){if(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight-e.clientHeight>el.scrollHeight-el.clientHeight)el=e}
 let last=-1;
@@ -32,7 +38,13 @@ for(let i=0;i<32;i++){el.scrollTo(0,has()?0:el.clientHeight*(i>>2)%(el.clientHei
 document.querySelectorAll("button").forEach(b=>{if(/^\\s*(…|\\.\\.\\.)?\\s*see more\\s*$/i.test(b.innerText||""))b.click()});
 await w(400);
 el.scrollTo(0,0);
-const t=(m.innerText||"").replace(/[ \\t]+\\n/g,"\\n").replace(/\\n{3,}/g,"\\n\\n").trim().slice(0,${MAX_CHARS});
+let t=(m.innerText||"").replace(/[ \\t]+\\n/g,"\\n").replace(/\\n{3,}/g,"\\n\\n").trim();
+const H=/^Skills(?: \\((\\d+)\\))?$/m,N=+((t.match(H)||[])[1]||0);
+let sk=names(),same=0;
+for(let i=0;i<(H.test(t)?32:8)&&!(N&&sk.length>=N)&&!(sk.length&&same>=6);i++){await w(250);const k=names();same=k.length===sk.length?same+1:0;sk=k}
+f.remove();
+if(sk.length){const L=sk.join("\\n");t=H.test(t)?t.replace(H,h=>h+"\\n"+L):t.replace(/^Experience$/m,h=>"Skills\\n"+L+"\\n\\n"+h)}
+t=t.slice(0,${MAX_CHARS});
 if(t.length<100){d.textContent="Signal Trainer: couldn't read this page. Copy and paste it instead.";return}
 const src=[...m.querySelectorAll("img")].map(i=>i.currentSrc||i.src||"");
 const ph=src.find(s=>/profile-(display|framed)photo/.test(s));
