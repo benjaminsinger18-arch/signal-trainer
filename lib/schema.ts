@@ -299,6 +299,7 @@ export const requestSchema = z
     industry: z.string().max(40).optional(), // lib/targets.ts id or his typed industry
     job: z.string().max(80).optional(), // the picked job, for its BLS occupation codes
     niche: z.string().max(80).optional(), // lib/niches.ts: the niche bar in the grading prompts
+    jobPost: z.string().trim().max(8000).optional(), // the real posting: read by the fit and writing passes only
     text: z.string().max(60000).optional(),
     pdfBase64: z.string().max(4_200_000).optional(),
     force: z.boolean().optional(), // "Grade anyway": skip the is-this-a-profile check

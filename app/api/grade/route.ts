@@ -10,7 +10,7 @@ import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/ben
 import { onetTerms } from "@/lib/onet";
 import { aboutSchema, partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals, type About } from "@/lib/schema";
 import { aboutFaults, aiHit } from "@/lib/ai-language";
-import { buildBenchmarkPrompt, buildAboutPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
+import { buildBenchmarkPrompt, buildAboutPrompt, buildFitPrompt, jobPostBlock, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
 import { askGateway, GATEWAY_FILES, GATEWAY_MODEL, GATEWAY_WRITER, onGateway } from "@/lib/gateway";
 import { ABOUT_SHARE, ABOUT_TRAITS, aboutScore, A_GRADE, stageFactor, EMPTY_ROLES_CAP, UNPLACED_CAPS, NO_CHANGE_PROOF_CAP, TENURE_CAP, TENURE_ELITE, TENURE_PILLARS, TENURE_YEARS, checkMove, checksWeight, SKILLS_SHARE, DISPUTABLE, KEEP_AT, KEEP_FLOOR, KEEP_FROM, MIN_GAIN, PILLARS, fitFactor, steadyFit, letter, trackFactor, UNPLACED_PULL, NO_CHANGE_PULL, pullTo, yearsCeiling, staleFactor, eliteVet } from "@/lib/pillars";
@@ -438,14 +438,15 @@ export async function POST(req: Request) {
   const aim = [targetBlock(body.target, body.industry, body.job, body.niche), nicheBlock(body.industry, body.job, body.niche)].filter(Boolean).join("\n\n");
   parts.push({ text: [modelText ? recencyFact(modelText) : "", mode === "linkedin" && plain ? `STAGE (read off his dates by the server; grade him against this cohort): ${readStage(plain).label}.` : "", buildUserPrompt(aim, modelText, craftSummary, weakLines || undefined, mode, li?.featured || undefined)].filter(Boolean).join("\n\n") });
   const benchParts = [...pdfPart, { text: buildBenchmarkPrompt(aim, modelText, peer ? peerBlock(peer) : "Nothing could be read; all not listed.", location && market ? `${location}, ${market.label} for this job${market.why ? ` (${market.why})` : ""}` : location ? `${location} (no market data for this city)` : undefined, cohort ? factsBlock(cohort) : undefined) }];
-  // The fit pass sees only the target and the profile.
+  const post = jobPostBlock(body.jobPost);
+  // The fit pass sees only the target (with the job post, if any) and the profile.
   // LinkedIn: without the About. Fit is his jobs, and the same career read as another function when
   // only the About's wording changed (fit 50 vs 75; 2026-12-22). A profile with no real Experience keeps it.
   const aboutLines = new Set(li && li.experience.length > 200 ? li.about.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter((l) => l.length > 20) : []);
   const fitText = !aboutLines.size ? modelText : modelText?.split("\n").filter((l) => l.trim() && !aboutLines.has(l.replace(/\s+/g, " ").trim())).join("\n");
-  const fitParts = [...pdfPart, { text: buildFitPrompt(aim, fitText) }];
-  // Only the plan pass writes search terms, so only it sees the O*NET list.
-  const planParts = onet ? [...parts, { text: onet.prompt }] : parts;
+  const fitParts = [...pdfPart, { text: buildFitPrompt([aim, post].filter(Boolean).join("\n\n"), fitText) }];
+  // Only the plan pass writes search terms, so only it sees the O*NET list. A real posting beats the list.
+  const planParts = post ? [...parts, { text: post }] : onet ? [...parts, { text: onet.prompt }] : parts;
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
   // GEMINI_ONLY (testing): grade with GEMINI_MODEL alone, no fallbacks, to measure one model.

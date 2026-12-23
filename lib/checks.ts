@@ -24,6 +24,7 @@ const VERBS = new Set(
 );
 
 const WEAK = /\b(responsible for|helped|assisted|assisting|participated|involved in|worked on|tasked with|duties included|exposure to|supported|in charge of|familiar with)\b/gi;
+const weakTip = (found: string[]) => (found.includes("helped") ? "Helped = didn't own it. Say what you did." : "Say what you did.");
 const BUZZ = /\b(hard[- ]?working|team player|detail[- ]oriented|self[- ]starter|passionate|results[- ]driven|motivated|go[- ]getter|synergy|dynamic|think outside the box|excellent communication|fast learner|people person|proactive)\b/gi;
 const BULLET = /^\s*[•●▪◦■\-–*·➢►]\s*/;
 const YEAR = /\b(19|20)\d{2}\b/g;
@@ -141,7 +142,7 @@ export function craftReport(
     label: "Weak phrases",
     value: weakCount ? weak.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
     status: weakCount === 0 ? "good" : weakCount <= 2 ? "ok" : "bad",
-    tip: weakCount ? "Helped = didn't own it. Say what you did." : "No changes needed.",
+    tip: weakCount ? weakTip(weak) : "No changes needed.",
     examples: show(weakLines),
   });
   pts.push(P("resume", "Weak phrases") * Math.max(0, 1 - weakCount / 5));
@@ -168,7 +169,7 @@ export function craftReport(
       status: lenStatus,
       tip:
         words < lo
-          ? `Thin. ${lo - words}+ words short. Add a project or results.`
+          ? `Thin. ${words} of ${lo} words. Add a project or results.`
           : !onePage
             ? "One page. Cut the weakest role."
             : words > hi
@@ -431,7 +432,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       label: "Weak phrases",
       value: weakCount ? weak.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
       status: weakCount === 0 ? "good" : weakCount <= 2 ? "ok" : "bad",
-      tip: weakCount ? "Helped = didn't own it. Say what you did." : "No changes needed.",
+      tip: weakCount ? weakTip(weak) : "No changes needed.",
       examples: show(lines.filter((l) => new RegExp(WEAK.source, "i").test(l))),
     },
     P("linkedin", "Weak phrases") * Math.max(0, 1 - weakCount / 5),

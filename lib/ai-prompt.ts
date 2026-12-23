@@ -1,6 +1,7 @@
 import { aiHit } from "./ai-language";
 import { aboutClear, headlineClear } from "./clear";
 import { ABOUT_TRAITS } from "./pillars";
+import { openCuts } from "./one-fix";
 import type { Grade } from "./schema";
 
 // One prompt that hands the grade to any chat AI (ChatGPT, Claude, Gemini, Copilot) so it can make the edits.
@@ -88,9 +89,10 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
     out.push("");
   }
 
-  if (grade.cut.length) {
+  const cuts = openCuts(grade);
+  if (cuts.length) {
     out.push("DELETE:");
-    grade.cut.forEach((c) => out.push(`- "${line(c.text)}" (${line(c.reason)})`));
+    cuts.forEach((c) => out.push(`- "${line(c.text)}" (${line(c.reason)})`));
     out.push("");
   }
 
@@ -134,7 +136,7 @@ export function allFixes(grade: Grade): string {
   grade.rewrites.forEach((r) => add("Rewrite", r.before, r.after));
   grade.craft?.checks.forEach((c) => !c.info && c.status !== "good" && c.fix && !c.sameAs && add(c.label, c.fix.before, c.fix.after));
   // A line a fix above already replaces needs no cut.
-  grade.cut.forEach((c) => ![...seen].some((k) => k.includes(flat(c.text))) && out.push(`${out.length + 1}. Cut\n${line(c.text)}`));
+  openCuts(grade).forEach((c) => out.push(`${out.length + 1}. Cut\n${line(c.text)}`));
   return out.join("\n\n");
 }
 

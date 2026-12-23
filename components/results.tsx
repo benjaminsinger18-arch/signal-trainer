@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  ArrowRight, Check as CheckIcon, CircleCheck, Eye, Flag, IdCard, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
+  ArrowRight, Check as CheckIcon, CircleCheck, Eye, Flag, GitCompareArrows, IdCard, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
   Crosshair, Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { aiHit } from "@/lib/ai-language";
 import { CopyButton } from "./copy-button";
 import { GlassButton } from "./liquid-glass";
@@ -20,6 +20,8 @@ import type { Check, Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
 import { loadDone, saveDone } from "@/lib/session";
 import { allFixes } from "@/lib/ai-prompt";
+import { oneFix, openCuts } from "@/lib/one-fix";
+import type { Compared } from "@/lib/mismatch";
 import { ABOUT_TRAITS, aboutScore, checksWeight, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { AFTER_COUNT, GradeLine, RisingBar, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
@@ -73,6 +75,7 @@ const SECTION_ICON: Record<string, [LucideIcon, string]> = {
   "Start here": [Flag, "bg-amber-100 text-amber-600"],
   Why: [Lightbulb, "bg-yellow-100 text-yellow-600"],
   Checks: [ListChecks, "bg-green-100 text-green-700"],
+  "Resume vs LinkedIn": [GitCompareArrows, "bg-fuchsia-100 text-fuchsia-600"],
   Rewrites: [PenLine, "bg-violet-100 text-violet-600"],
   "Do next": [Rocket, "bg-indigo-100 text-indigo-600"],
   Cut: [Scissors, "bg-rose-100 text-rose-600"],
@@ -305,6 +308,12 @@ const same = (a?: string, b?: string) => {
 const startFix = (grade: Grade, before?: string, after?: string) =>
   (grade.startHere ?? []).findIndex((s) => same(s.after, after) || same(s.before, before)) + 1;
 
+// Advice that carries the new wording of a Start here fix inside it.
+const inStart = (grade: Grade, fix?: string) => {
+  const n = (t?: string) => (t ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return (grade.startHere ?? []).findIndex((s) => n(s.after).split(" ").length >= 4 && n(fix).includes(n(s.after))) + 1;
+};
+
 // A fix that is already under Start here: point to it instead of printing it twice.
 function SeeFix({ n }: { n: number }) {
   return (
@@ -427,11 +436,12 @@ const URGENCY = { bad: 0, ok: 1, good: 2 } as const;
 const byUrgency = (checks: Check[]) => [...checks].sort((a, b) => (a.info ? 3 : URGENCY[a.status]) - (b.info ? 3 : URGENCY[b.status]));
 
 export function Results({
-  grade,
+  grade: raw,
   target,
   retargeting,
   previous,
   profileText,
+  compared,
   onAgain,
 }: {
   grade: Grade;
@@ -439,8 +449,13 @@ export function Results({
   retargeting: boolean;
   previous?: HistoryEntry | null;
   profileText?: string;
+  compared?: Compared | null;
   onAgain: () => void;
 }) {
+  const grade = useMemo(() => oneFix(raw), [raw]);
+  const cuts = openCuts(grade);
+  // Rewrites printed here in full; the rest point to Start here.
+  const blanks = grade.rewrites.some((r) => /\[[^\]]+\]/.test(r.after) && !startFix(grade, r.before, r.after));
   const [done, setDone] = useState(() => {
     loadDone().forEach((d) => doneFixes.add(d));
     return new Set(doneFixes);
@@ -472,6 +487,7 @@ export function Results({
     { id: "s-ai", label: "AI" },
     { id: slug("Why"), label: "Why" },
     ...(grade.craft ? [{ id: slug("Checks"), label: "Checks" }] : []),
+    ...(compared ? [{ id: "s-mismatches", label: "Mismatches" }] : []),
     { id: "s-fit", label: "Fit" },
     ...(grade.keywordMap?.length ? (li ? [{ id: slug("Search terms"), label: "Search terms" }] : [{ id: slug("Skills"), label: "Skills" }]) : []),
     ...(blank ? ["By section"] : ["Rewrites", "Do next", "Cut", "By section"]).map((t) => ({ id: slug(t), label: t })),
@@ -636,7 +652,9 @@ export function Results({
                       <span className="marked">&ldquo;{e}&rdquo;</span>
                     </p>
                   ))}
-                  {g.fix && !/^\s*keep\b/i.test(g.fix) ? (
+                  {inStart(grade, g.fix) ? (
+                    <SeeFix n={inStart(grade, g.fix)} />
+                  ) : g.fix && !/^\s*keep\b/i.test(g.fix) ? (
                     <p className="flex items-start gap-2 text-sm font-medium">
                       <ArrowRight className="mt-0.5 size-4 shrink-0 text-pass" aria-hidden />
                       {g.fix}
@@ -696,6 +714,33 @@ export function Results({
         </Section>
       )}
 
+      {compared && (
+        <Section id="s-mismatches" title="Resume vs LinkedIn">
+          {compared.rows.length === 0 ? (
+            <NoChanges />
+          ) : (
+            <ul className="space-y-3">
+              {compared.rows.map((m, i) => (
+                <li key={i} className="grid gap-x-4 gap-y-1.5 rounded-2xl border border-white/70 bg-white/55 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)]">
+                  <p>
+                    <span className="block font-semibold">{m.role}</span>
+                    <span className="text-muted-foreground">{m.field}</span>
+                  </p>
+                  <p>
+                    <span className="block text-xs text-muted-foreground">Resume</span>
+                    {m.resume}
+                  </p>
+                  <p>
+                    <span className="block text-xs text-muted-foreground">LinkedIn</span>
+                    {m.linkedin}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      )}
+
       <div className={`space-y-10 ${dim}`}>
         {/* Target fit */}
         <Section id="s-fit" title={target} note={`Fit ${grade.targetFit.score}/100`}>
@@ -714,7 +759,7 @@ export function Results({
         {!blank && (
         <>
         {/* Rewrites */}
-        <Section title="Rewrites" note={grade.rewrites.length ? (li ? "Experience lines. Fill the brackets" : "Fill the brackets") : undefined}>
+        <Section title="Rewrites" note={[li && grade.rewrites.length > 0 && "Experience lines", blanks && "Fill the brackets"].filter(Boolean).join(". ") || undefined}>
           {grade.rewrites.length === 0 && grade.overall.score >= 90 && <NoChanges />}
           <ul className="space-y-6">
             {grade.rewrites.map((r, i) => (
@@ -764,9 +809,9 @@ export function Results({
       {/* Cut + sections */}
         {!blank && (
         <Section title="Cut">
-          {grade.cut.length === 0 && <NoChanges />}
+          {cuts.length === 0 && <NoChanges />}
           <ul className="space-y-2">
-            {grade.cut.map((c, i) => (
+            {cuts.map((c, i) => (
               <li key={i} className="text-sm">
                 <Struck strong>{c.text}</Struck>
                 <span className="block text-muted-foreground">{c.reason}</span>

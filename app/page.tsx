@@ -34,6 +34,8 @@ import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 import { jumpTo } from "@/lib/jump";
+import { compareProfiles, type Compared } from "@/lib/mismatch";
+import type { FitPick } from "@/lib/fit";
 import { parseLinkedIn, profileOnly } from "@/lib/linkedin";
 import { withFit } from "@/lib/pillars";
 import { INDUSTRY_PILLS, LOCATIONS, UNDECIDED_INDUSTRY, UNDECIDED_JOB, industryFor, isAnyIndustry, jobsFor, targetText } from "@/lib/targets";
@@ -76,6 +78,23 @@ async function readFile(file: File): Promise<FileState> {
   throw new Error("Use a PDF, a .docx, or paste the text.");
 }
 
+// Under this it's a stray word, not a posting.
+const POST_MIN = 40;
+// Text out of an uploaded PDF, read in the browser, for the resume vs LinkedIn check.
+const pdfTexts = new Map<string, Promise<string>>();
+function pdfToText(b64: string) {
+  let t = pdfTexts.get(b64);
+  if (!t) {
+    t = (async () => {
+      const { extractText, getDocumentProxy } = await import("unpdf");
+      const pdf = await getDocumentProxy(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+      return (await extractText(pdf, { mergePages: true })).text;
+    })().catch(() => "");
+    pdfTexts.set(b64, t);
+  }
+  return t;
+}
+
 type TabState = {
   text: string;
   file: FileState;
@@ -84,13 +103,14 @@ type TabState = {
   grade: Grade | null;
   gradedTarget: string;
   gradedLocation: string;
+  gradedPost?: string;
   previous: HistoryEntry | null;
   note: string | null;
 };
 
 type Session = {
   tabs: Partial<Record<Mode, TabState>>;
-  target: { industry: string; job: string; niche: string; location: string; picked: boolean };
+  target: { industry: string; job: string; niche: string; location: string; post?: string; picked: boolean };
 };
 
 // A reload comes back to the last tab: Resume, LinkedIn or Find your fit.
@@ -119,7 +139,12 @@ export default function Home() {
   const [job, setJob] = useState("");
   const [niche, setNiche] = useState("");
   const [location, setLocation] = useState("");
+  // The box keeps what he types; the grade uses it once he leaves the box, so typing never re-grades.
+  const [postDraft, setPostDraft] = useState("");
+  const [postSaved, setPost] = useState("");
+  const post = postSaved.trim().length >= POST_MIN ? postSaved.trim().slice(0, 8000) : "";
   const target = targetText(industry, job, niche);
+  const aimOf = (t: string) => [t, location.trim(), post].join("|");
   // The target starts as a guess read from the profile. Once he picks anything himself, it's his.
   const picked = useRef(false);
   // Set once a guess lands: grade right away on it. He can change the target and grade again.
@@ -128,6 +153,8 @@ export default function Home() {
   const [guessing, setGuessing] = useState(false);
   const [gradedTarget, setGradedTarget] = useState("");
   const [gradedLocation, setGradedLocation] = useState("");
+  const [gradedPost, setGradedPost] = useState("");
+  const [compared, setCompared] = useState<Compared | null>(null);
   const [grade, setGrade] = useState<Grade | null>(null);
   const [loading, setLoading] = useState<"full" | "target" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -159,7 +186,7 @@ export default function Home() {
   const profileText = file?.text ?? text;
   const hasProfile = Boolean(file?.pdfBase64 || profileText.trim().length > 40);
   const demo = useDemo(hasProfile);
-  const outAim = (m: Mode, t: string) => [m, t, location.trim(), profileText.length, file?.name ?? ""].join("|");
+  const outAim = (m: Mode, t: string) => [m, aimOf(t), profileText.length, file?.name ?? ""].join("|");
   const canGrade = hasProfile && target.trim().length > 1 && !loading && out?.aim !== outAim(mode, target.trim());
 
   // What's still empty, named next to the button.
@@ -305,7 +332,7 @@ export default function Home() {
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setLoading(focus);
-    aimingFor.current = `${t}|${location.trim()}`;
+    aimingFor.current = aimOf(t);
     setError(null);
     setErrorFix(null);
     setNote((n) => (n === NO_GUESS ? null : n));
@@ -319,6 +346,7 @@ export default function Home() {
         industry: industry || undefined,
         job: job.trim() || undefined,
         niche: niche.trim() || undefined,
+        jobPost: post || undefined,
         text: o ? o.text : file?.pdfBase64 ? undefined : profileText,
         pdfBase64: o ? undefined : file?.pdfBase64,
         force: opts?.force || undefined,
@@ -336,7 +364,7 @@ export default function Home() {
       // gets a new link every few days. The path names the image, so the key keeps only that.
       const stable = (u?: string) => (u && u !== "none" ? u.split("?")[0] : u);
       const imageKey = body.images ? { photo: stable(body.images.photo), banner: stable(body.images.banner) } : null;
-      const key = await profileKey([(focus === "full" ? "g" : "t") + v, m, t, body.location, body.industry, body.job, content, body.screenshotBase64 ?? null, imageKey, null, ...(body.niche ? [body.niche] : [])]);
+      const key = await profileKey([(focus === "full" ? "g" : "t") + v, m, t, body.location, body.industry, body.job, content, body.screenshotBase64 ?? null, imageKey, null, ...(body.niche ? [body.niche] : []), ...(post ? [`post:${post}`] : [])]);
       const hit = cachedGrade<Grade | TargetGrade>(m, key);
       // The free model allows a few requests a minute. Another tab (or person) grading at the same
       // time can fill it: wait and ask again instead of failing.
@@ -382,6 +410,7 @@ export default function Home() {
           } else if (s.grade) s.grade = withFit(s.grade, data as TargetGrade);
           s.gradedTarget = t;
           s.gradedLocation = location.trim();
+          s.gradedPost = post;
         }
         setRun(null);
         return;
@@ -396,11 +425,12 @@ export default function Home() {
       }
       setGradedTarget(t);
       setGradedLocation(location.trim());
+      setGradedPost(post);
       setRun((r) => (r ? { ...r, done: true } : r));
       setTimeout(() => setRun(null), 700);
     } catch (e) {
       if (ctrl.signal.aborted) return;
-      if (focus === "target") failedAim.current = `${t}|${location.trim()}`;
+      failedAim.current = aimOf(t);
       if (modeRef.current === m) setError((e as Error).message);
       setRun(null);
     } finally {
@@ -412,6 +442,8 @@ export default function Home() {
   }
 
   function stop() {
+    // Stopped means stopped: this target isn't graded again until he changes it or presses Grade it.
+    failedAim.current = aimOf(target.trim());
     abortRef.current?.abort();
     abortRef.current = null;
     setLoading(null);
@@ -435,7 +467,9 @@ export default function Home() {
       modeRef.current = on;
       const s = stash.current[on];
       if (saved) {
-        const { industry, job, niche, location, picked: his } = saved.target;
+        const { industry, job, niche, location, post = "", picked: his } = saved.target;
+        setPost(post);
+        setPostDraft(post);
         setIndustry(industry);
         setJob(job);
         setNiche(niche);
@@ -475,13 +509,13 @@ export default function Home() {
     const t = setTimeout(
       () =>
         saveSession<Session>({
-          tabs: { ...stash.current, [mode]: { text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, note: null } },
-          target: { industry, job, niche, location, picked: picked.current },
+          tabs: { ...stash.current, [mode]: { text, file, images, screenshot, grade, gradedTarget, gradedLocation, gradedPost, previous, note: null } },
+          target: { industry, job, niche, location, post: postSaved, picked: picked.current },
         }),
       250
     );
     return () => clearTimeout(t);
-  }, [ready, mode, text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, industry, job, niche, location, run]);
+  }, [ready, mode, text, file, images, screenshot, grade, gradedTarget, gradedLocation, gradedPost, previous, industry, job, niche, location, postSaved, run]);
 
   // The daily limit reset: Grade it works again.
   useEffect(() => {
@@ -501,6 +535,7 @@ export default function Home() {
     setGrade(s?.grade ?? null);
     setGradedTarget(s?.gradedTarget ?? "");
     setGradedLocation(s?.gradedLocation ?? "");
+    setGradedPost(s?.gradedPost ?? "");
     setPrevious(s?.previous ?? null);
     setNote(s?.note ?? null);
   }
@@ -508,7 +543,7 @@ export default function Home() {
   function switchMode(id: string) {
     const next = id as Mode;
     if (next === mode) return;
-    stash.current[mode] = { text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, note };
+    stash.current[mode] = { text, file, images, screenshot, grade, gradedTarget, gradedLocation, gradedPost, previous, note };
     const s = stash.current[next];
     setMode(next);
     modeRef.current = next;
@@ -526,11 +561,13 @@ export default function Home() {
     call("full", undefined, { mode: m });
   }
 
-  const targetChanged = grade && target && (target !== gradedTarget || location.trim() !== gradedLocation);
+  const targetChanged = grade && target && (target !== gradedTarget || location.trim() !== gradedLocation || post !== gradedPost);
 
   // A new target or location re-grades on its own once he stops picking.
   useEffect(() => {
-    const aim = `${target}|${location.trim()}`;
+    const aim = aimOf(target);
+    // Once he picks something else, a target that failed or was stopped may run again.
+    if (failedAim.current !== aim) failedAim.current = "";
     if (!targetChanged || autoGrade || !hasProfile || loading === "full" || failedAim.current === aim || (loading === "target" && aimingFor.current === aim)) return;
     const t = setTimeout(() => {
       abortRef.current?.abort();
@@ -538,7 +575,40 @@ export default function Home() {
     }, 700);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target, location, gradedTarget, gradedLocation, loading, autoGrade, hasProfile]);
+  }, [target, location, post, gradedTarget, gradedLocation, gradedPost, loading, autoGrade, hasProfile]);
+
+  // Both tabs filled: the same job should say the same thing on both.
+  useEffect(() => {
+    if (!ready) return;
+    let stale = false;
+    const t = setTimeout(async () => {
+      const read = (m: Mode) => {
+        const s = m === mode ? { file, text } : stash.current[m];
+        return s?.file?.pdfBase64 ? pdfToText(s.file.pdfBase64) : (s?.file?.text ?? s?.text ?? "");
+      };
+      const [r, l] = await Promise.all([read("resume"), read("linkedin")]);
+      const c = r.trim().length > 40 && l.trim().length > 40 ? compareProfiles(r, l) : null;
+      if (!stale) setCompared(c?.roles ? c : null);
+    }, 400);
+    return () => {
+      stale = true;
+      clearTimeout(t);
+    };
+  }, [ready, mode, text, file]);
+
+  // "Grade for this" on a Find your fit pick: that job becomes the target.
+  function gradeFor(p: FitPick) {
+    picked.current = true;
+    setIndustry(p.industryId);
+    setJob(p.job);
+    setNiche("");
+    setLocation(p.city);
+    setPost("");
+    setPostDraft("");
+    setNote(null);
+    setView("grade");
+    window.scrollTo({ top: 0 });
+  }
 
   const pill = (label: string, active: boolean, onClick: () => void, mark?: [LucideIcon, string]) => {
     const Icon = mark?.[0];
@@ -566,6 +636,7 @@ export default function Home() {
       <main className="mx-auto max-w-[100rem] px-4 pb-6 sm:px-6 lg:px-10 lg:pb-0">
         {view === "fit" && (
           <FitFinder
+            onPick={gradeFor}
             onBack={() => {
               setView("grade");
               window.scrollTo({ top: 0 });
@@ -802,6 +873,27 @@ export default function Home() {
                   </div>
                 </fieldset>
               )}
+              {job.trim().length > 1 && (
+                <div className="space-y-2">
+                  <label htmlFor="job-post" className="block pb-2 text-sm font-medium">
+                    Job post <span className="font-normal text-muted-foreground">(optional)</span>
+                  </label>
+                  <textarea
+                    id="job-post"
+                    value={postDraft}
+                    onChange={(e) => {
+                      setPostDraft(e.target.value);
+                      // A paste or a cleared box counts right away; typing counts on leaving the box.
+                      if (!e.target.value || (e.nativeEvent as InputEvent).inputType === "insertFromPaste") setPost(e.target.value);
+                    }}
+                    onBlur={() => setPost(postDraft)}
+                    placeholder="Paste it."
+                    rows={3}
+                    style={{ outline: "none" }} // the blue ring is its focus mark; the page's outline gets cut off here
+                    className="w-full resize-y rounded-2xl border border-white/70 bg-white/55 px-3 py-2 text-base outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10 sm:text-[13px]"
+                  />
+                </div>
+              )}
             </div>
 
             {mode === "linkedin" && <PhotoInput images={images} screenshot={screenshot} onScreenshot={setScreenshot} />}
@@ -893,7 +985,7 @@ export default function Home() {
           {grade && (
             <div className="mt-10">
               <p className="mb-3 text-center text-xs text-muted-foreground">Based on your pick: {gradedTarget}.</p>
-              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} profileText={file?.pdfBase64 ? undefined : profileText} onAgain={gradeAgain} />
+              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} compared={compared} profileText={file?.pdfBase64 ? undefined : profileText} onAgain={gradeAgain} />
             </div>
           )}
         </div>
