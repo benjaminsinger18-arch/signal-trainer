@@ -39,6 +39,7 @@ import { withFit } from "@/lib/pillars";
 import { INDUSTRY_PILLS, LOCATIONS, UNDECIDED_INDUSTRY, UNDECIDED_JOB, industryFor, isAnyIndustry, jobsFor, targetText } from "@/lib/targets";
 import { nichesFor } from "@/lib/niches";
 import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
+import { loadSession, saveSession } from "@/lib/session";
 
 
 const TITLE: Record<Mode, string> = { resume: "Grade your resume.", linkedin: "Grade your LinkedIn." };
@@ -85,6 +86,11 @@ type TabState = {
   gradedLocation: string;
   previous: HistoryEntry | null;
   note: string | null;
+};
+
+type Session = {
+  tabs: Partial<Record<Mode, TabState>>;
+  target: { industry: string; job: string; niche: string; location: string; picked: boolean };
 };
 
 // A reload comes back to the last tab: Resume, LinkedIn or Find your fit.
@@ -144,11 +150,17 @@ export default function Home() {
   // The target a running re-grade is for, and the last one that failed (not retried on its own).
   const aimingFor = useRef("");
   const failedAim = useRef("");
+  // The day's free grades ran out on this exact profile and target: no point asking again before the reset.
+  const [out, setOut] = useState<{ aim: string; until: number } | null>(null);
+  // Saving starts once a refresh has been restored, so an empty first render never overwrites it.
+  const [ready, setReady] = useState(false);
+  const arrived = useRef(false);
 
   const profileText = file?.text ?? text;
   const hasProfile = Boolean(file?.pdfBase64 || profileText.trim().length > 40);
   const demo = useDemo(hasProfile);
-  const canGrade = hasProfile && target.trim().length > 1 && !loading;
+  const outAim = (m: Mode, t: string) => [m, t, location.trim(), profileText.length, file?.name ?? ""].join("|");
+  const canGrade = hasProfile && target.trim().length > 1 && !loading && out?.aim !== outAim(mode, target.trim());
 
   // What's still empty, named next to the button.
   const missing = [!hasProfile && "Paste", !industry.trim() && "Industry", job.trim().length < 2 && "Job"].filter(Boolean);
@@ -351,6 +363,7 @@ export default function Home() {
       if (ctrl.signal.aborted) return;
       if (res && !res.ok) {
         if (data.kind === "wrongTab" || data.kind === "notProfile") setErrorFix({ kind: data.kind, switchTo: data.switchTo });
+        if (data.kind === "daily" && data.resetAt) setOut({ aim: outAim(m, t), until: Date.parse(data.resetAt) });
         if (data.kind === "daily" && data.resetAt)
           throw new Error(`${data.error} Back at ${new Date(data.resetAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`);
         throw new Error(data.error ?? "Broke. Try again.");
@@ -407,15 +420,31 @@ export default function Home() {
 
   // Arrived from the "Grade my LinkedIn" bookmarklet: load the profile, grade it if we know the target.
   useEffect(() => {
+    if (arrived.current) return;
+    arrived.current = true;
     const profile = takeProfileFromHash();
+    const saved = loadSession<Session>();
+    stash.current = saved?.tabs ?? {};
+    setReady(true);
     // React won't render a javascript: href, so set it on the element directly.
     bookmarkRef.current?.setAttribute("href", bookmarkletHref(window.location.origin));
     if (!profile) {
       const m = localStorage.getItem(MODE_KEY);
-      if (m === "resume" || m === "linkedin") {
-        setModeState(m);
-        modeRef.current = m;
+      const on: Mode = m === "linkedin" ? "linkedin" : "resume";
+      setModeState(on);
+      modeRef.current = on;
+      const s = stash.current[on];
+      if (saved) {
+        const { industry, job, niche, location, picked: his } = saved.target;
+        setIndustry(industry);
+        setJob(job);
+        setNiche(niche);
+        setLocation(location);
+        picked.current = his;
+        // It already has its target: a refresh never guesses or grades again.
+        if (industry && s) guessedFor.current = (s.file?.pdfBase64 ?? s.file?.text ?? s.text).slice(0, 2000);
       }
+      if (s) showTab(s);
       if (localStorage.getItem(VIEW_KEY) === "fit") setViewState("fit");
       return;
     }
@@ -440,13 +469,31 @@ export default function Home() {
     if (mode === "linkedin") bookmarkRef.current?.setAttribute("href", bookmarkletHref(window.location.origin));
   }, [mode]);
 
-  function switchMode(id: string) {
-    const next = id as Mode;
-    if (next === mode) return;
-    stash.current[mode] = { text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, note };
-    const s = stash.current[next];
-    setMode(next);
-    modeRef.current = next;
+  // Keep what's on screen for a refresh.
+  useEffect(() => {
+    if (!ready) return;
+    const t = setTimeout(
+      () =>
+        saveSession<Session>({
+          tabs: { ...stash.current, [mode]: { text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, note: null } },
+          target: { industry, job, niche, location, picked: picked.current },
+        }),
+      250
+    );
+    return () => clearTimeout(t);
+  }, [ready, mode, text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, industry, job, niche, location, run]);
+
+  // The daily limit reset: Grade it works again.
+  useEffect(() => {
+    if (!out) return;
+    const t = setTimeout(() => {
+      setOut(null);
+      setError(null);
+    }, Math.max(0, out.until - Date.now()));
+    return () => clearTimeout(t);
+  }, [out]);
+
+  function showTab(s?: TabState) {
     setText(s?.text ?? "");
     setFile(s?.file ?? null);
     setImages(s?.images ?? {});
@@ -456,6 +503,16 @@ export default function Home() {
     setGradedLocation(s?.gradedLocation ?? "");
     setPrevious(s?.previous ?? null);
     setNote(s?.note ?? null);
+  }
+
+  function switchMode(id: string) {
+    const next = id as Mode;
+    if (next === mode) return;
+    stash.current[mode] = { text, file, images, screenshot, grade, gradedTarget, gradedLocation, previous, note };
+    const s = stash.current[next];
+    setMode(next);
+    modeRef.current = next;
+    showTab(s);
     setError(null);
     setErrorFix(null);
   }
@@ -571,15 +628,15 @@ export default function Home() {
                 size="md"
                 highlightClassName="bg-[#2e6be6] text-white"
               />
-              {mode === "linkedin" && (
+              {mode === "linkedin" && !touch && (
                 <PlainButton type="button" size="sm" material="tinted" onClick={demo.toggle} className="ml-auto bg-white/80 text-foreground">
                   {demo.shown ? "Hide demo" : "Show demo"}
                 </PlainButton>
               )}
             </div>
 
-            {/* Phones have no bookmarks bar: there the paste box comes first. */}
-            {mode === "linkedin" && (
+            {/* Phones have no bookmarks bar: only the paste box there. Small windows get the box first. */}
+            {mode === "linkedin" && !touch && (
               <div className="order-last lg:order-none">
                 <LinkedInImport bookmarkRef={bookmarkRef} onNote={setNote} demo={demo} />
               </div>
@@ -589,8 +646,8 @@ export default function Home() {
               <label htmlFor="profile" className="text-sm font-medium">
                 {mode === "linkedin" ? (
                   <>
-                    <span className="lg:hidden">Paste it</span>
-                    <span className="hidden lg:inline">Or paste it</span>
+                    <span className={touch ? "" : "lg:hidden"}>Paste it</span>
+                    {!touch && <span className="hidden lg:inline">Or paste it</span>}
                   </>
                 ) : (
                   COPY[mode].label

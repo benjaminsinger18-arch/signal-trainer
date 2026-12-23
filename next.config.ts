@@ -9,7 +9,7 @@ const root = path.resolve(__dirname);
 // Saved grades and target guesses are keyed to the GRADING code, not the deploy: a UI-only deploy
 // keeps them (same profile + same target = same grade), a change to how grading works resets them.
 // Files that only shape the page (colors, quips, the AI hand-off prompt, browser storage) don't count.
-const UI_ONLY = new Set(["ink.ts", "quips.ts", "ai-prompt.ts", "clear.ts", "history.ts", "utils.ts", "layout.ts", "bookmarklet.ts"]);
+const UI_ONLY = new Set(["ink.ts", "quips.ts", "ai-prompt.ts", "clear.ts", "history.ts", "session.ts", "utils.ts", "layout.ts", "bookmarklet.ts"]);
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = path.join(dir, f);

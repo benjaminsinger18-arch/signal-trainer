@@ -114,6 +114,30 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
   return [...out, ask].join("\n").slice(0, MAX_URL_PROMPT);
 }
 
+// Every ready-to-paste fix as plain text, once each: Start here first, then what it left out.
+export function allFixes(grade: Grade): string {
+  const flat = (s?: string) => (s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const add = (title: string, before: string | undefined, after: string) => {
+    const keys = [flat(before), flat(after)].filter(Boolean);
+    if (!flat(after) || flat(before) === flat(after) || keys.some((k) => seen.has(k))) return;
+    keys.forEach((k) => seen.add(k));
+    out.push([`${out.length + 1}. ${line(title)}`, ...(before ? [`Before: ${line(before)}`] : []), `After: ${line(after)}`].join("\n"));
+  };
+  grade.startHere?.forEach((s) => add(s.change, s.before, s.after));
+  if (grade.mode === "linkedin" && "headline" in grade) {
+    const { headline: h, aboutOpening: a } = grade;
+    if (!h.keep && h.options[0]) add("Headline", h.current, h.options[0].text);
+    if (!a.keep && a.after) add("About opening", a.current, a.after);
+  }
+  grade.rewrites.forEach((r) => add("Rewrite", r.before, r.after));
+  grade.craft?.checks.forEach((c) => !c.info && c.status !== "good" && c.fix && !c.sameAs && add(c.label, c.fix.before, c.fix.after));
+  // A line a fix above already replaces needs no cut.
+  grade.cut.forEach((c) => ![...seen].some((k) => k.includes(flat(c.text))) && out.push(`${out.length + 1}. Cut\n${line(c.text)}`));
+  return out.join("\n\n");
+}
+
 // Chat apps. Those with prefill take the prompt in the URL; the rest get it from the clipboard.
 // Logos from svgl.app, in public/ai.
 export const AI_APPS: { id: string; name: string; url: (q: string) => string; prefill: boolean }[] = [
