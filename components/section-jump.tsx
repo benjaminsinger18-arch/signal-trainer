@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { jumpTo } from "@/lib/jump";
+import { GlassBar } from "./glass-bar";
 
 // Sticky row of section names over the results. The pill slides to the section on screen.
 export function SectionJump({ items }: { items: { id: string; label: string }[] }) {
@@ -85,16 +86,18 @@ export function SectionJump({ items }: { items: { id: string; label: string }[] 
   }, [active]);
 
   return (
+    <div className="sticky top-2 z-20">
+    <GlassBar />
     <nav
       ref={row}
       aria-label="Sections"
-      className="sticky top-2 z-20 flex gap-1 overflow-x-auto rounded-full border border-white/80 bg-white/90 p-1 shadow-sm backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative flex gap-1 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {pill && (
         <motion.span
           data-pill
           aria-hidden
-          className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-[#2e6be6]/12"
+          className="pointer-events-none glass-bead absolute inset-y-1.5 left-0 rounded-full"
           initial={{ ...pill, opacity: 0 }}
           animate={{ ...pill, opacity: active ? 1 : 0 }}
           transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 38, opacity: { duration: 0.15 } }}
@@ -111,11 +114,12 @@ export function SectionJump({ items }: { items: { id: string; label: string }[] 
             startJump.current();
             jumpTo(i.id);
           }}
-          className={`relative min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors lg:flex-1 ${active === i.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          className={`relative min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors lg:flex-1 ${active === i.id ? "text-[#1d4fb8]" : "text-foreground/75 hover:text-foreground"}`}
         >
           <span className="relative">{i.label}</span>
         </button>
       ))}
     </nav>
+    </div>
   );
 }
