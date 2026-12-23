@@ -15,6 +15,7 @@ import { LinkedInImport, useDemo } from "@/components/linkedin-import";
 import { bookmarkletHref, takeProfileFromHash, type ProfileImages } from "@/lib/bookmarklet";
 import { PhotoInput, type Screenshot } from "@/components/photo-input";
 import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
+import { jumpTo } from "@/lib/jump";
 import { withFit } from "@/lib/pillars";
 import { INDUSTRIES, LOCATIONS, UNDECIDED_JOB, industryFor, targetText } from "@/lib/targets";
 import { nichesFor } from "@/lib/niches";
@@ -129,6 +130,21 @@ export default function Home() {
   const hasProfile = Boolean(file?.pdfBase64 || profileText.trim().length > 40);
   const demo = useDemo(hasProfile);
   const canGrade = hasProfile && target.trim().length > 1 && !loading;
+
+  // What's still empty, named next to the button.
+  const missing = [!hasProfile && "Paste", !industry.trim() && "Industry", job.trim().length < 2 && "Job"].filter(Boolean);
+  // Phones have no Cmd key. Set after mount so the server and first render match.
+  const [touch, setTouch] = useState(false);
+  useEffect(() => setTouch(window.matchMedia("(pointer: coarse)").matches), []);
+
+  // From the results: back to the input with the old text selected, so a paste replaces it.
+  function gradeAgain() {
+    if (file) return inputRef.current?.click();
+    jumpTo("profile", "center");
+    const box = document.getElementById("profile") as HTMLTextAreaElement | null;
+    box?.focus({ preventScroll: true });
+    box?.select();
+  }
 
   async function onFile(f: File | undefined) {
     if (!f) return;
@@ -505,11 +521,23 @@ export default function Home() {
               )}
             </div>
 
-            {mode === "linkedin" && <LinkedInImport bookmarkRef={bookmarkRef} onNote={setNote} demo={demo} />}
+            {/* Phones have no bookmarks bar: there the paste box comes first. */}
+            {mode === "linkedin" && (
+              <div className="order-last lg:order-none">
+                <LinkedInImport bookmarkRef={bookmarkRef} onNote={setNote} demo={demo} />
+              </div>
+            )}
 
             <div className="flex flex-col gap-2 lg:min-h-0 lg:flex-1">
               <label htmlFor="profile" className="text-sm font-medium">
-                {mode === "linkedin" ? "Or paste it" : COPY[mode].label}
+                {mode === "linkedin" ? (
+                  <>
+                    <span className="lg:hidden">Paste it</span>
+                    <span className="hidden lg:inline">Or paste it</span>
+                  </>
+                ) : (
+                  COPY[mode].label
+                )}
               </label>
               {file ? (
                 <div className="flex min-h-12 items-center justify-between rounded-2xl border border-pass/40 bg-pass/5 px-4 text-sm">
@@ -543,7 +571,7 @@ export default function Home() {
                     id="profile"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
-                    placeholder={COPY[mode].placeholder}
+                    placeholder={touch ? "Paste it." : COPY[mode].placeholder}
                     rows={10}
                     className="w-full resize-y rounded-t-2xl lg:min-h-0 lg:flex-1 lg:resize-none bg-transparent p-4 text-base outline-none placeholder:text-muted-foreground/70 focus-visible:outline-none"
                   />
@@ -559,16 +587,20 @@ export default function Home() {
                     >
                       Upload
                     </GlassButton>
-                    <input
-                      ref={inputRef}
-                      type="file"
-                      accept=".pdf,.docx,.txt,.md"
-                      className="hidden"
-                      onChange={(e) => onFile(e.target.files?.[0] ?? undefined)}
-                    />
                   </div>
                 </div>
               )}
+              {/* Always here, so Grade again can swap an uploaded file. Cleared so the same name can be picked twice. */}
+              <input
+                ref={inputRef}
+                type="file"
+                accept=".pdf,.docx,.txt,.md"
+                className="hidden"
+                onChange={(e) => {
+                  onFile(e.target.files?.[0] ?? undefined);
+                  e.target.value = "";
+                }}
+              />
             </div>
 
           </div>
@@ -684,6 +716,17 @@ export default function Home() {
                   Stop
                 </PlainButton>
               )}
+              {!canGrade && !loading && missing.length > 0 && (
+                <ul className="flex flex-wrap gap-1.5" aria-label="Missing">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {missing.map((m) => (
+                      <motion.li key={m as string} layout exit={{ opacity: 0, scale: 0.8 }} className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">
+                        {m}
+                      </motion.li>
+                    ))}
+                  </AnimatePresence>
+                </ul>
+              )}
             </div>
 
             {error && (
@@ -735,7 +778,7 @@ export default function Home() {
           {grade && (
             <div className="mt-10">
               <p className="mb-3 text-center text-xs text-muted-foreground">Based on your pick: {gradedTarget}.</p>
-              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} profileText={file?.pdfBase64 ? undefined : profileText} />
+              <Results grade={grade} target={gradedTarget} retargeting={loading === "target"} previous={previous} profileText={file?.pdfBase64 ? undefined : profileText} onAgain={gradeAgain} />
             </div>
           )}
         </div>
