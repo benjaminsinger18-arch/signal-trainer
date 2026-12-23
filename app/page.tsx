@@ -18,7 +18,7 @@ import { EXEMPLAR_SOURCES } from "@/lib/exemplars";
 import { jumpTo } from "@/lib/jump";
 import { parseLinkedIn, profileOnly } from "@/lib/linkedin";
 import { withFit } from "@/lib/pillars";
-import { INDUSTRIES, LOCATIONS, UNDECIDED_JOB, industryFor, targetText } from "@/lib/targets";
+import { INDUSTRY_PILLS, LOCATIONS, UNDECIDED_INDUSTRY, UNDECIDED_JOB, industryFor, isAnyIndustry, jobsFor, targetText } from "@/lib/targets";
 import { nichesFor } from "@/lib/niches";
 import { cacheGrade, cachedGrade, cacheTarget, cachedTarget, contentOf, lastGrade, profileKey, saveGrade, type HistoryEntry } from "@/lib/history";
 
@@ -209,7 +209,8 @@ export default function Home() {
   // An id from the list, or what he typed in the Other box. Typing in the box keeps his job.
   const pickIndustry = (id: string) => {
     picked.current = true;
-    if (industry !== id && (industryFor(id) || industryFor(industry))) {
+    const listed = (x: string) => industryFor(x) || isAnyIndustry(x);
+    if (industry !== id && (listed(id) || listed(industry))) {
       setJob("");
       setNiche("");
     }
@@ -463,7 +464,7 @@ export default function Home() {
       {label}
     </PlainButton>
   );
-  const industryJobs = [...(industryFor(industry)?.jobs ?? []), UNDECIDED_JOB];
+  const industryJobs = [...jobsFor(industry), UNDECIDED_JOB];
   const jobNiches = nichesFor(industry, job);
 
   return (
@@ -632,16 +633,17 @@ export default function Home() {
                   )}
                 </legend>
                 <div id="target-industry" className={`flex flex-wrap gap-2 transition-opacity ${guessing ? "animate-pulse opacity-50" : ""}`}>
-                  {INDUSTRIES.map((i) =>
+                  {INDUSTRY_PILLS.map((i) =>
                     pill(i.label, industry === i.id, () => pickIndustry(i.id))
                   )}
+                  {pill(UNDECIDED_INDUSTRY, isAnyIndustry(industry), () => pickIndustry(UNDECIDED_INDUSTRY))}
                   <input
                     aria-label="Other industry"
-                    value={industryFor(industry) ? "" : industry}
+                    value={industryFor(industry) || isAnyIndustry(industry) ? "" : industry}
                     onChange={(e) => pickIndustry(e.target.value)}
                     placeholder="Other industry"
                     maxLength={40}
-                    className="min-h-8 w-36 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
+                    className="min-h-8 min-w-24 max-w-36 flex-1 rounded-2xl border border-white/70 bg-white/55 px-2.5 text-[13px] outline-none focus:border-[#2e6be6]/60 focus:ring-4 focus:ring-[#2e6be6]/10"
                   />
                 </div>
               </fieldset>

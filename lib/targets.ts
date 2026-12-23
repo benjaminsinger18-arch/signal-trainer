@@ -89,6 +89,32 @@ export const INDUSTRIES: Industry[] = [
   },
 ];
 
+// The last industry pill. Like UNDECIDED_JOB, it stays out of INDUSTRIES so nothing picks it for him.
+export const UNDECIDED_INDUSTRY = "Undecided";
+export const isAnyIndustry = (id: string | undefined) => id?.trim().toLowerCase() === "undecided";
+// Its jobs: functions most industries hire, ordered to fill four rows of pills. Every label is one of the lists' own, so niches,
+// pay data and search terms work the same.
+const ANY_INDUSTRY_JOBS = [
+  "GTM (Sales, Partnerships, Success)",
+  "Marketing",
+  "Communications & PR",
+  "Product Management",
+  "Design",
+  "Management Consulting",
+  "FP&A",
+  "Frontend Engineering",
+  "Backend Engineering",
+  HR_JOB,
+  "Accounting",
+  "Data & Analytics",
+  "Operations & Strategy",
+];
+// The industry pills, ordered so they, Undecided and the Other box fill four rows.
+export const INDUSTRY_PILLS = ["finance", "consulting", "bigtech", "startups", "consumer", "healthcare", "industrial", "media", "public", "realestate", "education"].flatMap(
+  (id) => INDUSTRIES.find((i) => i.id === id) ?? []
+);
+export const jobsFor = (id: string | undefined) => (isAnyIndustry(id) ? ANY_INDUSTRY_JOBS : (industryFor(id)?.jobs ?? []));
+
 // A picked industry id, or what he typed in the Other industry box.
 export const industryFor = (id: string | undefined) => INDUSTRIES.find((i) => i.id === id);
 // The words a typed industry reads as: "staffing" → "the staffing industry".
@@ -109,6 +135,8 @@ export const LOCATIONS = [
   "Remote",
 ];
 
+const HR_LINE = "- HR (recruiting included) is a people function, not sales: judge hires, time to fill, offer-accept rate and pipeline of candidates, never quota or revenue.";
+
 // The target as the grading passes read it. Picks from the list are labeled as his exact
 // choice so the model doesn't rename "GTM (Sales, Partnerships, Success)" to "Sales Representative".
 // A typed industry, job or niche is his own words and is graded as written.
@@ -117,6 +145,20 @@ export function targetBlock(target: string, industryId?: string, job?: string, n
   const typedInd = !ind && industryId?.trim() ? industryId.trim() : "";
   const j = job?.trim();
   if ((!ind && !typedInd) || !j) return `TARGET DIRECTION (typed by him): ${target}`;
+  if (isAnyIndustry(industryId)) {
+    const open = j === UNDECIDED_JOB;
+    return [
+      `TARGET (he hasn't decided on an industry${open ? " or a job" : `; job ${ANY_INDUSTRY_JOBS.includes(j) ? "picked from the list" : "typed"} by him, use these exact words, never another role`}):`,
+      "- Industry: undecided, open to any. Judge the function only. Never mark him down for not naming an industry or for coming from any one, and never assume one for him.",
+      open
+        ? `- Job: undecided. The TARGET job is the one closest to the work he does now: a recruiter's is ${HR_JOB}, a salesperson's is sales, a software engineer's is engineering. Grade, benchmark and rewrite for that job, and count his years in that function. Never mark him down for not naming one job.`
+        : `- Job: ${j}${ANY_INDUSTRY_JOBS.includes(j) && /[(,&]/.test(j) ? " (covers every part named here)" : ""}`,
+      ...(j === HR_JOB ? [HR_LINE] : []),
+      ...(!open && niche?.trim() ? [`- Niche: ${niche.trim()}`] : []),
+      "- Fit is scored on that job in whichever industry suits his background best, by the same rubric as a picked one. Below 50 only when his work is another function.",
+      `- targetFit.summary names the 2 ${open ? "jobs, each with an industry," : "industries"} that fit him best.`,
+    ].join("\n");
+  }
   if (j === UNDECIDED_JOB)
     return [
       `TARGET (${ind ? "industry picked" : "industry typed"} by him; he hasn't decided on a job yet):`,
@@ -131,7 +173,7 @@ export function targetBlock(target: string, industryId?: string, job?: string, n
     `TARGET (${ind ? "industry picked" : "industry typed"}, ${picked ? "job picked from the list" : "job typed"} by him; use these exact words, never another role):`,
     `- Industry: ${ind ? `${ind.label} (${ind.phrase})` : typedInd}`,
     `- Job: ${j}${picked && /[(,&]/.test(j) ? " (covers every part named here)" : ""}`,
-    ...(j === HR_JOB ? ["- HR (recruiting included) is a people function, not sales: judge hires, time to fill, offer-accept rate and pipeline of candidates, never quota or revenue."] : []),
+    ...(j === HR_JOB ? [HR_LINE] : []),
     ...(niche?.trim() ? [`- Niche: ${niche.trim()}`] : []),
   ].join("\n");
 }
@@ -144,5 +186,5 @@ export function targetText(industryId: string, job: string, niche?: string) {
   const j = job.trim();
   const n = niche?.trim();
   if (j.length < 2 || (!ind && !typed)) return "";
-  return `${j === UNDECIDED_JOB ? "Any job" : j}${n ? ` (${n})` : ""} ${ind ? `at ${ind.phrase}` : `in ${typedPhrase(typed)}`}`;
+  return `${j === UNDECIDED_JOB ? "Any job" : j}${n ? ` (${n})` : ""} ${ind ? `at ${ind.phrase}` : isAnyIndustry(typed) ? "in any industry" : `in ${typedPhrase(typed)}`}`;
 }
