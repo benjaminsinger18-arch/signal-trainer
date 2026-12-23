@@ -110,7 +110,7 @@ export function SignalMeter({ score, from, className = "" }: { score: number; fr
 export function GradeLine({ grade, score, from, className = "mx-auto w-52 sm:w-60" }: { grade: string; score: number; from?: number; className?: string }) {
   const shown = Math.round(score);
   return (
-    <div className={`flex items-center justify-between ${className}`} aria-label={`Grade ${grade}, ${shown} out of 100`}>
+    <div className={`grid grid-cols-[1fr_auto_1fr] items-center ${className}`} aria-label={`Grade ${grade}, ${shown} out of 100`}>
       <div className="relative inline-flex size-20 shrink-0 items-center justify-center">
         <svg viewBox="0 0 200 200" className="absolute inset-0 size-full text-pen" aria-hidden>
           <motion.path
@@ -136,7 +136,7 @@ export function GradeLine({ grade, score, from, className = "mx-auto w-52 sm:w-6
         </motion.span>
       </div>
       <PenMark score={score} at={MOOD_AT} />
-      <CountUp to={shown} from={from} delay={COUNT_DELAY} duration={COUNT_DURATION} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
+      <CountUp to={shown} from={from} delay={COUNT_DELAY} duration={COUNT_DURATION} className="col-start-3 justify-self-end font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
     </div>
   );
 }
