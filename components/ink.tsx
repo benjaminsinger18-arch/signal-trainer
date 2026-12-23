@@ -4,10 +4,12 @@ import { useEffect, useRef } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 
 // Red-pen marks that draw themselves once, as the line scrolls into view.
-// Strike and highlight are hand-drawn by rough-notation (MIT, github.com/rough-stuff/rough-notation).
+// The strike is hand-drawn by rough-notation (MIT, github.com/rough-stuff/rough-notation).
 const WHEN = { once: true, margin: "0px 0px -12% 0px" } as const;
 
-export function Ink({ mark, color, children }: { mark: "strike-through" | "highlight"; color: string; children: React.ReactNode }) {
+// The old wording, crossed out.
+export function Struck({ children, strong }: { children: React.ReactNode; strong?: boolean }) {
+  const color = strong ? "var(--pen)" : "color-mix(in srgb, var(--pen) 70%, transparent)";
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref, WHEN);
   const reduced = useReducedMotion();
@@ -18,32 +20,40 @@ export function Ink({ mark, color, children }: { mark: "strike-through" | "highl
     let note: { show(): void; remove(): void } | undefined;
     import("rough-notation").then(({ annotate }) => {
       if (off) return;
-      note = annotate(el, { type: mark, color, multiline: true, iterations: 1, strokeWidth: 1.5, padding: mark === "highlight" ? [1, 3] : 0, animate: !reduced, animationDuration: 700 });
+      note = annotate(el, { type: "strike-through", color, multiline: true, iterations: 1, strokeWidth: 1.5, padding: 0, animate: !reduced, animationDuration: 700 });
       note.show();
     });
     return () => {
       off = true;
       note?.remove();
     };
-  }, [seen, mark, color, reduced]);
+  }, [seen, color, reduced]);
   // The library adds its drawing next to the text, so the text gets a parent of its own.
   return (
-    <span className="relative block">
+    <del className="relative block no-underline">
       <span ref={ref} className="relative">
         {children}
       </span>
-    </span>
+    </del>
   );
 }
 
-// The old wording, crossed out.
-export function Struck({ children, strong }: { children: React.ReactNode; strong?: boolean }) {
+// A straight highlighter bar that wipes in along the text, line after line.
+export function Highlight({ color, children }: { color: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const seen = useInView(ref, WHEN);
+  const reduced = useReducedMotion();
   return (
-    <del className="no-underline">
-      <Ink mark="strike-through" color={strong ? "var(--pen)" : "color-mix(in srgb, var(--pen) 70%, transparent)"}>
-        {children}
-      </Ink>
-    </del>
+    <motion.mark
+      ref={ref}
+      className="rounded-[3px] bg-transparent bg-no-repeat px-1 py-0.5 text-foreground"
+      style={{ backgroundImage: `linear-gradient(${color}, ${color})` }}
+      initial={{ backgroundSize: "0% 100%" }}
+      animate={seen ? { backgroundSize: "100% 100%" } : undefined}
+      transition={{ duration: reduced ? 0 : 0.7, ease: "easeInOut" }}
+    >
+      {children}
+    </motion.mark>
   );
 }
 

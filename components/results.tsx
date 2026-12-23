@@ -10,9 +10,10 @@ import { aiHit } from "@/lib/ai-language";
 import { CopyButton } from "./copy-button";
 import { GlassButton } from "./liquid-glass";
 import { PlainButton } from "./plain-button";
-import { Squiggle, Struck, Ink, TickedNumber } from "./ink";
+import { Highlight, Squiggle, Struck, TickedNumber } from "./ink";
 import { SectionJump } from "./section-jump";
 import { jumpTo } from "@/lib/jump";
+import { aboutClear, headlineClear, skillsClear } from "@/lib/clear";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Check, Grade, LinkedInGrade } from "@/lib/schema";
@@ -122,7 +123,7 @@ function HeadlineSection({ g, dim }: { g: LinkedInGrade; dim: string }) {
         {g.headline.keep ? (
           <>
             <p className="font-medium leading-relaxed">{g.headline.current}</p>
-            <NoChanges />
+            {headlineClear(g) && <NoChanges />}
           </>
         ) : (
           <>
@@ -192,7 +193,7 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
       {a.current && !a.after ? (
         <>
           <p className="leading-relaxed">{a.current}</p>
-          {a.keep ? <NoChanges /> : <p className="text-sm text-pen">{a.problem}</p>}
+          {aboutClear(g) ? <NoChanges /> : !a.keep && <p className="text-sm text-pen">{a.problem}</p>}
         </>
       ) : (
         <>
@@ -211,7 +212,7 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
   );
 }
 
-function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume" | "linkedin" } }) {
+function KeywordsSection({ g }: { g: { craft?: Grade["craft"]; keywordMap?: KeywordHit[]; mode: "resume" | "linkedin" } }) {
   if (!g.keywordMap?.length) return null;
   const li = g.mode === "linkedin";
   const places = li ? PLACES : PLACES.filter((p) => p.key === "experience" || p.key === "skills");
@@ -260,7 +261,7 @@ function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume"
       {missing.length > 0 ? (
         <NewLine text={missing.join(", ")} label="Add to Skills, if you use them: " />
       ) : (
-        <NoChanges />
+        skillsClear(g) && <NoChanges />
       )}
     </Section>
   );
@@ -389,9 +390,9 @@ function MarkedLine({ pillar, score, text, bad }: { pillar: string; score: numbe
         {bad ? (
           <Squiggle>&ldquo;{text}&rdquo;</Squiggle>
         ) : (
-          <Ink mark="highlight" color={`color-mix(in oklch, ${color} 18%, transparent)`}>
+          <Highlight color={`color-mix(in oklch, ${color} 18%, transparent)`}>
             &ldquo;{text}&rdquo;
-          </Ink>
+          </Highlight>
         )}
       </blockquote>
       <figcaption className="flex items-center gap-1.5 text-xs font-medium" style={{ color: bad ? "var(--pen)" : color }}>

@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { CountUp, useCountUp } from "./count-up";
-import { SignalMood, arcMood, dotMood, letterMood, litMood } from "./signal-mood";
+import { PenMark, SignalMood, arcMood, dotMood, letterMood, litMood, skyFor } from "./signal-mood";
 
 // Stoplight, one color per 10 points: red -> orange -> yellow -> green. Used for numbers, bars and the grade.
 const STOPLIGHT = [
@@ -63,7 +63,7 @@ export function SignalMeter({ score, from, className = "" }: { score: number; fr
   // copy is hidden the arcs paint nothing (only the dot showed).
   const ink = `signal-ink-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <svg ref={ref} viewBox="-10 -2 220 172" className={`overflow-visible ${className}`} role="img" aria-label={`Signal: ${signalBars(target)} of 4 bars`}>
+    <svg ref={ref} viewBox={`-10 ${-2 - skyFor(score)} 220 ${172 + skyFor(score)}`} className={`overflow-visible ${className}`} role="img" aria-label={`Signal: ${signalBars(target)} of 4 bars`}>
       <defs>
         <linearGradient id={ink} x1="0" y1={CY} x2="0" y2={CY - RADII[3]} gradientUnits="userSpaceOnUse">
           <motion.stop offset="0" initial={false} animate={{ stopColor: weak }} transition={{ duration: 0.3 }} />
@@ -135,6 +135,7 @@ export function GradeLine({ grade, score, from, className = "mx-auto w-52 sm:w-6
           </motion.span>
         </motion.span>
       </div>
+      <PenMark score={score} at={MOOD_AT} />
       <CountUp to={shown} from={from} delay={COUNT_DELAY} duration={COUNT_DURATION} className="font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
     </div>
   );

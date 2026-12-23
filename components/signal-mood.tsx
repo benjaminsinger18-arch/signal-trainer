@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type TargetAndTransition, type Transition } from "motion/react";
+import { motion, useReducedMotion, type TargetAndTransition, type Transition } from "motion/react";
 
 // How the signal takes the grade, one mood per letter (index = tens digit, like lib/quips.ts).
 // Passing grades get a pen mark: star, smile, shrug, frown. Under 60 the signal itself goes:
@@ -72,12 +72,36 @@ function Stroke({ d, at, time = 0.35 }: { d: string; at: number; time?: number }
   );
 }
 
-// The teacher's little face, drawn top right of the arcs.
+// The teacher's mark beside the grade: a star for an A, a face for B to D.
 const MOUTH: Record<number, string> = {
   8: "M176 27 C 181 37, 195 37, 200 26",
   7: "M177 31 C 184 29, 192 32, 200 29",
   6: "M177 35 C 182 26, 194 26, 200 35",
 };
+
+export function PenMark({ score, at }: { score: number; at: number }) {
+  const m = moodOf(score);
+  const reduced = useReducedMotion();
+  if (m < 6) return null;
+  const t = reduced ? 0 : at;
+  return (
+    <svg viewBox="166 2 42 42" className="size-8 shrink-0 overflow-visible sm:size-9" aria-hidden>
+      {m === 9 ? (
+        <Stroke d="M176 40 L 187 6 L 199 40 L 170 19 L 204 18 L 176 40" at={t + 0.25} time={reduced ? 0 : 0.8} />
+      ) : (
+        <>
+          <Stroke d="M182 13 L 182.5 18" at={t + 0.2} time={reduced ? 0 : 0.1} />
+          <Stroke d="M194 12 L 194.5 17" at={t + 0.35} time={reduced ? 0 : 0.1} />
+          <Stroke d={MOUTH[m]} at={t + 0.55} time={reduced ? 0 : 0.35} />
+        </>
+      )}
+    </svg>
+  );
+}
+
+// Clouds float above the arcs, never on them: the meter gets this much extra room on top.
+const CLOUD_UP = 58;
+export const skyFor = (score: number) => (moodOf(score) <= 4 ? CLOUD_UP : 0);
 
 const DROPS = [18, 71, 45, 96, 30, 84, 58, 8, 90, 38, 64, 22, 77, 50, 12, 87];
 
@@ -103,16 +127,6 @@ export function SignalMood({ score, at, reduced, arc, cx, cy }: { score: number;
           style={{ transformBox: "view-box", transformOrigin: `${cx}px ${cy}px` }}
         />
       ))}
-      <g transform="translate(14 -9)">
-      {m === 9 && <Stroke d="M176 40 L 187 6 L 199 40 L 170 19 L 204 18 L 176 40" at={t + 0.25} time={reduced ? 0 : 0.8} />}
-      {m <= 8 && m >= 6 && (
-        <>
-          <Stroke d="M182 13 L 182.5 18" at={t + 0.2} time={reduced ? 0 : 0.1} />
-          <Stroke d="M194 12 L 194.5 17" at={t + 0.35} time={reduced ? 0 : 0.1} />
-          <Stroke d={MOUTH[m]} at={t + 0.55} time={reduced ? 0 : 0.35} />
-        </>
-      )}
-      </g>
       {m <= 4 && (
         <>
           {Array.from({ length: rain }, (_, i) => (
@@ -120,27 +134,27 @@ export function SignalMood({ score, at, reduced, arc, cx, cy }: { score: number;
               key={i}
               x1={48 + DROPS[i]}
               x2={45 + DROPS[i]}
-              y1={46}
-              y2={56}
+              y1={48 - CLOUD_UP}
+              y2={58 - CLOUD_UP}
               stroke="#6f8fb8"
               strokeWidth={2.5}
               strokeLinecap="round"
               initial={{ y: 0, opacity: 0 }}
-              animate={{ y: 108, opacity: [0, 0.9, 0.9, 0] }}
-              transition={{ delay: t + 0.9 + ((i * 5) % rain) * 0.07, duration: 0.75, repeat: m === 3 ? 3 : 4, repeatDelay: 0.15, ease: "easeIn" }}
+              animate={{ y: 104 + CLOUD_UP, opacity: [0, 0.9, 0.9, 0] }}
+              transition={{ delay: t + 0.9 + ((i * 5) % rain) * 0.07, duration: 0.95, repeat: m === 3 ? 3 : 4, repeatDelay: 0.15, ease: "easeIn" }}
             />
           ))}
           <motion.path
             d="M58 46 C 38 46, 36 22, 56 21 C 58 2, 88 -4, 98 11 C 112 0, 136 8, 134 25 C 154 24, 156 46, 138 46 Z"
             fill={dark}
-            initial={{ x: -70, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
+            initial={{ x: -70, y: -CLOUD_UP, opacity: 0 }}
+            animate={{ x: 0, y: -CLOUD_UP, opacity: 1 }}
             transition={{ delay: t, duration: reduced ? 0 : 1.1, ease: "easeOut" }}
           />
         </>
       )}
       {m === 0 && (
-        <Stroke d="M-4 92 L 40 92 L 48 92 L 55 70 L 64 114 L 71 92 L 84 92 L 89 84 L 95 98 L 100 92 L 204 92" at={t + 1.4} time={reduced ? 0 : 2.2} />
+        <Stroke d="M-4 54 L 40 54 L 48 54 L 55 32 L 64 76 L 71 54 L 84 54 L 89 46 L 95 60 L 100 54 L 204 54" at={t + 1.4} time={reduced ? 0 : 2.2} />
       )}
     </g>
   );

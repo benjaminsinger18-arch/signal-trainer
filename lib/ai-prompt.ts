@@ -1,3 +1,4 @@
+import { aboutClear, headlineClear } from "./clear";
 import { ABOUT_TRAITS } from "./pillars";
 import type { Grade } from "./schema";
 
@@ -45,7 +46,7 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
 
   if (li) {
     out.push("HEADLINE:");
-    if (li.headline.keep) out.push(`KEEP: "${line(li.headline.current)}"`);
+    if (li.headline.keep) out.push(`${headlineClear(li) ? "KEEP" : "Current"}: "${line(li.headline.current)}"`);
     else {
       if (li.headline.current) out.push(`Current: "${line(li.headline.current)}" (${line(li.headline.problem)})`);
       li.headline.options.forEach((o) => out.push(`Option: ${line(o.text)}`));
@@ -53,7 +54,7 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
     }
     out.push("", "ABOUT (first ~265 characters, what shows before \"see more\"):");
     const a = li.aboutOpening;
-    if (a.keep || !a.after) out.push(a.current ? `KEEP: "${line(a.current)}"` : "No About yet.");
+    if (a.keep || !a.after) out.push(a.current ? `${aboutClear(li) ? "KEEP" : "Current"}: "${line(a.current)}"` : "No About yet.");
     else {
       if (a.current) out.push(`Current opening: "${line(a.current)}" (${line(a.problem)})`);
       out.push(`New opening: ${line(a.after)}`);
