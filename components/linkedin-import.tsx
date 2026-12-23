@@ -118,7 +118,7 @@ export function LinkedInImport({ bookmarkRef, onNote, demo }: { bookmarkRef: Ref
         <div className="flex flex-col gap-1 text-xs">
           <span className="font-medium text-foreground">Show bookmarks bar</span>
           {shortcuts.map((s) => (
-            <span key={s.os} className={`flex items-center gap-1.5 ${s.mine ? "" : "opacity-55"}`}>
+            <span key={s.os} className="flex items-center gap-1.5">
               <Keys keys={s.keys} />
               <span className="text-muted-foreground">{s.os}</span>
             </span>

@@ -189,7 +189,7 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="space-y-6 pb-24 pt-8 sm:pt-10 lg:pt-7">
-      <button type="button" onClick={onBack} className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <button type="button" onClick={onBack} className="-ml-2 inline-flex min-h-9 cursor-pointer px-2 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> Back
       </button>
       <h1 className="flex items-center gap-3 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
@@ -332,7 +332,7 @@ export function FitFinder({ onBack }: { onBack: () => void }) {
             >
               {loading ? "Thinking..." : "Find my fit"}
             </GlassButton>
-            <div className="flex items-center gap-1.5" aria-live="polite" aria-label={`${count} answered`}>
+            <div className="flex items-center gap-1.5" role="status" aria-label={`${count} answered`}>
               {[0, 1, 2].map((i) => (
                 <span key={i} className={`size-2.5 rounded-full transition-colors ${i < count ? "bg-foreground" : "bg-border"}`} />
               ))}

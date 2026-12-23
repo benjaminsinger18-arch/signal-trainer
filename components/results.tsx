@@ -18,6 +18,8 @@ import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Check, Grade, LinkedInGrade } from "@/lib/schema";
 import type { HistoryEntry } from "@/lib/history";
+import { loadDone, saveDone } from "@/lib/session";
+import { allFixes } from "@/lib/ai-prompt";
 import { ABOUT_TRAITS, aboutScore, checksWeight, SKILLS_SHARE, PILLARS as BY_MODE, pillarOf } from "@/lib/pillars";
 import type { KeywordHit, Place } from "@/lib/linkedin";
 import { AFTER_COUNT, GradeLine, RisingBar, ScoreBar, SignalMeter, scoreColor } from "./score-gauge";
@@ -212,7 +214,7 @@ function KeywordsSection({ g }: { g: { craft?: Grade["craft"]; keywordMap?: Keyw
       title={li ? "Search terms" : "Skills"}
       note={li ? `${found}/${g.keywordMap.length} on your profile · ${Math.round(SKILLS_SHARE * 100)}% of Findability` : `${found}/${g.keywordMap.length} on your resume`}
     >
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={li ? "Search terms" : "Skills"}>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-muted-foreground">
@@ -237,6 +239,7 @@ function KeywordsSection({ g }: { g: { craft?: Grade["craft"]; keywordMap?: Keyw
                       <span
                         className={`inline-block size-2.5 rounded-full ${hit ? "" : "border border-border"}`}
                         style={hit ? { background: "var(--pass)" } : undefined}
+                        role="img"
                         aria-label={hit ? `In ${p.label}` : `Not in ${p.label}`}
                       />
                     </td>
@@ -298,7 +301,7 @@ function SeeFix({ n }: { n: number }) {
   );
 }
 
-// Ticks survive switching tabs. Keyed by the new text, so a fresh grade's fixes start open.
+// Ticks survive switching tabs and a refresh. Keyed by the new text, so a fresh grade's fixes start open.
 const doneFixes = new Set<string>();
 
 // A before/after pair: old line struck through, new one ready to copy.
@@ -411,9 +414,13 @@ export function Results({
   profileText?: string;
   onAgain: () => void;
 }) {
-  const [done, setDone] = useState(() => new Set(doneFixes));
+  const [done, setDone] = useState(() => {
+    loadDone().forEach((d) => doneFixes.add(d));
+    return new Set(doneFixes);
+  });
   const toggleDone = (k: string) => {
     if (!doneFixes.delete(k)) doneFixes.add(k);
+    saveDone(doneFixes);
     setDone(new Set(doneFixes));
   };
   const you = grade.overall.score;
@@ -563,9 +570,12 @@ export function Results({
               </li>
             ))}
           </ol>
-          <GlassButton type="button" material="tinted" size="lg" className="bg-[#2e6be6] text-white" onClick={onAgain}>
-            Grade again
-          </GlassButton>
+          <div className="flex flex-wrap items-center gap-3">
+            <GlassButton type="button" material="tinted" size="lg" className="bg-[#2e6be6] text-white" onClick={onAgain}>
+              Grade again
+            </GlassButton>
+            <CopyButton text={allFixes(grade)} label="Copy all" size="lg" />
+          </div>
         </Section>
       )}
 
@@ -622,6 +632,7 @@ export function Results({
                 <span
                   className="mt-1.5 size-2 rounded-full sm:mt-0 sm:self-center"
                   style={{ background: c.info ? "var(--border)" : DOT[c.status] }}
+                  role="img"
                   aria-label={c.info ? "not scored" : c.status}
                 />
                 <span className="font-medium">{c.label}</span>

@@ -78,7 +78,7 @@ export function AiHandoff({ grade, target, profileText }: { grade: Grade; target
             })}
           </div>
           <div className="flex min-h-11 items-center gap-2 pl-3.5 pr-1.5">
-            <code className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[13px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <code tabIndex={0} className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[13px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <span className="select-none text-muted-foreground">$ </span>
               {cmd.shown}
             </code>

@@ -10,7 +10,7 @@ import { PlainButton } from "@/components/plain-button";
 
 const fade = { initial: { opacity: 0, filter: "blur(4px)" }, animate: { opacity: 1, filter: "blur(0px)" }, exit: { opacity: 0, filter: "blur(4px)" } };
 
-export function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text, label = "Copy", size = "sm" }: { text: string; label?: string; size?: "sm" | "lg" }) {
   const [copied, setCopied] = useState(false);
   const reduced = useReducedMotion();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -28,9 +28,9 @@ export function CopyButton({ text }: { text: string }) {
     <PlainButton
       type="button"
       onClick={copy}
-      size="sm"
+      size={size}
       material="tinted"
-      aria-label={copied ? "Copied" : "Copy"}
+      aria-label={copied ? "Copied" : label}
       className={copied ? "bg-white/80 border-pass text-pass" : "bg-white/80 text-foreground"}
     >
       <AnimatePresence mode="popLayout" initial={false}>
@@ -50,7 +50,7 @@ export function CopyButton({ text }: { text: string }) {
           ) : (
             <Copy className="size-3.5" aria-hidden />
           )}
-          {copied ? "Copied" : "Copy"}
+          {copied ? "Copied" : label}
         </motion.span>
       </AnimatePresence>
     </PlainButton>
