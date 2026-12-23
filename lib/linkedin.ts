@@ -146,7 +146,7 @@ export function parseLinkedIn(text: string): LinkedInParts {
   const mainIdx = lines.findIndex((l) => ["about", "experience"].includes(heading(l) ?? ""));
   const end = mainIdx === -1 ? Math.min(lines.length, 15) : mainIdx;
   let headline: string | null = null;
-  for (let i = Math.max(0, end - 12); i < end && !headline; i++) {
+  for (let i = mainIdx === -1 ? 0 : Math.max(0, end - 12); i < end && !headline; i++) {
     // Two name-like lines in a row ("Dean's List" then "Jordan Miles"): the later one is the name.
     if (!nameLike(lines[i]) || (i + 1 < end && nameLike(lines[i + 1]))) continue;
     const parts: string[] = [];

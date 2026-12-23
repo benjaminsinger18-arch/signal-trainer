@@ -4,7 +4,7 @@
 // of local jobs vs. its share of all U.S. jobs) and the local pool is big. That's where
 // the most selective employers cluster and where the strongest applicants go.
 import oews from "../data/oews-metros.json";
-import { INDUSTRIES } from "./targets";
+import { isAnyIndustry, jobsFor } from "./targets";
 
 // Server only: the page never imports this file, so the data stays off the browser.
 
@@ -123,8 +123,8 @@ export const SOC: Record<string, string[]> = {
 export function socFor(industryId: string | undefined, job: string | undefined): string[] {
   const own = job ? SOC[job.trim()] : undefined;
   if (own) return own;
-  const ind = INDUSTRIES.find((i) => i.id === industryId);
-  return [...new Set((ind?.jobs ?? []).flatMap((j) => SOC[j] ?? []))];
+  if (isAnyIndustry(industryId)) return []; // every job in every industry says nothing
+  return [...new Set(jobsFor(industryId).flatMap((j) => SOC[j] ?? []))];
 }
 
 // Cities the market data covers, and what people type for them.
