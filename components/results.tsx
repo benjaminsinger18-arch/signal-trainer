@@ -5,11 +5,12 @@ import {
   Crosshair, Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { aiHit } from "@/lib/ai-language";
 import { CopyButton } from "./copy-button";
 import { GlassButton } from "./liquid-glass";
 import { PlainButton } from "./plain-button";
+import { Squiggle, Struck, Ink, TickedNumber } from "./ink";
 import { SectionJump } from "./section-jump";
 import { jumpTo } from "@/lib/jump";
 import { AiHandoff } from "./ai-handoff";
@@ -143,7 +144,7 @@ function HeadlineSection({ g, dim }: { g: LinkedInGrade; dim: string }) {
           </>
         ) : (
           <>
-            {g.headline.current && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{g.headline.current}</p>}
+            {g.headline.current && <p className="text-sm text-muted-foreground"><Struck>{g.headline.current}</Struck></p>}
             <p className="text-sm text-pen">{g.headline.problem}</p>
             <ul className="space-y-3">
               {g.headline.options.map((o, i) => (
@@ -214,7 +215,7 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
       ) : (
         <>
           {a.current ? (
-            <p className="text-sm text-muted-foreground line-through decoration-pen/70">{a.current}</p>
+            <p className="text-sm text-muted-foreground"><Struck>{a.current}</Struck></p>
           ) : (
             <p className="text-sm text-muted-foreground">No About yet.</p>
           )}
@@ -332,7 +333,7 @@ const doneFixes = new Set<string>();
 function Change({ before, after, action }: { before?: string; after: string; action?: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      {before && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{before}</p>}
+      {before && <p className="text-sm text-muted-foreground"><Struck>{before}</Struck></p>}
       <NewLine text={after} action={action} />
     </div>
   );
@@ -413,14 +414,11 @@ function MarkedLine({ pillar, score, text, bad }: { pillar: string; score: numbe
     <figure className="space-y-1.5">
       <blockquote className="text-[15px] leading-relaxed text-foreground">
         {bad ? (
-          <span className="underline decoration-pen decoration-wavy decoration-[1.5px] underline-offset-[5px]">&ldquo;{text}&rdquo;</span>
+          <Squiggle>&ldquo;{text}&rdquo;</Squiggle>
         ) : (
-          <mark
-            className="rounded-[3px] px-1 py-0.5 text-foreground [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
-            style={{ background: `color-mix(in oklch, ${color} 16%, transparent)` }}
-          >
+          <Ink mark="highlight" color={`color-mix(in oklch, ${color} 18%, transparent)`}>
             &ldquo;{text}&rdquo;
-          </mark>
+          </Ink>
         )}
       </blockquote>
       <figcaption className="flex items-center gap-1.5 text-xs font-medium" style={{ color: bad ? "var(--pen)" : color }}>
@@ -456,6 +454,11 @@ export function Results({
     setDone(new Set(doneFixes));
   };
   const you = grade.overall.score;
+  // The number rolls from the grade on screen before this one, else his last saved one.
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => setShown(you), [you]);
+  const start = shown !== null && shown !== you ? shown : previous?.score;
+  const from = start === you ? 0 : start;
   // The grade before a weak fit took its cut; null when fit cost nothing.
   const before = grade.overall.raw;
   const fitCut = grade.fit && before != null && before > you ? before : null;
@@ -476,7 +479,7 @@ export function Results({
     ...(grade.benchmark ? [{ id: slug("Benchmark"), label: "Benchmark" }] : []),
   ];
   const scoreCard = (
-        <div className="mx-auto w-64 space-y-3 sm:w-72 lg:w-[180px]">
+        <div key={you} className="mx-auto w-64 space-y-3 sm:w-72 lg:w-[180px]">
           <motion.p
             className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl"
             style={{ color: scoreColor(grade.overall.score) }}
@@ -494,8 +497,8 @@ export function Results({
           >
             {quip}
           </motion.p>
-          <SignalMeter score={grade.overall.score} className="mx-auto w-48 sm:w-56 lg:w-full" />
-          <GradeLine grade={grade.overall.grade} score={grade.overall.score} className="mx-auto w-52 sm:w-60 lg:w-full" />
+          <SignalMeter score={you} from={from} className="mx-auto w-48 sm:w-56 lg:w-full" />
+          <GradeLine grade={grade.overall.grade} score={you} from={from} className="mx-auto w-52 sm:w-60 lg:w-full" />
           {grade.backup && (
             <p className="mx-auto w-fit rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">Backup grader</p>
           )}
@@ -569,7 +572,7 @@ export function Results({
           <ol className="space-y-6">
             {grade.startHere.map((s, i) => (
               <li key={i} id={`fix-${i + 1}`} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
-                <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
+                <TickedNumber n={i + 1} done={done.has(s.after)} />
                 <div className={`space-y-2 transition-opacity ${done.has(s.after) ? "opacity-50 focus-within:opacity-100 hover:opacity-100" : ""}`}>
                   <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-semibold">{s.change}</span>
@@ -711,7 +714,7 @@ export function Results({
           <ul className="space-y-6">
             {grade.rewrites.map((r, i) => (
               <li key={i} className="space-y-2">
-                <p className="text-sm text-muted-foreground line-through decoration-pen/70">{r.before}</p>
+                <p className="text-sm text-muted-foreground"><Struck>{r.before}</Struck></p>
                 {startFix(grade, r.before, r.after) ? (
                   <SeeFix n={startFix(grade, r.before, r.after)} />
                 ) : (
@@ -757,7 +760,7 @@ export function Results({
           <ul className="space-y-2">
             {grade.cut.map((c, i) => (
               <li key={i} className="text-sm">
-                <span className="line-through decoration-pen decoration-2">{c.text}</span>
+                <Struck strong>{c.text}</Struck>
                 <span className="block text-muted-foreground">{c.reason}</span>
               </li>
             ))}
