@@ -638,8 +638,10 @@ export async function POST(req: Request) {
     const win = /\$\s?\d|\d[\d,.]*\s?(%|\+|x\b|[kmb]\b)/i;
     const numbersInAbout = (before: string, after: string) => Boolean(li?.about && before && inText(before, li.about)) && (win.test(after) || [...after.matchAll(/\d[\d,.]*|\[[^\]]*\]/g)].some((m) => !li?.about.includes(m[0].replace(/[.,]$/, ""))));
     // "Start About with: Closed $4.2M" is resume advice too: give the About's own weakest fix instead.
+    // Same in words: "lead straight into the metrics". Telling him to cut them is fine.
+    const brag = /\b(lead|open|start|begin|add|include|insert|mention|state|show|put|highlight|feature|list|focus|use|quantify|back)\b[^.;]*\b(metrics?|numbers?|stats|kpis?|quota|revenue|percentages?|wins|achievements?|accomplishments?|results)\b/i;
     const aboutTip = (fix: string) => {
-      if (!about || !/\babout\b/i.test(fix) || !win.test(fix)) return fix;
+      if (!about || !/\babout\b/i.test(fix) || !(win.test(fix) || brag.test(fix))) return fix;
       return ABOUT_TRAITS.map((t) => about[t.key]).filter((x) => x.fix).sort((x, y) => x.score - y.score)[0]?.fix ?? "";
     };
     if (about && "overall" in parsed) {
