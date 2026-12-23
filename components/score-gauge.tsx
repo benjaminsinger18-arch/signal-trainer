@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { CountUp, useCountUp } from "./count-up";
 import { PenMark, SignalMood, arcMood, dotMood, letterMood, litMood, skyFor } from "./signal-mood";
@@ -107,11 +107,40 @@ export function SignalMeter({ score, from, className = "" }: { score: number; fr
 
 // Under the signal: letter bottom left in a red-pen circle, number bottom right, same red handwriting.
 // The number is the whole score (rounded), the same one the letter is read from.
+// The handwriting font leans, so its ink sits off the middle of its box. This moves the text so
+// the ink itself is centered.
+function useInkCenter<T extends HTMLElement>(text: string) {
+  const ref = useRef<T>(null);
+  const [shift, setShift] = useState<string>();
+  useEffect(() => {
+    let live = true;
+    document.fonts.ready.then(() => {
+      const ctx = document.createElement("canvas").getContext("2d");
+      if (!live || !ref.current || !ctx) return;
+      const { fontWeight, fontFamily } = getComputedStyle(ref.current);
+      ctx.font = `${fontWeight} 100px ${fontFamily}`;
+      const m = ctx.measureText(text);
+      const x = (m.width - m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2;
+      const y = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent - m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) / 2;
+      setShift(`${(x / 100).toFixed(3)}em ${(y / 100).toFixed(3)}em`);
+    });
+    return () => {
+      live = false;
+    };
+  }, [text]);
+  return { ref, style: { translate: shift } };
+}
+
 export function GradeLine({ grade, score, from, className = "mx-auto w-52 sm:w-60" }: { grade: string; score: number; from?: number; className?: string }) {
   const shown = Math.round(score);
+  const letterInk = useInkCenter<HTMLSpanElement>(grade);
+  const numberInk = useInkCenter<HTMLSpanElement>(String(shown));
   return (
-    <div className={`grid grid-cols-[1fr_auto_1fr] items-center ${className}`} aria-label={`Grade ${grade}, ${shown} out of 100`}>
-      <div className="relative inline-flex size-20 shrink-0 items-center justify-center">
+    // Circle and number get the same width, so the mark between them has equal room on both sides.
+    // Sizes follow the row's own width (cqw), so it fits any card.
+    <div className={`@container ${className}`} aria-label={`Grade ${grade}, ${shown} out of 100`}>
+    <div className="grid grid-cols-[1fr_1fr_1fr] items-center">
+      <div className="relative inline-flex aspect-square w-full items-center justify-center">
         <svg viewBox="0 0 200 200" className="absolute inset-0 size-full text-pen" aria-hidden>
           <motion.path
             d="M100 18 C 150 14, 186 52, 182 102 C 178 152, 140 186, 94 182 C 46 178, 14 142, 18 96 C 22 54, 58 22, 112 24"
@@ -128,15 +157,22 @@ export function GradeLine({ grade, score, from, className = "mx-auto w-52 sm:w-6
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.5, duration: 0.35 }}
-          className="font-hand text-5xl font-bold leading-none text-pen"
+          className="font-hand text-[20cqw] font-bold leading-none text-pen"
         >
-          <motion.span className="inline-block" {...letterMood(score, MOOD_AT)}>
-            {grade}
-          </motion.span>
+          <span {...letterInk} className="inline-block">
+            <motion.span className="inline-block" {...letterMood(score, MOOD_AT)}>
+              {grade}
+            </motion.span>
+          </span>
         </motion.span>
       </div>
-      <PenMark score={score} at={MOOD_AT} />
-      <CountUp to={shown} from={from} delay={COUNT_DELAY} duration={COUNT_DURATION} className="col-start-3 justify-self-end font-hand text-6xl font-bold leading-none text-pen tabular-nums" />
+      <span className="flex justify-center">
+        <PenMark score={score} at={MOOD_AT} />
+      </span>
+      <span {...numberInk} className={`flex justify-center font-hand font-bold leading-none text-pen ${shown > 99 ? "text-[25cqw]" : "text-[30cqw]"}`}>
+        <CountUp to={shown} from={from} delay={COUNT_DELAY} duration={COUNT_DURATION} className="tabular-nums" />
+      </span>
+    </div>
     </div>
   );
 }
