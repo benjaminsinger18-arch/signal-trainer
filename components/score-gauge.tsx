@@ -125,12 +125,12 @@ export function GradeLine({ grade, score, from, className = "mx-auto w-52 sm:w-6
           />
         </svg>
         <motion.span
-          initial={{ opacity: 0, scale: 0.8, rotate: -8 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.5, duration: 0.35 }}
           className="font-hand text-5xl font-bold leading-none text-pen"
         >
-          <motion.span className="inline-block" initial={{ rotate: 0 }} {...letterMood(score, MOOD_AT)}>
+          <motion.span className="inline-block" {...letterMood(score, MOOD_AT)}>
             {grade}
           </motion.span>
         </motion.span>
