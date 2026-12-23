@@ -9,7 +9,7 @@ import { nicheBlock } from "@/lib/niches";
 import { citation, cohortFor, factsBlock, fieldShift, stageKey } from "@/lib/benchmarks";
 import { onetTerms } from "@/lib/onet";
 import { aboutSchema, partsFor, pillarOf, proofSchema, requestSchema, visualsSchema, type Grade, type Mode, type Part, type TargetGrade, type Visuals, type About } from "@/lib/schema";
-import { aiHit, aiPhrases } from "@/lib/ai-language";
+import { aboutFaults, aiHit } from "@/lib/ai-language";
 import { buildBenchmarkPrompt, buildAboutPrompt, buildFitPrompt, buildProofPrompt, buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import { craftReport, inText } from "@/lib/checks";
 import { askGateway, GATEWAY_FILES, GATEWAY_MODEL, GATEWAY_WRITER, onGateway } from "@/lib/gateway";
@@ -632,6 +632,7 @@ export async function POST(req: Request) {
       : null;
     const parsed = { ...raw, mode } as TargetGrade | Grade;
     const about = (raw.about as About | undefined) ?? null;
+    if (about && li) aboutFaults(about, li.about, Number(raw.aiPercent) || 0);
     // The About never gets resume advice: an edit to it can't bring in a number he didn't put there.
     const win = /\$\s?\d|\d[\d,.]*\s?(%|\+|x\b|[kmb]\b)/i;
     const numbersInAbout = (before: string, after: string) => Boolean(li?.about && before && inText(before, li.about)) && (win.test(after) || [...after.matchAll(/\d[\d,.]*|\[[^\]]*\]/g)].some((m) => !li?.about.includes(m[0].replace(/[.,]$/, ""))));
@@ -653,10 +654,7 @@ export async function POST(req: Request) {
       parsed.startHere = parsed.startHere.filter((x) => aboutTip(`${x.change} ${x.after}`) === `${x.change} ${x.after}`);
     }
     parsed.roadmap = parsed.roadmap.filter((x) => aboutTip(x.action) === x.action);
-    const stock = about && li ? aiPhrases(li.about, raw.aiPhrases as string[] | undefined) : [];
-    delete (parsed as { aiPhrases?: unknown }).aiPhrases;
     if (about) {
-      (parsed as { aiPhrases?: string[] }).aiPhrases = stock;
       for (const t of ABOUT_TRAITS) {
         const x = about[t.key];
         x.fix = x.score >= KEEP_ABOUT ? "" : x.fix.trim();

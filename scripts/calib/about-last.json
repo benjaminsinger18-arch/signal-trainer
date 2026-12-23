@@ -1,265 +1,309 @@
 {
  "a01_nurse_human": {
   "humanity": {
-   "score": 98,
+   "score": 92,
    "fix": ""
   },
   "purpose": {
-   "score": 95,
+   "score": 92,
    "fix": ""
   },
   "readability": {
-   "score": 95,
+   "score": 92,
    "fix": ""
   },
   "conciseness": {
-   "score": 95,
+   "score": 92,
    "fix": ""
   },
-  "originality": {
-   "score": 98,
-   "fix": ""
-  }
- },
- "a03_sales_human": {
-  "humanity": {
-   "score": 95,
-   "fix": ""
-  },
-  "purpose": {
-   "score": 85,
-   "fix": ""
-  },
-  "readability": {
-   "score": 95,
-   "fix": ""
-  },
-  "conciseness": {
-   "score": 95,
-   "fix": ""
-  },
-  "originality": {
-   "score": 95,
-   "fix": ""
-  }
- },
- "a05_student_short": {
-  "humanity": {
-   "score": 95,
-   "fix": ""
-  },
-  "purpose": {
-   "score": 95,
-   "fix": ""
-  },
-  "readability": {
-   "score": 95,
-   "fix": ""
-  },
-  "conciseness": {
-   "score": 95,
-   "fix": ""
-  },
-  "originality": {
-   "score": 95,
+  "logic": {
+   "score": 92,
    "fix": ""
   }
  },
  "a02_nurse_resume": {
   "humanity": {
-   "score": 20,
-   "fix": "Remove the resume bullets. Write about why you chose ICU nursing in your own voice."
+   "score": 80,
+   "fix": "Rewrite the bullet points to read as professional prose rather than a resume list."
   },
   "purpose": {
-   "score": 20,
-   "fix": "Explain what drives you to care for critically ill patients beyond just performing tasks."
+   "score": 92,
+   "fix": ""
   },
   "readability": {
-   "score": 40,
-   "fix": "Break the dense list of stats into short, conversational sentences."
+   "score": 85,
+   "fix": "Split the dense block of metrics into readable paragraphs."
   },
   "conciseness": {
-   "score": 30,
-   "fix": "This is a list of resume bullets, not an About section. Delete the entire block."
+   "score": 93,
+   "fix": ""
   },
-  "originality": {
-   "score": 10,
-   "fix": "Share a specific, non-clinical moment that defines your approach to patient care."
+  "logic": {
+   "score": 93,
+   "fix": ""
+  }
+ },
+ "a03_sales_human": {
+  "humanity": {
+   "score": 93,
+   "fix": ""
+  },
+  "purpose": {
+   "score": 93,
+   "fix": ""
+  },
+  "readability": {
+   "score": 93,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 93,
+   "fix": ""
+  },
+  "logic": {
+   "score": 93,
+   "fix": ""
   }
  },
  "a04_sales_resume": {
   "humanity": {
-   "score": 20,
-   "fix": "Remove the resume-style list. Write about why you enjoy sales in your own voice."
+   "score": 65,
+   "fix": "Rewrite to sound like a person: 'Results-driven sales professional' reads entirely like resume bullets."
   },
   "purpose": {
-   "score": 25,
-   "fix": "Replace 'Passionate about driving impact' with a specific problem you love solving for customers."
-  },
-  "readability": {
-   "score": 60,
-   "fix": "The text is short, but the dense list of metrics makes it feel like a spreadsheet."
-  },
-  "conciseness": {
-   "score": 40,
-   "fix": "Delete the entire paragraph; it is a resume summary, not an About section."
-  },
-  "originality": {
-   "score": 10,
-   "fix": "Share a specific moment or challenge from your career that defines your approach."
-  }
- },
- "a09_designer_mixed": {
-  "humanity": {
-   "score": 95,
-   "fix": ""
-  },
-  "purpose": {
-   "score": 95,
+   "score": 92,
    "fix": ""
   },
   "readability": {
-   "score": 95,
-   "fix": ""
+   "score": 85,
+   "fix": "Break this dense block of stats and terms into short paragraphs or bullet points."
   },
   "conciseness": {
-   "score": 95,
+   "score": 92,
    "fix": ""
   },
-  "originality": {
-   "score": 95,
+  "logic": {
+   "score": 92,
    "fix": ""
   }
  },
- "a10_oneline": {
+ "a05_student_short": {
   "humanity": {
-   "score": 20,
-   "fix": "Replace 'Finance professional' with a sentence about what you actually enjoy doing in finance."
+   "score": 92,
+   "fix": ""
   },
   "purpose": {
-   "score": 10,
-   "fix": "Explain why you chose finance or what specific problems you enjoy solving for people."
+   "score": 92,
+   "fix": ""
+  },
+  "readability": {
+   "score": 92,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 92,
+   "fix": ""
+  },
+  "logic": {
+   "score": 92,
+   "fix": ""
+  }
+ },
+ "a06_student_generic": {
+  "humanity": {
+   "score": 75,
+   "fix": "Remove \"motivated and hardworking student\" and write in your own voice."
+  },
+  "purpose": {
+   "score": 90,
+   "fix": ""
+  },
+  "readability": {
+   "score": 92,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 92,
+   "fix": ""
+  },
+  "logic": {
+   "score": 92,
+   "fix": ""
+  }
+ },
+ "a07_engineer_long": {
+  "humanity": {
+   "score": 90,
+   "fix": ""
+  },
+  "purpose": {
+   "score": 90,
+   "fix": ""
+  },
+  "readability": {
+   "score": 85,
+   "fix": "Break the long block of text into shorter paragraphs for better reading flow."
+  },
+  "conciseness": {
+   "score": 85,
+   "fix": "Cut repetitive phrasing like \"worked on many projects, and then I joined another company\"."
+  },
+  "logic": {
+   "score": 90,
+   "fix": ""
+  }
+ },
+ "a08_consultant_thirdperson": {
+  "humanity": {
+   "score": 65,
+   "fix": "Change \"Jordan Vale is a visionary leader\" to first person to fix the third-person writing."
+  },
+  "purpose": {
+   "score": 90,
+   "fix": ""
   },
   "readability": {
    "score": 90,
    "fix": ""
   },
   "conciseness": {
-   "score": 40,
-   "fix": "This is too brief to be meaningful. Add a sentence about your professional philosophy."
+   "score": 90,
+   "fix": ""
   },
-  "originality": {
-   "score": 10,
-   "fix": "Share a specific, non-resume detail about your approach or a belief you hold."
+  "logic": {
+   "score": 90,
+   "fix": ""
   }
  },
- "a07_engineer_long": {
+ "a09_designer_mixed": {
   "humanity": {
-   "score": 75,
-   "fix": "Cut the generic career summary at the end; keep the story about your parents."
+   "score": 92,
+   "fix": ""
   },
   "purpose": {
-   "score": 60,
-   "fix": "Replace 'always looking to learn' with what specific problem you want to solve next."
+   "score": 93,
+   "fix": ""
   },
   "readability": {
-   "score": 70,
-   "fix": "Break the long, repetitive middle paragraph into shorter, punchier sentences."
-  },
-  "conciseness": {
-   "score": 55,
-   "fix": "Delete 'In addition to this I have worked with a wide range of technologies'."
-  },
-  "originality": {
-   "score": 70,
-   "fix": "Expand on the 'taking apart radios' story; what was the most memorable thing you broke?"
-  }
- },
- "a06_student_generic": {
-  "humanity": {
-   "score": 20,
-   "fix": "Remove all adjectives like 'motivated' and 'hardworking'; tell us what you actually do or enjoy."
-  },
-  "purpose": {
-   "score": 20,
-   "fix": "Replace 'make a meaningful impact' with a specific problem you want to solve."
-  },
-  "readability": {
-   "score": 70,
+   "score": 94,
    "fix": ""
   },
   "conciseness": {
-   "score": 40,
-   "fix": "Delete the entire paragraph; it contains no unique information."
+   "score": 92,
+   "fix": ""
   },
-  "originality": {
-   "score": 10,
-   "fix": "Share a specific project, class, or hobby that sparked your interest in business and tech."
+  "logic": {
+   "score": 93,
+   "fix": ""
   }
  },
- "a08_consultant_thirdperson": {
+ "a10_oneline": {
   "humanity": {
-   "score": 15,
-   "fix": "Switch to first person and remove the corporate buzzwords like 'visionary leader'."
+   "score": 90,
+   "fix": ""
   },
   "purpose": {
-   "score": 20,
-   "fix": "Explain why you do this work, rather than just listing your roles."
+   "score": 87,
+   "fix": "Expand on \"Finance professional.\" to state what you do or care about."
   },
   "readability": {
-   "score": 70,
-   "fix": "Replace jargon like 'synergize cross-functional teams' with plain, everyday language."
+   "score": 90,
+   "fix": ""
   },
   "conciseness": {
-   "score": 30,
-   "fix": "Delete the entire paragraph; it contains no real information. Start over."
+   "score": 90,
+   "fix": ""
   },
-  "originality": {
-   "score": 10,
-   "fix": "Include a specific belief or story that only you could write."
+  "logic": {
+   "score": 90,
+   "fix": ""
   }
  },
  "a11_ai_written": {
   "humanity": {
-   "score": 35,
-   "fix": "Remove the corporate jargon. Tell us about a specific time you actually listened to someone."
+   "score": 92,
+   "fix": ""
   },
   "purpose": {
-   "score": 40,
-   "fix": "Replace 'meaningful change' with a specific problem you are actually trying to solve right now."
+   "score": 92,
+   "fix": ""
   },
   "readability": {
-   "score": 85,
+   "score": 92,
    "fix": ""
   },
   "conciseness": {
-   "score": 50,
-   "fix": "Cut 'At the intersection of technology and human connection'—it is filler that says nothing."
+   "score": 92,
+   "fix": ""
   },
-  "originality": {
-   "score": 20,
-   "fix": "Delete the entire text and write about what you actually do on a Tuesday morning."
+  "logic": {
+   "score": 92,
+   "fix": ""
   }
  },
  "a12_formal_human": {
   "humanity": {
-   "score": 95,
+   "score": 92,
    "fix": ""
   },
   "purpose": {
-   "score": 85,
+   "score": 92,
    "fix": ""
   },
   "readability": {
-   "score": 95,
+   "score": 92,
    "fix": ""
   },
   "conciseness": {
-   "score": 95,
+   "score": 92,
    "fix": ""
   },
-  "originality": {
-   "score": 95,
+  "logic": {
+   "score": 92,
+   "fix": ""
+  }
+ },
+ "b02_contradiction": {
+  "humanity": {
+   "score": 90,
+   "fix": ""
+  },
+  "purpose": {
+   "score": 90,
+   "fix": ""
+  },
+  "readability": {
+   "score": 90,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 90,
+   "fix": ""
+  },
+  "logic": {
+   "score": 40,
+   "fix": "Fix contradictions: \"I have never worked in sales\" clashes with \"sales manager\" and \"selling is the only thing.\""
+  }
+ },
+ "b03_too_casual": {
+  "humanity": {
+   "score": 35,
+   "fix": "Rewrite in a professional tone to remove the slang and casual insults."
+  },
+  "purpose": {
+   "score": 70,
+   "fix": "Add details about what professional marketing work you actually do."
+  },
+  "readability": {
+   "score": 90,
+   "fix": ""
+  },
+  "conciseness": {
+   "score": 92,
+   "fix": ""
+  },
+  "logic": {
+   "score": 90,
    "fix": ""
   }
  }

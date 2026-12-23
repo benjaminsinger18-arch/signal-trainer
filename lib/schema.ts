@@ -226,12 +226,11 @@ export type Fit = z.infer<typeof fitSchema>["fit"] & { knownEmployer?: boolean }
 // The About on its own terms (lib/pillars.ts ABOUT_TRAITS), in its own steady pass.
 const trait = z.object({
   score: z.number().int().min(0).max(100).describe("0-100 against the ABOUT RUBRIC for this trait only."),
-  fix: z.string().describe("Max 18 words. The one edit that raises this trait: quote his words and say what to do. Never add a win, a number or a metric. Empty when the score is 80 or more."),
+  fix: z.string().describe("Max 18 words. The edit that removes the fault: quote his words and say what to do. Never add a win, a number or a metric. Empty when there is no fault."),
 });
 export const aboutSchema = z.object({
   about: z.object(Object.fromEntries(ABOUT_TRAITS.map((t) => [t.key, trait])) as Record<AboutTrait, typeof trait>),
-  aiPercent: z.number().int().min(0).max(100).describe("0-100: how much of his About reads as AI-written, as a share of the text. See the anchors."),
-  aiPhrases: z.array(z.string()).describe("Up to 5 exact phrases from his About (2 to 10 words each) that read as AI-written or templated. Empty when it reads like a person."),
+  aiPercent: z.number().int().min(0).max(100).describe("0-100: how likely the whole About was written by a chat AI. Judge the section as one piece, never single words. See the anchors."),
 });
 export type About = z.infer<typeof aboutSchema>["about"];
 
@@ -282,7 +281,7 @@ export type Pillar = z.infer<typeof pillar>;
 // fit: the fit pass. overall.raw: the grade before fit scaled it.
 // backup: the lead model was out of free quota, so the backup model graded it. Shown, never saved.
 type Server = { backup?: boolean; craft: CraftReport | null; measured?: Record<string, { score: number; basis: string; ai: number }>; fit?: Fit; overall: { raw?: number; rawExact?: number; exact?: number } };
-type LinkedInServer = { keywordMap: KeywordHit[]; about?: About; aiPhrases?: string[]; aiPercent?: number };
+type LinkedInServer = { keywordMap: KeywordHit[]; about?: About; aiPercent?: number };
 // What the API returns: the model's grade plus server-computed fields.
 export type ResumeGrade = z.infer<typeof gradeSchema> & Server & Partial<LinkedInServer> & { mode: "resume" };
 export type LinkedInGrade = z.infer<typeof linkedinGradeSchema> & Server & LinkedInServer & { mode: "linkedin" };

@@ -1,3 +1,4 @@
+import { aiHit } from "./ai-language";
 import { ABOUT_TRAITS } from "./pillars";
 import type { Grade, LinkedInGrade } from "./schema";
 
@@ -19,7 +20,7 @@ export const headlineClear = (g: LinkedInGrade) => g.headline.keep && !flagged(g
 export const aboutClear = (g: LinkedInGrade) =>
   g.aboutOpening.keep &&
   !ABOUT_TRAITS.some((t) => g.about?.[t.key].fix) &&
-  !g.aiPhrases?.length &&
+  !aiHit(g.aiPercent ?? 0) &&
   !flagged(g, "about", g.aboutOpening.current);
 
 export const skillsClear = (g: { craft?: Grade["craft"] }) => !g.craft?.checks.some((c) => c.label === "Skills" && c.status !== "good");

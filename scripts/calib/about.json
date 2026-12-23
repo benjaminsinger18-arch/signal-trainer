@@ -58,5 +58,20 @@
   "id": "a12_formal_human",
   "want": "mid",
   "text": "I am an accountant. I have been one for nineteen years, all in Dayton, mostly for family restaurants and two funeral homes.\n\nMy clients are not people who enjoy paperwork. I enjoy it for them. I return calls the same day, except in the second week of April, when I return them eventually.\n\nI trained under Mr. Pruitt, who checked every column twice with a ruler. I still have the ruler."
+ },
+ {
+  "id": "b02_contradiction",
+  "want": "low",
+  "text": "I have never worked in sales and have no interest in it.\n\nI've spent eleven years as a sales manager in Tulsa, and selling is the only thing I've ever wanted to do. I prefer working alone, which is why I lead a team of twenty and spend all day with them."
+ },
+ {
+  "id": "b03_too_casual",
+  "want": "low",
+  "text": "yooo whats up lol. so basically i do marketing stuff i guess?? my last boss was kind of a clown ngl but whatever, got paid. hmu if u wanna grab beers or whatever, im always down. dont send me boring msgs pls i will roast u"
+ },
+ {
+  "id": "b04_off_topic",
+  "want": "low",
+  "text": "The best chili has no beans. Brown the beef in batches, bloom the cumin in the fat, and never use lean meat.\n\nMy fantasy team went 11-2 this year. The Bills are going all the way."
  }
 ]
