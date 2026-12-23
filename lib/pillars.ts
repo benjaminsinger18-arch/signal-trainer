@@ -112,27 +112,50 @@ export const STAGE_PEAK_YEARS = 25;
 export const STAGE_MAX_CUT = 0.16;
 export const stageFactor = (years: number | null | undefined) =>
   1 - STAGE_MAX_CUT * Math.min(Math.max(years ?? 0, 0), STAGE_PEAK_YEARS) / STAGE_PEAK_YEARS;
-// LinkedIn caps from the model's yes/no answers (Grok's calibration, 2026-12-17). Never for students.
+// LinkedIn: the model's yes/no answers pull a pillar part of the way to a cap, never all of it, and
+// years in the function move the ceilings evenly. As hard caps, one flipped answer moved a grade up
+// to 19 points (16 of 52 saved profiles by 8+); now 7.9 at most, same average miss vs Grok
+// (2026-12-23). Never for students.
 // No known employer and no public proof of his own: the page can't vouch for itself.
 export const UNPLACED_CAPS = { findability: 88, proof: 88, credibility: 62 } as const;
-// No change he caused in the last 3 years (only the size of things): Proof tops out here.
+export const UNPLACED_PULL = 0.5;
+// No change he caused in the last 3 years (only the size of things).
 export const NO_CHANGE_PROOF_CAP = 74;
-// 6+ years in, under 18 months in the target function, without known-firm elite proof.
-export const NEW_FUNCTION_CAP = 62;
+export const NO_CHANGE_PULL = 0.7;
+export const pullTo = (score: number, cap: number, share: number) => (score > cap ? Math.round(score - share * (score - cap)) : score);
+// 6+ years in: the grade tops out at NEW_FUNCTION_BASE + NEW_FUNCTION_PER_YEAR per year in this function.
 export const NEW_FUNCTION_YEARS = 6;
-export const NEW_FUNCTION_MAX_YEARS = 1.5;
-// 1-5 years out, under 2 years in this function, nothing placeable and weak Proof: a new hire whose
-// page still reads as duties. The grade tops out at EARLY_BASE + EARLY_PER_YEAR × years in function.
+export const NEW_FUNCTION_BASE = 54;
+export const NEW_FUNCTION_PER_YEAR = 8;
+// 1-5 years out: the same idea, lower, in full when Proof is EARLY_PROOF or less and gone at EARLY_PROOF_NONE.
 export const EARLY_MAX_OUT = 5;
-export const EARLY_MAX_FN = 2;
-export const EARLY_PROOF = 60;
-export const EARLY_BASE = 44;
+export const EARLY_BASE = 42;
 export const EARLY_PER_YEAR = 8;
-// Veterans: Proof that never left the typical band takes the stage cut twice (15+ years), and a
-// profile with every pillar 96+ keeps at least its average less a gentler cut (20+ years).
-export const STALE_PROOF = 70;
+export const EARLY_PROOF = 60;
+export const EARLY_PROOF_NONE = 75;
+export function yearsCeiling(total: number, out: number, fnYears: number | undefined, proof: number) {
+  if (fnYears === undefined || out < 1) return total;
+  if (out >= NEW_FUNCTION_YEARS) return Math.min(total, NEW_FUNCTION_BASE + NEW_FUNCTION_PER_YEAR * fnYears);
+  if (out > EARLY_MAX_OUT) return total;
+  const top = EARLY_BASE + EARLY_PER_YEAR * fnYears;
+  const share = Math.max(0, Math.min(1, (EARLY_PROOF_NONE - proof) / (EARLY_PROOF_NONE - EARLY_PROOF)));
+  return total > top ? total - share * (total - top) : total;
+}
+// Veterans (15+ years): Proof at STALE_PROOF or less takes the stage cut twice, fading out by
+// STALE_PROOF_NONE. A 20+ year elite profile keeps its average less a gentler cut.
+export const STALE_PROOF = 68;
+export const STALE_PROOF_NONE = 83;
 export const STALE_YEARS = 15;
+export const staleFactor = (out: number, proof: number) =>
+  out < STALE_YEARS ? 1 : 1 - Math.max(0, Math.min(1, (STALE_PROOF_NONE - proof) / (STALE_PROOF_NONE - STALE_PROOF))) * (1 - stageFactor(out));
+// Elite in full when the pillars average ELITE_PILLAR, fading to none at ELITE_NONE.
 export const ELITE_PILLAR = 96;
+export const ELITE_NONE = 88;
+export const eliteVet = (total: number, base: number, out: number) => {
+  const top = base * (1 - (ELITE_VET_CUT * Math.min(out, 25)) / 25);
+  const share = Math.max(0, Math.min(1, (base - ELITE_NONE) / (ELITE_PILLAR - ELITE_NONE)));
+  return out >= ELITE_VET_YEARS && top > total ? total + share * (top - total) : total;
+};
 export const ELITE_VET_YEARS = 20;
 export const ELITE_VET_CUT = 0.09;
 // Pillars averaging this or more before the cap (the rubric's elite band) skip the tenure cap:
