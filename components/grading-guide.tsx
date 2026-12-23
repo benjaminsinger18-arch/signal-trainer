@@ -23,12 +23,16 @@ import {
   STAGE_MAX_CUT,
   UNPLACED_CAPS,
   NO_CHANGE_PROOF_CAP,
-  NEW_FUNCTION_CAP,
+  NEW_FUNCTION_BASE,
+  NEW_FUNCTION_PER_YEAR,
+  UNPLACED_PULL,
+  NO_CHANGE_PULL,
+  EARLY_PROOF_NONE,
+  STALE_PROOF_NONE,
   NEW_FUNCTION_YEARS,
   STALE_PROOF,
   STALE_YEARS,
   EARLY_MAX_OUT,
-  EARLY_MAX_FN,
   EARLY_PROOF,
   EARLY_BASE,
   EARLY_PER_YEAR,
@@ -172,14 +176,18 @@ export function GradingGuide({ mode }: { mode: Mode }) {
                     {fmt(STAGE_MAX_CUT * 100, 0)}%, growing evenly until {STAGE_PEAK_YEARS} years. Students lose nothing.
                   </p>
                   <p>
-                    Out of school, the AI also answers four yes/no questions, and fixed caps follow. No known employer and no public proof of
-                    your own (a major award, {"10,000+"} users, a {"100,000+"} audience): Credibility tops out at {UNPLACED_CAPS.credibility},
-                    Findability and Proof at {UNPLACED_CAPS.proof}, and the checks can’t lift the grade. No change you caused in the last 3
-                    years: Proof tops out at {NO_CHANGE_PROOF_CAP}. {NEW_FUNCTION_YEARS}+ years in and new to this function: the grade tops out
-                    at {NEW_FUNCTION_CAP}. After {STALE_YEARS} years, Proof of {STALE_PROOF} or less takes the years cut twice. Up to {EARLY_MAX_OUT} years out, under {EARLY_MAX_FN} years in this function, nothing a stranger can place and Proof of{" "}
-                    {EARLY_PROOF} or less: the grade tops out at {EARLY_BASE} + {EARLY_PER_YEAR} per year in the function.
+                    Out of school, the AI also answers yes/no questions. No known employer and no public proof of your own (a major award,{" "}
+                    {"10,000+"} users, a {"100,000+"} audience): Credibility moves {UNPLACED_PULL * 100}% of the way down to {UNPLACED_CAPS.credibility},
+                    Findability and Proof to {UNPLACED_CAPS.proof}, and the checks can’t lift the grade. No change you caused in the last 3
+                    years: Proof moves {NO_CHANGE_PULL * 100}% of the way down to {NO_CHANGE_PROOF_CAP}.
                   </p>
-                  <p>Caps apply, then the result is multiplied by the fit factor and rounded.</p>
+                  <p>
+                    {NEW_FUNCTION_YEARS}+ years out: the grade tops out at {NEW_FUNCTION_BASE} + {NEW_FUNCTION_PER_YEAR} per year in the function.
+                    Up to {EARLY_MAX_OUT} years out: {EARLY_BASE} + {EARLY_PER_YEAR} per year, in full with Proof of {EARLY_PROOF} or less, fading out
+                    by {EARLY_PROOF_NONE}. After {STALE_YEARS} years, the years cut counts twice with Proof of {STALE_PROOF} or less, fading out by{" "}
+                    {STALE_PROOF_NONE}.
+                  </p>
+                  <p>These apply, then the result is multiplied by the fit factor and rounded.</p>
                   <pre className="whitespace-pre-wrap break-words rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed">
                     {`pillars = Σ(pillar × weight) / ${pillarSum}
 move    = (checks − ${CHECK_NEUTRAL}) × ${fmt(CHECK_STEP, 3)}, from −${CHECK_DOWN} to +${CHECK_UP}
@@ -193,7 +201,7 @@ grade   = min(cap, (pillars + move) × stage) × fit factor`}
                     The AI scores five pillars from 0 to 100. Each counts for its weight ({pillarSum}% together). The rule checks give a check
                     score from 0 to 100 that counts for the other {weight}%.
                   </p>
-                  <p>Caps apply, then the result is multiplied by the fit factor and rounded.</p>
+                  <p>These apply, then the result is multiplied by the fit factor and rounded.</p>
                   <pre className="whitespace-pre-wrap break-words rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed">
                     {`raw   = Σ(pillar × weight%) + checks × ${weight}%
 grade = min(cap, raw) × fit factor`}

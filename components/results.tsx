@@ -1,12 +1,17 @@
 "use client";
 
 import {
-  ArrowRight, CircleCheck, Eye, Flag, IdCard, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
+  ArrowRight, Check as CheckIcon, CircleCheck, Eye, Flag, IdCard, LayoutList, Lightbulb, ListChecks, Mountain, PenLine, Rocket, Scissors, Search,
   Crosshair, Target, Trophy, type LucideIcon,
 } from "lucide-react";
 
+import { useState } from "react";
 import { aiHit } from "@/lib/ai-language";
 import { CopyButton } from "./copy-button";
+import { GlassButton } from "./liquid-glass";
+import { PlainButton } from "./plain-button";
+import { SectionJump } from "./section-jump";
+import { jumpTo } from "@/lib/jump";
 import { AiHandoff } from "./ai-handoff";
 import { UNKNOWN_STAGE } from "@/lib/stage";
 import type { Check, Grade, LinkedInGrade } from "@/lib/schema";
@@ -85,10 +90,12 @@ export function SectionMark({ icon: Icon, tone }: { icon: LucideIcon; tone: stri
 // The sheet's left margin holds each section's name, the way a grader writes in the margin.
 export const SHEET_COLS = "lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-x-14";
 
-export function Section({ title, note, mark, children }: { title: string; note?: string; mark?: [LucideIcon, string]; children: React.ReactNode }) {
+const slug = (s: string) => `s-${s.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+
+export function Section({ title, note, id, mark, children }: { title: string; note?: string; id?: string; mark?: [LucideIcon, string]; children: React.ReactNode }) {
   const [Icon, tone] = mark ?? SECTION_ICON[title] ?? [Target, "bg-red-100 text-red-600"];
   return (
-    <section className={`grid gap-4 border-t border-white/70 pt-8 ${SHEET_COLS}`}>
+    <section id={id ?? slug(title)} className={`grid scroll-mt-12 grid-cols-1 gap-4 border-t border-white/70 pt-8 ${SHEET_COLS}`}>
       <header className="flex items-start gap-3 lg:flex-col lg:gap-2.5">
         <SectionMark icon={Icon} tone={tone} />
         <div className="space-y-1">
@@ -140,13 +147,10 @@ function HeadlineSection({ g, dim }: { g: LinkedInGrade; dim: string }) {
             <p className="text-sm text-pen">{g.headline.problem}</p>
             <ul className="space-y-3">
               {g.headline.options.map((o, i) => (
-                <li key={i} className="flex items-start gap-3">
-                  <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-                  <div className="flex-1">
-                    <p className="font-medium leading-relaxed">{o.text}</p>
+                <li key={i}>
+                  <NewLine text={o.text}>
                     <p className={`text-xs tabular-nums ${o.text.length > 220 ? "text-pen" : "text-muted-foreground"}`}>{o.text.length}/220</p>
-                  </div>
-                  <CopyButton text={o.text} />
+                  </NewLine>
                 </li>
               ))}
             </ul>
@@ -216,11 +220,7 @@ function AboutSection({ g }: { g: LinkedInGrade }) {
           )}
           <p className="text-sm text-pen">{a.problem}</p>
           {a.after && (
-            <div className="flex items-start gap-3">
-              <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-              <p className="flex-1 font-medium leading-relaxed">{a.after}</p>
-              <CopyButton text={a.after} />
-            </div>
+            <NewLine text={a.after} />
           )}
         </>
       )}
@@ -275,13 +275,7 @@ function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume"
         </table>
       </div>
       {missing.length > 0 ? (
-        <div className="flex items-start gap-3">
-          <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-          <p className="flex-1 font-medium leading-relaxed">
-            Add to Skills, if you use them: {missing.join(", ")}
-          </p>
-          <CopyButton text={missing.join(", ")} />
-        </div>
+        <NewLine text={missing.join(", ")} label="Add to Skills, if you use them: " />
       ) : (
         <NoChanges />
       )}
@@ -289,16 +283,57 @@ function KeywordsSection({ g }: { g: { keywordMap?: KeywordHit[]; mode: "resume"
   );
 }
 
+// New text with its Copy button: beside it on a laptop, under it on a phone so the text keeps its width.
+function NewLine({ text, label, action, children }: { text: string; label?: string; action?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[16px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 sm:grid-cols-[16px_minmax(0,1fr)_auto]">
+      <ArrowRight className="mt-1 size-4 text-pass" aria-hidden />
+      <div className="[overflow-wrap:anywhere]">
+        <p className="font-medium leading-relaxed">
+          {label}
+          {text}
+        </p>
+        {children}
+      </div>
+      <div className="col-start-2 flex gap-2 sm:col-start-auto">
+        {action}
+        <CopyButton text={text} />
+      </div>
+    </div>
+  );
+}
+
+// Which Start here fix already makes this change (same new text, or the same old line). 0 = none.
+const same = (a?: string, b?: string) => {
+  const n = (s?: string) => (s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return n(a) !== "" && n(a) === n(b);
+};
+const startFix = (grade: Grade, before?: string, after?: string) =>
+  (grade.startHere ?? []).findIndex((s) => same(s.after, after) || same(s.before, before)) + 1;
+
+// A fix that is already under Start here: point to it instead of printing it twice.
+function SeeFix({ n }: { n: number }) {
+  return (
+    <button
+      type="button"
+      onClick={() => jumpTo(`fix-${n}`, "center")}
+      className="inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm font-medium hover:underline"
+    >
+      <ArrowRight className="size-4 text-pass" aria-hidden />
+      Start here <span className="font-hand text-lg font-bold leading-none text-pen">{n}</span>
+    </button>
+  );
+}
+
+// Ticks survive switching tabs. Keyed by the new text, so a fresh grade's fixes start open.
+const doneFixes = new Set<string>();
+
 // A before/after pair: old line struck through, new one ready to copy.
-function Change({ before, after }: { before?: string; after: string }) {
+function Change({ before, after, action }: { before?: string; after: string; action?: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
       {before && <p className="text-sm text-muted-foreground line-through decoration-pen/70">{before}</p>}
-      <div className="flex items-start gap-3">
-        <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-        <p className="flex-1 font-medium leading-relaxed">{after}</p>
-        <CopyButton text={after} />
-      </div>
+      <NewLine text={after} action={action} />
     </div>
   );
 }
@@ -406,13 +441,20 @@ export function Results({
   retargeting,
   previous,
   profileText,
+  onAgain,
 }: {
   grade: Grade;
   target: string;
   retargeting: boolean;
   previous?: HistoryEntry | null;
   profileText?: string;
+  onAgain: () => void;
 }) {
+  const [done, setDone] = useState(() => new Set(doneFixes));
+  const toggleDone = (k: string) => {
+    if (!doneFixes.delete(k)) doneFixes.add(k);
+    setDone(new Set(doneFixes));
+  };
   const you = grade.overall.score;
   // The grade before a weak fit took its cut; null when fit cost nothing.
   const before = grade.overall.raw;
@@ -422,6 +464,17 @@ export function Results({
   const dim = retargeting ? "pointer-events-none opacity-40 transition-opacity" : "transition-opacity";
   const marks = marksOf(grade, PILLARS);
   const quip = quipFor(grade.overall.score, `${profileText ?? ""}|${target}`);
+  const jumps = [
+    ...(grade.startHere?.length || you >= 90 ? [{ id: slug("Start here"), label: "Start here" }] : []),
+    ...(li ? [{ id: slug("Headline"), label: "Headline" }, { id: slug("About"), label: "About" }] : []),
+    { id: "s-ai", label: "AI" },
+    { id: slug("Why"), label: "Why" },
+    ...(grade.craft ? [{ id: slug("Checks"), label: "Checks" }] : []),
+    { id: "s-fit", label: "Fit" },
+    ...(grade.keywordMap?.length ? (li ? [{ id: slug("Search terms"), label: "Search terms" }] : [{ id: slug("Skills"), label: "Skills" }]) : []),
+    ...["Rewrites", "Do next", "Cut", "By section"].map((t) => ({ id: slug(t), label: t })),
+    ...(grade.benchmark ? [{ id: slug("Benchmark"), label: "Benchmark" }] : []),
+  ];
   const scoreCard = (
         <div className="mx-auto w-64 space-y-3 sm:w-72 lg:w-[180px]">
           <motion.p
@@ -450,7 +503,7 @@ export function Results({
   );
 
   return (
-    <article className="relative space-y-10 overflow-hidden panel rounded-3xl p-5 sm:p-10">
+    <article className="relative space-y-10 overflow-clip panel rounded-3xl p-5 sm:p-10">
       {/* The legal-pad margin rule: section names live left of it, the marking right of it. */}
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[calc(2.5rem+180px+1.75rem)] hidden w-px bg-margin lg:block" />
       {/* Verdict */}
@@ -503,6 +556,8 @@ export function Results({
 
       {previous && <Progress grade={grade} previous={previous} />}
 
+      <SectionJump items={jumps} />
+
       {/* The three biggest changes, ready to paste */}
       {grade.startHere?.length === 0 && grade.overall.score >= 90 && (
         <Section title="Start here">
@@ -513,34 +568,56 @@ export function Results({
         <Section title="Start here">
           <ol className="space-y-6">
             {grade.startHere.map((s, i) => (
-              <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
+              <li key={i} id={`fix-${i + 1}`} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere]">
                 <span className="font-hand text-2xl font-bold leading-none text-pen">{i + 1}</span>
-                <div className="space-y-2">
+                <div className={`space-y-2 transition-opacity ${done.has(s.after) ? "opacity-50 focus-within:opacity-100 hover:opacity-100" : ""}`}>
                   <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-semibold">{s.change}</span>
                     <PillarTag name={s.lifts} mode={grade.mode ?? "resume"} />
                   </p>
-                  <Change before={s.before} after={s.after} />
+                  <Change
+                    before={s.before}
+                    after={s.after}
+                    action={
+                      <PlainButton
+                        type="button"
+                        size="sm"
+                        material="tinted"
+                        aria-pressed={done.has(s.after)}
+                        onClick={() => toggleDone(s.after)}
+                        className={done.has(s.after) ? "border-pass bg-pass/10 text-pass" : "bg-white/80 text-foreground"}
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <CheckIcon className="size-3.5" aria-hidden /> Done
+                        </span>
+                      </PlainButton>
+                    }
+                  />
                 </div>
               </li>
             ))}
           </ol>
+          <GlassButton type="button" material="tinted" size="lg" className="bg-[#2e6be6] text-white" onClick={onAgain}>
+            Grade again
+          </GlassButton>
         </Section>
       )}
 
       {li && <HeadlineSection g={li} dim={dim} />}
       {li && <AboutSection g={li} />}
 
-      <AiHandoff grade={grade} target={target} profileText={profileText} />
+      <div id="s-ai" className="scroll-mt-12">
+        <AiHandoff grade={grade} target={target} profileText={profileText} />
+      </div>
 
       {/* Pillars */}
       <Section title="Why">
-        <div className="divide-y divide-white/70">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-2">
           {PILLARS.map((p) => {
             const g = pillarOf(grade, p.key);
             const { color, icon: Icon } = inkOf(p.key);
             return (
-              <div key={p.key} className="grid gap-2 py-5 first:pt-0 md:grid-cols-[140px_1fr] md:gap-6">
+              <div key={p.key} className="grid content-start gap-2 md:grid-cols-[116px_minmax(0,1fr)] md:gap-5">
                 <p className="flex items-center justify-between text-sm md:flex-col md:items-start md:justify-start md:gap-1">
                   <span className="flex items-center gap-2 font-semibold" style={{ color }}>
                     <Icon className="size-4" aria-hidden /> {p.name}
@@ -590,6 +667,10 @@ export function Results({
                 </span>
                 {c.info ? null : c.sameAs && c.status !== "good" ? (
                   <p className="col-start-2 mt-1 text-sm text-muted-foreground sm:col-end-5">Fixed by the change under {c.sameAs}.</p>
+                ) : c.fix && c.status !== "good" && startFix(grade, c.fix.before, c.fix.after) ? (
+                  <div className="col-start-2 mt-1 sm:col-end-5">
+                    <SeeFix n={startFix(grade, c.fix.before, c.fix.after)} />
+                  </div>
                 ) : c.fix && c.status !== "good" ? (
                   <div className="col-start-2 mt-2 sm:col-end-5">
                     <Change before={c.fix.before} after={c.fix.after} />
@@ -611,7 +692,7 @@ export function Results({
 
       <div className={`space-y-10 ${dim}`}>
         {/* Target fit */}
-        <Section title={target} note={`Fit ${grade.targetFit.score}/100`}>
+        <Section id="s-fit" title={target} note={`Fit ${grade.targetFit.score}/100`}>
           <ScoreBar score={grade.targetFit.score} />
           <p className="leading-relaxed">{grade.targetFit.summary}</p>
           <ul className="space-y-2">
@@ -631,12 +712,14 @@ export function Results({
             {grade.rewrites.map((r, i) => (
               <li key={i} className="space-y-2">
                 <p className="text-sm text-muted-foreground line-through decoration-pen/70">{r.before}</p>
-                <p className="text-sm text-pen">{r.problem}</p>
-                <div className="flex items-start gap-3">
-                  <ArrowRight className="mt-1 size-4 shrink-0 text-pass" aria-hidden />
-                  <p className="flex-1 font-medium leading-relaxed">{r.after}</p>
-                  <CopyButton text={r.after} />
-                </div>
+                {startFix(grade, r.before, r.after) ? (
+                  <SeeFix n={startFix(grade, r.before, r.after)} />
+                ) : (
+                  <>
+                    <p className="text-sm text-pen">{r.problem}</p>
+                    <NewLine text={r.after} />
+                  </>
+                )}
               </li>
             ))}
           </ul>
