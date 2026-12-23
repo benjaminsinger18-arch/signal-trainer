@@ -245,7 +245,7 @@ grade = min(cap, raw) × fit factor`}
               </ul>
               {li && (
                 <p>
-                  About is rated as writing, not as a resume: {ABOUT_TRAITS.map((t) => t.name.toLowerCase()).join(", ")}, averaged. That is{" "}
+                  About is rated as writing, not as a resume: {ABOUT_TRAITS.map((t) => t.name.toLowerCase()).join(", ")}, averaged. Each starts high and drops only for real faults: contradictions, AI-written paragraphs, too casual, off topic, far too long or dense. Buzzwords are fine. That is{" "}
                   {Math.round(ABOUT_SHARE * 100)}% of Story. Wins and numbers are never required there. AI language takes up to {AI_HIT_MAX} points off the grade before fit: {AI_HIT_MAX} × the share of your About that reads as AI. Under {AI_FREE_UNDER}% costs nothing. It is an estimate from the wording, not proof.
                 </p>
               )}

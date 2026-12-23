@@ -177,12 +177,16 @@ export const ABOUT_TRAITS = [
   { key: "purpose", name: "Purpose", what: "Says what drives you and where you're headed." },
   { key: "readability", name: "Readability", what: "Plain words, short sentences, easy to scan." },
   { key: "conciseness", name: "Conciseness", what: "Every sentence earns its place." },
-  { key: "originality", name: "Originality", what: "Only you could have written it." },
+  { key: "logic", name: "Logic", what: "It adds up. No contradictions." },
 ] as const;
 export type AboutTrait = (typeof ABOUT_TRAITS)[number]["key"];
 export const ABOUT_SHARE = 0.4;
-export const aboutScore = (a: Record<AboutTrait, { score: number }>) =>
-  Math.round(ABOUT_TRAITS.reduce((s, t) => s + a[t.key].score, 0) / ABOUT_TRAITS.length);
+// The average, held near the weakest trait, so one serious fault can't hide behind four good ones.
+const WORST_ROOM = 20;
+export const aboutScore = (a: Record<AboutTrait, { score: number }>) => {
+  const s = ABOUT_TRAITS.map((t) => a[t.key].score);
+  return Math.min(Math.round(s.reduce((x, y) => x + y, 0) / s.length), Math.min(...s) + WORST_ROOM);
+};
 // LinkedIn: share of Findability that is search-term coverage on his profile.
 export const SKILLS_SHARE = 0.1;
 
@@ -224,7 +228,7 @@ export const RESUME_CHECKS: CheckDef[] = [
 
 export const LINKEDIN_CHECKS: CheckDef[] = [
   { label: "Headline", what: "Not generic (“Student at”), 60 to 220 characters, a role recruiters search, one proof.", points: 15 },
-  { label: "About", what: "AI rates it as writing, not as a resume: humanity, purpose, readability, conciseness, originality, averaged. Wins and numbers are never required.", points: 22 },
+  { label: "About", what: "AI rates it as writing, not as a resume: humanity, purpose, readability, conciseness, logic, averaged. It starts high and drops only for real faults. Wins and numbers are never required.", points: 22 },
   { label: "Numbers", what: "Experience lines with a number: %, $, a count.", points: 12 },
   { label: "Weak phrases", what: "“Responsible for”, “helped”, “assisted” and the like.", points: 8 },
   { label: "Buzzwords", what: "“Passionate”, “guru”, “aspiring” and the like.", points: 8 },

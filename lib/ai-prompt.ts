@@ -1,3 +1,4 @@
+import { aiHit } from "./ai-language";
 import { aboutClear, headlineClear } from "./clear";
 import { ABOUT_TRAITS } from "./pillars";
 import type { Grade } from "./schema";
@@ -63,7 +64,7 @@ export function buildAiPrompt(grade: Grade, target: string, profileText?: string
       out.push(`Rated as writing, not as a resume: ${ABOUT_TRAITS.map((t) => `${t.name} ${li.about![t.key].score}`).join(", ")}.`);
       ABOUT_TRAITS.forEach((t) => li.about![t.key].fix && out.push(`- ${t.name}: ${line(li.about![t.key].fix)}`));
     }
-    if (li.aiPhrases?.length) out.push(`Reads as AI-written, say it my way instead: ${li.aiPhrases.map((p) => `"${p}"`).join(", ")}.`);
+    if (aiHit(li.aiPercent ?? 0)) out.push(`About reads ${li.aiPercent}% AI-written. Rewrite it with me in my own words.`);
     out.push("My About should sound like me talking: why I do this work, in plain words. Ask me what drives me. No list of wins or numbers.");
     const missing = li.keywordMap?.filter((k) => !k.in.length).map((k) => k.term) ?? [];
     if (missing.length) out.push("", `SEARCH TERMS to work in naturally (only where true): ${missing.join(", ")}`);

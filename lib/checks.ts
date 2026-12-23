@@ -437,7 +437,9 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
     P("linkedin", "Weak phrases") * Math.max(0, 1 - weakCount / 5),
     P("linkedin", "Weak phrases")
   );
-  const buzzAll = [...(own.match(BUZZ) ?? []), ...(own.match(LI_BUZZ) ?? [])];
+  // Buzzwords in About are fine when a person wrote it: the About pass rates that section.
+  const noAbout = about ? own.split(about).join("\n") : own;
+  const buzzAll = [...(noAbout.match(BUZZ) ?? []), ...(noAbout.match(LI_BUZZ) ?? [])];
   const buzz = [...new Set(buzzAll.map((w) => w.toLowerCase()))];
   add(
     {
@@ -445,7 +447,7 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
       value: buzz.length ? buzz.slice(0, 3).map((w) => `“${w}”`).join(", ") : "None",
       status: buzz.length === 0 ? "good" : buzz.length === 1 ? "ok" : "bad",
       tip: buzz.length ? "Show it, don't claim it." : "No changes needed.",
-      examples: show(lines.filter((l) => new RegExp(BUZZ.source, "i").test(l) || new RegExp(LI_BUZZ.source, "i").test(l))),
+      examples: show(noAbout.split(/\r?\n/).map((l) => l.trim()).filter((l) => new RegExp(BUZZ.source, "i").test(l) || new RegExp(LI_BUZZ.source, "i").test(l))),
     },
     P("linkedin", "Buzzwords") * Math.max(0, 1 - buzz.length / 3),
     P("linkedin", "Buzzwords")
