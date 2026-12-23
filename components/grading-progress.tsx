@@ -33,9 +33,12 @@ export function GradingProgress({
   done: boolean;
   retry?: boolean;
 }) {
+  return <StepProgress label="Grading" steps={stepsFor(mode, focus, pdf)} expected={focus === "target" ? EXPECTED[mode] * 0.8 : EXPECTED[mode]} done={done} retry={retry} />;
+}
+
+// The bar and the ticking steps, for any wait.
+export function StepProgress({ label, steps, expected, done, retry }: { label: string; steps: string[]; expected: number; done: boolean; retry?: boolean }) {
   const reduced = useReducedMotion();
-  const steps = stepsFor(mode, focus, pdf);
-  const expected = focus === "target" ? EXPECTED[mode] * 0.8 : EXPECTED[mode];
   const [t, setT] = useState(0);
 
   useEffect(() => {
@@ -59,7 +62,7 @@ export function GradingProgress({
         </p>
       )}
       <div className="flex items-baseline justify-between text-sm">
-        <span className="font-medium">{done ? "Done" : "Grading"}</span>
+        <span className="font-medium">{done ? "Done" : label}</span>
         <span className="tabular-nums text-muted-foreground">{Math.floor(t)}s</span>
       </div>
       <div
@@ -68,7 +71,7 @@ export function GradingProgress({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pct)}
-        aria-label="Grading progress"
+        aria-label={`${label} progress`}
       >
         <div className="h-full rounded-full bg-pen transition-[width] duration-200 ease-linear" style={{ width: `${pct}%` }} />
       </div>
