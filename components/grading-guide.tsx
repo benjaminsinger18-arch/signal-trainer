@@ -14,7 +14,7 @@ import {
   ABOUT_SHARE,
   ABOUT_TRAITS,
   FIT_FLOOR,
-  FIT_FULL, FIT_SAME_FUNCTION, TRACK_ABLE, TRACK_CUT, TRACK_YEARS,
+  FIT_FULL, FIT_SAME_FUNCTION, TRACK_ABLE, TRACK_CUT, TRACK_KNOWN, TRACK_YEARS,
   FIT_STEP,
   PILLARS,
   SIGNALS,
@@ -345,7 +345,7 @@ grade = min(cap, raw) × fit factor`}
               </p>
               <p>
                 Resume, under {TRACK_YEARS} years in the target&apos;s function: up to {TRACK_CUT * 100}% off, shrinking to 0 at {TRACK_YEARS} years.
-                Intelligence {TRACK_ABLE} or more, or a widely known employer in that function: nothing off.
+                Intelligence {TRACK_ABLE} or more: nothing off. A widely known employer in that function: up to {fmt(TRACK_CUT * TRACK_KNOWN * 100, 0)}%.
               </p>
               <pre className="whitespace-pre-wrap break-words rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed">
                 {`factor = max(${FIT_FLOOR}, min(1, 1 − (${FIT_FULL} − fit) × ${FIT_STEP}%))`}

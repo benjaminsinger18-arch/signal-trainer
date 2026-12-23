@@ -272,14 +272,17 @@ export function fitFactor(fit: number) {
 }
 // Resume: little time in the target's function costs up to TRACK_CUT, evenly gone by TRACK_YEARS.
 // Strong proof of ability (Intelligence) softens it: none at TRACK_ABLE or more, full 20 points under.
-// A widely known employer in the function: no cut. Without the cut, one polished internship read as an 81 (blind Grok raters: 52; 2026-12-22).
+// A widely known employer in the function: a fifth less. It used to cancel the whole cut, so one
+// yes/no from the model moved a grade 11-19 points between runs; now no single answer moves it more
+// than about 5 (26 saved resumes, same average miss vs Grok; 2026-12-23). Without the cut, one polished internship read as an 81 (blind Grok raters: 52; 2026-12-22).
 export const TRACK_CUT = 0.25;
-export const TRACK_YEARS = 2;
+export const TRACK_YEARS = 3;
+export const TRACK_KNOWN = 0.8;
 export const TRACK_ABLE = 90;
 export const TRACK_ABLE_SPAN = 20;
 const unit = (x: number) => Math.max(0, Math.min(1, x));
 export const trackFactor = (years: number | undefined, intelligence: number | undefined, knownEmployer?: boolean) =>
-  years === undefined || intelligence === undefined || knownEmployer ? 1 : 1 - TRACK_CUT * unit(1 - years / TRACK_YEARS) * unit((TRACK_ABLE - intelligence) / TRACK_ABLE_SPAN);
+  years === undefined || intelligence === undefined ? 1 : 1 - TRACK_CUT * (knownEmployer ? TRACK_KNOWN : 1) * unit(1 - years / TRACK_YEARS) * unit((TRACK_ABLE - intelligence) / TRACK_ABLE_SPAN);
 export function fitScore(raw: number, fit: number) {
   return Math.round(raw * fitFactor(fit));
 }
