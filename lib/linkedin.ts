@@ -16,7 +16,8 @@ export type LinkedInParts = {
   // Not posts, comments, recommendations others wrote, or LinkedIn's sidebars.
   own: string;
   skills: string[];
-  skillCount: number; // at least this many: the named skills plus the most any one role hides behind "+N skills"
+  skillCount: number; // the count on the Skills heading, else at least this many: the named skills plus the most any one role hides behind "+N skills"
+  skillCountExact: boolean; // it came off the heading
   url: string | null;
   sections: string[]; // canonical names found, in order
 };
@@ -174,11 +175,15 @@ export function parseLinkedIn(text: string): LinkedInParts {
   // "Top skills" on the page is one line: "SQL • Python • Tableau". Split it on the bullets.
   const clean = (s: string) => s.replace(/^[•·\-–*]\s*/, "").trim();
   const keep = (s: string) => !!s && s.length <= 50 && !/\d|endorse|show all|passed linkedin|skill assessment/i.test(s);
-  const listed = body("skills")
+  // "Skills (44)" says how many there are. The bookmark puts all the names first, so anything
+  // past that count is the page's own lines (where a skill was used). "Analyst at Acme" is one too.
+  const headed = Number(text.match(/^\s*skills \((\d+)\)\s*$/im)?.[1] ?? 0);
+  const named = body("skills")
     .split("\n")
     .flatMap((l) => l.split(/\s+[•·|]\s+/))
     .map(clean)
-    .filter(keep);
+    .filter((l) => keep(l) && !/\s(at|@)\s/i.test(l));
+  const listed = headed ? named.slice(0, headed) : named;
   // Each role and school tags its skills: "CRM, Go-to-Market Strategy and +5 skills". The
   // profile page shows no full Skills list, so these tags are the rest of the evidence.
   let hidden = 0;
@@ -202,8 +207,8 @@ export function parseLinkedIn(text: string): LinkedInParts {
     certifications: body("certifications"),
     own: [headline ?? "", body("about"), body("experience"), body("projects"), body("volunteering"), body("honors")].filter(Boolean).join("\n"),
     skills,
-    // "Skills (44)" says how many there are even though the page shows only two.
-    skillCount: Math.max(skills.length + hidden, Number(text.match(/^\s*skills \((\d+)\)\s*$/im)?.[1] ?? 0)),
+    skillCount: headed || skills.length + hidden,
+    skillCountExact: headed > 0,
     url,
     sections: [...new Set(blocks.map((b) => b.name).filter((n) => n !== "top" && n !== "other"))],
   };

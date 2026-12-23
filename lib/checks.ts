@@ -459,14 +459,16 @@ export function linkedinReport(text: string, headlineOverride?: string | null, p
   add(
     {
       label: "Skills",
-      value: p.skills.length ? `${p.skillCount > p.skills.length ? `${p.skillCount}+` : p.skillCount} listed${generic.length ? `, ${generic.length} generic` : ""}` : "None found",
+      value: p.skills.length ? `${p.skillCount}${!p.skillCountExact && p.skillCount > p.skills.length ? "+" : ""} listed${skillStatus !== "good" && generic.length ? `, ${generic.length} generic` : ""}` : "None found",
       status: skillStatus,
       tip: !p.skills.length
         ? "Skills are what recruiters filter on. Add 10+."
-        : generic.length
-          ? "Swap soft skills for tools: SQL, DCF, Salesforce."
-          : "Specific.",
-      examples: generic.slice(0, 3),
+        : skillStatus === "good"
+          ? "Specific." // one soft skill in a long list costs nothing, so nothing to say
+          : generic.length
+            ? "Swap soft skills for tools you use."
+            : "Add 3 or more.",
+      examples: skillStatus === "good" ? [] : generic.slice(0, 3),
     },
     P("linkedin", "Skills") * (skillStatus === "good" ? 1 : skillStatus === "ok" ? 0.4 : 0),
     P("linkedin", "Skills")
